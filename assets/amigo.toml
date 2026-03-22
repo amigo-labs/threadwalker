@@ -1,3 +1,28 @@
+name = "Threadwalker"
+version = "0.1.0"
+engine_version = "0.1.0"
+start_scene = "title_menu"
+
+[[scenes]]
+id = "title_menu"
+name = "Title Menu"
+preset = "Menu"
+
+[[scenes]]
+id = "loom"
+name = "The Loom"
+preset = "Menu"
+
+[[scenes]]
+id = "gameplay"
+name = "Gameplay"
+preset = "TowerDefense"
+
+[[scenes]]
+id = "pause_menu"
+name = "Pause Menu"
+preset = "Menu"
+
 [window]
 title = "Threadwalker"
 width = 960
@@ -9,7 +34,6 @@ vsync = true
 virtual_width = 480
 virtual_height = 270
 scale_mode = "pixel_perfect"
-art_style = "pixel_art"
 
 [audio]
 master_volume = 0.8
@@ -18,4 +42,6 @@ music_volume = 0.7
 
 [dev]
 hot_reload = true
-debug_overlay = false
+debug_overlay = true
+api_server = false
+api_port = 9999

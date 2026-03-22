@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "amigo dev",
+      "type": "shell",
+      "command": "amigo dev",
+      "isBackground": true,
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": {
+        "owner": "rustc",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^error\\[E(\\d+)\\]: (.+)$",
+          "message": 2
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "--- .rs change detected",
+          "endsPattern": "--- rebuild complete"
+        }
+      }
+    },
+    {
+      "label": "amigo run",
+      "type": "shell",
+      "command": "amigo run --api",
+      "group": "build"
+    }
+  ]
+}

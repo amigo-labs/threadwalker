@@ -4,4 +4,15 @@ resolver = "2"
 
 # Nur für lokale Entwicklung, entfernen vor Push:
 # [patch."https://github.com/amigo-labs/amigo-engine.git"]
-# amigo-engine = { path = "../amigo-engine" }
+# amigo_engine = { path = "../amigo-engine" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = true
+strip = true
+panic = "abort"
