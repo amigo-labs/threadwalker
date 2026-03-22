@@ -1,0 +1,22 @@
+# Rust
+/target/
+game/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Assets (generated, not tracked)
+assets/sprites/**/*.aseprite
+assets/audio/**/*.wav
+
+# Secrets
+.env

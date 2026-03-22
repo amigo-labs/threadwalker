@@ -1,0 +1,16 @@
+(
+    actions: [
+        (name: "confirm", keys: ["Return", "Space"], gamepad: ["South"]),
+        (name: "cancel", keys: ["Escape"], gamepad: ["East"]),
+        (name: "up", keys: ["W", "Up"], gamepad: ["DPadUp"]),
+        (name: "down", keys: ["S", "Down"], gamepad: ["DPadDown"]),
+        (name: "left", keys: ["A", "Left"], gamepad: ["DPadLeft"]),
+        (name: "right", keys: ["D", "Right"], gamepad: ["DPadRight"]),
+        (name: "pause", keys: ["Escape", "P"], gamepad: ["Start"]),
+        (name: "journal", keys: ["J", "Tab"], gamepad: ["Select"]),
+        (name: "inventory", keys: ["I"], gamepad: ["West"]),
+        (name: "arm_sense", keys: ["Q"], gamepad: ["LeftTrigger"]),
+        (name: "arm_grip", keys: ["E"], gamepad: ["RightTrigger"]),
+        (name: "arm_cut", keys: ["R"], gamepad: ["RightBumper"]),
+    ],
+)

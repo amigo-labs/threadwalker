@@ -1,0 +1,22 @@
+(
+    flags: [
+        // Akt-Übergänge
+        (id: "act1_start", description: "Amigo erwacht, erster Besuch in Meridian"),
+        (id: "act2_start", description: "Wahrheit über den Arm wird enthüllt"),
+        (id: "act3_start", description: "Der Weg zum Archiv öffnet sich"),
+
+        // Welt-Completion
+        (id: "kippfels_complete", description: "Kippfels abgeschlossen"),
+        (id: "rostgarten_complete", description: "Rostgarten abgeschlossen"),
+        (id: "kabinett_complete", description: "Kabinett abgeschlossen"),
+
+        // Story-Entscheidungen
+        (id: "helped_orin", description: "Orin geholfen, Journal erhalten"),
+        (id: "grist_allied", description: "Grist als Verbündeten gewonnen"),
+        (id: "bessi_evolved", description: "Bessi hat sich weiterentwickelt"),
+
+        // Geheimes Ende
+        (id: "all_worlds_complete", description: "Alle 13 Welten abgeschlossen"),
+        (id: "secret_ending_available", description: "Geheimes Ende freigeschaltet"),
+    ],
+)
