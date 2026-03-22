@@ -1,0 +1,7 @@
+[workspace]
+members = ["game"]
+resolver = "2"
+
+# Nur für lokale Entwicklung, entfernen vor Push:
+# [patch."https://github.com/amigo-labs/amigo-engine.git"]
+# amigo-engine = { path = "../amigo-engine" }
