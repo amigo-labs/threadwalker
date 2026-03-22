@@ -1,0 +1,99 @@
+use amigo_engine::prelude::*;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+use crate::bessi::BessiState;
+use crate::player::PlayerData;
+use crate::systems::difficulty::PerformanceTracker;
+use crate::systems::rewind::GameRewind;
+
+/// Alles was gespeichert wird.
+#[derive(Clone, Serialize, Deserialize)]
+pub struct ThreadwalkerSave {
+    pub player: PlayerData,
+    pub bessi: BessiState,
+    pub world_states: HashMap<String, Vec<u8>>,
+    pub performance: PerformanceTracker,
+    pub rewind: RewindSaveData,
+    pub playtime: f64,
+    pub version: u32,
+}
+
+/// Rewind-bezogene Daten die persistent sind (nicht der Buffer).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RewindSaveData {
+    pub total_rewinds: u32,
+    pub destabilization: f32,
+}
+
+impl From<&GameRewind> for RewindSaveData {
+    fn from(rewind: &GameRewind) -> Self {
+        Self {
+            total_rewinds: rewind.total_rewinds,
+            destabilization: rewind.destabilization,
+        }
+    }
+}
+
+/// Aktuelle Save-Version für Migration.
+pub const SAVE_VERSION: u32 = 1;
+
+/// Game-Layer Persistence-Manager.
+pub struct GamePersistence {
+    pub save_manager: SaveManager,
+}
+
+impl GamePersistence {
+    pub fn new() -> Self {
+        let config = SaveConfig {
+            max_slots: 10,
+            autosave_slots: 3,
+            autosave_interval_secs: 0.0, // Manuell getriggert
+            app_name: "threadwalker".into(),
+            compression: false,
+        };
+
+        Self {
+            save_manager: SaveManager::new(config),
+        }
+    }
+
+    /// Manueller Save in einen Slot.
+    pub fn save(
+        &self,
+        slot: u32,
+        label: &str,
+        data: &ThreadwalkerSave,
+    ) -> Result<(), SaveError> {
+        self.save_manager.save(slot, label, data, data.playtime)
+    }
+
+    /// Laden aus einem Slot.
+    pub fn load(&self, slot: u32) -> Result<ThreadwalkerSave, SaveError> {
+        self.save_manager.load(slot)
+    }
+
+    /// Alle belegten Slots auflisten (für Load-UI).
+    pub fn list_slots(&self) -> Vec<SlotInfo> {
+        self.save_manager.list_slots()
+    }
+
+    /// Baut ein ThreadwalkerSave aus dem aktuellen Spielzustand.
+    pub fn build_save(
+        player: &PlayerData,
+        bessi: &BessiState,
+        rewind: &GameRewind,
+        performance: &PerformanceTracker,
+        playtime: f64,
+    ) -> ThreadwalkerSave {
+        ThreadwalkerSave {
+            player: player.clone(),
+            bessi: bessi.clone(),
+            world_states: HashMap::new(),
+            performance: performance.clone(),
+            rewind: RewindSaveData::from(rewind),
+            playtime,
+            version: SAVE_VERSION,
+        }
+    }
+}

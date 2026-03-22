@@ -1,0 +1,69 @@
+{
+    // --- Titel & Menü ---
+    "title_game": "THREADWALKER",
+    "title_press_start": "Drücke ENTER zum Starten",
+    "menu_continue": "Fortsetzen",
+    "menu_new_game": "Neues Spiel",
+    "menu_load": "Laden",
+    "menu_settings": "Einstellungen",
+    "menu_quit": "Beenden",
+
+    // --- Pause ---
+    "pause_title": "Pause",
+    "pause_save": "Speichern",
+    "pause_load": "Laden",
+    "pause_settings": "Einstellungen",
+    "pause_quit_world": "Zur Weltkarte",
+    "pause_quit_game": "Spiel beenden",
+
+    // --- Save/Load ---
+    "save_quicksave": "Schnellspeicherung",
+    "save_autosave": "Automatische Speicherung",
+    "save_slot": "Speicherplatz {slot}",
+    "save_empty": "Leer",
+    "save_corrupted": "Speicherstand beschädigt",
+    "save_success": "Gespeichert!",
+    "save_playtime": "Spielzeit: {hours}h {minutes}m",
+
+    // --- Loom (Weltkarte) ---
+    "loom_title": "Das Webgestell",
+    "loom_locked": "Verschlossen",
+    "loom_requires": "Benötigt: {item}",
+    "loom_enter": "Betreten",
+
+    // --- Items (mit Plural) ---
+    "item_gravitit_crystal": Plural(
+        one: "{count} Gravitit-Kristall",
+        other: "{count} Gravitit-Kristalle",
+    ),
+    "item_sporenessenz": Plural(
+        one: "{count} Sporenessenz",
+        other: "{count} Sporenessenze",
+    ),
+    "item_kupferzahnrad": Plural(
+        one: "{count} Kupferzahnrad",
+        other: "{count} Kupferzahnräder",
+    ),
+
+    // --- Arm ---
+    "arm_thread_sense": "Faden-Sinn",
+    "arm_thread_grip": "Faden-Griff",
+    "arm_thread_cut": "Faden-Schnitt",
+
+    // --- Bessi ---
+    "bessi_mood_happy": "Bessi pulsiert fröhlich",
+    "bessi_mood_scared": "Bessi wird fast unsichtbar",
+    "bessi_mood_sad": "Bessis Summen verstummt",
+
+    // --- Rewind ---
+    "rewind_hint": "Thread-Sense: Halte R zum Zurückspulen",
+    "rewind_destabilization": "Die Welt flackert...",
+
+    // --- NPCs ---
+    "npc_grist_greeting": "Gute Arbeit. Wer auch immer das geschmiedet hat.",
+    "npc_grist_busy": "Kann nicht reden. Schmiede.",
+
+    // --- Achievements ---
+    "achievement_unlocked": "Errungenschaft freigeschaltet!",
+    "achievement_secret": "???",
+}

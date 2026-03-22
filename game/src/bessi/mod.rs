@@ -1,4 +1,4 @@
 pub mod bessi;
 pub mod bessi_behavior;
 
-pub use bessi::BessiState;
+pub use bessi::{BessiForm, BessiState};
