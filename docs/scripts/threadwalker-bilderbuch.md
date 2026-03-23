@@ -20,6 +20,9 @@ mal golden wie die Sonne,
 mal blau wie das Meer,
 mal grün wie nasses Gras.
 
+Und manchmal — wenn es still wurde —
+summte sie leise.
+
 Die anderen Kinder fragten: „Warum leuchtet deine Hand?"
 Amigo zuckte die Schultern. „Weiß ich nicht."
 Aber heimlich dachte er:
@@ -33,27 +36,31 @@ Aber heimlich dachte er:
 
 **Text:**
 Eines Tages kam eine alte Frau über den Markt.
+Ihre Finger waren bunt — blau und rot und gelb,
+als hätte sie ihr Leben lang in Farben gegriffen.
+
 Sie schaute Amigos Hand an — lange —
 und dann lächelte sie.
 
-„Deine Hand sucht etwas", sagte sie.
-„Hinter dieser Stadt gibt es andere Orte.
-Andere Farben. Andere Geschichten.
+„Deine Hand summt", sagte sie.
+„Hörst du das? Sie sucht etwas.
+Hinter dieser Stadt gibt es andere Orte.
 Deine Hand wird dir den Weg zeigen."
 
 „Wohin?", fragte Amigo.
 
 „Das wirst du merken", sagte die Weberin.
-„Immer wenn deine Hand leuchtet — geh dorthin."
+„Immer wenn sie summt — geh dorthin."
 
-**Illustration:** Die alte Weberin, klein und freundlich, hält Amigos leuchtende Hand in ihren Händen und schaut sie an wie etwas Kostbares. Auf dem Markt hinter ihnen: bunte Stände, Stimmengewirr.
+**Illustration:** Die alte Weberin, klein und freundlich, hält Amigos leuchtende Hand in ihren bunt gefärbten Fingern und schaut sie an wie etwas Kostbares. Auf dem Markt hinter ihnen: bunte Stände, Stimmengewirr. Detail: ihre Finger in zehn verschiedenen Farben.
 
 ---
 
 ## Seite 5–6: DIE WELT, DIE KOPF STEHT
 
 **Text:**
-Seine Hand leuchtete lila. Amigo folgte dem Leuchten —
+Seine Hand summte laut. Und leuchtete lila.
+Amigo folgte dem Summen —
 und plötzlich war er woanders.
 
 In einer Welt, die Kopf stand!
@@ -77,7 +84,7 @@ Als er ihn aufhob, leuchtete seine Hand lila.
 ## Seite 7–8: DER GARTEN IM ROST
 
 **Text:**
-Seine Hand leuchtete orange. Also ging Amigo weiter.
+Seine Hand summte wieder. Diesmal leuchtete sie orange.
 
 Die nächste Welt war grau und rostig.
 Aber mitten in all dem Grau
@@ -125,8 +132,8 @@ Glühwürmchen stoben in alle Richtungen.
 ## Seite 11–12: DER STILLE WALD
 
 **Text:**
-Amigos Hand leuchtete silbern. Also gingen sie weiter.
-Diesmal zusammen.
+Amigos Hand summte leise. Silbern diesmal.
+Also gingen sie weiter. Zusammen.
 
 Die nächste Welt war still.
 Ein Wald aus silbernen Bäumen,
@@ -158,9 +165,8 @@ Bessi summte leise eine Melodie.
 Eine Melodie, die Amigo irgendwie kannte.
 Auch wenn er sich nicht erinnern konnte, woher.
 
-Seine Hand leuchtete silbern — still und warm.
-So fühlte sich Traurigsein an,
-wenn jemand bei einem ist.
+Seine Hand summte mit.
+Ganz still. Ganz warm.
 
 **Illustration:** Amigo sitzt am Waldboden, Nori im Arm. Bessi liegt auf seinen Füßen, den Kopf an sein Bein geschmiegt, Augen halb geschlossen. Silbernes Licht. Stille. Geborgenheit in der Traurigkeit. Die ruhigste Seite im Buch.
 
@@ -169,13 +175,16 @@ wenn jemand bei einem ist.
 ## Seite 15–16: DER FLICKSCHNEIDER
 
 **Text:**
-In der nächsten Welt lebte ein großer Mann namens Grist.
+Tief im Wald, zwischen den silbernen Bäumen,
+stand eine kleine Hütte.
+Und in der Hütte saß ein großer Mann.
+
 Grist sprach nicht viel.
 Manchmal nur ein Wort.
 Manchmal keins.
 
 Aber er konnte alles reparieren.
-In seiner Werkstatt lagen Stoffreste und Garnrollen
+In seiner Hütte lagen Stoffreste und Garnrollen
 und Knöpfe in alten Gläsern.
 
 Amigo zeigte ihm Nori.
@@ -200,15 +209,15 @@ Nicht gleich. Aber genau richtig.
 Bessi rollte sich in einem Korb voller Stoffreste zusammen
 und schlief ein. Ihr Schwanz zuckte im Traum.
 
-**Illustration:** Grists Werkstatt — warm und voll. Überall Stoffreste, Garnrollen, Knöpfe in Gläsern. Grist, riesig, näht konzentriert ein winziges rotes Ohr an das blaue Stofftier. Amigo schaut gebannt zu. Bessi schläft in einem Korb voller bunter Flicken.
+**Illustration:** Grists Hütte zwischen den silbernen Bäumen — warm und voll. Überall Stoffreste, Garnrollen, Knöpfe in Gläsern. Grist, riesig, näht konzentriert ein winziges rotes Ohr an das blaue Stofftier. Amigo schaut gebannt zu. Bessi schläft in einem Korb voller bunter Flicken. Draußen: der stille, silberne Wald.
 
 ---
 
 ## Seite 17–18: DIE WEISSE WELT
 
 **Text:**
-Amigos Hand leuchtete weiß. Ganz hell.
-Heller als je zuvor.
+Amigos Hand summte — lauter als je zuvor.
+Und leuchtete weiß. Ganz hell.
 
 Er folgte dem Leuchten — und kam an einen Ort,
 der keine Farben hatte.
@@ -226,46 +235,48 @@ Nur sehr, sehr allein.
 So geht nichts kaputt."
 
 Bessi drückte sich an Amigos Bein.
+Seine Hand war still. Zum ersten Mal — kein Summen.
 Es war so still hier, dass es wehtat.
 
 **Illustration:** Eine komplett weiße Welt — kein Detail, kein Schatten, nichts. Nur Amigo und Bessi, klein und bunt, stehen vor einer Gestalt aus weißem Licht. Der Kontrast ist der Punkt: Amigos bunte Hand und Bessis Glühwürmchen sind die einzigen Farben auf der ganzen Seite.
 
 ---
 
-## Seite 19–20: DIE FRAGE
+## Seite 19–20: BESSI ZEIGT ES
 
 **Text:**
 Die weiße Gestalt schaute auf Amigos Hand.
 
-„Warum sammelst du so viele verschiedene Sachen?",
-fragte sie. „Die passen doch gar nicht zusammen.
-Lila und Orange und Silbern — das ist doch Durcheinander."
+„Das ist doch alles Durcheinander",
+sagte sie leise.
+„Lila und Orange und Silbern —
+das passt nicht zusammen."
 
-Amigo schaute auf seine Hand.
-Sie hatte Recht. Es war Durcheinander.
-Lila Kristalle neben orangen Blumen neben silbernem Licht.
+Amigo wusste nicht, was er sagen sollte.
 
-„Stimmt", sagte Amigo.
-„Passt nicht zusammen."
+Aber Bessi wusste es.
+Bessi lief zur weißen Gestalt.
+Stupste sie mit der Nase an.
+Und leuchtete — in allen Farben gleichzeitig.
 
-Er hielt seine Hand hoch.
-Alle Farben leuchteten gleichzeitig.
+Die weiße Gestalt hielt still.
+Dann legte sie eine Hand auf Bessis Fell.
+Und dort, wo sie Bessi berührte,
+wurde sie ein kleines bisschen bunt.
 
-„Aber schau mal, wie schön das ist."
-
-Die weiße Gestalt schwieg lange.
-Dann, ganz leise: „...Ja. Das ist es."
-
-**Illustration:** Nahaufnahme: Amigo hält seine leuchtende Hand hoch — lila, orange, silbern, golden, alles zusammen. Die weiße Gestalt beugt sich vor und schaut. In ihrem weißen Gesicht: zum ersten Mal ein Staunen. Bessi sitzt neben Amigo, Kopf schief.
+**Illustration:** Bessi steht auf den Hinterbeinen, Nase an der Hand der weißen Gestalt. Ihr Fell leuchtet in allen Farben. Und an der Stelle, wo die Gestalt sie berührt, breitet sich ein zartes Bunt über das Weiß — wie Aquarellfarbe auf nassem Papier. Amigo steht daneben und schaut.
 
 ---
 
 ## Seite 21–22: DAS WEBEN
 
 **Text:**
-Amigo streckte seine Hand aus.
-Nicht um zu kämpfen.
-Um etwas zu machen.
+Bessi legte ihre Pfote auf Amigos Hand.
+Die weiße Gestalt fasste seine andere Hand.
+
+Und dann summten sie alle.
+Amigos Hand. Bessi. Sogar die weiße Gestalt.
+Dieselbe Melodie. Zusammen.
 
 Alle Farben begannen zu tanzen.
 Lila und Orange und Silbern und Gold —
@@ -280,16 +291,14 @@ Keine alte Welt. Eine neue.
 Zusammengenäht aus allem,
 was Amigo auf seiner Reise gefunden hatte.
 
-Bessi bellte vor Freude.
-Ihr Fell leuchtete in allen Farben.
-Sie war der schönste Fuchs aller Welten.
+Die weiße Gestalt schaute sich um.
+Sie war nicht mehr weiß.
+Sie war bunt. Wie die neue Welt.
 
-Und die weiße Gestalt?
-Sie stand in der neuen, bunten Welt
-und weinte. Aber nicht vor Trauer.
+Und sie weinte. Aber nicht vor Trauer.
 Zum ersten Mal war sie nicht allein.
 
-**Illustration:** Amigos Hand strahlt in Regenbogenfarben. Fäden weben sich zu einer Patchwork-Landschaft: Kristallfelsen neben Blumengärten neben silbernen Bäumen. Bessi tanzt, ihr Fell ein Regenbogen. Die ehemals weiße Gestalt steht mittendrin — nicht mehr weiß, sondern zart bunt gefärbt von der neuen Welt.
+**Illustration:** Amigo in der Mitte — links Bessis Pfote auf seiner Hand, rechts die Hand der Gestalt. Alle drei leuchten. Farben weben sich zu einer Patchwork-Landschaft: Kristallfelsen neben Blumengärten neben silbernen Bäumen. Die ehemals weiße Gestalt steht mittendrin, zart bunt gefärbt. Bessi, ihr Fell ein Regenbogen. Das Zentrum des Bildes: die drei verbundenen Hände.
 
 ---
 
@@ -338,11 +347,13 @@ Und ging los.
 **„Alles gehört dazu."** — Verschiedenes zusammen ergibt etwas Neues und Schönes. Positiv formuliert, konkret erlebbar durch Amigos Hand, die Farben sammelt.
 
 ### Struktur:
-Vier Welten, nicht dreizehn. Jede Welt hat eine klare Funktion:
+Drei Welten, nicht dreizehn. Jede Welt hat eine klare Funktion:
 1. **Kippfels** (lila) — Mut, Neugier, erster Fund
 2. **Rostgarten** (orange) — Fürsorge, Bessi finden
-3. **Silberner Wald** (silbern) — Trauer, Nori finden, Innehalten
+3. **Silberner Wald** (silbern) — Trauer, Nori finden, Grist, Reparatur
 4. **Weiße Welt** (weiß→bunt) — Einsamkeit verstehen, Auflösung
+
+Grist lebt im Silbernen Wald — kein separater Ort. Nori finden → trauern → reparieren gehört zusammen.
 
 ### Zentrale Änderungen gegenüber dem Game-Drehbuch:
 - **Kupferarm → Zauberhand:** Sammelt Farben. Konkret, magisch, kein Defekt
@@ -362,6 +373,7 @@ Vier Welten, nicht dreizehn. Jede Welt hat eine klare Funktion:
 - Amigo + Bessi als emotionaler Kern
 - Nori als emotionaler Anker
 - Das Weben als Metapher
+- Das Summen als durchgängiges Motiv (Hand summt, Bessi summt, am Ende summen alle)
 - „Das ergibt keinen Sinn. Machen wir trotzdem."
 - Grists „Eins. Von. Früher. Eins. Von. Jetzt."
 
