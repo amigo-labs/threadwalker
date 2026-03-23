@@ -148,31 +148,7 @@ Seine Hand wurde bunter und bunter.
 
 ---
 
-## Seite 13–14: DER SCHMIED
-
-**Text:**
-In einer Welt aus Feuer und Funken
-lebte ein großer Schmied namens Grist.
-Grist sprach nicht viel.
-Manchmal nur ein Wort.
-Manchmal keins.
-
-Bessi legte sich vor den warmen Ofen
-und schlief sofort ein.
-Ihr Schwanz zuckte im Traum.
-
-Grist schaute sich Amigos Hand an.
-Lange. Ganz lange.
-Dann sagte er: „Schön. Die."
-
-Amigo lächelte.
-So ein gutes Kompliment hatte er noch nie bekommen.
-
-**Illustration:** Grists Schmiede — warm, feurig, gemütlich. Grist, riesig und freundlich, hält Amigos leuchtende Hand vorsichtig in seinen Pranken und betrachtet die Farben darin. Bessi schläft zusammengerollt am Ofen, der Schwanz über der Nase.
-
----
-
-## Seite 15–16: DAS STOFFTIER
+## Seite 13–14: DAS STOFFTIER
 
 **Text:**
 Aber nicht alle Welten waren fröhlich.
@@ -190,12 +166,47 @@ schaute hoch mit ihren großen Augen
 und summte leise eine Melodie.
 Eine Melodie, die Amigo irgendwie kannte.
 
-Er drückte das Stofftier an sich
-und steckte es in die Tasche.
-„Du heißt Nori", sagte er.
+„Du heißt Nori", sagte er leise.
 „Ich weiß nicht, woher ich das weiß. Aber so heißt du."
 
-**Illustration:** Ein stiller, silbriger Wald (kindgerecht — kein Knochen, eher wie Birken im Mondlicht). Amigo sitzt am Boden, hält Nori. Bessi liegt auf seinen Füßen und schaut zu ihm hoch. Sanfte, traurige Farben — aber geborgen.
+**Illustration:** Ein stiller, silbriger Wald (kindgerecht — wie Birken im Mondlicht). Amigo sitzt am Boden, hält Nori. Bessi liegt auf seinen Füßen und schaut zu ihm hoch. Sanfte, traurige Farben — aber geborgen.
+
+---
+
+## Seite 15–16: DER SCHMIED
+
+**Text:**
+In einer Welt aus Feuer und Funken
+lebte ein großer Schmied namens Grist.
+Grist sprach nicht viel.
+Manchmal nur ein Wort.
+Manchmal keins.
+
+Amigo zeigte ihm Nori.
+„Er hat nur ein Ohr", sagte Amigo.
+
+Grist nahm das Stofftier.
+Drehte es hin und her.
+Dann holte er Nadel und Faden
+und nähte — mit seinen riesigen Händen,
+ganz vorsichtig, ganz langsam —
+ein neues Ohr an.
+
+Es war nicht das gleiche Ohr wie das alte.
+Es war aus einem Stück Stoff von seiner Schürze.
+Rot, nicht blau.
+
+„Jetzt. Zwei. Ohren", sagte Grist.
+„Eins. Von. Früher. Eins. Von. Jetzt."
+
+Amigo drückte Nori an sich.
+Ein blaues Ohr und ein rotes Ohr.
+Nicht perfekt. Aber genau richtig.
+
+Bessi legte sich vor den warmen Ofen
+und schlief ein. Ihr Schwanz zuckte im Traum.
+
+**Illustration:** Grists Schmiede — warm, feurig, gemütlich. Grist, riesig mit riesigen Händen, näht konzentriert ein winziges rotes Ohr an das blaue Stofftier. Amigo und Bessi schauen gebannt zu. Funken fliegen wie Glühwürmchen.
 
 ---
 
@@ -254,3 +265,83 @@ lila UND orange UND grün UND blau UND gold.
 Sie war der schönste Fuchs aller Welten.
 
 **Illustration:** DER große Moment. Amigos Hand strahlt in Regenbogenfarben. Fäden weben sich zu einer Patchwork-Landschaft: Kristallfelsen neben Blumengärten neben Pilzwäldern neben Klangbergen. Bessi tanzt im Licht, ihr Fell ein Regenbogen. Alles bunt, alles verschieden, alles zusammen.
+
+---
+
+## Seite 21–22: ZUHAUSE
+
+**Text:**
+Amigo stand auf einem Hügel.
+Bessi saß neben ihm, den Schwanz um die Pfoten.
+Nori steckte in seiner Tasche —
+ein blaues Ohr und ein rotes Ohr schauten heraus.
+
+Hinter ihm: eine Welt aus tausend Stücken.
+Vor ihm: ein neuer Faden, der in die Ferne leuchtete.
+
+„Da ist noch mehr", sagte Amigo.
+Bessi bellte leise.
+Das klang wie: *Na dann. Auf geht's.*
+
+Amigo grinste.
+Und ging los.
+
+**Illustration:** Panorama. Amigo und Bessi auf dem Hügel, Blick in die weite Flickwerk-Welt. Nori schaut aus der Tasche. Am Horizont: ein leuchtender Faden. Warmes Licht. Abenteuer. Hoffnung.
+
+---
+
+## Seite 23–24: DAS ENDE (UND DER ANFANG)
+
+**Text (groß, zentriert):**
+
+*Alles gehört dazu.*
+
+*Die schwebenden Felsen und die rostigen Blumen.*
+*Die leisen Töne und die lauten Farben.*
+*Das alte blaue Ohr und das neue rote.*
+
+*Alles gehört dazu.*
+*Auch du.*
+
+**ENDE**
+
+**Illustration:** Amigos Hand — leuchtend in allen Farben — hält Noris Pfote. Bessis Schwanz wickelt sich um beide. Im Hintergrund, ganz klein: alle Welten der Reise als bunte Flicken.
+
+---
+
+## ANMERKUNGEN ZUR BILDERBUCH-ADAPTATION
+
+### Kernbotschaft:
+**„Alles gehört dazu."** — Nicht: kaputt ist okay. Sondern: Verschiedenes zusammen ergibt etwas Neues und Schönes. Positiv formuliert, konkret erlebbar durch Amigos Hand, die Farben sammelt.
+
+### Zentrale Änderungen gegenüber dem Game-Drehbuch:
+- **Kupferarm → Zauberhand:** Konkret, magisch, nicht medizinisch. Sammelt Farben statt zu „leuchten weil kaputt"
+- **Bessi → Lichtfuchs:** Tiergestalt, die Kinder sofort lieben. Fell aus Glühwürmchen, wedelnder Schwanz, große Augen. Spricht nicht, aber bellt, summt, drückt sich an
+- **Grist → repariert Nori:** Keine lose Szene mehr. Grist hat eine klare Rolle: Er zeigt, dass Reparieren schöner sein kann als Ersetzen. Ein blaues Ohr + ein rotes Ohr = nicht perfekt, aber genau richtig
+- **Vela → „die einsame Stimme":** Nicht bedrohlich, nur allein. Will alles gleich und ordentlich machen — Kinder kennen das Gefühl
+- **Nori vor Grist:** Reihenfolge getauscht, damit Grist das Stofftier reparieren kann
+
+### Was weggelassen wurde:
+- Löschung/Tod (wird zu „Welten, die etwas brauchen")
+- Orins Schuld und Verrat (zu komplex für 4-7)
+- Sevra und der moralische Konflikt (zu abstrakt)
+- Bessis Zerbrechen in Akt II (zu traumatisch)
+
+### Was beibehalten wurde:
+- Amigo + Bessi als emotionaler Kern
+- Die Reise durch verschiedene Welten
+- Nori als emotionaler Anker
+- Das Weben als Metapher
+- „Das ergibt keinen Sinn. Machen wir trotzdem."
+
+### Pädagogische Themen:
+- **Vielfalt als Stärke:** Amigos Hand wird schöner, je mehr Verschiedenes sie sammelt
+- **Freundschaft ohne Worte:** Bessi als Fuchs, der mit Licht und Körper spricht
+- **Reparieren statt wegwerfen:** Grist und Noris rotes Ohr
+- **Einsamkeit verstehen:** Vela will alles gleich machen, weil sie allein ist
+- **Mut trotz Unverständnis:** „Das ergibt keinen Sinn. Machen wir trotzdem."
+
+---
+
+*„Amigo und das Licht, das summt"*
+*Geschrieben für Studio Amigo*
