@@ -6,24 +6,26 @@
 ---
 
 > *Anmerkung: Jede Doppelseite ist eine Szene. Links: Text. Rechts: ganzseitige Illustration.
-> Geschätzt 15 Doppelseiten. Lesedauer: ca. 10 Minuten.*
+> Geschätzt 13 Doppelseiten. Lesedauer: ca. 8 Minuten.*
 
 ---
 
-## Seite 1–2: DER JUNGE MIT DEM BESONDEREN ARM
+## Seite 1–2: DER JUNGE MIT DER ZAUBERHAND
 
 **Text:**
 Es war einmal ein Junge namens Amigo.
-Amigo war ein ganz normaler Junge — fast.
-Denn sein linker Arm war nicht wie andere Arme.
-Er war aus Kupfer und glühte ganz leise,
-wie eine kleine Lampe, die nie ausgeht.
+Amigo hatte eine Zauberhand.
+Seine linke Hand leuchtete —
+mal golden wie die Sonne,
+mal blau wie das Meer,
+mal grün wie nasses Gras.
 
-Manchmal summte der Arm.
-Manchmal leuchtete er heller.
-Und manchmal zeigte er Amigo den Weg.
+Die anderen Kinder fragten: „Warum leuchtet deine Hand?"
+Amigo zuckte die Schultern. „Weiß ich nicht."
+Aber heimlich dachte er:
+*Vielleicht sucht sie etwas.*
 
-**Illustration:** Amigo sitzt auf einer Mauer in einer bunten, windschiefen Stadt (Meridian). Sein Kupferarm leuchtet sanft golden. Er schaut neugierig in die Ferne. Warme Farben. Geborgenheit.
+**Illustration:** Amigo sitzt auf einer Mauer in Meridian, einer windschiefen, bunten Stadt. Seine linke Hand leuchtet sanft golden. Um ihn herum spielen andere Kinder — er schaut neugierig in die Ferne. Warm, einladend.
 
 ---
 
@@ -31,17 +33,18 @@ Und manchmal zeigte er Amigo den Weg.
 
 **Text:**
 In der Mitte der Stadt stand ein uralter Webstuhl.
-An ihm hingen leuchtende Fäden — wie Spinnweben aus Sternenstaub.
+An ihm hingen leuchtende Fäden —
+wie Spinnweben aus Sternenstaub.
 Jeder Faden führte zu einer anderen Welt.
 
 „Dreizehn Fäden", sagte die alte Weberin.
-„Dreizehn Welten, die Hilfe brauchen."
+„Dreizehn Welten. Und jede braucht etwas."
 
 Amigo berührte einen Faden.
-Sein Arm leuchtete.
+Seine Hand leuchtete hell.
 „Na dann", sagte er. „Auf geht's."
 
-**Illustration:** Der Webstuhl, riesig, mit leuchtenden Fäden in allen Farben. Amigos Hand berührt einen goldenen Faden. Sein Gesicht strahlt vor Neugier.
+**Illustration:** Der Webstuhl, riesig und alt, mit leuchtenden Fäden in allen Farben. Amigos Hand berührt einen goldenen Faden. Sein Gesicht strahlt vor Neugier.
 
 ---
 
@@ -57,62 +60,91 @@ fiel er nach links!
 „Das ergibt keinen Sinn", lachte Amigo.
 Und dann sprang er trotzdem.
 
-**Illustration:** Kippfels — Amigo springt fröhlich zwischen schwebenden Felsbrocken. Wasserfälle fließen nach oben. Kristalle funkeln. Alles bunt und spielerisch.
+Er sammelte einen schimmernden Kristall ein.
+Seine Hand nahm ihn auf — und leuchtete lila.
+*Ein Stück von dieser Welt*, dachte Amigo.
+*Das gehört jetzt dazu.*
+
+**Illustration:** Kippfels — Amigo springt fröhlich zwischen schwebenden Felsbrocken. Wasserfälle fließen nach oben. Kristalle funkeln. Seine Hand leuchtet lila vom Kristall.
 
 ---
 
-## Seite 7–8: DER GARTEN AUS ROST
+## Seite 7–8: DER GARTEN IM ROST
 
 **Text:**
-Die zweite Welt war ganz anders.
-Alles war aus Rost und Metall.
-Aber mitten in all dem Rost wuchs ein Garten.
-Kleine bunte Blumen, die trotzdem blühten.
+Die zweite Welt war grau und rostig.
+Aber mitten in all dem Rost
+wuchs ein kleiner Garten.
+Bunte Blumen, die trotzdem blühten.
 
 Amigo half, den Garten zu beschützen.
-Er baute Zäune und Türme.
-Und als die letzte Blume gerettet war —
-passierte etwas Wunderbares.
+Er baute Zäune. Er stellte sich vor die Blumen.
+Und als alles vorbei war —
+wuchs eine Blume direkt in seine Hand.
 
-**Illustration:** Rostgarten — kontrastreiche Szene. Rostige Metalllandschaft mit einem leuchtend bunten Garten in der Mitte. Amigo steht beschützend davor.
+Sie leuchtete orange.
+Jetzt trug seine Hand zwei Farben:
+Lila und Orange.
+
+**Illustration:** Rostgarten — graue Metallwüste, in der Mitte ein kleiner, leuchtend bunter Garten. Amigo steht beschützend davor. An seiner Hand: ein lila Schimmer und eine kleine orange Blume.
 
 ---
 
 ## Seite 9–10: BESSI
 
 **Text:**
-Aus der Erde stieg ein kleines Wesen.
-Es leuchtete von innen, wie eine Laterne voller Glühwürmchen.
-Es hatte zu viele Augen und keine Flügel,
-und es sah aus wie etwas, das es noch nie gab.
+Und dann — aus der letzten Blume —
+kam ein kleiner Fuchs heraus.
 
-Amigo streckte seine Kupferhand aus.
-Das Wesen schmiegte sich daran.
-Beide leuchteten — im selben Takt.
+Nein, kein normaler Fuchs.
+Ein Fuchs aus Licht.
+Mit einem buschigen Schwanz voller Glühwürmchen
+und Augen so groß wie Murmeln.
 
-„Ich nenne dich Bessi", flüsterte Amigo.
-Bessi summte. Das klang wie Ja.
+Er stupste Amigos Hand mit der Nase an.
+Seine Hand leuchtete warm.
+Der kleine Fuchs leuchtete zurück.
+Im selben Takt. Wie zwei Herzen.
 
-**Illustration:** DER magische Moment. Bessi schwebt aus der Erde empor, leuchtend, magisch. Amigo kniet, streckt den Kupferarm aus. Ihre Lichter verbinden sich. Warme Farben explodieren.
+„Hallo", flüsterte Amigo. „Ich bin Amigo."
+Der Fuchs legte den Kopf schief.
+„Und du bist... Bessi. Ja. Du bist eine Bessi."
+Bessi wedelte mit dem Schwanz.
+Glühwürmchen stoben in alle Richtungen.
+
+**Illustration:** DER magische Moment. Ein kleiner Fuchs aus warmem Licht klettert aus einer Blume heraus. Glühwürmchen tanzen in seinem Fell. Amigo kniet, streckt die Hand aus, beide leuchten golden. Reine Freude.
 
 ---
 
-## Seite 11–12: DIE REISE BEGINNT
+## Seite 11–12: DIE REISE ZU ZWEIT
 
 **Text:**
-Von da an reisten Amigo und Bessi zusammen.
+Von da an gingen Amigo und Bessi zusammen.
+
 Durch Pilzwälder, die im Dunkeln leuchteten.
+Bessi schnupperte an jedem Pilz — und ihre Nase leuchtete grün.
+
 Durch Berge aus Klang und Farbe.
-Durch Seen, die Geschichten erzählten.
+Bessi hörte Töne, die Amigo nicht hören konnte,
+und bellte leise dazu.
+
+Durch Seen, die Geschichten zeigten.
+Bessi tauchte ihre Pfote ins Wasser
+und malte Bilder an die Luft.
 
 Bessi konnte nicht sprechen.
 Aber sie konnte leuchten, wenn sie glücklich war.
-Sich verstecken, wenn sie Angst hatte.
-Und summen, wenn Amigo traurig war.
+Den Schwanz einziehen, wenn sie Angst hatte.
+Und sich an Amigos Bein drücken,
+wenn er traurig war.
 
 Das war besser als jedes Wort.
 
-**Illustration:** Montage von verschiedenen Welten — Sporenwolke (leuchtende Pilze), Frequenz (Schallwellen als Landschaft), Meer (spiegelndes Wasser). Amigo und Bessi reisen als kleines Duo durch all die Wunder.
+Und in jeder Welt fand Amigos Hand etwas Neues.
+Grüne Sporen. Blaues Wasser. Goldenen Klang.
+Seine Hand wurde bunter und bunter.
+
+**Illustration:** Montage: Amigo und Bessi wandern durch leuchtende Pilzwälder, über Klangberge, an spiegelnden Seen vorbei. Bessi mal schnuppernd, mal lauschend, mal planschend. Amigos Hand leuchtet in vielen Farben. Ein Duo auf Reisen.
 
 ---
 
@@ -125,132 +157,100 @@ Grist sprach nicht viel.
 Manchmal nur ein Wort.
 Manchmal keins.
 
-Er schaute sich Amigos Arm an.
-Lange.
-Dann sagte er: „Gut. Gemacht."
+Bessi legte sich vor den warmen Ofen
+und schlief sofort ein.
+Ihr Schwanz zuckte im Traum.
+
+Grist schaute sich Amigos Hand an.
+Lange. Ganz lange.
+Dann sagte er: „Schön. Die."
 
 Amigo lächelte.
-Das war das schönste Kompliment, das er je bekommen hatte.
+So ein gutes Kompliment hatte er noch nie bekommen.
 
-**Illustration:** Grists Schmiede — warm, feurig, gemütlich. Grist, riesig und freundlich, betrachtet Amigos Arm. Bessi sitzt auf einem warmen Stein. Funken fliegen wie Glühwürmchen.
+**Illustration:** Grists Schmiede — warm, feurig, gemütlich. Grist, riesig und freundlich, hält Amigos leuchtende Hand vorsichtig in seinen Pranken und betrachtet die Farben darin. Bessi schläft zusammengerollt am Ofen, der Schwanz über der Nase.
 
 ---
 
-## Seite 15–16: DIE TRAURIGE ENTDECKUNG
+## Seite 15–16: DAS STOFFTIER
 
 **Text:**
 Aber nicht alle Welten waren fröhlich.
-In einer Welt aus alten Knochen
+
+In einem stillen, silbrigen Wald
 fand Amigo etwas Kleines.
 Ein Stofftier. Blau. Mit nur einem Ohr.
 
-Er wusste nicht, warum — aber er musste weinen.
-Bessi legte sich auf seine Schulter
+Er nahm es hoch.
+Und plötzlich tat sein Herz weh —
+ohne dass er wusste, warum.
+
+Bessi legte sich auf seine Füße,
+schaute hoch mit ihren großen Augen
 und summte leise eine Melodie.
 Eine Melodie, die Amigo irgendwie kannte.
-Auch wenn er sich nicht erinnern konnte, woher.
 
-**Illustration:** Knochenhain — aber kindgerecht: ein stiller, silbriger Wald. Amigo sitzt und hält das blaue Stofftier „Nori". Bessi schmiert sich an seine Wange. Sanfte, traurige Farben — aber nicht bedrohlich.
+Er drückte das Stofftier an sich
+und steckte es in die Tasche.
+„Du heißt Nori", sagte er.
+„Ich weiß nicht, woher ich das weiß. Aber so heißt du."
+
+**Illustration:** Ein stiller, silbriger Wald (kindgerecht — kein Knochen, eher wie Birken im Mondlicht). Amigo sitzt am Boden, hält Nori. Bessi liegt auf seinen Füßen und schaut zu ihm hoch. Sanfte, traurige Farben — aber geborgen.
 
 ---
 
-## Seite 17–18: DIE STIMME IM WIND
+## Seite 17–18: DIE EINSAME STIMME
 
 **Text:**
 Am Ende aller Fäden wartete jemand.
 Nicht böse. Nicht gemein.
-Nur sehr, sehr einsam.
+Nur sehr, sehr allein.
 
-„Warum rettest du kaputte Welten?", fragte die Stimme.
-„Weil kaputt nicht heißt, dass es nicht schön ist", sagte Amigo.
+Es war eine Stimme aus Licht,
+die alles ordentlich machen wollte.
+Alles gleich. Alles still. Alles perfekt.
+
+„Warum sammelst du so viele verschiedene Sachen?",
+fragte die Stimme. „Die passen doch gar nicht zusammen."
+
+Amigo schaute auf seine Hand.
+Lila Kristalle und orange Blumen
+und grüne Sporen und blaues Wasser
+und goldener Klang — alles durcheinander.
+
+„Stimmt", sagte Amigo. „Passt nicht zusammen.
+Aber schau mal, wie schön das leuchtet."
 
 Die Stimme schwieg lange.
-Dann, ganz leise: „Das hat noch nie jemand gesagt."
+Dann, ganz leise: „...Ja. Das tut es."
 
-**Illustration:** Abstrakt und schön — Amigo steht in einem Raum aus Licht und Daten. Vor ihm: eine leuchtende Gestalt (Vela), nicht bedrohlich, sondern einsam und schimmernd. Bessi leuchtet warm.
+**Illustration:** Amigo steht in einem Raum aus sanftem Licht. Vor ihm: eine große, schimmernde Gestalt — nicht bedrohlich, sondern einsam. Amigo hält seine bunte, leuchtende Hand hoch. Bessi sitzt neben ihm, den Kopf schief.
 
 ---
 
-## Seite 19–20: DAS GESCHENK
+## Seite 19–20: DAS WEBEN
 
 **Text:**
 Amigo streckte seine Hand aus.
 Nicht um zu kämpfen.
-Um zu halten.
+Um etwas zu machen.
 
-Sein Kupferarm leuchtete — heller als je zuvor.
-Alle Farben aller Welten tanzten darin.
-Die Pilze aus dem Wald.
-Die Kristalle aus den Felsen.
-Die Melodie aus Bessis Summen.
+Alle Farben in seiner Hand begannen zu tanzen.
+Lila und Orange und Grün und Blau und Gold —
+sie wirbelten und drehten sich
+und WEBTEN sich zusammen.
+
+Wie eine Flickendecke.
+Wie ein Bild aus tausend Schnipseln.
+Wie ein Lied aus vielen verschiedenen Tönen.
 
 Und etwas Neues entstand.
 Keine alte Welt. Eine neue.
-Zusammengenäht aus allem, was er gefunden hatte.
-Nicht perfekt. Aber echt.
+Zusammengenäht aus allem, was Amigo gefunden hatte.
 
-**Illustration:** DER große Moment. Amigos Arm strahlt in Regenbogenfarben. Fäden weben sich zu einer neuen, wunderschönen Patchwork-Landschaft. Bessi leuchtet heller als je zuvor.
+Bessi bellte vor Freude.
+Ihr Fell leuchtete in allen Farben —
+lila UND orange UND grün UND blau UND gold.
+Sie war der schönste Fuchs aller Welten.
 
----
-
-## Seite 21–22: ZUHAUSE
-
-**Text:**
-Amigo stand auf einem Hügel aus Kupfergras.
-Bessi schwebte neben ihm — größer jetzt, und noch schöner.
-Hinter ihm: eine Stadt aus tausend Welten.
-Vor ihm: ein neuer Faden, der in die Ferne führte.
-
-„Faden Nummer vierzehn?", fragte er und grinste.
-Bessi summte.
-Es klang wie: Auf geht's.
-
-**Illustration:** Panorama. Amigo und Bessi auf dem Hügel, Blick in eine weite, bunte Flickwerk-Welt. Warmes Licht. Hoffnung. Abenteuer. Ende.
-
----
-
-## Seite 23–24: DAS ENDE (UND DER ANFANG)
-
-**Text (groß, zentriert):**
-
-*Manchmal sind die besten Geschichten*
-*die, die aus kaputten Stücken zusammengesetzt sind.*
-
-*Genau wie Amigos Arm.*
-*Genau wie Bessi.*
-*Genau wie du und ich.*
-
-**ENDE**
-
-**Illustration:** Das Buch-Cover wiederholt, aber jetzt sind alle Welten im Hintergrund zu sehen — als Erinnerung an die Reise.
-
----
-
-## ANMERKUNGEN ZUR BILDERBUCH-ADAPTATION
-
-### Was weggelassen wurde:
-- Löschung/Tod (wird zu „Welten, die Hilfe brauchen")
-- Orins Schuld und Verrat (zu komplex für 4-7)
-- Sevra und der moralische Konflikt (zu abstrakt)
-- Velas Bedrohlichkeit (wird zu „jemand Einsames")
-- Bessis Zerbrechen in Akt II (zu traumatisch)
-
-### Was beibehalten wurde:
-- Amigo + Bessi als emotionaler Kern
-- Der Kupferarm als Symbol für „anders, aber gut"
-- Die Reise durch verschiedene Welten
-- Die Botschaft: Kaputt ≠ wertlos
-- Das Weben als Metapher für Kreativität
-- Nori das Stofftier als emotionaler Anker
-
-### Pädagogische Themen:
-- **Andersartigkeit akzeptieren** (der Arm)
-- **Freundschaft ohne Worte** (Bessi)
-- **Kaputtes reparieren statt wegwerfen** (die Welten)
-- **Mut trotz Unverständnis** („Das ergibt keinen Sinn. Machen wir trotzdem.")
-- **Einsamkeit verstehen und auflösen** (Vela)
-
----
-
-*„Amigo und das Licht, das summt"*
-*Geschrieben für Studio Amigo*
+**Illustration:** DER große Moment. Amigos Hand strahlt in Regenbogenfarben. Fäden weben sich zu einer Patchwork-Landschaft: Kristallfelsen neben Blumengärten neben Pilzwäldern neben Klangbergen. Bessi tanzt im Licht, ihr Fell ein Regenbogen. Alles bunt, alles verschieden, alles zusammen.
