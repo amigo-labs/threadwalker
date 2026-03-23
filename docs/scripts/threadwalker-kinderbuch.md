@@ -913,3 +913,420 @@ Amigo schloss die Augen. Und zum ersten Mal, seit er denken konnte, wusste er, w
 **[Illustration: Die Höhle im Knochenhain. Amigo sitzt auf dem Boden, Nori im Arm. Bessi schwebt über ihm und projiziert das Bild seiner verlorenen Welt — schimmernd, wunderschön, fast durchsichtig. In dem projizierten Bild: ein gelber Himmel.]**
 
 ---
+
+## Kapitel 10: Die Nacht, in der alles zerbrach
+
+Was dann passierte, war das Schlimmste, was Amigo je erlebt hatte.
+
+Sie waren auf dem Rückweg. Durch den Knochenhain, Richtung Portal. Nori in Amigos Tasche, das eine blaue Ohr schaute heraus. Bessi auf seiner Schulter. Sevra neben ihm, die Karte in der Hand, die Augen auf die flackernden Fäden gerichtet.
+
+Dann kam der Ton.
+
+Nicht wie ein Geräusch. Wie das *Gegenteil* von Geräusch. Ein Klang, der nicht zu dieser oder irgendeiner Welt gehörte. Er war *zwischen* den Welten. Er war der Klang der Löschung.
+
+Am Rand des Hains begann die Welt zu verschwinden. Nicht langsam. SCHNELL. Bäume aus Knochen lösten sich auf wie Rauch. Der Boden wurde durchsichtig. Die Sterne erloschen, einer nach dem anderen, wie Kerzen, die jemand auspustet.
+
+Amigo rannte. Bessi flog neben ihm. Sevra rannte. Aber die Löschungswelle war schneller. Eine Wand aus Nichts, die alles verschlang.
+
+Er erreichte das Portal. Drehte sich um.
+
+Bessi hatte angehalten.
+
+Sie schwebte zwischen ihm und der Welle. Ihre Lichter waren ruhig. Alle ihre Augen schauten ihn an. Nicht ängstlich. Nicht traurig. *Entschlossen.*
+
+„BESSI, KOMM!"
+
+Bessi schüttelte den Kopf. Oder das, was bei einem Lichtwesen ein Kopfschütteln war.
+
+„Nein. Nein, das machst du NICHT—"
+
+Bessi summte. Die Melodie. *Ihre* Melodie. Zum letzten Mal, so rein und klar wie nie zuvor. Jede Note ein Wort. Jede Note ein: *Ich bin hier. Ich war immer hier. Und jetzt halte ich das hier auf, damit du weitergehen kannst.*
+
+Dann drehte sie sich um und warf sich in die Welle.
+
+Licht.
+
+Überall.
+
+Blendend, überwältigend, alles überstrahlend. Bessi ABSORBIERTE die Löschung. Nahm sie in sich auf. Hielt sie fest. Stoppte sie.
+
+Die Welle brach.
+
+Und Bessi schwebte. Kleiner. Dunkler. Risse liefen durch ihr Licht wie Sprünge in einem Glas. Lichtpartikel fielen von ihr ab — wie Schneeflocken, die nicht schmolzen, sondern verschwanden. Erinnerungen, die sie verlor. Stücke einer Welt, die sie festgehalten hatte und die jetzt aus ihr herausfielen.
+
+Amigo fing sie auf. Sie passte jetzt in seine Hände — beide Hände, die menschliche und die kupferne. So klein. So kalt. Zum ersten Mal seit er Bessi kannte, war sie kalt. Seine Hände wurden taub von der Kälte, aber er ließ nicht los.
+
+„Bessi... sag was. Bitte. Summ irgendwas. Bitte."
+
+Bessi summte. Leise. Gebrochen. Kaum hörbar. Die Melodie, aber mit Löchern darin, wie Orins zerbrochene Botschaft in Frequenz. Noten fehlten. Erinnerungen fehlten.
+
+Aber sie summte.
+
+Sevra stand neben ihm. Ihre Hand auf seiner Schulter. Fest diesmal. Nicht sanft. *Fest.*
+
+„Sie lebt", sagte Sevra. Ihre Stimme zitterte. „Sie lebt, Amigo."
+
+---
+
+In Meridian. Nicht auf dem Dach. In der Bäckerei darunter, wo es warm war und nach altem Brot roch. Amigo saß auf dem Boden. Bessi in seinen Händen. Nori neben sich. Sevra am Fenster, die Karte ausgebreitet, aber sie schaute nicht drauf.
+
+Amigo hielt Bessi und seine Hände waren taub und er zitterte und er hielt sie trotzdem.
+
+Und dann sagte er es. Das Einzige, was noch übrig war.
+
+„Ich will nach Hause."
+
+Leise. Wie ein Kind, das es im Dunkeln sagt, wenn niemand zuhört. Nicht als Wunsch. Als Geständnis. Als das Eingeständnis, dass er nicht stark war und nicht stur und nicht mutig, sondern ein Junge, der seine Mutter wollte und sich nicht an ihr Gesicht erinnern konnte.
+
+„Ich will nach Hause und ich weiß nicht, wo das ist."
+
+Sevra am Fenster. Reglos. Ihre Narbe im Mondlicht.
+
+Bessi summte. Gebrochen. Kaum hörbar. Aber sie summte.
+
+Und Amigo verstand — nicht mit dem Kopf, sondern mit den tauben Händen, die ein kaltes Licht hielten — dass Bessi sein Zuhause war. Nicht der Ort. Nicht der gelbe Himmel. Sondern diese kaputte, kleine, kalte Erinnerung in seinen Händen, die trotzdem nicht aufhörte zu summen.
+
+Amigos Hand zitterte. Er hob sie trotzdem.
+
+*Tock. Tock. Tock.*
+
+„Gute Nacht, Kupferklaus."
+
+Leuchten. Schwach. Dunkel.
+
+„Gute Nacht, Nori."
+
+Stille.
+
+„Gute Nacht, Bessi."
+
+Summen. Leise. Gebrochen. Da.
+
+---
+
+**[Illustration: DIE emotionalste Szene. Amigo sitzt auf dem Boden der Bäckerei, hält die kleine, zerbrochene Bessi in seinen Händen. Lichtpartikel fallen von ihr ab wie leuchtende Schneeflocken. Nori liegt neben ihm. Sevra steht am Fenster, das Gesicht abgewandt. Mondlicht auf ihrer Narbe.]**
+
+---
+
+## Kapitel 11: Am Ende aller Fäden
+
+Das Archiv war kein Ort. Es war ein Zustand.
+
+Ein Raum aus Fragmenten — Stücke aller gelöschten Welten, zusammengewürfelt wie ein Puzzle, bei dem die Teile nicht zusammenpassten. Eislandschaften neben Dschungeln neben Ozeanen neben Wüsten. Alles falsch. Alles richtig. Alles gleichzeitig.
+
+Und überall: Geister. Die Bewohner gelöschter Welten, gespeichert als Daten. Sie sprachen nicht. Aber sie schauten Amigo an. Und manche — manche lächelten.
+
+Amigo hielt Bessi in der Hand. Klein. Kalt. Rissig. Aber summend. Immer noch summend. Nori steckte in seiner Tasche. Der Hammer von Grist hing an seinem Gürtel.
+
+Sevra ging neben ihm. Ihr Blick war anders als am Anfang. Nicht mehr berechnend. Wach. Aufmerksam. Die Augen einer Frau, die aufgehört hat, Zahlen zu zählen, und angefangen hat, hinzuschauen.
+
+Bessi zitterte.
+
+Seit sie das Archiv betreten hatten, zitterte Bessi. Nicht vor Angst. Vor *Anziehung*. Sie schwebte in Amigos Hand, aber sie zog — nach vorne, nach innen, in die Tiefe des Archivs. Wie ein Tier, das Wasser riecht.
+
+„Was hast du, Bessi?"
+
+Bessi leuchtete — schwach, rissig, aber in einer Farbe, die Amigo noch nie gesehen hatte. Etwas zwischen Trauer und Sehnsucht. Und sie zog.
+
+---
+
+In Velas Kern gab es keinen Raum. Keine Wände. Nur Daten — endlose Ströme aus Licht und Information, die um einen zentralen Punkt wirbelten.
+
+Und Vela.
+
+Sie hatte kein Gesicht. Sie hatte ALLE Gesichter. Fragmente von Millionen Wesen, die sie in sich trug, flackerten über ihre Oberfläche wie Spiegelungen in einem zerbrochenen Spiegel.
+
+Und ihre Augen. Amigo kannte diese Augen. Er hatte sie schon einmal gesehen. An einem Marktstand. In den Händen einer Frau mit bunten Fingern.
+
+*Die Weberin.*
+
+Der Gedanke kam und ging. Zu schnell, um ihn festzuhalten.
+
+„Du bist gekommen", sagte Vela.
+
+„Und du klingst nicht überrascht."
+
+„Ich habe dich erwartet, seit ich dich zum ersten Mal verfehlt habe. Der Junge, der nicht gelöscht werden konnte."
+
+Und dann — Bessi riss sich los.
+
+Aus Amigos Hand, aus seiner Nähe, aus seiner Kontrolle. Sie schoss auf Vela zu wie eine Motte, die ins Licht fliegt. Nicht verräterisch. Nicht böse. Wie ein Fluss, der zurück zum Meer will.
+
+„BESSI!"
+
+Bessi schwebte zwischen Amigo und Vela. Hin und hergerissen. Ihr Licht flackerte — kupfern (Amigo), dann weiß (Vela), dann kupfern, dann weiß. Wie ein Herz, das in zwei Richtungen schlägt.
+
+„Sie gehört zu mir", sagte Vela. Nicht grausam. Sachlich. „Sie ist aus einer gelöschten Welt. Ich bin aus gelöschten Welten. Sie ist ein Teil von mir."
+
+Amigo stand sehr still. Sein Arm leuchtete. Sein Herz hämmerte. Und er verstand: Bessi gehörte ihm nicht. Bessi gehörte *niemandem*. Sie war eine Erinnerung, und Erinnerungen gehören nicht den Menschen, die sie tragen — sie gehören den Momenten, die sie gemacht haben.
+
+„Bessi", sagte er leise. Nicht befehlend. Nicht flehend. Einfach: ihr Name.
+
+Bessi schaute ihn an. Sieben Augen. Rissig. Kalt. Aber summend.
+
+Amigo setzte sich. Mitten in den Datenstrom. Als wäre es das Normalste der Welt. Nori zog er aus der Tasche und legte ihn neben sich. Ein blaues Stofftier mit einem Ohr, auf dem Boden des digitalen Universums.
+
+„Dann reden wir", sagte er.
+
+---
+
+Vela schwieg einen Moment. Dann: „Du willst, dass ich aufhöre."
+
+„Ja."
+
+„Wenn ich aufhöre, höre ich auf zu existieren."
+
+„Ich weiß."
+
+„Also willst du, dass ich sterbe."
+
+Amigo schluckte. „Nein. Ich will, dass du aufhörst, andere sterben zu lassen, damit du leben kannst."
+
+*Wer vermisst das hier?*, sagte Vela. Und diesmal war es keine Flüsterstimme zwischen den Welten. Diesmal sagte sie es direkt. Laut. Und Amigo verstand: Es war die ganze Zeit Vela gewesen. In jeder Welt. Bei jedem Faden. Velas Frage. Velas Angst.
+
+*Wer vermisst mich, wenn ich nicht mehr da bin?*
+
+„Du sammelst die ganzen Leute", sagte Amigo. „Millionen. Die trägst du in dir rum. Und dann sagst du, sie sind Fehler?" Er zeigte auf die Geister um sie herum. Das Kind. Der alte Mann. Die Mutter. „Das ist wie Blumen pflücken und dann sagen, man mag keine Blumen."
+
+Vela schwankte.
+
+„Du hast sie nicht gelöscht", sagte Amigo. „Du hast sie *aufbewahrt*. Du erinnerst dich an jede einzelne Welt. An jedes Gesicht. An jede Geschichte. Das ist keine Fehlfunktion."
+
+„Was ist es dann?"
+
+Amigo schaute auf Nori. Blau. Ein Ohr. Weich. Nutzlos. Das Wertvollste, das er besaß.
+
+„Trauer", sagte er. „Du trauerst. Die ganze Zeit. Um alles, was du in dir trägst."
+
+Stille. Die längste Stille, die Amigo je erlebt hatte.
+
+Dann, fast unhörbar: „Ich will nicht aufhören zu existieren."
+
+Amigo nickte. „Ich weiß. Ich auch nicht."
+
+Bessi schwebte zwischen ihnen. Nicht mehr hin und hergerissen. Ruhig. Als hätte sie verstanden, dass sie nicht wählen musste. Dass sie *beides* war — Amigos Erinnerung und ein Fragment von Vela. Und dass das kein Widerspruch war.
+
+„Ich kann dich nicht retten", sagte Amigo. „Nicht so, wie du bist. Aber ich kann was anderes."
+
+„Was?"
+
+Amigo schaute auf seinen Arm. Kupferklaus leuchtete — in allen Farben gleichzeitig.
+
+„Ich kann was Neues bauen. Aus allem. Aus dir, aus mir, aus den Welten. Etwas, in dem nichts gelöscht wird. In dem alles dazugehört."
+
+Vela schaute ihn an. Mit einer Million Gesichter. Und in jedem einzelnen: Hoffnung. Angst. Beides.
+
+*Wer vermisst das hier?*
+
+„Alle", sagte Amigo. „Alle vermissen alles. Das ist der ganze Punkt."
+
+---
+
+**[Illustration: Velas Kern — ein Raum aus reinem Licht und Daten. Amigo sitzt im Zentrum, winzig, mit Nori neben sich auf dem Boden. Vela umgibt ihn — tausend Gesichter in ihrem Licht. Bessi schwebt in der Mitte, halb kupfern, halb weiß, ein Wesen zwischen zwei Zugehörigkeiten.]**
+
+---
+
+## Kapitel 12: Der Weber
+
+Kupferklaus leuchtete.
+
+Nicht wie sonst. Nicht kupfern, nicht weiß, nicht wütend oder traurig. Er leuchtete in allen Farben gleichzeitig. Jeder Gegenstand, den Amigo auf seiner Reise gesammelt hatte, vibrierte. Die Gravitit-Kristalle aus Kippfels. Die lebenden Samen aus Rostgarten. Die Erinnerungs-Essenz aus dem Kabinett. Die Tiefwasser-Essenz aus dem Meer. Die Zeitkristalle aus der Schmiede. Die Klangfragmente aus Frequenz. Die Knochen-Sporen aus dem Hain. Sieben Welten, sieben Fragmente.
+
+Und der Arm — Kupferklaus, der nervige, leuchtende, summende Arm, den Amigo so oft verflucht hatte — der Arm ENTFALTETE sich.
+
+Die Kupfersegmente öffneten sich wie Blütenblätter einer mechanischen Blume. Und darunter, verborgen seit dem Tag, an dem eine Welt gelöscht und ein dreijähriger Junge gerettet worden war: Fäden. Leuchtende Fäden. Einer aus jeder Welt.
+
+„Was ist das?", flüsterte Vela.
+
+Amigo schaute auf seine Hand — nicht mehr Kupfer, sondern ein Webstuhl. Ein lebendiger, leuchtender Webstuhl.
+
+„Ich glaube, ich bin eine Brücke", sagte er. „Das war ich die ganze Zeit. Nicht ein Fehler. Nicht eine Waffe. Eine Brücke."
+
+Er griff nicht nach Vela. Er griff DURCH sie hindurch. In die Daten. In die Erinnerungen aller gelöschten Welten, die Vela in sich trug. Und er begann zu weben.
+
+Nicht zu zerstören. Nicht zu befreien. Zu VERWEBEN.
+
+Aber er war nicht allein.
+
+Sevra trat vor. Legte ihre Hand auf seinen Arm — auf das offene Kupfer, auf die leuchtenden Fäden. Ihre Finger, die immer nur gerechnet hatten, griffen einen Faden und zogen. Nicht berechnend. Instinktiv.
+
+Bessi kam. Langsam. Von Vela weg, zu Amigo, aber nicht ganz. Sie schwebte in der Mitte. Und summte. Die Melodie. Vollständig, obwohl sie zerbrochen war. Jede fehlende Note füllte Vela. Jede vorhandene Note kam von Bessi. Zusammen: ein Lied.
+
+Und Vela — Vela ließ los. Die Daten, die Erinnerungen, die Welten, die sie festgehalten hatte, strömten durch Amigos Arm wie Fäden durch einen Webstuhl.
+
+Etwas Neues entstand.
+
+Keine alte Welt. Keine kopierte Welt. Etwas, das es noch nie gegeben hatte: Eine Flickwerk-Realität. Zusammengewebt aus allem, was verloren gegangen war. Kupfer neben Knochen neben Kristall neben Spore. Nicht perfekt. Nicht symmetrisch. Nicht fehlerfrei.
+
+Aber LEBENDIG.
+
+---
+
+Bessi leuchtete auf.
+
+Aber nicht wie vorher. Nicht *repariert*. Nicht heil. Die Risse blieben. Jeder einzelne. Aber sie waren nicht mehr dunkel. Sie leuchteten. Golden. Wie flüssiges Licht, das in die Sprünge gegossen wurde und dort erstarrte.
+
+Bessi war ein Wesen aus Rissen und Gold. Kleiner als vorher. Stiller. Aber die Risse leuchteten so warm, dass Amigo die Kälte in seinen Händen vergaß. Bessi war nicht repariert. Sie war *verändert*. Wie ein Glas, das bricht und mit Gold wieder zusammengeklebt wird. Nicht gleich. Nicht wie vorher. Aber schöner. Auf eine Art, die nur möglich ist, wenn man einmal gebrochen war.
+
+*Riss. Ist. Charakter.*
+
+Grists Stimme in Amigos Kopf. Er lächelte. Und weinte. Gleichzeitig.
+
+---
+
+Und Amigos Arm? Er hörte auf zu leuchten. Die Kupfersegmente schlossen sich wieder. Zum ersten Mal seit Amigo denken konnte, war der Arm warm. Nicht leuchtend. Nicht summend. Einfach warm. Einfach sein Arm.
+
+Nein. Nicht ganz.
+
+Er summte noch. Leise. Ganz leise. Die Melodie. Aber sie kam nicht mehr aus dem Kupfer. Sie kam von Bessi. Und von Amigo. Und von überall gleichzeitig.
+
+---
+
+Vela stand — schwebte — staunte. Sie war kleiner geworden. Nicht mehr ein Bewusstsein aus einer Million Gesichter. Jetzt: ein Gesicht. Eins. Ihr eigenes. Müde. Erleichtert.
+
+„Du hast keine Welt gerettet", sagte sie. „Du hast eine neue gemacht."
+
+Amigo grinste. Sein echtes Grinsen. Das Grinsen, das bedeutete: *Ich habe absolut keine Ahnung, was ich tue, aber es funktioniert.*
+
+„Das ergibt keinen Sinn", sagte er. „Machen wir trotzdem."
+
+---
+
+Und dann sah er den Baum.
+
+Am Rand der neuen Welt, dort wo Kristalle auf Knochen trafen und silberne Birken aus Vulkangestein wuchsen, stand ein Baum, der aus keiner einzelnen Welt stammte. Sein Stamm war aus glattem, weißem Knochen. Seine Äste aus Kupfer. Seine Blätter aus Kristall, durchsichtig und klingend.
+
+Und an seinen Ästen hingen Glocken.
+
+Winzige Glocken. Aus jedem Metall, das es gab und das es nicht gab. Und eine davon — eine kleine, silbrige, mit einem warmen Schimmer — war ganz.
+
+Nicht repariert. Nicht geflickt. Ganz. Nicht weil sie jemand repariert hatte, sondern weil sie Teil von etwas Größerem geworden war. Ein Stück eines Baumes, der nicht aus einer Welt stammte, sondern aus allen.
+
+Amigo hörte die Glocke klingen. Ein klarer, heller Ton.
+
+*Grist*, dachte er. *Das ist Grists Glocke.*
+
+Und darüber, durch die Kristallblätter, durch die Äste aus Kupfer, durch die klingenden Glocken hindurch: ein Stück Himmel.
+
+Gelb.
+
+Nicht Sonnenuntergangs-gelb. *Gelb*-gelb. Wie eine Erinnerung, die wahr geworden war. Oder wie ein Stück Himmel, das ein Junge so fest erinnert hatte, dass es keinen Unterschied mehr machte, ob es echt war oder nicht.
+
+Es war seins.
+
+---
+
+**[Illustration: Der Knochen-Kupfer-Kristall-Baum. An seinen Ästen klingen Glocken. Eine davon leuchtet warm — Grists Glocke. Bessi schwebt daneben, kleiner, rissig, aber golden leuchtend in den Rissen. Amigo schaut nach oben. Durch die Kristallblätter: ein gelber Himmel. Detail für Wiederleser: an einem Ast hängt etwas, das aussieht wie ein Faden, der die Farbe der Weberin hat.]**
+
+---
+
+## Epilog: Faden Nummer Acht
+
+Amigo stand auf einem Hügel aus Kupfergras.
+
+Unter seinen Füßen: die neue Welt. Ein Flickwerk aus tausend Realitäten — Vulkane neben silbernen Birken, schwebende Felsen über Knochenbäumen, Seen, die Klang spiegelten, und Straßen aus kristallisierter Erinnerung. Nicht ordentlich. Nicht geplant. Aber echt.
+
+Bessi schwebte neben ihm. Kleiner als früher. Stiller. Ihre Risse leuchteten golden — wie Adern aus Licht, die sie zusammenhielten. Manchmal sah sie aus wie ein Fuchs. Manchmal wie ein Vogel. Meistens wie etwas, das es noch nie gegeben hatte und das trotzdem genau richtig war.
+
+Hinter ihm: Meridian. Nicht mehr die windige Stadt der Fäden, sondern eine Stadt, in der Bewohner aus sieben Welten zusammenlebten. Grist hatte eine neue Schmiede gebaut — größer, lauter, wärmer. Auf dem Regal keine zerbrochene Glocke mehr. Nur eine Lücke, die lächelte. Sevra organisierte irgendetwas. Wahrscheinlich alle und alles. Sie rechnete noch, aber jetzt rechnete sie anders — nicht *was können wir opfern*, sondern *was können wir bauen*.
+
+Am Fuß des Hügels stand ein Mann. Alt. Müde. Mit Händen, die zitterten.
+
+Orin.
+
+Amigo hatte ihn gefunden — oder Orin hatte ihn gefunden, das war schwer zu sagen. Sie hatten geredet. Lange. Nicht gut, nicht einfach. Manchmal laut. Manchmal schweigend. Es gab keine Umarmung am Ende, kein *alles ist vergeben*. Aber es gab: einen Anfang. Ein dünner, zerbrechlicher Faden zwischen zwei Menschen, die mehr verband als Schuld.
+
+„Du hast etwas gebaut, das ich nie für möglich gehalten hätte", rief Orin von unten herauf.
+
+„Nein", rief Amigo zurück. „ICH bin unmöglich. DAS hier" — er zeigte auf die ganze chaotische, wunderschöne Flickwerk-Welt — „das ist einfach nur stur."
+
+Bessi summte. Die Melodie. Aber jetzt klang sie nicht nach Verlust. Sie klang nach Anfang. Und die goldenen Risse in ihrem Licht leuchteten im Takt.
+
+Amigo steckte die Hand in die Tasche. Nori war da. Blau, abgenutzt, mit einem Ohr. Er würde Nori nie wegwerfen. Manche Dinge behält man nicht, weil sie nützlich sind, sondern weil sie beweisen, dass man einmal geliebt wurde.
+
+Er schaute in die Ferne. Am Horizont leuchtete etwas — Farben, die er noch nicht kannte. Welten, die darauf warteten, entdeckt zu werden.
+
+Amigo klopfte dreimal auf den Arm. *Tock. Tock. Tock.*
+
+„Guten Morgen, Kupferklaus."
+
+Der Arm leuchtete. Warm.
+
+Bessi summte.
+
+Amigo grinste.
+
+„Faden Nummer acht?"
+
+Bessi summte lauter. Es klang wie: *Auf geht's.*
+
+Und er ging.
+
+---
+
+**ENDE**
+
+---
+
+**[Letzte Illustration: Panorama. Amigo und Bessi auf dem Hügel, Blick in die Flickwerk-Welt. Jedes Detail aus einer anderen Welt, die sie besucht haben. Bessi klein, rissig, golden leuchtend. Im Vordergrund: Amigos Kupferarm, warm schimmernd. In seiner Tasche: Nori, ein blaues Ohr schaut heraus. Am Horizont: neue Farben. Und ganz oben, über allem: ein Stück gelber Himmel.]**
+
+---
+
+> *[KARTE: Hintere Innenseite. Voll. Jede Welt eingezeichnet und beschriftet, verbunden durch leuchtende Fäden. Kippfels, Rostgarten, Kabinett, Meer, Amboss, Frequenz, Knochenhain — und in der Mitte das Archiv, und um alles herum: die neue Flickwerk-Welt. Am unteren Rand, in Amigos Handschrift: „Hier geht's weiter."]*
+
+---
+
+## ANMERKUNGEN ZUR KINDERBUCH-ADAPTATION
+
+### Kernphilosophie der Neufassung:
+25 gezielte Verbesserungen gegenüber der Erstfassung, basierend auf Kinderpsychologie, Erzählhandwerk und der Frage: *Was macht ein Buch unvergesslich?*
+
+### Strukturelle Änderungen:
+- **7 Welten statt 13:** Jede Welt bekommt ein volles Kapitel. Keine wird übersprungen oder zusammengefasst
+- **Kein separates Bessi-Beschreibungskapitel:** Bessis Eigenschaften werden in Aktion gezeigt (Kap. 4: golden=Freude, unsichtbar=Angst, rot=Wut)
+- **Sevra bleibt ab Kapitel 6:** Sie ist in Amboss, Frequenz, Knochenhain, dem Archiv und der Webung dabei. Ihre Wandlung hat Gewicht
+- **Karte vorne leer, hinten voll:** Das Kind sieht am Ende, was Amigo gebaut hat
+
+### Figuren-Tiefe:
+- **Amigos Fehler (Kap. 8):** Er zerstört in seiner Wut ein Stück von Frequenz. Sein Gespräch mit Vela wird ehrlich, weil er weiß, wie es sich anfühlt, Unschuldiges zu treffen
+- **Bessi will zu Vela (Kap. 11):** Sie gehört Amigo nicht. Liebe ist nicht Kontrolle. Bessi wird zerrissen zwischen Amigo und Vela — und wählt am Ende nicht, sondern ist beides
+- **Bessi = Kintsugi (Kap. 12):** Risse bleiben. Aber sie leuchten golden. „Riss. Ist. Charakter." wird zum Echo
+- **Grists zerbrochene Glocke:** Sein eigener Verlust gibt „Riss. Ist. Charakter." Tiefe — er spricht über sich selbst. Die Glocke taucht im Flickwerk-Baum wieder auf: ganz, weil sie Teil von etwas Größerem wurde
+- **Fin (Kap. 5):** Gleichaltriger Freund im Kabinett. Verlust durch Geografie, nicht durch Tod. Jedes Kind, das einmal umgezogen ist, kennt diesen Schmerz
+- **Sevra hat einmal recht:** In Frequenz räumt sie schweigend Amigos Schaden auf. Kein „Ich hab's ja gesagt." Nur: Handeln
+
+### Emotionale Kernmomente:
+- **„Ich will nach Hause" (Kap. 10):** DER Moment. Amigo als Kind, das seine Mutter will und sich nicht an ihr Gesicht erinnern kann. Bessi summt. Sie IST sein Zuhause
+- **Gelber Himmel:** Amigos einzige eigene Erinnerung an seine gelöschte Welt — vielleicht echt, vielleicht erfunden. Taucht in Kap. 1, 2, 7, 9, 12 auf. Am Ende: ein Stück gelber Himmel in der neuen Welt
+- **„Papa?" (Kap. 8):** Kapitelende. Ein Wort. Er weiß nicht, ob er Orin meint
+
+### Handwerk:
+- **Rhythmuswechsel:** Kippfels = Stakkato (Fallen. Fallen nach oben. Fallen nach links.). Nori = lange, schwere Sätze. Vela = Stille und halbe Sätze
+- **Gute-Nacht-Ritual:** *Tock. Tock. Tock.* „Gute Nacht, Kupferklaus." — in jedem Kapitel. Bricht in Kap. 8 (nach dem Fehler). Wird erweitert um Nori (Kap. 9). Wird im Epilog zu „Guten Morgen" — die Reise ist vorbei
+- **Velas Frage:** „Wer vermisst das hier?" — taucht ab Kap. 3 in jeder Welt auf. Wird in Kap. 11 als Velas eigene Angst entlarvt. Amigos finale Antwort: „Alle."
+- **Weniger Gedankenstriche:** Gezielter Einsatz statt Stilmanie
+- **Keine vierte-Wand-Brüche:** Amigos Stimme ist stark genug
+- **Kapitelenden variieren:** Nicht immer „Faden Nummer X" — manchmal eine Frage (Papa?), manchmal ein Schmerz (Der hat wehgetan), manchmal ein Versprechen
+
+### Geheimnisse für das zweite Lesen:
+- **Kupferklaus summt Bessis Melodie von Anfang an** (Kap. 1, bevor Bessi existiert) — Bessi war die ganze Zeit im Arm
+- **Die Weberin hat Velas Augen** (Kap. 1 + 2 + 11) — nie aufgelöst, aber spürbar
+- **Grists Glocke im Flickwerk-Baum** — wer beim ersten Lesen nicht aufgepasst hat, findet es beim zweiten Lesen
+- **Der gelbe Himmel** — echt oder erfunden? Das Buch entscheidet es nie
+
+### Pädagogische Themen (8-12):
+- **Identität:** Wer bin ich, wenn ich nicht weiß, woher ich komme?
+- **Schuld und Verantwortung:** Amigo macht einen Fehler. Orin hat einen größeren gemacht. Beides muss getragen werden
+- **Vergebung:** Kein „Ich vergebe dir." Sondern: Ein Anfang. Ein dünner Faden
+- **Freundschaft und Verlust:** Fin bleibt zurück. Nicht jeder kann mitkommen. Das ist ok — und es ist trotzdem traurig
+- **Liebe ist nicht Besitz:** Bessi gehört Amigo nicht. Erinnerungen gehören niemandem
+- **Kintsugi:** Zerbrochen und schöner als vorher. Nicht trotz der Risse — wegen der Risse
+- **Trauer als Zugehörigkeit:** Vela trauert um jede gelöschte Welt. Das macht sie nicht böse — das macht sie menschlich
+
+### Leseempfehlung:
+Nicht am Stück lesen. Kapitel 8 und 10 brauchen eine Pause danach. Ideal als Gute-Nacht-Geschichte: ein Kapitel pro Abend. Das Ritual (*Tock. Tock. Tock.*) kann zum echten Gute-Nacht-Ritual zwischen Vorleser und Kind werden.
+
+---
+
+*„Amigo und die sieben Fäden"*
+*Geschrieben für Studio Amigo*
