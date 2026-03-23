@@ -173,14 +173,16 @@ Eine Melodie, die Amigo irgendwie kannte.
 
 ---
 
-## Seite 15–16: DER SCHMIED
+## Seite 15–16: DER FLICKSCHNEIDER
 
 **Text:**
-In einer Welt aus Feuer und Funken
-lebte ein großer Schmied namens Grist.
+In einer Welt aus Stoffresten und Knöpfen
+lebte ein großer Mann namens Grist.
 Grist sprach nicht viel.
 Manchmal nur ein Wort.
 Manchmal keins.
+
+Aber er konnte alles reparieren.
 
 Amigo zeigte ihm Nori.
 „Er hat nur ein Ohr", sagte Amigo.
@@ -193,20 +195,19 @@ ganz vorsichtig, ganz langsam —
 ein neues Ohr an.
 
 Es war nicht das gleiche Ohr wie das alte.
-Es war aus einem Stück Stoff von seiner Schürze.
-Rot, nicht blau.
+Es war aus einem roten Flicken von seiner Schürze.
 
 „Jetzt. Zwei. Ohren", sagte Grist.
 „Eins. Von. Früher. Eins. Von. Jetzt."
 
 Amigo drückte Nori an sich.
 Ein blaues Ohr und ein rotes Ohr.
-Nicht perfekt. Aber genau richtig.
+Nicht gleich. Aber genau richtig.
 
-Bessi legte sich vor den warmen Ofen
+Bessi rollte sich in einem Korb voller Stoffreste zusammen
 und schlief ein. Ihr Schwanz zuckte im Traum.
 
-**Illustration:** Grists Schmiede — warm, feurig, gemütlich. Grist, riesig mit riesigen Händen, näht konzentriert ein winziges rotes Ohr an das blaue Stofftier. Amigo und Bessi schauen gebannt zu. Funken fliegen wie Glühwürmchen.
+**Illustration:** Grists Werkstatt — warm und voll. Überall Stoffreste, Garnrollen, Knöpfe in Gläsern. Grist, riesig mit riesigen Händen, näht konzentriert ein winziges rotes Ohr an das blaue Stofftier. Amigo schaut gebannt zu. Bessi schläft in einem Korb voller bunter Flicken.
 
 ---
 
@@ -317,7 +318,7 @@ Und ging los.
 ### Zentrale Änderungen gegenüber dem Game-Drehbuch:
 - **Kupferarm → Zauberhand:** Konkret, magisch, nicht medizinisch. Sammelt Farben statt zu „leuchten weil kaputt"
 - **Bessi → Lichtfuchs:** Tiergestalt, die Kinder sofort lieben. Fell aus Glühwürmchen, wedelnder Schwanz, große Augen. Spricht nicht, aber bellt, summt, drückt sich an
-- **Grist → repariert Nori:** Keine lose Szene mehr. Grist hat eine klare Rolle: Er zeigt, dass Reparieren schöner sein kann als Ersetzen. Ein blaues Ohr + ein rotes Ohr = nicht perfekt, aber genau richtig
+- **Grist → Flickschneider:** Im Game ein Schmied, im Bilderbuch ein sanfter Riese in einer Werkstatt voller Stoffreste und Knöpfe. Repariert Nori — ein blaues Ohr + ein rotes Ohr = nicht gleich, aber genau richtig
 - **Vela → „die einsame Stimme":** Nicht bedrohlich, nur allein. Will alles gleich und ordentlich machen — Kinder kennen das Gefühl
 - **Nori vor Grist:** Reihenfolge getauscht, damit Grist das Stofftier reparieren kann
 
