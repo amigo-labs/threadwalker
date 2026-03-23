@@ -699,3 +699,217 @@ Amigo schlief ein. Und träumte von einem gelben Himmel und einer Glocke, die kl
 **[Illustration: Grists Schmiede bei Nacht. Grist und Amigo sitzen nebeneinander auf dem Boden vor dem Feuer — der riesige Mann und der kleine Junge. Sevra schläft, in eine Decke gewickelt. Bessi leuchtet auf einem Stein. Funken fliegen. Auf dem Regal im Hintergrund, fast unsichtbar: die zerbrochene Glocke.]**
 
 ---
+
+## Kapitel 8: Die Stimme aus der Vergangenheit
+
+Frequenz war ein Ort, an dem Amigo mit den Ohren sehen konnte.
+
+Klang war hier Farbe. Musik war Architektur. Jeder Ton malte Formen in die Luft, und jede Melodie baute Brücken, auf denen man laufen konnte. Wenn Amigo sprach, entstanden Treppen. Wenn er lachte, leuchtete die Luft grün.
+
+Bessi war hier in ihrem Element. Sie summte, und ihr Summen wurde zu leuchtenden Pfaden durch die Klanglandschaft. Jede Note eine Stufe, jede Melodie eine Straße. Sie flog voraus und sang eine ganze Autobahn in die Luft.
+
+Sevra ging vorsichtig. Sie sprach wenig — was gut war, weil jedes Wort hier eine Wirkung hatte. Einmal fluchte sie, als sie stolperte, und der Fluch materialisierte sich als dorniger Busch aus scharfen Klängen.
+
+„Charmant", sagte Amigo.
+
+„Halt den Mund, oder ich baue eine Mauer."
+
+Grist war in Amboss geblieben. Aber er hatte Amigo etwas mitgegeben: einen kleinen Hammer. „Für. Unterwegs", hatte er gesagt. Amigo trug ihn am Gürtel. Er war schwerer, als er aussah.
+
+---
+
+Tief in Frequenz, versteckt in einer Melodie, die nur Kupferklaus empfangen konnte, wartete etwas.
+
+Eine Stimme. Sie kam aus dem Arm selbst — wie ein Radio, das auf einen Sender eingestellt war, den es seit Jahren nicht mehr gab. Amigo blieb stehen. Bessi wurde still. Sevra schaute ihn an.
+
+Und Orin sprach.
+
+Seine Stimme war müde. Die Stimme eines Menschen, der etwas getan hatte, das er nicht rückgängig machen konnte.
+
+> *„Amigo. Wenn du das hörst—"*
+
+Statik. Rauschen.
+
+> *„—deine Welt. Ich war es. Ich habe sie—"*
+
+Wieder Rauschen. Orins Stimme zerfiel. Brach auseinander. Wie ein Satz, den jemand zerreißt.
+
+> *„—du warst drei. Ich konnte nicht auch noch—"*
+
+Stille.
+
+Drei Sätze. Drei halbe Sätze. Und dazwischen: Löcher. Löcher, die Amigo mit seinem eigenen Verstand füllte, und was er hineinfüllte, war schlimmer als alles, was Orin hätte sagen können.
+
+*Deine Welt. Ich war es.*
+
+Die Luft um Amigo herum zersplitterte. Die Schallwellen, die Formen und Farben, die ganze singende Architektur — alles zerbrach, als Amigos Arm anfing zu leuchten. Nicht warm. Nicht kalt. *Weiß.* Blendend. Wütend.
+
+Bessi pulsierte hektisch. Sie spürte seinen Schmerz, bevor er ihn selbst fühlte.
+
+Sevra trat einen Schritt zurück. Nicht aus Angst. Aus Respekt. Sie kannte diesen Schmerz. Sie hatte ihn in ihrem eigenen Gesicht.
+
+„Er hat meine Welt gelöscht", sagte Amigo. Seine Stimme war flach. Leer, wie ein Raum, aus dem jemand alle Möbel geräumt hat. „Und dann hat er mich gerettet."
+
+Bessi projizierte ein Bild aus Licht: eine zitternde Hand, die nach einem kleinen Kind greift.
+
+„Hör auf", sagte Amigo. „Hör auf, ihn zu verteidigen."
+
+Bessi löschte das Bild. Wurde dunkel. Schwieg.
+
+Amigo ballte die Kupferfaust. Zahnräder knirschten. Etwas in seinem Arm vibrierte so stark, dass seine Zähne klapperten.
+
+Sevra sagte: „Amigo—"
+
+„NICHT JETZT."
+
+Und dann geschah es.
+
+Kupferklaus leuchtete — und ein Impuls schoss aus dem Arm. Ungezielt. Unkontrolliert. Eine Welle aus Energie, die durch Frequenz fegte wie ein Schrei, der zu laut ist für den Raum. Schallbrücken zerbrachen. Klanggebäude stürzten ein. Eine ganze Straße aus Melodien wurde zu Staub.
+
+Stille.
+
+Amigo schaute auf seine Hand. Auf die Zerstörung um ihn herum.
+
+„Das... das wollte ich nicht."
+
+Sevra schaute ihn an. Lange. Dann sagte sie — leise, nicht triumphierend, nicht grausam: „Ich weiß."
+
+Sie sagte nicht *Ich hab's dir ja gesagt*. Sie sagte nicht *Das ist genau das, wovor ich gewarnt habe*. Sie sagte nur: „Ich weiß." Und dann ging sie hin und schaute, ob irgendwer verletzt war.
+
+Bessi schwebte zu den Trümmern. Leuchtete traurig. Summte die Melodie — und ein paar Brücken reparierten sich, langsam, unsicher. Aber nicht alle. Nicht annähernd alle.
+
+Amigo hatte etwas kaputt gemacht. Nicht eine ganze Welt. Aber ein Stück davon. Und er konnte es nicht ungeschehen machen.
+
+*Wer vermisst das hier?*, flüsterte die Stimme.
+
+Und zum ersten Mal hatte Amigo keine Antwort.
+
+---
+
+Zurück in Meridian. Nacht. Dach.
+
+Amigo lag auf dem Rücken. Bessi auf seiner Brust, klein und still. Sevra auf dem Nachbardach — sie schlief dort jetzt, ohne dass jemand darüber gesprochen hatte.
+
+Er konnte nicht schlafen. Jedes Mal, wenn er die Augen schloss, sah er: Schallbrücken, die zerbrachen. Weil er wütend war. Weil er die Kontrolle verloren hatte. Weil er *genau das* getan hatte, was Orin getan hatte — etwas Unschuldiges getroffen, weil er jemand anderen treffen wollte.
+
+Amigos Augen brannten.
+
+Er hob die Hand. Wollte klopfen. *Tock. Tock. Tock.* Gute Nacht, Kupferklaus. Wie jeden Abend.
+
+Aber seine Hand blieb in der Luft. Er konnte nicht. Nicht heute. Kupferklaus hatte die Brücken zerstört. *Er* hatte die Brücken zerstört.
+
+Die Hand fiel herunter.
+
+Bessi summte leise. Ganz leise. Als würde sie sagen: *Auch das gehört dazu.*
+
+Amigo drehte sich auf die Seite. Und in der Dunkelheit, mit dem Zettel in der Tasche und den Trümmern im Kopf, flüsterte er ein Wort, das er noch nie laut ausgesprochen hatte.
+
+„Papa?"
+
+Er wusste nicht, ob er Orin meinte.
+
+---
+
+**[Illustration: Amigo allein in Frequenz — zerbrochene Schallwellen um ihn herum, erstarrte Trümmer aus Klang und Farbe. Sein Arm leuchtet blendend weiß. Bessi schwebt dunkel im Hintergrund. Sevra steht seitlich, eine Hand ausgestreckt, die nicht ankommt. Ein Moment der Wut und des Schadens.]**
+
+---
+
+## Kapitel 9: Der Wald der Knochen
+
+Knochenhain.
+
+Der Name sagte alles. Und doch nicht genug.
+
+Ein Wald aus Knochen. Nicht gruselig, wie man denken könnte. Eher traurig. Die Knochen waren alt und weiß und glatt, und sie wuchsen aus dem Boden wie Bäume. Manche waren klein — Knochen von Mäusen, vielleicht, oder Vögeln. Andere waren riesig — Knochen von Wesen, die größer gewesen sein mussten als jedes Tier, das Amigo kannte.
+
+Es war ein Friedhof. Nicht für Menschen oder Tiere. Für ganze Welten. Jeder Knochen gehörte zu einer Welt, die es nicht mehr gab. Jede Pflanze, die zwischen den Knochen wuchs, war ein Echo von etwas Gelöschtem.
+
+Amigo ging langsam. Kupferklaus leuchtete schwach. Seit Frequenz leuchtete der Arm anders. Vorsichtiger. Als hätte auch er verstanden, was unkontrollierte Kraft anrichten konnte.
+
+Bessi war hier anders. Stiller. Ihre Lichter flackerten — nicht vor Angst, sondern vor Wiedererkennung. Sie kannte diesen Ort. Nicht als Erinnerung, sondern als Gefühl.
+
+Sevra ging neben ihm. Ihre Hand lag auf Amigos Schulter — nicht fest, kaum spürbar. Aber sie war da. Seit Frequenz war etwas zwischen ihnen anders. Nicht weicher. Aber ehrlicher.
+
+---
+
+Am dritten Tag fand Amigo die Höhle.
+
+Sie lag tief im Hain, versteckt hinter einer Wand aus weißen Knochen, die leise summten — wie eine Melodie, die jemand vergessen hatte zu beenden. Und in der Höhle, auf einem Stein, als hätte jemand es dort hingelegt und gewusst, dass Amigo eines Tages kommen würde:
+
+Ein Stofftier.
+
+Blau. Abgenutzt. Mit nur einem Ohr.
+
+Amigo nahm es in die Hand.
+
+Es war weich. Weicher als alles in dieser Welt aus Knochen. Und leicht. So leicht, dass es fast nichts wog. Wie etwas, das einmal geliebt wurde und das Gewicht dieser Liebe verloren hat, weil die Hände, die es hielten, nicht mehr da sind.
+
+Kupferklaus leuchtete. Nicht hell. Nicht wütend. Nicht kalt. Sondern traurig. So traurig, wie Kupfer nur leuchten kann. Ein warmes, dunkles Glühen, das aus dem Inneren des Arms kam, aus einer Stelle, die tiefer lag als Zahnräder und Metall.
+
+Daneben: der letzte Zettel. Orins Handschrift, diesmal in den Knochen selbst geritzt:
+
+> *„Deine Welt war die erste, die ich gelöscht habe. Du warst drei Jahre alt. Du hattest ein Stofftier. Blau. Mit einem Ohr. Ich habe es behalten, so lange ich konnte. Es hieß ‚Nori'. Du hast es so genannt. Ich weiß nicht, warum mir das das Herz bricht."*
+
+---
+
+Amigo saß auf dem Boden der Höhle. Nori im Arm. Und er weinte nicht.
+
+Er konnte nicht. Manche Trauer ist zu groß für Tränen. Sie sitzt in der Brust wie ein Stein, und der Stein ist so schwer, dass man nicht atmen kann, und man kann nicht atmen, und man kann nicht weinen, und man sitzt einfach da, und die Welt geht weiter, und man sitzt einfach da.
+
+Bessi summte. Die Melodie. *Ihre* Melodie. Die Melodie aus einer Welt, die ein Dreijähriger geliebt hatte und die es nicht mehr gab. Und Amigo verstand — nicht mit dem Kopf, sondern mit der Stelle in der Brust, wo der Stein lag:
+
+„Das warst du die ganze Zeit", flüsterte er. „Du bist die Erinnerung an meine Welt."
+
+Bessi leuchtete. Ja.
+
+„Und mein Arm..."
+
+Bessi projizierte ein Bild: Ein Riss zwischen den Welten. Und darin, wie ein Anker, der sich weigert loszulassen — ein kleiner Kupferarm.
+
+„...ist der Riss selbst. Die Stelle, an der meine Welt festgehalten hat."
+
+Bessi summte. Ja. Ja. Ja.
+
+Amigo saß in der Höhle aus Knochen, hielt ein Stofftier aus einer toten Welt, und verstand zum ersten Mal, wer er war: Ein Junge, der nicht hätte überleben sollen. Zusammengehalten von einem Arm aus dem Nichts und einer Erinnerung, die Bessi hieß.
+
+---
+
+Sevra saß am Eingang der Höhle. Sie kam nicht rein. Sie wartete.
+
+Als Amigo herauskam, Nori in der Hand, die Augen trocken, aber das Gesicht verändert — älter, irgendwie — schaute Sevra auf das Stofftier.
+
+„Deins?", fragte sie.
+
+„Meins."
+
+Sevra nickte. Dann tat sie etwas, das Amigo nicht erwartet hatte. Sie streckte die Hand aus. Nicht nach Nori. Nach Amigo. Eine offene Hand.
+
+Amigo schaute sie an. Dann legte er seine Hand in ihre. Die menschliche. Nicht die kupferne. Und sie hielt sie fest. Drei Sekunden. Vielleicht fünf. Dann ließ sie los.
+
+Es war das Meiste, das Sevra je für irgendjemanden getan hatte. Und Amigo wusste das.
+
+---
+
+An diesem Abend, auf dem Dach in Meridian. Nori lag neben Amigos Kissen. Das blaue Ohr zeigte nach oben. Das fehlende Ohr nach unten.
+
+Amigo hob die Hand. *Tock. Tock. Tock.*
+
+„Gute Nacht, Kupferklaus."
+
+Leuchten. Dunkel.
+
+Und dann, zum ersten Mal:
+
+„Gute Nacht, Nori."
+
+Bessi summte. Die Melodie.
+
+Amigo schloss die Augen. Und zum ersten Mal, seit er denken konnte, wusste er, woher die Melodie kam. Sie kam von zu Hause. Von einem Zuhause, das es nicht mehr gab.
+
+„Faden Nummer sieben", sagte er. Aber es klang nicht wie eine Nummer. Es klang wie ein Versprechen.
+
+---
+
+**[Illustration: Die Höhle im Knochenhain. Amigo sitzt auf dem Boden, Nori im Arm. Bessi schwebt über ihm und projiziert das Bild seiner verlorenen Welt — schimmernd, wunderschön, fast durchsichtig. In dem projizierten Bild: ein gelber Himmel.]**
+
+---
