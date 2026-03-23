@@ -359,3 +359,343 @@ Bessi summte noch, als Amigo schon schlief. Sie summte die ganze Nacht.
 **[Illustration: Der magische Moment — Bessi steigt aus dem leuchtenden Garten empor. Amigo kniet, streckt den blutenden, bandagierten menschlichen Arm und den leuchtenden Kupferarm aus. Ihre Lichter verbinden sich in der Luft zwischen ihnen. Im Hintergrund: die rostige Wüste, davor der bunte, leuchtende Garten.]**
 
 ---
+
+## Kapitel 5: Die Schubladen der Vergessenen
+
+Das Kabinett war verrückt.
+
+Es gab kein anderes Wort dafür. Man war *in* einem Möbelstück. Die Berge waren Schranktürme. Die Täler waren Schubladen. Der Himmel war die Unterseite einer Tischplatte, und die Sonne war eine Lampe, die jemand vergessen hatte auszuschalten.
+
+Amigo kletterte auf eine Kommode, die so groß war wie ein Hochhaus, und schaute sich um. Bessi schwirrte neben ihm, ihre Lichter flackernd — nicht ängstlich, eher aufgeregt. Als würde sie etwas wiedererkennen, das sie selbst nicht verstand.
+
+„Was bist du für ein Ort?", murmelte Amigo.
+
+Die Antwort kam von unten.
+
+„Das Kabinett gehörte einem Gott. Einem, der alles sammelte und nichts wegwarf. Auch keine Erinnerungen."
+
+Amigo schaute hinunter. Auf einem Regal saß ein Junge. Ein Mädchen? Nein, ein Junge. Ungefähr so alt wie Amigo, vielleicht ein Jahr jünger. Er hatte dunkle Haare, die in alle Richtungen standen, und trug eine Jacke, die aus Buchseiten genäht zu sein schien. Echte Seiten. Man konnte die Wörter lesen, wenn man nah genug heranging.
+
+„Ich bin Fin", sagte der Junge.
+
+„Amigo."
+
+Fin schaute auf den Kupferarm. Amigo zog die Schulter hoch. *Hier geht's wieder los.*
+
+Aber Fin sagte nicht „Warum ist dein Arm aus Kupfer?" oder „Was ist mit dir passiert?" Fin sagte: „Leuchtet der immer so?"
+
+„Ja. Nervt."
+
+„Find ich gut." Fin grinste. „Meiner leuchtet nie."
+
+Und dann zeigte Fin seinen Arm. Einen normalen Arm. Komplett normal. Und grinste, als wäre das der beste Witz der Welt.
+
+Amigo lachte. Zum ersten Mal seit er denken konnte, lachte er über seinen Arm. Nicht *trotz* des Arms. Nicht *wegen* des Arms. Einfach — lachen.
+
+Bessi leuchtete golden. So golden wie noch nie.
+
+---
+
+Fin kannte das Kabinett wie seine Hosentasche. Er war hier geboren worden, aufgewachsen zwischen Schubladen und Regalen, und er wusste, welche Schubladen man öffnen konnte und welche man besser in Ruhe ließ.
+
+„Die Schublade der Sommer: toll. Endlose Strände. Die Schublade der Angst: nicht so toll. Da drin sind Schatten, die deinen Namen kennen."
+
+„Die kennen meinen Namen?"
+
+„Die kennen *jeden* Namen. Das ist ihr Job."
+
+Sie kletterten zusammen. Drei Tage lang. Durch Schubladen voller Erinnerungen, die nicht ihnen gehörten. In der Schublade der Kindheit fand Amigo Spielzeug, das noch warm war von Händen, die es geliebt hatten. In der Schublade der Abschiede fand er hunderte Briefe, alle angefangen, keiner fertig geschrieben.
+
+Fin redete. Viel. Über alles. Über sein Lieblingsessen (Brot mit Honig, aber der Honig im Kabinett schmeckte nach Erinnerung an Honig, was fast genauso gut war). Über seine Angst (dass das Kabinett eines Tages zu Ende sein würde und er dann in der letzten Schublade sitzen würde, ganz allein). Über Bessi (die er „Lampe" nannte, was Bessi dazu brachte, wütend rot zu vibrieren, was Fin nur noch lustiger fand).
+
+Und Amigo redete auch. Zum ersten Mal mit jemandem, der sein Alter hatte. Er erzählte von Kippfels, von der Schwerkraft, die dem Blick folgte. Fin sagte: „Das klingt furchtbar." Amigo sagte: „War das Beste, das mir je passiert ist." Fin sagte: „Ja. So sind die besten Sachen."
+
+Bessi lag auf Fins Kopf. Sie hatte beschlossen, dass Fin in Ordnung war. Fin trug sie mit der Würde eines Jungen, der eine leuchtende Lampe auf dem Kopf hat und so tut, als sei das völlig normal.
+
+---
+
+In der tiefsten Schublade — der Schublade der verlorenen Dinge — fand Amigo zwei Sachen.
+
+Erstens: Erinnerungs-Essenz. Eine schimmernde Flüssigkeit in einem winzigen Fläschchen. Bessi schwebte heran, und als sie die Flüssigkeit berührte, wurde ihre Form klarer. Ihre Farben satter. Ihre Augen — alle sieben — leuchtender. Als hätte jemand den Schärferegler an ihr hochgedreht.
+
+Zweitens: einen weiteren Zettel. Dieselbe Handschrift wie in Kippfels. Orins Hand.
+
+> *„Tag 89. Der Junge hat heute gefragt, ob er eine Familie hatte. Ich habe gelogen. Ich habe gesagt: ‚Wahrscheinlich.' Die Wahrheit ist: Ich weiß es."*
+
+Amigo las den Zettel dreimal. Dann faltete er ihn sorgfältig zusammen und steckte ihn zu dem ersten.
+
+Fin schaute ihn an. „Wer ist Orin?"
+
+„Keine Ahnung", sagte Amigo. Und dann, leiser: „Jemand, der mich kennt. Und den ich finden muss."
+
+Fin nickte. Er fragte nicht weiter. Das war das Gute an Fin: Er wusste, wann man Fragen stellt und wann man einfach neben jemandem sitzt.
+
+---
+
+Am Portal stand Amigo und schaute zurück.
+
+Fin stand drei Schritte hinter ihm. Er grinste noch, aber das Grinsen war anders jetzt. Dünner.
+
+„Du kannst nicht mitkommen", sagte Amigo. Es war keine Frage.
+
+„Nö." Fin schüttelte den Kopf. „Ich gehör hierher. Zwischen die Schubladen."
+
+„Aber wenn das Kabinett—"
+
+„Dann sitz ich in der letzten Schublade." Fin zuckte die Schultern. „Immer noch besser als keine Schublade."
+
+Amigos Kehle war eng. Er kannte Fin seit drei Tagen. Drei Tage. Das war nichts. Das war *nichts*. Und trotzdem fühlte es sich an wie —
+
+„Hey", sagte Fin. „Du heulst ja."
+
+„Tu ich nicht."
+
+„Dein Arm heult auch." Kupferklaus leuchtete. Blau. Amigo hatte ihn noch nie blau leuchten sehen.
+
+Fin trat einen Schritt vor und legte seine Hand auf den Kupferarm. Seine normale, warme, menschliche Hand auf das kalte Kupfer.
+
+„Ich vergess dich nicht", sagte Fin. „Und du vergisst mich nicht. Und das reicht."
+
+Bessi schwebte zu Fin. Leuchtete warm. Berührte seine Stirn mit ihrem Licht. Fin schloss die Augen.
+
+Dann drehte Amigo sich um und ging durch das Portal.
+
+Er drehte sich nicht noch einmal um. Weil er wusste: Wenn er sich umdrehte, würde er bleiben. Und er konnte nicht bleiben. Nicht hier. Nicht jetzt.
+
+Zurück in Meridian, auf dem Dach, schaute Amigo in den Himmel. Er konnte sich nicht erinnern, wann er das letzte Mal einen Freund gehabt hatte. Vielleicht nie.
+
+*Tock. Tock. Tock.*
+
+„Gute Nacht, Kupferklaus."
+
+Leuchten. Dunkel.
+
+Bessi summte. Aber leiser als sonst.
+
+„Faden Nummer vier", sagte Amigo in die Dunkelheit. Und dann, fast unhörbar: „Der hat wehgetan."
+
+---
+
+**[Illustration: Amigo und Fin sitzen nebeneinander auf dem Rand einer riesigen Schublade, die Beine baumelnd. Bessi leuchtet auf Fins Kopf. Unter ihnen: endlose Reihen weiterer Schubladen, manche offen, manche leuchtend, manche dunkel. Zwei Jungs, eine Lampe, und eine Welt aus Erinnerungen.]**
+
+---
+
+## Kapitel 6: Die Frau, die rechnen konnte
+
+Sevra war nicht nett.
+
+Das war das Erste, was Amigo an ihr bemerkte. Das Zweite war die Narbe. Sie verlief quer über ihr Gesicht — nicht wie eine Kriegswunde, sondern wie ein Riss in einer Glasscheibe. Als wäre ein Teil von ihr buchstäblich zerbrochen und dann falsch zusammengewachsen.
+
+Er traf sie in der fünften Welt — dem Meer. Einer Welt aus stillem Wasser, das die Vergangenheit spiegelte statt der Gegenwart. Jede Pfütze zeigte, was einmal gewesen war. Und Sevra stand vor einer Pfütze und starrte hinein, als wollte sie die Vergangenheit mit bloßem Blick zurückholen.
+
+„Nicht reinschauen", sagte sie, ohne sich umzudrehen. „Das Wasser lügt. Es zeigt dir, was du am meisten vermisst."
+
+„Ich vermisse nichts", sagte Amigo.
+
+Sevra drehte sich um. Betrachtete seinen Arm. Betrachtete Bessi, die nervös um seine Schulter schwirrte. Dann lachte sie — kurz, trocken, nicht freundlich.
+
+„Doch. Du erinnerst dich bloß nicht daran."
+
+---
+
+Sevra führte eine kleine Gruppe Überlebender an — Menschen und Wesen aus einer Welt, die halb gelöscht worden war. Ihre Welt existierte noch, aber nur zur Hälfte. Halbe Häuser. Halbe Bäume. Halbe Erinnerungen. Sevras Narbe war von dort — die Stelle, an der die Löschung ihren Körper gestreift hatte.
+
+Sie wusste Dinge. Über die Fäden. Über die Löschung. Über das Wesen, das dahintersteckte.
+
+„Es heißt Vela", sagte Sevra. Sie breitete eine Karte aus. Darauf waren Welten eingezeichnet — manche durchgestrichen. „Keine Person. Ein Bewusstsein. Entstanden aus den Daten aller gelöschten Welten. Je mehr Welten verschwinden, desto stärker wird Vela. Und je stärker Vela wird, desto mehr Welten verschwinden."
+
+„Und wie stoppen wir Vela?"
+
+Sevra schaute ihn an. Lange. Dann tippte sie auf die Karte. „Drei von sieben Fäden flackern noch stabil. Drei sind schwach. Einer — deiner — ist tot. Wir retten die stabilen. Die anderen opfern wir."
+
+„Opfern?"
+
+„Aufgeben. Die Verbindung kappen, bevor die Löschung sich ausbreitet. Wie ein Arzt, der ein krankes Bein amputiert, damit der Patient überlebt."
+
+Bessi wurde unsichtbar. Komplett. Sie tat das nur bei echter Angst.
+
+Amigo stand auf. „Ich schneide keinen Faden durch. Keinen einzigen."
+
+„Sturheit ist kein Plan, Junge."
+
+„Bisher hat's gereicht."
+
+„Bisher hast du zwei Welten besucht und einen Freund zurückgelassen." Sevras Stimme war nicht grausam. Nur ehrlich. „Die Fäden warten nicht auf deinen Optimismus."
+
+---
+
+Das war das Schlimme an Sevra: Sie hatte einen Punkt.
+
+Amigo mochte sie nicht. Aber er konnte nicht so tun, als wäre sie dumm. Sie hatte Welten sterben sehen. Sie hatte die Hälfte ihres eigenen Gesichts an die Löschung verloren. Sie *wusste* Dinge, die Amigo nicht wusste.
+
+Und trotzdem.
+
+„Komm mit mir", sagte Amigo am Portal. „In die nächste Welt. Schau dir an, was da ist, bevor du entscheidest, was weg kann."
+
+Sevra starrte ihn an. „Warum sollte ich?"
+
+„Weil du einen Plan hast, der auf Zahlen basiert. Und ich hab ein leuchtendes Wesen auf der Schulter und einen Arm, der brummt. Zusammen sind wir weniger verrückt als allein."
+
+Bessi wurde sichtbar. Schwebte zu Sevra. Leuchtete — nicht golden. Nicht warm. *Blau.* Traurig. Als würde sie etwas an Sevra erkennen, das Amigo nicht sehen konnte.
+
+Sevra starrte Bessi an. Ihre Hand zuckte — als wollte sie Bessi berühren und sich dann dagegen entschied.
+
+„Ein Faden", sagte Sevra. „Ich komme für EINEN Faden mit. Dann entscheide ich."
+
+„Deal."
+
+---
+
+*Wer vermisst das hier?*, flüsterte es, als sie durch das Portal des Meeres schritten.
+
+Amigo schaute auf die Pfützen. Er hatte nicht hineingeschaut. Nicht weil er mutig war. Sondern weil er Angst hatte, dass er sich an einen gelben Himmel erinnern würde. Und dann nicht mehr weitergehen könnte.
+
+„Faden Nummer fünf", sagte er leise.
+
+Neben ihm: Sevra, die die Karte zusammenfaltete. Und auf seiner Schulter: Bessi, die blau leuchtete und in Richtung der Pfützen schaute, in denen Vergangenheiten schimmerten.
+
+---
+
+**[Illustration: Sevra und Amigo gegenüber, die Karte der Welten zwischen ihnen. Sevras Narbe schimmert. Amigos Arm leuchtet trotzig. Im Hintergrund: das stille Meer, in dessen Oberfläche vergangene Welten spiegeln. Bessi schwebt zwischen beiden, blau leuchtend.]**
+
+---
+
+## Kapitel 7: Der Schmied, der mit Hämmern sprach
+
+Amboss war anders als alle anderen Welten.
+
+Amboss war *ruhig*.
+
+Eine vulkanische Landschaft, ja — Lava floss wie goldene Flüsse, und die Luft flimmerte vor Hitze. Aber es war eine freundliche Hitze. Wie ein Kamin im Winter. Wie eine Decke, die noch warm ist von der letzten Person, die sich hineingewickelt hatte.
+
+Amigos Schulter, die seit Kippfels nicht mehr aufgehört hatte zu schmerzen, entspannte sich zum ersten Mal. Die Wärme kroch in das Kupfer und machte es weich. Nicht weich wie Butter — weich wie ein Arm, der endlich aufhört, sich zu wehren.
+
+Sevra ging neben ihm. Sie sagte nichts. Sie sagte seit dem Meer wenig. Aber sie war da. Das zählte.
+
+Und in der Mitte von allem: die Schmiede. Und in der Schmiede: Grist.
+
+---
+
+Grist war groß. Nicht *groß* wie *ziemlich groß*, sondern groß wie *musste sich bücken, um durch eine Scheunentür zu passen*. Er hatte Hände wie Bratpfannen und Augen, die aussahen, als hätten sie tausend Feuer gesehen und keines davon vergessen.
+
+Er sprach nicht viel. Das war eine Untertreibung. Grist sprach so wenig, dass Amigo anfangs dachte, er wäre stumm.
+
+Aber Grist sprach mit seinen Hämmern. Jeder Schlag auf den Amboss hatte eine Bedeutung. Schnelle, leichte Schläge: Guten Tag. Schwere, langsame Schläge: Ich denke nach. Ein einzelner, donnernder Schlag: *Das reicht jetzt.*
+
+Amigo zeigte ihm seinen Arm.
+
+Grist betrachtete ihn. Lange. Drehte ihn hin und her. Klopfte mit einem Fingernagel dagegen — es klang wie eine Glocke.
+
+„Arm. Gut gemacht."
+
+Drei Worte! Amigo war beeindruckt.
+
+„Wer geschmiedet?", fragte Grist.
+
+„Niemand. Er ist einfach... gewachsen."
+
+Grist schwieg. Dann: „Noch. Besser."
+
+Sevra stand am Rand der Schmiede und beobachtete alles mit ihrem Berechnungsblick. Amigo kannte den Blick inzwischen — er bedeutete: *Ich bewerte, ob sich das lohnt.*
+
+Bessi schwebte zu Grist. Leuchtete warm. Und Grist — dieser Berg von einem Mann — streckte einen Finger aus, und Bessi landete darauf wie ein Vogel. So klein auf seinem Finger. So hell.
+
+Grist lächelte. Es war das erste Lächeln, das Amigo bei ihm sah.
+
+---
+
+Dann sah Amigo die Glocke.
+
+Sie stand auf einem Regal hinter dem Amboss. Klein. Aus einem Metall, das Amigo nicht kannte — silbrig, aber mit einem warmen Schimmer. Und sie war zerbrochen. Ein Riss ging quer durch sie hindurch, so tief, dass man die beiden Hälften sehen konnte.
+
+Neben der Glocke lagen Werkzeuge. Feilen. Lötzinn. Dünne Hämmerchen. Und Spuren — viele, viele Spuren von Versuchen. Lötstellen, die nicht gehalten hatten. Stellen, an denen das Metall geflickt und wieder gerissen war.
+
+Grist sah Amigos Blick. Sein Gesicht veränderte sich — nicht viel, aber genug.
+
+„Kein. Metall. Hält", sagte er.
+
+Amigo wollte fragen. Aber etwas in Grists Stimme sagte: *Nicht jetzt.*
+
+---
+
+In den Tagen, die sie in Amboss verbrachten, passierte etwas Unerwartetes: Amigo fühlte sich wohl. Nicht aufgeregt-wohl wie auf einem Abenteuer. Nicht erleichtert-wohl wie nach einer Gefahr. Sondern ruhig-wohl. Wie ein Ort, an den man gehört, obwohl man nie dort gewesen ist.
+
+Sevra veränderte sich hier. Nicht offensichtlich. Aber Amigo sah es. Sie setzte sich ans Feuer und starrte in die Flammen, und manchmal — ganz selten — vergaß sie, zu rechnen. Vergaß ihre Karte. Saß einfach da.
+
+Grist brachte ihr Tee. Ohne ein Wort. Stellte ihn hin und ging zurück zum Amboss. Sevra hielt die Tasse, und ihre Hände zitterten nicht.
+
+---
+
+Eines Abends saßen sie alle um das Feuer. Grist hämmerte — langsam, gleichmäßig, wie ein Herzschlag. Bessi schlief auf einem warmen Stein. Funken flogen wie Glühwürmchen. Sevra hatte die Karte weggesteckt.
+
+Und sie redeten über nichts.
+
+Amigo erzählte von Fins Jacke aus Buchseiten. Grist schnaubte — was bei ihm ein Lacher war. Sevra sagte: „Unpraktisch. Was wenn es regnet?" Und Amigo sagte: „Dann liest er schneller." Und Sevra — Sevra *lachte*. Zum ersten Mal. Ein kleines, überraschtes Lachen, als hätte sie vergessen, dass sie das konnte.
+
+Bessi leuchtete golden. Die Funken flogen.
+
+Niemand sprach über Fäden. Über Vela. Über die Löschung.
+
+Sie saßen einfach da.
+
+Es war der schönste Abend, den Amigo kannte.
+
+---
+
+Später, als Sevra schlief und Bessi noch auf ihrem Stein lag, fragte Amigo.
+
+„Grist. Kann ich dir was fragen?"
+
+Grist hörte auf zu hämmern. Sein Ja.
+
+„Wenn du was baust — ein Schwert, eine Rüstung — und es hat einen Riss. Einen kleinen. Schmeißt du's weg?"
+
+„Nein."
+
+„Warum nicht?"
+
+Grist legte den Hammer ab. Suchte nach Worten. Das dauerte bei ihm.
+
+„Riss. Ist. Charakter." Pause. „Perfekt. Ist. Langweilig."
+
+Amigo schaute auf seinen Kupferarm. Der Arm leuchtete. Warm. Wie der Schein einer Kerze.
+
+„Ja", sagte er leise. „Vielleicht hast du recht."
+
+Grist legte eine Hand auf Amigos Schulter. Sagte nichts. Hämmerte nicht. Stand einfach da.
+
+Amigos Augen wurden feucht. Nicht wegen Trauer. Sondern weil Freundlichkeit manchmal mehr wehtut als alles andere. Weil sie zeigt, was man vermisst hat, ohne es zu wissen.
+
+„Grist?"
+
+„Hm."
+
+„Die Glocke auf dem Regal. Wem gehört sie?"
+
+Stille. Lange Stille. Grist setzte sich — zum ersten Mal, seit Amigo ihn kannte. Er setzte sich auf den Boden wie ein Berg, der beschließt, sich hinzulegen.
+
+„Einer. Welt", sagte er. Jedes Wort langsam. Schwer. „Die. Es. Nicht. Mehr. Gibt."
+
+Amigo verstand. Er verstand es in seinem Kupferarm, in seinen Knochen, in der Stelle, an der der gelbe Himmel lebte, an den er sich vielleicht nicht wirklich erinnerte.
+
+Er sagte nichts. Er setzte sich neben Grist. Und sie saßen da, zwei Menschen, die beide etwas verloren hatten, das sie nicht reparieren konnten.
+
+Bessi summte im Schlaf. Die Melodie.
+
+---
+
+*Tock. Tock. Tock.*
+
+„Gute Nacht, Kupferklaus."
+
+Leuchten. Dunkel.
+
+Auf dem Regal, im Schein der sterbenden Glut: die zerbrochene Glocke. Silbrig. Still.
+
+Amigo schlief ein. Und träumte von einem gelben Himmel und einer Glocke, die klang.
+
+---
+
+**[Illustration: Grists Schmiede bei Nacht. Grist und Amigo sitzen nebeneinander auf dem Boden vor dem Feuer — der riesige Mann und der kleine Junge. Sevra schläft, in eine Decke gewickelt. Bessi leuchtet auf einem Stein. Funken fliegen. Auf dem Regal im Hintergrund, fast unsichtbar: die zerbrochene Glocke.]**
+
+---
