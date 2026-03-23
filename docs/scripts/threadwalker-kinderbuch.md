@@ -176,6 +176,20 @@ Die Welt verschwand.
 
 ---
 
+Zurück. Nur kurz. Amigo musste zurück, bevor der Faden ihn ganz verschluckte. Er taumelte aus dem Turm, die Weberin hinter ihm, die Sterne über Meridian.
+
+Auf dem Dach. In seiner windschiefen Kammer. Der Arm summte. Die Melodie. Immer diese Melodie.
+
+*Tock. Tock. Tock.*
+
+„Gute Nacht, Kupferklaus."
+
+Leuchten. Dunkel.
+
+Morgen. Morgen würde er durch den Faden gehen. Morgen würde er eine Welt betreten, die nicht seine war. Aber heute Nacht lag er auf seinem Dach und hörte dem Arm beim Summen zu. Und der Himmel über ihm war dunkelblau. Und irgendwo dahinter, vielleicht, ein gelber.
+
+---
+
 **[Illustration: Der Webstuhl mit den sieben leuchtenden Fäden. Amigo steht davor, winzig im Vergleich, sein Arm strahlt. Der gerissene Faden hängt dunkel und tot am Rand. Die Weberin steht im Schatten, halb verborgen, ihre bunten Finger das Einzige, was leuchtet.]**
 
 ---
@@ -414,6 +428,14 @@ Bessi lag auf Fins Kopf. Sie hatte beschlossen, dass Fin in Ordnung war. Fin tru
 
 ---
 
+*Wer vermisst das hier?*
+
+Die Stimme kam aus einer leeren Schublade. Einer, in der nichts mehr war. Nicht mal Staub. Amigo schaute hinein, und Bessi wurde dunkel. Fin zog ihn weg.
+
+„Nicht da reinschauen", sagte Fin leise. „Die leeren Schubladen schauen zurück."
+
+---
+
 In der tiefsten Schublade — der Schublade der verlorenen Dinge — fand Amigo zwei Sachen.
 
 Erstens: Erinnerungs-Essenz. Eine schimmernde Flüssigkeit in einem winzigen Fläschchen. Bessi schwebte heran, und als sie die Flüssigkeit berührte, wurde ihre Form klarer. Ihre Farben satter. Ihre Augen — alle sieben — leuchtender. Als hätte jemand den Schärferegler an ihr hochgedreht.
@@ -556,6 +578,20 @@ Neben ihm: Sevra, die die Karte zusammenfaltete. Und auf seiner Schulter: Bessi,
 
 ---
 
+Auf dem Dach. Nacht. Sevra schlief auf dem Nachbardach — ohne zu fragen, ohne dass jemand es vorgeschlagen hatte. Als gehörte sie jetzt dazu.
+
+Amigo lag auf dem Rücken. Bessi auf seiner Brust, noch blau. Leise summend. Nicht die Melodie. Ein neues Summen. Trauriger.
+
+*Tock. Tock. Tock.*
+
+„Gute Nacht, Kupferklaus."
+
+Leuchten. Dunkel.
+
+Auf dem Nachbardach: das leise Atmen einer Frau, die zum ersten Mal seit langem nicht allein war.
+
+---
+
 **[Illustration: Sevra und Amigo gegenüber, die Karte der Welten zwischen ihnen. Sevras Narbe schimmert. Amigos Arm leuchtet trotzig. Im Hintergrund: das stille Meer, in dessen Oberfläche vergangene Welten spiegeln. Bessi schwebt zwischen beiden, blau leuchtend.]**
 
 ---
@@ -639,6 +675,16 @@ Niemand sprach über Fäden. Über Vela. Über die Löschung.
 Sie saßen einfach da.
 
 Es war der schönste Abend, den Amigo kannte.
+
+---
+
+*Wer vermisst das hier?*
+
+Amigo schaute auf. Das Flüstern kam von überall und nirgendwo. Aus dem Feuer, aus dem Amboss, aus der Wärme selbst. Bessi rührte sich auf ihrem Stein. Sevra hob den Kopf, als hätte sie es auch gehört — aber dann drehte sie sich um und schlief weiter.
+
+Es war die leiseste Version der Frage, die Amigo bisher gehört hatte. Fast... traurig. Als würde die Stimme nicht drohen, sondern ehrlich fragen.
+
+Amigo flüsterte: „Ich. Gerade jetzt. Ich vermisse das hier."
 
 ---
 
@@ -864,7 +910,11 @@ Bessi leuchtete. Ja.
 
 „Und mein Arm..."
 
-Bessi projizierte ein Bild: Ein Riss zwischen den Welten. Und darin, wie ein Anker, der sich weigert loszulassen — ein kleiner Kupferarm.
+Bessi projizierte ein Bild: Ein Riss zwischen den Welten. Und darin, wie ein Anker, der sich weigert loszulassen — ein kleiner Kupferarm. Und dahinter, hinter dem Riss, hinter dem Arm, hinter allem: ein gelber Himmel. Weit und still und warm. Amigos Himmel. Seine Welt. Für einen Moment war er dort — war er drei, war er klein, und der Himmel war gelb, und jemand hielt ihn.
+
+Dann war das Bild weg.
+
+*Wer vermisst das hier?*, flüsterte es aus den Knochen ringsum. Aber diesmal klang es nicht wie eine Drohung. Es klang wie ein Echo von Amigos eigener Trauer.
 
 „...ist der Riss selbst. Die Stelle, an der meine Welt festgehalten hat."
 
