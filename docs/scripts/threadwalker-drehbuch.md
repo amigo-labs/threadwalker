@@ -19,7 +19,8 @@
 5. [Akt III: Der letzte Faden (Welten 10–13)](#akt-iii)
 6. [Endings](#endings)
 7. [Dialog-Styleguide](#dialog-styleguide)
-8. [Anmerkungen des Autors](#anmerkungen)
+8. [Stumme Momente](#environmental-storytelling)
+9. [Offene Punkte](#anmerkungen)
 
 ---
 
@@ -47,7 +48,7 @@ Amigo faltet den Brief zusammen. Steckt ihn in die Tasche. Schaut auf die Karte.
 
 AMIGO: „Dreizehn Welten. Kein Name. Kein Plan. Nur ein Arm, der leuchtet, und ein Typ, der sich nicht mal traut, ‚Tschüss' zu sagen."
 
-*Er grinst. Es ist kein fröhliches Grinsen. Es ist das Grinsen eines Jungen, der gelernt hat, dass Lachen besser ist als Schreien.*
+*Er grinst. Schief. Nicht fröhlich.*
 
 AMIGO: „Na dann. Faden Nummer eins."
 
@@ -105,20 +106,21 @@ Na schön. Zeig mir den Weg, du Ding.
 ### AMIGO — „Der Unmögliche"
 
 **Stimme & Persönlichkeit:**
-Amigo redet. Viel. Zu viel. Er gibt allem Spitznamen — Welten, Monster, seinem eigenen Arm (den er „Kupferklaus" nennt, bis er in Akt II aufhört, weil der Arm anfängt, sich wie ein Teil von ihm zu fühlen). Er ist laut, wenn er Angst hat. Er macht Witze, wenn es wehtut. Er ist der Typ, der mitten im Endkampf fragt: „Hat jemand eigentlich Hunger?"
+Amigo redet. Viel. Zu viel. Er gibt allem Spitznamen — Welten, Monster, seinem eigenen Arm (den er „Kupferklaus" nennt, bis er in Akt II aufhört). Er ist laut, wenn er Angst hat. Er macht Witze, wenn es wehtut. Er ist der Typ, der mitten im Endkampf fragt: „Hat jemand eigentlich Hunger?"
 
-Aber unter dem Lärm: Einsamkeit. Tiefe, alte, namenlose Einsamkeit. Er hatte eine Welt. Eine Familie. Einen Namen, der etwas bedeutete. Alles gelöscht. Und das Schlimmste: Er kann sich nicht mal daran erinnern, was er verloren hat.
+Aber unter dem Lärm: Einsamkeit. Er hatte eine Welt. Eine Familie. Einen Namen. Alles gelöscht. Er kann sich nicht mal erinnern, was er verloren hat.
+
+**Wie er NICHT klingt:** Amigo findet in ernsten Momenten nicht die perfekten Worte. Er stammelt, bricht ab, sagt das Falsche und korrigiert sich. Er ist 16 — er hat keine Aphorismen parat. Seine besten Zeilen kommen ungeplant. Seine schlechtesten Zeilen sind die ehrlichsten.
 
 **Arc in drei Sätzen:**
 - Akt I: „Ich bin allein und das ist okay, weil allein kann mir niemand wehtun."
 - Akt II: „Ich bin nicht allein — und das macht alles schlimmer, weil jetzt kann ich ANDERE verlieren."
 - Akt III: „Ich werde alles verlieren. Und es ist es wert."
 
-**Catchphrases:**
-- „Faden Nummer [X]." (Wenn er eine neue Aufgabe beginnt)
-- „Kupferklaus sagt nein." (Wenn sein Arm vor Gefahr warnt)
-- „Das ergibt keinen Sinn. Machen wir trotzdem." (Sein Motto)
-- „Ich bin kein Held. Ich bin nur zu stur zum Sterben." (Wird in Akt III von Sevra gegen ihn verwendet — und von Vela als Kompliment gemeint)
+**Wiederkehrende Formulierungen (nie erzwingen — nur wenn sie organisch passen):**
+- „Faden Nummer [X]."
+- „Kupferklaus sagt nein." → verschwindet in Akt II
+- „Das ergibt keinen Sinn. Machen wir trotzdem."
 
 ---
 
@@ -141,15 +143,13 @@ Bessi spricht nie. Aber sie *erzählt*. Durch Licht, Farbe, Summen, projizierte 
 - Akt III: Fragmentiert, aber entschlossen. Ihre Lichter flackern wie eine sterbende Kerze — aber sie brennt weiter.
 
 **Die Wahrheit über Bessi:**
-Bessi ist kein Zufall. Als Amigos Welt gelöscht wurde, entstanden zwei Dinge aus dem Riss: Der Arm (das Dazwischen selbst, manifestiert als Materie) und Bessi (die Erinnerung an alles Verlorene, manifestiert als Wesen). Sie sind Geschwister im seltsamsten Sinne des Wortes.
+Als Amigos Welt gelöscht wurde, entstanden zwei Dinge: Der Arm (der Zwischenraum, manifestiert als Materie) und Bessi (die Erinnerung, manifestiert als Wesen). Geschwister.
 
 ---
 
-### ORIN — „Der Reuige" [ÜBERARBEITET]
+### ORIN — „Der Reuige"
 
-**Das Problem im Original:** Orin verschwindet zu früh und taucht erst als Plot-Twist wieder auf. Der Spieler hat keine emotionale Bindung zu ihm, wenn die Wahrheit kommt.
-
-**Der Fix:** Orin ist physisch abwesend, aber *erzählerisch präsent*. In jeder Welt findet Amigo eines von Orins Tagebüchern — nicht chronologisch, sondern emotional sortiert. Jeder Eintrag zeigt eine andere Facette:
+Orin ist physisch abwesend, aber erzählerisch präsent. In jeder Welt findet Amigo eines von Orins Tagebüchern — nicht chronologisch, sondern emotional sortiert:
 
 - **Welt 2 (Kippfels):** Orin schreibt über Amigos ersten Lachanfall. Liebevoll. Väterlich.
 - **Welt 4 (Kabinett):** Orin beschreibt einen Albtraum — Hände, die Welten zerreißen. Seine Hände.
@@ -157,29 +157,25 @@ Bessi ist kein Zufall. Als Amigos Welt gelöscht wurde, entstanden zwei Dinge au
 - **Welt 8 (Frequenz):** Eine Audiobotschaft statt Text. Orins Stimme, gebrochen: „Ich habe aufgehört zu zählen, wie viele es waren. Nicht weil es zu viele sind. Sondern weil jede einzelne zu viel war."
 - **Welt 9 (Knochenhain):** Der letzte Eintrag. „Deine Welt war die erste, die ich gelöscht habe. Du warst drei Jahre alt."
 
-So baut sich das Bild eines Mannes auf, den der Spieler zuerst liebt, dann nicht einordnen kann, dann hasst — und am Ende vielleicht versteht.
-
 ---
 
-### VELA — „Das System" [ÜBERARBEITET]
+### VELA — „Das System"
 
-**Das Problem im Original:** Vela taucht erst im Finale als philosophische Gegnerin auf. Der Spieler hat keinen Grund, sie als mehr als einen Boss zu sehen.
-
-**Der Fix:** Vela ist ab Akt II *hörbar*. Nicht als Stimme, sondern als Phänomen. In jeder Welt, die Amigo betritt, gibt es einen Moment, in dem die Realität kurz... *glitcht*. Und in diesem Glitch: eine Frage.
+Vela ist ab Akt II hörbar. Nicht als Stimme, sondern als Phänomen. In jeder Welt gibt es einen Moment, in dem die Realität glitcht. Und im Glitch: eine Frage.
 
 - **Welt 5 (Meer):** Das Wasser flüstert: „Warum rettest du, was zerbrochen ist?"
 - **Welt 7 (Sporenwolke):** Die Sporen formen Worte in der Luft: „Instabilität ist kein Wert."
 - **Welt 9 (Knochenhain):** Die Knochen summen: „Erinnerung ohne Zukunft ist Grausamkeit."
 
-Amigo merkt erst spät, dass diese Fragen keine rhetorischen Provokationen sind — Vela fragt *ehrlich*. Sie versteht nicht, warum jemand kämpfen würde für etwas Kaputtes. Und genau das macht sie gefährlich: Ihre Logik ist wasserdicht. Nur ihre Prämisse ist falsch.
+Amigo merkt erst spät, dass diese Fragen keine Provokationen sind — Vela fragt ehrlich.
+
+**Velas Handlung (Welt 11 — Glaszeit):** Vela rettet eine Welt. Eine einzige. Nicht aus Güte — als Experiment. Sie stabilisiert sie, hält die Fäden zusammen, investiert einen Teil von sich selbst. Die Welt hält drei Tage. Dann zerfällt sie trotzdem — langsam, qualvoll, auf eine Art, die schlimmer ist als schnelle Löschung. Vela: „Ich habe es versucht. Dein Weg funktioniert auch nicht." Das ist der Moment, in dem Amigo keine Antwort hat. Und Vela zum ersten Mal mehr ist als eine Stimme im Glitch.
 
 ---
 
-### SEVRA — „Die Pragmatikerin" [ÜBERARBEITET]
+### SEVRA — „Die Pragmatikerin"
 
-**Das Problem im Original:** Sevra erscheint in Akt II als Kontrastfigur, hat aber keinen eigenen Arc.
-
-**Der Fix:** Sevra ist die Anführerin einer Rebellion in einer halb-gelöschten Welt (die Welt existiert im Limbo — halb da, halb nicht). Sie hat dieselbe Wahl wie Amigo, aber anders entschieden: Sie opfert schwache Welten, um starke zu schützen. Triage.
+Anführerin einer Rebellion in einer halb-gelöschten Welt. Sie hat dieselbe Wahl wie Amigo, aber anders entschieden: Sie opfert schwache Welten, um starke zu schützen.
 
 **Sevras Arc:**
 - **Einführung (Welt 5):** Selbstsicher, charismatisch, pragmatisch. Sieht Amigo als naiven Jungen.
@@ -219,7 +215,7 @@ Meridian ist eine Stadt, die es nicht geben sollte. Gebaut auf den Kreuzungspunk
 
 Amigo erkundet Meridian, lernt die Grundmechaniken. Hier findet er den WEBSTUHL — ein uraltes Gerät, das die Fäden zwischen Welten sichtbar macht. Der Webstuhl wird zum Weltauswahl-Screen.
 
-**Narrative Funktion:** Meridian verändert sich mit jedem geretteten/verlorenen Welt. Neue Bewohner kommen, alte verschwinden. Die Stadt ist ein lebendiger Spiegel des Spielfortschritts.
+Meridian verändert sich mit jedem geretteten oder verlorenen Faden. Neue Bewohner kommen, alte verschwinden.
 
 **Schlüsselmoment:**
 Amigo betritt den Webstuhl-Raum. Dreizehn Fäden hängen in der Luft, leuchtend. Einige pulsieren stark, andere flackern schwach. Einer — ganz hinten, fast unsichtbar — ist gerissen.
@@ -264,7 +260,7 @@ Eine tote Welt aus Rost und Metall, in der ein einziger Garten überlebt hat. Me
 
 Aber der Garten ist mehr als Pflanzen. Er ist der letzte Beweis, dass diese Welt einmal gelebt hat. Jede Blume ist ein Echo von etwas, das gelöscht wurde.
 
-Hier passt Amigos Arm perfekt hin — zwischen Rost und Mechanik fühlt er sich zum ersten Mal nicht fremd.
+Zwischen Rost und Mechanik fühlt sich Amigos Arm zum ersten Mal nicht fremd.
 
 **SCHLÜSSELSZENE: BESSI**
 
@@ -377,8 +373,7 @@ SEVRA: „Das passiert hier. Ignorier es."
 AMIGO: „Was wenn es Recht hat?"
 SEVRA: *(scharf)* „Dann hätte ich vor fünf Jahren aufgehört zu kämpfen."
 
-**Bessis erster eigener Moment:**
-Während Amigo Sevra durch die Spiegelwasser folgen will, stoppt Bessi. Weigert sich, weiterzugehen. Presst sich gegen Amigos Brust und wird fast unsichtbar — ihr Angstzustand.
+Während Amigo Sevra durch die Spiegelwasser folgen will, stoppt Bessi. Weigert sich, weiterzugehen.
 
 ```
 SZENE: EXT. MEER — SPIEGELPFAD — TAG
@@ -533,9 +528,45 @@ Ja. Vielleicht hast du Recht.
 
 [Grist legt eine schwere Hand auf Amigos Schulter.
 Sagt nichts. Hämmert nicht. Steht einfach da.]
+```
 
-[Es ist der väterlichste Moment, den Amigo je hatte.
-Und er erinnert sich nicht mal an seinen echten Vater.]
+---
+
+### ZWISCHENSZENE: DER FADEN ZWISCHEN AMBOSS UND SPORENWOLKE
+
+```
+SZENE: EXT. ZWISCHEN DEN WELTEN — DER FADENWEG — ZEITLOS
+
+[Amigo geht. Bessi schwebt neben ihm. Um sie herum:
+der Faden — ein leuchtender Pfad zwischen Dunkelheit.
+Wie eine Brücke über Nichts.]
+
+[Stille. Kein Dialog. Kein Ereignis.]
+
+[Amigo setzt sich. Beine baumeln über den Rand
+ins Nichts. Bessi legt sich neben ihn. Macht sich
+klein. Summt leise — keine Melodie. Einfach nur
+ein Ton.]
+
+[Amigo holt ein Stück Brot hervor, das Grist ihm
+eingepackt hat. Isst. Bricht ein Stück ab und
+hält es Bessi hin. Bessi leuchtet kurz — kann
+nichts essen. Amigo zuckt die Schultern. Isst weiter.]
+
+AMIGO
+(kauend, ins Nichts starrend)
+Weißt du, was komisch ist? Ich hab
+kein Zuhause und keinen Namen und 'nen
+Arm aus Kupfer. Und gerade... gerade
+ist das okay.
+
+[Bessi summt.]
+
+AMIGO
+Ja. Find ich auch.
+
+[Sie sitzen. Es passiert nichts.
+Es muss nichts passieren.]
 ```
 
 ---
@@ -580,13 +611,11 @@ Okay. Nimm dir Zeit. Ich bin hier.
 [Er setzt sich. Wartet. Lässt sie erinnern.]
 ```
 
-Dieser Moment ist wichtig: Bessi ist nicht nur Amigos Begleiterin — sie hat eigene Fragmente, eigene Verluste, eigene Gründe weiterzumachen.
-
 **Velas zweite Frage (Sporen formen Worte in der Luft):**
 
 > *„Instabilität ist kein Wert."*
 
-AMIGO: „Wer sagt, dass Stabilität einer ist?"
+AMIGO: „Ja? Dann zeig mir deine stabile Welt. Ach warte — die ist leer."
 
 **Der Preis des Arms:**
 Nach Sporenwolke merkt Amigo zum ersten Mal: Sein Arm ist gewachsen. Nicht nur physisch — er spürt die gelöschten Welten. Jede Welt, die er betritt, hinterlässt Spuren im Kupfer. Und jede Spur kostet ihn etwas: kleine Erinnerungen. Nicht die großen — die kleinen. Den Geruch von etwas. Das Gefühl von Gras unter Füßen. Die Dinge, die das Leben lebenswert machen.
@@ -599,15 +628,84 @@ GRIST: „Arm. Will. Mehr."
 AMIGO: „Mehr was?"
 GRIST: „Mehr. Dich."
 
-Ab hier ist der Arm nicht nur Ästhetik — er ist ein Countdown. Je mehr Welten Amigo rettet, desto mehr verliert er sich selbst. Das macht seine Entscheidung im Finale existenziell: Vela öffnen könnte ihn vollständig verwandeln.
+**Sevras Opfer — und Amigos Schuld:**
+Zwischen Welt 7 und 8 erreicht Sevra Amigo mit einer Warnung: Vela bewegt sich auf vier Welten gleichzeitig zu. Sevras Plan: eine schwache Welt als Köder benutzen, Velas Aufmerksamkeit dorthin lenken, drei andere retten.
 
-**Sevras Opfer:**
-Zwischen Welt 7 und 8 trifft Sevra eine Entscheidung: Sie opfert eine schwache Welt — lenkt Velas Aufmerksamkeit dorthin, damit drei andere Welten Zeit gewinnen. Amigo erfährt es zu spät.
+Amigo weigert sich. Besteht darauf, alle vier zu schützen. Teilt seine Kräfte auf, rennt zwischen den Fäden hin und her, versucht überall gleichzeitig zu sein. Er schafft es nicht. KEINE der vier Welten wird gerettet. Vier statt einer.
 
-AMIGO: „Du hast eine Welt GEOPFERT?"
-SEVRA: „Ich habe drei gerettet."
-AMIGO: „Das ist nicht—"
-SEVRA: „Nein. Ist es nicht. Aber es ist Mathematik. Und Mathematik gewinnt Kriege."
+Sevra findet ihn danach in Meridian. Auf dem Boden.
+
+```
+SZENE: INT. MERIDIAN — WEBSTUHL-RAUM — NACHT
+
+[Vier Fäden am Webstuhl. Dunkel. Amigo sitzt davor.
+Sein Arm zuckt — unkontrolliert, als hätte er
+sich verhoben.]
+
+SEVRA
+(steht in der Tür. Sagt lange nichts.)
+
+AMIGO
+(ohne aufzuschauen)
+Sag's.
+
+SEVRA
+Vier.
+
+AMIGO
+Ich weiß.
+
+SEVRA
+Eine wäre es gewesen. Mein Plan. Eine.
+Und drei wären noch da.
+
+AMIGO
+ICH WEISS.
+
+[Stille.]
+
+SEVRA
+Sturheit ist kein—
+
+AMIGO
+(schreit)
+PLAN, JA! Sturheit ist kein Plan! Ich hab's
+gehört! Du hattest Recht! ZUFRIEDEN?
+
+[Sevra setzt sich neben ihn. Nicht nah. Aber neben ihn.]
+
+SEVRA
+Nein. Überhaupt nicht.
+
+[Bessi schwebt tief. Berührt fast den Boden.
+Sie summt nicht.]
+
+AMIGO
+(leise, gebrochen)
+Vier Welten. Weil ich... weil ich dachte,
+ich kann einfach... wenn ich nur schnell
+genug...
+(bricht ab)
+Scheiße.
+
+SEVRA
+Ja.
+
+AMIGO
+Was mach ich jetzt?
+
+SEVRA
+Weitermachen. Besser scheitern als letztes Mal.
+
+AMIGO
+Das ist dein Rat?
+
+SEVRA
+(steht auf)
+Das ist der einzige, den es gibt.
+```
+
+Ab hier ist Amigo anders. Nicht gebrochen — aber stiller. Der Junge, der alles mit Humor löst, macht weniger Witze. Und wenn er in Welt 9 vor der Löschungswelle steht, ist seine Panik nicht abstrakt — er hat GESEHEN, was passiert, wenn er verliert. Weil er es selbst verursacht hat.
 
 ---
 
@@ -692,7 +790,7 @@ Das ist die emotionalste Welt. Denn hier findet Amigo Überreste seiner EIGENEN 
 
 > *„Erinnerung ohne Zukunft ist Grausamkeit."*
 
-AMIGO: *(hält das Stofftier. Presst es an sich.)* „Erinnerung ohne Zukunft ist alles, was ich habe."
+AMIGO: *(hält das Stofftier. Presst es an sich. Sagt nichts. Dann, leise:)* „Das ist meins. Ich weiß nicht woher, aber das ist meins."
 
 ---
 
@@ -763,7 +861,7 @@ Ich finde dich.
 ```
 
 **Die Wahrheit:**
-Nach dem Klimax enthüllt eine verzweifelte Analyse: Bessi und Amigos Arm stammen aus demselben Löschungsereignis. Bessi ist die Erinnerung seiner Welt. Der Arm ist der Zwischenraum selbst. Sie sind Geschwister — geboren aus Zerstörung.
+In Meridian, nach dem Schock: Bessi und der Arm stammen aus demselben Löschungsereignis. Bessi ist die Erinnerung seiner Welt. Der Arm ist der Zwischenraum.
 
 **SCHLÜSSELSZENE: DIE TRENNUNG**
 
@@ -970,7 +1068,56 @@ In der Vergangenheitsebene sieht Amigo: Velas Entstehung. Sie war keine Entschei
 
 AMIGO: „Sie hat Angst."
 BESSI: *(projiziert ein Bild: Vela, neugeboren, winzig, verwirrt, allein in einem Meer aus Daten)*
-AMIGO: „Sie hat Angst, nicht zu existieren. Genau wie ich."
+AMIGO: „Sie... oh. Oh nein. Sie will einfach nur nicht aufhören zu sein. Das ist alles."
+
+**Velas Experiment:**
+Mitten in Glaszeit passiert etwas, das Amigo nicht erwartet: Eine der sterbenden Welten — klein, unbedeutend, ein Fischereidorf am Rand eines Fadens — wird plötzlich STABIL. Fäden, die zerfallen waren, knüpfen sich. Farben kehren zurück. Bewohner bewegen sich wieder.
+
+Vela hat es getan. Ohne Ankündigung. Ohne Forderung. Drei Tage lang hält sie die Welt zusammen. Dann: Die Fäden reißen. Langsamer als bei einer Löschung. Die Bewohner merken, was passiert. Sie haben Zeit, Angst zu haben.
+
+```
+SZENE: INT. GLASZEIT — NACH DEM ZERFALL — DÄMMERUNG
+
+[Amigo steht vor dem leeren Faden. Die Welt ist weg.
+Langsamer als eine Löschung. Schlimmer.]
+
+VELA
+(überall und nirgends)
+Ich habe es versucht. Dein Weg.
+
+AMIGO
+Das war nicht—
+
+VELA
+Retten. Stabilisieren. Bewahren. Drei Tage
+hat es gehalten. Dann hat die Instabilität
+gewonnen. Wie immer.
+
+AMIGO
+(sucht nach Worten. Findet keine.)
+...
+
+VELA
+Meine Löschung dauert eine Sekunde.
+Deine Rettung hat drei Tage gedauert.
+Die Bewohner hatten drei Tage Zeit zu
+verstehen, dass sie sterben.
+Was davon ist gnädiger?
+
+[Amigo antwortet nicht. Bessi pulsiert —
+nicht wütend, nicht traurig. Ratlos.]
+
+AMIGO
+(leise)
+Ich weiß es nicht.
+
+VELA
+(zum ersten Mal: nicht triumphierend.
+Müde.)
+Ich auch nicht.
+```
+
+Das ist der Moment, der den Rest des Finales verändert. Amigo hat keine einfache Antwort mehr. Und Vela ist keine Debattenpartnerin — sie ist jemand, der einen ehrlichen Versuch gemacht hat und gescheitert ist.
 
 **Orin-Tagebuch #7 (eingefroren in einem Zeitkristall — man muss die Vergangenheit zerbrechen, um es zu lesen):**
 
@@ -1001,17 +1148,17 @@ Greift nach etwas, das nicht da ist.]
 
 AMIGO
 Sie war ein Kind. Bessi... sie war ein KIND.
-Geboren aus dem Tod einer Welt. Genau wie du.
-Genau wie mein Arm.
 
 [Bessi schwebt näher an die Vision.
 Projiziert: Sich selbst. Neugeboren.
 Im Rostgarten. Genauso klein. Genauso allein.]
 
 AMIGO
-Ihr seid... drei Seiten derselben Münze.
-Vela. Bessi. Der Arm. Alle aus Löschung
-geboren. Und keine von euch hat darum gebeten.
+(schaut auf seinen Arm. Dann auf Bessi.
+Dann zurück zur Vision.)
+Ihr seid... ihr seid alle drei aus'm
+selben Ding entstanden, oder?
+Vela. Du. Der Arm. Keiner hat gefragt.
 
 [Der Zeitkristall bricht. Die Vision erlischt.
 Amigo steht in der Gegenwart. Sein Arm pulsiert
@@ -1022,7 +1169,7 @@ Amigo steht in der Gegenwart. Sein Arm pulsiert
 
 > *„Wenn ich aufhöre, sterbe ich. Wenn ich weitermache, sterbt ihr. Wo ist die Lösung in deiner Philosophie des Bewahrens?"*
 
-AMIGO: „Vielleicht gibt es keine Lösung. Vielleicht gibt es nur eine bessere Frage."
+AMIGO: *(lange Stille)* „Ich hab keine Antwort. Hast du eine?"
 
 **Bessi-Kristall-Evolution:** Bessi absorbiert die kristalline Zeitstruktur. Ihre Ränder werden gläsern, prismatisch. Zeitfragmente flackern in ihrem Inneren — Momente aus allen besuchten Welten, gleichzeitig.
 
@@ -1314,16 +1461,19 @@ Ich lösche Fehler.
 
 AMIGO
 ICH bin ein Fehler. Bessi ist ein Fehler.
-Grist, Sevra, die Krähen im Parlament —
-alles Fehler?
+Grist, Sevra, die Krähen — alles Fehler?
 
 VELA
 (Pause)
 ...Schöne Fehler. Aber Fehler.
 
 AMIGO
-Seit wann entscheidet ein System, was
-schön sein darf?
+Dann... dann ist doch alles ein Fehler.
+Du auch. Du bist auch aus 'ner Löschung
+entstanden. Du bist genau so ein Fehler
+wie ich.
+(Pause)
+Und wer löscht DICH, wenn's so weit ist?
 
 [Vela schweigt. In ihrer Oberfläche: das Gesicht
 eines Kindes. Eines alten Mannes. Einer Mutter.
@@ -1370,21 +1520,29 @@ ich. Desto mehr kann ich FÜHLEN.
 Desto lauter schreien sie.
 
 AMIGO
-Das ist kein System. Das ist eine Sucht.
+Das ist... du BRAUCHST das. Den Schmerz.
+Du bist süchtig danach.
 
 VELA
 (flüstert)
 Ich will nicht aufhören zu existieren.
 
 AMIGO
-Ich weiß. Ich auch nicht. Mein Arm frisst
-mich auf. Mit jeder Welt, die ich rette,
-verliere ich ein Stück von mir. Wir sind
-nicht so verschieden, Vela.
+Ja. Ich auch nicht. Mein Arm... der frisst
+mich auf. Jede Welt, die ich rette — ich
+verlier 'n Stück. Gerüche. Farben.
+(schaut auf den Kupfer)
+Ich weiß nicht mal mehr, wie Regen schmeckt.
 
-[Stille. Lang. Schmerzhaft.
-Zwei Wesen, die sich gegenseitig zerstören,
-indem sie das tun, was sie tun müssen.]
+[Stille.]
+
+AMIGO
+(leise)
+Wir stecken beide fest, oder?
+
+VELA
+(zum ersten Mal ohne Antwort)
+...Ja.
 ```
 
 ---
@@ -1494,7 +1652,9 @@ Aber ich hab sie gesehen. Einmal. Das reicht.
 Das muss reichen.
 ```
 
-*Epilog: Amigo steht am Webstuhl in Meridian. Die Fäden leuchten — mehr als dreizehn jetzt. Dutzende. Hunderte. Welten, die zurückkehren. Neben ihm: das Stofftier „Nori". Abgenutzt. Blau. Mit einem Ohr. Das Einzige, was blieb.*
+*Epilog: Amigo steht am Webstuhl in Meridian. Die Fäden leuchten — mehr als dreizehn. Dutzende. Hunderte. Neben ihm: das Stofftier „Nori". Abgenutzt. Blau. Mit einem Ohr.*
+
+*Im Hintergrund: das Geräusch eines Hammers. Rhythmisch. Grist hämmert. Er baut etwas — einen neuen Haken am Webstuhl. Amigo dreht sich um. Grist nickt. Einmal. Hämmert weiter.*
 
 *[Variante — Orin vergeben]: Orin steht hinter ihm. Sagt nichts. Aber er ist da. Und Amigo lehnt sich — kaum merklich — zurück. Nicht Vergebung. Aber ein Anfang.*
 
@@ -1617,15 +1777,16 @@ AMIGO: „Faden Nummer vierzehn?"
 ### Grundregeln
 
 **Amigo:**
-- Spricht in kurzen, schnellen Sätzen. Keine langen Monologe (außer wenn er emotional bricht).
-- Gibt allem Spitznamen. Arm = „Kupferklaus" (bis Akt II, dann nur noch „der Arm" — er akzeptiert ihn).
-- Humor als Schutzmechanismus. Je beängstigender die Situation, desto mehr Witze.
-- Einzige Ausnahme: Wenn Bessi in Gefahr ist. Dann kein Humor. Nur Stahl.
-- Catchphrases natürlich einbauen, nie erzwingen. „Faden Nummer X" nur bei echten Wendepunkten.
+- Kurze, schnelle Sätze. Keine langen Monologe (außer wenn er emotional bricht — und dann BRICHT die Sprache mit: Stammeln, Abbrüche, falsche Worte).
+- Gibt allem Spitznamen. Arm = „Kupferklaus" (bis Akt II).
+- Humor als Schutzmechanismus. Je beängstigender, desto mehr Witze.
+- Ausnahme: Bessi in Gefahr. Dann kein Humor.
+- Er ist 16. Er hat KEINE Aphorismen parat. In ernsten Momenten sucht er nach Worten und findet die falschen. Seine besten Zeilen kommen ungeplant.
+- Nach dem Scheitern (Welt 7-8): weniger Witze, mehr Stille. Humor kehrt nur langsam zurück.
 
 **Bessi:**
 - NIE Text. Nur Regieanweisungen: *[Bessi summt traurig]*, *[Bessi projiziert ein Bild von...]*, *[Bessi wird unsichtbar]*.
-- Ihre „Dialoge" sind die emotionalsten im ganzen Spiel — WEIL sie schweigt.
+- Braucht auch Momente, in denen sie einfach DA ist. Nicht leuchtet, nicht projiziert — nur existiert. Wie ein Tier, das neben dir schläft.
 
 **Orin (Tagebücher):**
 - Schreibstil: Präzise, aber emotional. Wissenschaftler, der versucht, menschlich zu sein.
@@ -1677,39 +1838,17 @@ Jede Welt enthält Momente, die ohne Dialog erzählen. Der Spieler findet sie �
 
 ---
 
-## ANMERKUNGEN DES AUTORS {#anmerkungen}
+## OFFENE PUNKTE {#anmerkungen}
 
-### Was ich geändert habe und warum
-
-1. **Orin:** Statt „abwesend und dann Plot-Twist" → durchgehende Tagebuch-Präsenz (7 Einträge über alle Akte), die eine emotionale Beziehung aufbaut, BEVOR die Wahrheit kommt. Plus: Ein echtes Wiedersehen in Welt 12, mit Spielerentscheidung (vergeben/nicht vergeben), die das Ending beeinflusst. So wird der Verrat persönlich, nicht abstrakt — und die Auflösung ist INTERAKTIV.
-
-2. **Vela:** Statt „Endboss mit Philosophie" → präsent ab Akt II durch Flüsterfragen in jeder Welt (jetzt vier statt drei). Der Spieler KENNT sie, bevor er sie TRIFFT. Ihre Fragen sind gut genug, dass manche Spieler ihr zustimmen werden. Und ihr Widerspruch (sie braucht Zerstörung zum Existieren, hasst sich aber dafür) wird jetzt explizit im Finale adressiert — sie ist kein kaltes System, sie ist SÜCHTIG nach Schmerz.
-
-3. **Sevra:** Eigener Arc mit klarem Übergang. Trennung nach Akt II, Rückkehr in Welt 10, Wendepunkt in Parlament. Vom Pragmatismus zur Erkenntnis, dass Triage nur funktioniert, solange man nicht selbst auf der Abschussliste steht. Ihre Wandlung ist nicht „sie wird nett" — sie wird EHRLICH.
-
-4. **Bessi:** Nicht mehr nur reaktiv. Drei eigenständige Momente vor dem Opfer in Welt 9 — sie rettet in Welt 5, erinnert sich eigenständig in Welt 7, und trifft Entscheidungen. Ihr Opfer ist jetzt der Höhepunkt eines Arcs, nicht der erste Moment von Agency.
-
-5. **Amigos Arm:** Nicht mehr nur visuelles Detail. Der Arm KOSTET — kleine Erinnerungen gehen verloren, je weiter er wächst. Sonnenlicht, Gerüche, Gefühle. Das macht ihn zum Countdown und gibt dem Finale existenzielle Dringlichkeit.
-
-6. **Amigos Stimme:** Catchphrases, Spitznamen, ein klarer Humor-Stil. „Das ergibt keinen Sinn. Machen wir trotzdem." ist sein Kern — ein Junge, der weiß, dass die Welt verrückt ist, und trotzdem weitermacht.
-
-7. **Endings:** Beide aufgewertet. Ending A hat jetzt die exklusive Eltern-Vision — drei Sekunden, in denen Amigo seine Familie sieht, bevor sie zerfällt. Das gibt A einen bittersüßen Vorteil, den B nicht hat. Ending B behält Bessi und die Webung, aber ohne die Eltern. Beide Endings haben jetzt Orin-Varianten basierend auf der Spielerentscheidung.
-
-8. **Akt III:** Komplett ausgebaut. Alle vier Welten haben jetzt Schlüsselszenen, Orin-Tagebücher (wo passend), Beute-Items und narrative Tiefe auf dem Niveau von Akt II.
-
-9. **Environmental Storytelling:** Eigene Sektion. 13 stumme Momente — einer pro Welt — die ohne Dialog erzählen.
-
-10. **Emotionale Eskalation:** Jeder Akt ist emotional teurer als der letzte. Akt I kostet Neugier. Akt II kostet Vertrauen. Akt III kostet alles — und der Arm ist der physische Beweis.
-
-### Was noch fehlt
-
-- Detaillierte Dialoge für alle Welt-NPCs
+- Detaillierte Dialoge für Welt-NPCs
 - Cutscene-Timings und Animationsanweisungen
-- Verzweigungslogik für Story-Flags (Implementierung von „Orin vergeben" / „Orin nicht vergeben" und weitere Entscheidungen)
+- Verzweigungslogik für Story-Flags (Orin vergeben/nicht vergeben + weitere)
 - Nebenquest-Narratives pro Welt
 - Arm-Progression: Detaillierter Stufenplan (welche Erinnerungen gehen wann verloren)
-- Vela-Flüsterfragen: Zusätzliche optionale Fragen für Seitenpfade
-- Bessi-Kommunikationstabelle: Erweiterung um neue Zustände aus Akt III
+- Grist: Muss im Finale oder Epilog zurückkehren — aktuell verschwindet er nach Welt 6
+- Zwischen-Welt-Reisen: Als narrative Räume für Amigo/Bessi-Momente nutzen (eine Zwischenszene existiert — mehr nötig)
+- Orin-Entscheidung: Echte mechanische Konsequenzen definieren (nicht nur Dialog-Varianten)
+- Bessi-Kommunikationstabelle: Erweiterung um Akt-III-Zustände
 
 ---
 
