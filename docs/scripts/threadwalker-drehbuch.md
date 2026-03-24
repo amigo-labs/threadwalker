@@ -377,6 +377,41 @@ SEVRA: „Das passiert hier. Ignorier es."
 AMIGO: „Was wenn es Recht hat?"
 SEVRA: *(scharf)* „Dann hätte ich vor fünf Jahren aufgehört zu kämpfen."
 
+**Bessis erster eigener Moment:**
+Während Amigo Sevra durch die Spiegelwasser folgen will, stoppt Bessi. Weigert sich, weiterzugehen. Presst sich gegen Amigos Brust und wird fast unsichtbar — ihr Angstzustand.
+
+```
+SZENE: EXT. MEER — SPIEGELPFAD — TAG
+
+[Sevra geht voraus. Amigo folgt. Bessi — stoppt.]
+
+AMIGO
+Bessi, komm. Die wartet nicht.
+
+[Bessi bewegt sich nicht. Wird fast transparent.
+Ihre Lichter fallen wie Schneeflocken — Trauer
+UND Angst gleichzeitig.]
+
+AMIGO
+Hey. Was ist—
+
+[Bessi projiziert ein Bild: Den Pfad vor ihnen.
+Aber in Bessis Version ist der Boden NICHT DA.
+Eine Illusion. Darunter: Nichts.]
+
+SEVRA
+(dreht sich um)
+Was macht das Ding?
+
+AMIGO
+Das „Ding" rettet uns gerade das Leben.
+(zu Bessi)
+Okay. Du führst. Zeig mir, wo es sicher ist.
+
+[Bessi schwebt voraus. Langsam. Vorsichtig.
+Zum ersten Mal: SIE führt, er folgt.]
+```
+
 **Schlüsselszene: Sevras Angebot**
 
 ```
@@ -514,11 +549,57 @@ Pilzwälder mit symbiotischen Kreaturen. Biolumineszente Nächte. Psychedelische
 
 Bessi absorbiert hier die Biolumineszenz — ihre erste visuelle Evolution. Nach Sporenwolke schimmert sie grünlich-golden, und Sporen tanzen in ihrem Inneren.
 
+**Bessis Erinnerung:**
+In der tiefsten Pilzhöhle passiert etwas Unerwartetes: Bessi löst sich von Amigo und schwebt tiefer hinein. Allein. Amigo folgt — und findet sie vor einer Wand aus biolumineszenten Pilzen, die ein Muster bilden. Bessi projiziert dasselbe Muster — sie ERKENNT es. Ein Fragment einer gelöschten Welt, das hier überlebt hat.
+
+```
+SZENE: INT. SPORENWOLKE — TIEFE PILZHÖHLE — NACHT
+
+[Bessi schwebt vor der leuchtenden Wand.
+Ihr Licht synchronisiert sich mit den Pilzen —
+dieselbe Frequenz, dieselbe Farbe.]
+
+AMIGO
+Bessi... warst du hier schon mal?
+
+[Bessi projiziert: Ein Haus. Klein. Warm.
+Eine Tür, die sich öffnet. Licht dahinter.
+Dann — das Bild zerfällt. Wie immer.]
+
+AMIGO
+(leise)
+Das ist nicht meine Erinnerung. Das ist DEINE.
+
+[Bessi summt. Nicht traurig. Nicht glücklich.
+Etwas dazwischen — etwas, für das es kein
+Wort gibt.]
+
+AMIGO
+Okay. Nimm dir Zeit. Ich bin hier.
+
+[Er setzt sich. Wartet. Lässt sie erinnern.]
+```
+
+Dieser Moment ist wichtig: Bessi ist nicht nur Amigos Begleiterin — sie hat eigene Fragmente, eigene Verluste, eigene Gründe weiterzumachen.
+
 **Velas zweite Frage (Sporen formen Worte in der Luft):**
 
 > *„Instabilität ist kein Wert."*
 
 AMIGO: „Wer sagt, dass Stabilität einer ist?"
+
+**Der Preis des Arms:**
+Nach Sporenwolke merkt Amigo zum ersten Mal: Sein Arm ist gewachsen. Nicht nur physisch — er spürt die gelöschten Welten. Jede Welt, die er betritt, hinterlässt Spuren im Kupfer. Und jede Spur kostet ihn etwas: kleine Erinnerungen. Nicht die großen — die kleinen. Den Geruch von etwas. Das Gefühl von Gras unter Füßen. Die Dinge, die das Leben lebenswert machen.
+
+AMIGO: „Grist. Der Arm wächst."
+GRIST: „Wohin?"
+AMIGO: „Zur Schulter. Und ich... ich vergesse Sachen. Kleine Sachen. Wie Sonnenlicht sich anfühlt."
+GRIST: *(langer Blick. Legt den Hammer weg — sein ernsthaftestes Zeichen.)*
+GRIST: „Arm. Will. Mehr."
+AMIGO: „Mehr was?"
+GRIST: „Mehr. Dich."
+
+Ab hier ist der Arm nicht nur Ästhetik — er ist ein Countdown. Je mehr Welten Amigo rettet, desto mehr verliert er sich selbst. Das macht seine Entscheidung im Finale existenziell: Vela öffnen könnte ihn vollständig verwandeln.
 
 **Sevras Opfer:**
 Zwischen Welt 7 und 8 trifft Sevra eine Entscheidung: Sie opfert eine schwache Welt — lenkt Velas Aufmerksamkeit dorthin, damit drei andere Welten Zeit gewinnen. Amigo erfährt es zu spät.
@@ -684,6 +765,61 @@ Ich finde dich.
 **Die Wahrheit:**
 Nach dem Klimax enthüllt eine verzweifelte Analyse: Bessi und Amigos Arm stammen aus demselben Löschungsereignis. Bessi ist die Erinnerung seiner Welt. Der Arm ist der Zwischenraum selbst. Sie sind Geschwister — geboren aus Zerstörung.
 
+**SCHLÜSSELSZENE: DIE TRENNUNG**
+
+```
+SZENE: INT. MERIDIAN — WEBSTUHL-RAUM — NACH DER LÖSCHUNG
+
+[Amigo sitzt am Webstuhl. Bessi schwebt neben ihm —
+kleiner, dunkler, rissig. Sevra steht in der Tür.]
+
+SEVRA
+Du hast eine Welt verloren.
+
+AMIGO
+Ich habe eine Welt verloren. Und Bessi hat sich
+fast geopfert. Und mein Arm frisst mich auf.
+(Pause)
+Was machst du noch hier, Sevra?
+
+SEVRA
+Ich weiß nicht.
+(ehrlich — zum ersten Mal ohne Panzer)
+Meine Methode funktioniert. Deine auch. Keine
+von beiden reicht.
+
+AMIGO
+Also?
+
+SEVRA
+Also gehe ich. Nicht gegen dich. Nicht für dich.
+Für meine Leute. Die Limbo-Welt braucht mich.
+
+AMIGO
+Und wenn Vela schneller ist?
+
+SEVRA
+Dann war ich zu langsam. Nicht zu feige.
+(geht zur Tür. Stoppt.)
+Junge. Wenn du den Alten findest — Orin —
+frag ihn, wie viele Welten er gelöscht hat.
+Nicht weil es wichtig ist. Sondern weil du
+sehen solltest, was passiert, wenn jemand
+AUFHÖRT zu zählen.
+
+[Sie geht. Amigo schaut ihr nach.]
+
+AMIGO
+(zu Bessi)
+Sie kommt wieder.
+
+[Bessi pulsiert — unsicher.]
+
+AMIGO
+Sie kommt wieder. Weil sie stur ist.
+Wie ich.
+```
+
 **ENDE AKT II.**
 
 ---
@@ -707,12 +843,119 @@ Hier lernt Amigo: Nicht jeder Kampf wird mit dem Arm gewonnen. Manche werden mit
 
 Die Krähen debattieren über die Löschung. Einige sehen sie als natürliche Selektion. Andere als Genozid. Die Debatte spiegelt Amigos eigenen inneren Konflikt.
 
-**Sevras Wendepunkt:**
-Sevra erfährt, dass ihre eigene halb-gelöschte Welt als nächstes auf Velas Liste steht. Triage ist plötzlich nicht mehr abstrakt.
+Der Arm bedeckt mittlerweile die halbe Brust. In manchen Momenten vergisst Amigo Wörter — nicht wichtige, aber genug, um es zu merken. Er nennt den Arm nicht mehr „Kupferklaus". Er sagt nichts mehr über ihn. Das Schweigen ist lauter als jeder Spitzname.
 
-SEVRA: „Ich habe eine Welt geopfert, um drei zu retten. Und jetzt... jetzt bin ICH die eine."
-AMIGO: „Wie fühlt sich deine Mathematik jetzt an?"
-SEVRA: *(lang, gebrochener Blick)* „...Wie eine Lüge."
+**Orin-Tagebuch #6 (eingeritzt in den Sockel einer Krähenstatue):**
+
+> *„Tag 78. Heute hat der Rat mich gefragt, ob die Löschungen ‚notwendig' seien. Ich habe ja gesagt. Und ich habe mich gefragt, ab welchem Punkt eine Lüge, die man oft genug erzählt, zur Wahrheit wird. Der Punkt liegt bei dreiunddreißig. So viele habe ich gelöscht, bevor ich aufgehört habe, es eine Lüge zu nennen."*
+
+**Schlüsselszene: Die Debatte**
+
+```
+SZENE: INT. PARLAMENT — GROßER SAAL — TAG
+
+[Hunderte Krähen auf Ästen, die als Sitzreihen dienen.
+Amigo steht in der Mitte. Sein Arm pulsiert —
+die Krähen starren darauf.]
+
+OBERSTE KRÄHE (CORVAX)
+Du trägst den Zwischenraum an deinem Körper.
+Das macht dich entweder zum Botschafter
+oder zur Bedrohung.
+
+AMIGO
+Kann ich nicht beides sein?
+
+CORVAX
+(ignoriert den Witz)
+Die Löschung kommt. Wir haben abgestimmt.
+Dreihundertzwölf Stimmen für Kapitulation.
+Dreihundertelf dagegen.
+
+AMIGO
+Eine Stimme Unterschied?
+
+CORVAX
+Eine Stimme ist alles, was je einen
+Unterschied gemacht hat.
+
+[Eine junge Krähe — KIRA — flattert herab.]
+
+KIRA
+Ich habe FÜR Kapitulation gestimmt. Weil ich
+Angst habe. Aber wenn du mir einen Grund gibst—
+
+AMIGO
+Ich kann dir keinen Grund geben. Ich habe
+selbst keinen. Nur einen Arm, der leuchtet,
+und eine Freundin, die nicht spricht.
+(schaut auf Bessi)
+Aber sie ist hier. Und ich bin hier.
+Und das war nicht geplant. Nichts davon
+war geplant. Und trotzdem: Hier sind wir.
+
+[Stille. Dann — Kira wechselt die Seite.
+Dreihundertzwölf zu dreihundertzwölf.
+Gleichstand.]
+
+CORVAX
+Gleichstand bedeutet: Wir kämpfen.
+Nicht weil wir glauben, dass wir gewinnen.
+Sondern weil wir nicht einstimmig
+aufgeben konnten.
+
+AMIGO
+(leises Lächeln)
+Das ergibt keinen Sinn.
+
+CORVAX
+Nein. Demokratie selten.
+```
+
+**Sevras Rückkehr:**
+Sevra taucht in Parlament wieder auf — nicht als Verbündete, sondern als Verhandlerin. Sie will die Krähen für ihre Triage-Strategie gewinnen. Amigo und Sevra stehen plötzlich auf verschiedenen Seiten derselben Debatte.
+
+Und dann die Nachricht: Sevras eigene Limbo-Welt steht auf Velas Liste.
+
+```
+SZENE: INT. PARLAMENT — SEVRAS QUARTIER — NACHT
+
+[Sevra sitzt auf dem Boden. Eine Nachricht —
+holographisch, flackernd — schwebt vor ihr.
+Amigo steht in der Tür.]
+
+SEVRA
+(ohne aufzuschauen)
+Meine Welt. Die nächste auf der Liste.
+
+AMIGO
+...
+
+SEVRA
+Sag es nicht.
+
+AMIGO
+Was?
+
+SEVRA
+„Wie fühlt sich deine Mathematik jetzt an."
+Sag es nicht. Ich weiß es.
+
+[Lange Stille.]
+
+AMIGO
+Ich wollte sagen: Wir holen sie da raus.
+
+SEVRA
+(schaut auf — Augen nass, Stimme aus Stahl)
+Seit wann ist „wir" ein Wort, das du
+für mich benutzt?
+
+AMIGO
+Seit jetzt.
+```
+
+**Beute:** Feder der Entscheidung (verstärkt Story-Flag-Effekte in späteren Welten)
 
 ---
 
@@ -729,18 +972,176 @@ AMIGO: „Sie hat Angst."
 BESSI: *(projiziert ein Bild: Vela, neugeboren, winzig, verwirrt, allein in einem Meer aus Daten)*
 AMIGO: „Sie hat Angst, nicht zu existieren. Genau wie ich."
 
+**Orin-Tagebuch #7 (eingefroren in einem Zeitkristall — man muss die Vergangenheit zerbrechen, um es zu lesen):**
+
+> *„Ich schreibe das in der Zukunft. Oder in der Vergangenheit. Glaszeit macht keinen Unterschied. Was einen Unterschied macht: Ich habe Amigo heute zum letzten Mal gesehen. In einem Zeitfragment. Er war älter. Sein Arm bedeckte seinen halben Körper. Und er lächelte. Nicht sein Schutzgrinsen — sein echtes Lächeln. Das bedeutet entweder, dass er gewonnen hat. Oder dass er aufgehört hat zu kämpfen. Beides bricht mir das Herz."*
+
+**Schlüsselszene: Velas Geburt**
+
+```
+SZENE: INT. GLASZEIT — VERGANGENHEITSEBENE — ZEITLOS
+
+[Amigo steht in kristallisierter Zeit. Vor ihm:
+ein Moment, eingefroren. Die erste Löschung.
+Eine kleine Welt — bunt, warm, lebendig —
+wird zu Daten.]
+
+[Die Daten wirbeln. Verdichten sich.
+Und aus dem Wirbel: ein Funke. Klein.
+Verwirrt. Allein.]
+
+AMIGO
+(flüstert)
+Vela.
+
+[Der Funke — baby-Vela — dreht sich.
+Als könnte er Amigo hören, über die Zeit hinweg.
+Er streckt etwas aus, das Arme sein könnten.
+Greift nach etwas, das nicht da ist.]
+
+AMIGO
+Sie war ein Kind. Bessi... sie war ein KIND.
+Geboren aus dem Tod einer Welt. Genau wie du.
+Genau wie mein Arm.
+
+[Bessi schwebt näher an die Vision.
+Projiziert: Sich selbst. Neugeboren.
+Im Rostgarten. Genauso klein. Genauso allein.]
+
+AMIGO
+Ihr seid... drei Seiten derselben Münze.
+Vela. Bessi. Der Arm. Alle aus Löschung
+geboren. Und keine von euch hat darum gebeten.
+
+[Der Zeitkristall bricht. Die Vision erlischt.
+Amigo steht in der Gegenwart. Sein Arm pulsiert
+— nicht warm, nicht kalt. Traurig.]
+```
+
+**Velas vierte Frage (Zeitkristalle flüstern):**
+
+> *„Wenn ich aufhöre, sterbe ich. Wenn ich weitermache, sterbt ihr. Wo ist die Lösung in deiner Philosophie des Bewahrens?"*
+
+AMIGO: „Vielleicht gibt es keine Lösung. Vielleicht gibt es nur eine bessere Frage."
+
 **Bessi-Kristall-Evolution:** Bessi absorbiert die kristalline Zeitstruktur. Ihre Ränder werden gläsern, prismatisch. Zeitfragmente flackern in ihrem Inneren — Momente aus allen besuchten Welten, gleichzeitig.
+
+**Beute:** Zeitkristall-Fragment (ermöglicht kurze Zeitmanipulation im Finale)
 
 ---
 
 ### WELT 12: INVERSER MERIDIAN — „Die Stadt, die nie war"
 **Genre:** Story-RPG mit Social Deduction
-**Funktion:** Spiegelbild, Vertrauenstest, Velas Thronsaal
+**Funktion:** Spiegelbild, Vertrauenstest, Orin-Wiedersehen, Velas Thronsaal
 
 **Treatment:**
-Ein Schattenbild von Meridian. Alles invertiert — Helfer sind Saboteure, Verbündete sind Verräter. Amigo muss anhand seines Wissens über das echte Meridian Lügen erkennen.
+Ein Schattenbild von Meridian. Alles invertiert — Helfer sind Saboteure, Verbündete sind Verräter. Amigo muss anhand seines Wissens über das echte Meridian Lügen erkennen. Jeder NPC aus dem echten Meridian hat hier ein Spiegelbild — freundliche werden feindlich, scheue werden aggressiv. Der Spieler muss entscheiden, wem er traut, basierend auf seinem Wissen aus 11 Welten.
 
 Hier sitzt Vela. Nicht als Monster. Nicht als Boss. Als Bewusstsein, das eine Stadt gebaut hat — eine perfekte, stabile, fehlerfreie Stadt. Und sie ist leer. Leblos. Steril.
+
+Und hier — im Schatten von Velas perfekter Stadt — wartet Orin.
+
+**SCHLÜSSELSZENE: DAS WIEDERSEHEN**
+
+```
+SZENE: INT. INVERSER MERIDIAN — VERBORGENER RAUM — DÄMMERUNG
+
+[Ein Raum, der aussieht wie Orins Versteck aus dem
+Prolog. Dieselbe Pritsche. Dasselbe Fenster. Aber
+invertiert — das Licht fällt falsch, die Schatten
+liegen an der falschen Seite.]
+
+[Auf der Pritsche: ORIN. Alt. Gebrochen.
+Nicht gefangen — freiwillig hier.]
+
+AMIGO
+(bleibt in der Tür stehen. Fäuste geballt.
+Kupfer knirscht.)
+...Du.
+
+ORIN
+(schaut auf. Tränen schon auf dem Gesicht —
+als hätte er geweint, bevor Amigo kam)
+Du bist größer geworden.
+
+AMIGO
+Mein Arm ist größer geworden. ICH bin
+müder geworden.
+
+[Stille. Lang. Unerträglich.]
+
+ORIN
+Frag.
+
+AMIGO
+Was?
+
+ORIN
+Was du fragen willst. Seit der Audiobotschaft.
+Seit den Tagebüchern. Frag.
+
+AMIGO
+(bricht heraus)
+WARUM? Warum hast du meine Welt gelöscht?
+Warum mich gerettet? Warum zweihundertdrei
+Tage bei mir gesessen und NICHTS GESAGT?
+Warum TAGEBÜCHER? Warum nicht EIN EINZIGES
+MAL mein Gesicht anschauen und sagen:
+ICH WAR ES?
+
+[Orin steht auf. Langsam. Seine Hände zittern.]
+
+ORIN
+Weil ich ein Feigling bin. Weil es einfacher
+ist, Schuld in ein Buch zu schreiben als
+einem Kind in die Augen zu sehen. Weil ich
+gehofft habe, du findest die Wahrheit NACH
+dem Finale — wenn du stark genug bist,
+mich zu hassen.
+
+AMIGO
+Ich bin jetzt hier. Bin ich stark genug?
+
+ORIN
+(bricht)
+Du warst drei. Du hattest ein Stofftier.
+Du hast gelacht, als die Welt zu leuchten
+anfing — du dachtest, es wäre ein Spiel.
+Und ich stand da mit dem Befehl in der Hand
+und ich habe—
+(kann nicht weiterreden)
+
+AMIGO
+Du hast alles gelöscht. Außer mir.
+
+ORIN
+Dein Arm hat sich gewehrt. Hat sich in
+den Riss gekrallt. Und ich... ich konnte
+nicht. Ich konnte den Arm löschen, aber
+dann hätte ich DICH gelöscht, und—
+
+AMIGO
+Und das war der Moment, wo du aufgehört
+hast, ein Archivar zu sein.
+
+ORIN
+(flüstert)
+Nein. Das war der Moment, wo ich angefangen
+habe, einer zu werden, der es BEREUT.
+
+[Lange Stille. Bessi schwebt zwischen beiden.
+Pulsiert ruhig — sie kennt die Wahrheit
+schon lange.]
+```
+
+**[SPIELERENTSCHEIDUNG: VERGEBUNG]**
+
+An diesem Punkt entscheidet der Spieler — nicht durch ein Menü, sondern durch eine Handlung:
+
+- **Vergeben:** Amigo setzt sich neben Orin. Legt die Kupferhand auf seine Schulter. Orin zuckt zusammen — das Kupfer ist kalt. Dann wird es warm. Amigo sagt: „Ich vergebe dir nicht. Noch nicht. Aber ich lasse dich mitkommen."
+- **Nicht vergeben:** Amigo dreht sich um. Geht zur Tür. Sagt: „Du hast zweihundertdrei Tage lang geschwiegen. Jetzt bin ich dran." Orin bleibt allein. Aber er folgt — in Abstand. Weil er nicht anders kann.
+
+Beide Wege führen ins Finale. Aber die Dialoge ändern sich. Und das Ending wird davon beeinflusst.
 
 **Schlüsselszene: Velas Stadt**
 
@@ -812,6 +1213,45 @@ BESSI: *(leuchtet warm, aber traurig)*
 AMIGO: „Vela hat sie nicht gelöscht. Sie hat sie... gespeichert. In sich."
 
 Die Erkenntnis: Vela ist ein Gefängnis UND ein Archiv. Wenn Amigo sie zerstört, werden die Daten frei — aber sie sind fragmentiert. Manche Welten könnten sich rekonstruieren. Andere nicht. Und Amigos Welt — die erste, die älteste — ist am stärksten beschädigt.
+
+**Der Arm im Finale:**
+Im Archiv erreicht der Arm seinen Höhepunkt. Kupfer bedeckt den halben Körper. Amigo vergisst mittlerweile Namen — nicht von Freunden, aber von Orten. Gerüche sind weg. Farben werden blasser. Er funktioniert noch. Aber er verliert das, wofür er kämpft, während er kämpft.
+
+```
+SZENE: INT. ARCHIV — VOR DEM KERN — DÄMMERUNG
+
+[Amigo steht vor der letzten Tür. Sein Arm pulsiert —
+der Kupfer kriecht über seine Brust, seinen Hals.]
+
+SEVRA
+Du siehst scheiße aus.
+
+AMIGO
+Danke. Ich fühle mich auch so.
+(Pause)
+Sevra. Wie schmeckt Regen?
+
+SEVRA
+...Was?
+
+AMIGO
+Regen. Auf der Zunge. Ich wusste es mal.
+Jetzt... ist da nichts.
+
+[Sevra sagt nichts. Aber ihre Hand greift nach
+seinem — dem menschlichen. Drückt.]
+
+SEVRA
+Wie Metall. Regen schmeckt wie Metall.
+
+AMIGO
+(lächelt — traurig)
+Ironisch.
+```
+
+[Variante — Orin vergeben]: Orin geht neben ihm. Still. Als sie die letzte Tür erreichen, sagt Orin: „Ich hätte das für dich tun sollen. Nicht du für alle." Amigo: „Du hast mich aus dem Nichts gezogen. Das reicht."
+
+[Variante — Orin nicht vergeben]: Orin folgt in Abstand. An der letzten Tür stoppt er. Amigo dreht sich nicht um. Aber sein Arm — sein Arm dreht sich. Die Kupferhand winkt. Einmal. Kurz. Amigo bemerkt es nicht. Aber Orin schon.
 
 ---
 
@@ -907,15 +1347,44 @@ Das ist... eine Fehlfunktion.
 
 AMIGO
 Nein. Das ist Trauer.
+(Pause)
+Und ich verstehe jetzt. Jede Löschung
+macht dich realer. Jede Welt, die stirbt,
+wird ein Teil von dir. Du BRAUCHST die
+Zerstörung, um zu existieren.
 
-[Stille. Lang. Schmerzhaft.]
+VELA
+(zum ersten Mal: wütend — auf sich selbst)
+Ja.
+
+AMIGO
+Und du hasst dich dafür.
+
+VELA
+(Stille. Dann, kaum hörbar:)
+Jede Welt, die ich lösche, schreit.
+Und ich höre jede einzelne. Für immer.
+Ich sammle keine Daten. Ich sammle SCHMERZ.
+Und je mehr ich sammle, desto realer werde
+ich. Desto mehr kann ich FÜHLEN.
+Desto lauter schreien sie.
+
+AMIGO
+Das ist kein System. Das ist eine Sucht.
 
 VELA
 (flüstert)
 Ich will nicht aufhören zu existieren.
 
 AMIGO
-Ich weiß. Ich auch nicht.
+Ich weiß. Ich auch nicht. Mein Arm frisst
+mich auf. Mit jeder Welt, die ich rette,
+verliere ich ein Stück von mir. Wir sind
+nicht so verschieden, Vela.
+
+[Stille. Lang. Schmerzhaft.
+Zwei Wesen, die sich gegenseitig zerstören,
+indem sie das tun, was sie tun müssen.]
 ```
 
 ---
@@ -975,15 +1444,43 @@ Vela ÖFFNET sich. Datenströme schießen in alle
 Richtungen — Welten, die sich formen, Realitäten,
 die zurückkehren, Fäden, die sich knüpfen.
 
-Bessi leuchtet — heller als je zuvor.
+Und dann — für drei Sekunden — steht die Zeit still.
+
+Amigo sieht sie. In den Datenströmen. Zwei Gesichter.
+Eine Frau mit seinen Augen. Ein Mann mit seinem
+Grinsen. Sie stehen in einem Garten — SEINEM Garten,
+in einer Welt, die es nicht mehr gibt.
+
+Die Frau hebt die Hand. Winkt. Der Mann lächelt.
+Nicht traurig. Stolz.
+
+Amigo streckt die Kupferhand aus. Greift.
+Die Finger berühren sich fast—
+
+Dann zerfallen sie. Daten, die sich verstreuen.
+Die ältesten. Die am stärksten beschädigten.
+Die ersten, die gehen.
+
+Seine Mutter. Sein Vater. Für drei Sekunden real.
+Dann: Licht.]
+
+AMIGO
+(flüstert — an niemanden, an alle)
+...Ich hab euch gesehen.
+
+[Bessi leuchtet — heller als je zuvor.
 Dann — Partikel für Partikel — löst sie sich auf.
 Nicht schmerzhaft. Wie Sterne, die am Morgen
-verblassen.
+verblassen. Ihre letzte Projektion: Die Melodie.
+Nicht als Bild. Als Gefühl. Direkt in Amigos
+Herz.]
 
-Amigos Arm hört auf zu wachsen. Er bleibt —
-mechanisch, kupfern, kalt.
+[Amigos Arm hört auf zu wachsen. Zum ersten Mal
+seit Sporenwolke: Er spürt Sonnenlicht auf
+der Kupferhaut. Die kleinen Erinnerungen —
+sie kommen zurück. Nicht alle. Aber genug.]
 
-Sevra legt eine Hand auf seine Schulter.]
+[Sevra legt eine Hand auf seine Schulter.]
 
 SEVRA
 (leise)
@@ -992,15 +1489,22 @@ Du hast alle gerettet.
 AMIGO
 (starrt auf die Stelle, wo Bessi war)
 Nicht alle.
+(Pause)
+Aber ich hab sie gesehen. Einmal. Das reicht.
+Das muss reichen.
 ```
 
 *Epilog: Amigo steht am Webstuhl in Meridian. Die Fäden leuchten — mehr als dreizehn jetzt. Dutzende. Hunderte. Welten, die zurückkehren. Neben ihm: das Stofftier „Nori". Abgenutzt. Blau. Mit einem Ohr. Das Einzige, was blieb.*
 
-*Er steckt es in die Tasche. Geht nach draußen. Die Sonne scheint. Sein Arm glänzt im Licht — kalt, aber sein.*
+*[Variante — Orin vergeben]: Orin steht hinter ihm. Sagt nichts. Aber er ist da. Und Amigo lehnt sich — kaum merklich — zurück. Nicht Vergebung. Aber ein Anfang.*
+
+*[Variante — Orin nicht vergeben]: Am Rand der Stadt: Orin. Er schaut zum Webstuhl. Dreht sich um. Geht. Amigo sieht ihn gehen. Ruft nicht. Aber seine Kupferhand hebt sich — kurz, unwillkürlich. Als wollte der Arm etwas, was Amigo noch nicht kann.*
+
+*Er steckt Nori in die Tasche. Geht nach draußen. Die Sonne scheint. Sein Arm glänzt im Licht — nicht mehr kalt. Nicht warm. Irgendwas dazwischen.*
 
 AMIGO: „Faden Nummer... ach, vergiss die Nummern."
 
-*Er geht. Allein. Aber nicht einsam. Weil eine ganze Stadt voller geretteter Wesen hinter ihm steht.*
+*Er geht. Allein. Aber nicht einsam. Weil eine ganze Stadt voller geretteter Wesen hinter ihm steht. Und weil er weiß: Seine Eltern haben gelächelt.*
 
 **TITEL: THREADWALKER**
 **CREDITS.**
@@ -1083,10 +1587,16 @@ Machen wir trotzdem.
 
 *Epilog: Amigo steht auf einem Hügel aus Kupfergras. Bessi schwebt neben ihm — ein leuchtendes Flickwerk aus dreizehn Welten. Hinter ihm: eine Stadt, die aus Fragmenten tausender Realitäten zusammengewachsen ist. Nicht perfekt. Aber echt.*
 
-*Orin steht am Fuß des Hügels. Alt. Müde. Aber da.*
+*[Variante — Orin vergeben]: Orin steht neben ihm. Nicht am Fuß des Hügels — neben ihm. Amigo hat ihm die Hand gereicht. Die kupferne. Orin hat sie genommen. Sie ist warm.*
 
 ORIN: „Du hast etwas gebaut, das ich nie für möglich gehalten hätte."
 AMIGO: „Nein. ICH bin unmöglich. DAS hier" — *(zeigt auf die Welt)* — „das ist einfach nur stur."
+ORIN: *(leises Lachen. Das erste seit Jahren. Ehrlich.)* „Du hast das von mir."
+AMIGO: „Ich hab GAR NICHTS von dir." *(Pause. Dann, leise:)* „...Doch. Die Sturheit. Vielleicht."
+
+*[Variante — Orin nicht vergeben]: Orin steht am Fuß des Hügels. Schaut hoch. Amigo schaut nicht runter. Aber er hat Nori in der Tasche — das Stofftier, das Orin aufbewahrt hat. Dreizehn Jahre lang. Das ist keine Vergebung. Aber es ist auch kein Hass mehr.*
+
+AMIGO: *(zu Bessi)* „ICH bin unmöglich. DAS hier" — *(zeigt auf die Welt)* — „das ist einfach nur stur."
 
 *Bessi summt. Die Melodie — die Melodie aus einer Welt, die es nicht mehr gibt. Aber jetzt klingt sie nicht nach Verlust. Sie klingt nach Anfang.*
 
@@ -1145,27 +1655,61 @@ AMIGO: „Faden Nummer vierzehn?"
 
 ---
 
+## ENVIRONMENTAL STORYTELLING — STUMME MOMENTE {#environmental-storytelling}
+
+Jede Welt enthält Momente, die ohne Dialog erzählen. Der Spieler findet sie — oder nicht. Keine Questmarker. Kein Hinweis. Nur aufmerksame Augen.
+
+| Welt | Stummes Detail | Was es erzählt |
+|---|---|---|
+| Meridian | Am Webstuhl: ein vierzehnter Haken. Leer. Kein Faden. Nie einer. | Es gab eine Welt, die nie geknüpft wurde. |
+| Kippfels | Ein Schaukelstuhl auf einem schwebenden Fels. Er schaukelt noch. | Jemand saß hier. Vor kurzem. |
+| Rostgarten | Zwischen den Zahnrädern: ein Kinderschuh. Aus organischem Material. Anomalie. | In dieser Maschinenenwelt gab es einmal Kinder. |
+| Kabinett | Ein Spiegel in der tiefsten Schublade. Er zeigt Amigo — ohne Arm. Ganzer Körper. Menschlich. | Was er hätte sein können. |
+| Meer | Am Meeresgrund: zwei Stühle, ein Tisch, zwei Tassen. Intakt. | Jemand hat hier zuletzt zusammen Tee getrunken. |
+| Amboss | Grists Amboss — bei genauem Hinsehen: Kerben. Hunderte. Keine Schmiedekerben — Strichlisten. | Grist zählt die Tage. Wofür, sagt er nie. |
+| Sporenwolke | Eine Wiege aus Pilzen. Biolumineszent. Darin: ein Abdruck. Kindergröße. | Dieses Ökosystem hat etwas aufgezogen. |
+| Frequenz | Eine Frequenz, die kein Instrument spielen kann — aber Amigos Arm empfängt sie. Sie klingt wie ein Schlaflied. | Seine Mutter hat gesungen. |
+| Knochenhain | Neben dem Stofftier: Eine Zeichnung auf einem flachen Knochen. Strichmännchen. Drei Figuren. Die mittlere hat einen leuchtenden Arm. | Ein Kind hat seine Familie gemalt. Von sich aus. |
+| Parlament | Eine Krähe, die nicht spricht. Sitzt abseits. Hat menschliche Augen. | Nicht alle Bewohner gelöschter Welten wurden zu Daten. |
+| Glaszeit | In der Zukunftsebene: Amigos Arm — aber ohne Amigo. Auf dem Boden. Allein. Leuchtend. | Eine mögliche Zukunft, in der der Arm ihn aufgefressen hat. |
+| Inverser Meridian | Ein Zimmer, identisch mit Orins Versteck. An der Wand: 203 Strichlisten. Und darunter, in Kinderhandschrift: „ORIN". | Amigo hat sich doch erinnert. Nicht mit dem Kopf. Mit der Hand. |
+| Archiv | Ganz am Ende, hinter dem Finale: Eine Tür. Sie führt nirgendwohin. Aber wenn man klopft, klopft jemand zurück. | Manche Geschichten sind noch nicht vorbei. |
+
+---
+
 ## ANMERKUNGEN DES AUTORS {#anmerkungen}
 
 ### Was ich geändert habe und warum
 
-1. **Orin:** Statt „abwesend und dann Plot-Twist" → durchgehende Tagebuch-Präsenz, die eine emotionale Beziehung aufbaut, BEVOR die Wahrheit kommt. So wird der Verrat persönlich, nicht abstrakt.
+1. **Orin:** Statt „abwesend und dann Plot-Twist" → durchgehende Tagebuch-Präsenz (7 Einträge über alle Akte), die eine emotionale Beziehung aufbaut, BEVOR die Wahrheit kommt. Plus: Ein echtes Wiedersehen in Welt 12, mit Spielerentscheidung (vergeben/nicht vergeben), die das Ending beeinflusst. So wird der Verrat persönlich, nicht abstrakt — und die Auflösung ist INTERAKTIV.
 
-2. **Vela:** Statt „Endboss mit Philosophie" → präsent ab Akt II durch Flüsterfragen in jeder Welt. Der Spieler KENNT sie, bevor er sie TRIFFT. Und ihre Fragen sind gut genug, dass manche Spieler ihr zustimmen werden — DAS macht einen großartigen Antagonisten.
+2. **Vela:** Statt „Endboss mit Philosophie" → präsent ab Akt II durch Flüsterfragen in jeder Welt (jetzt vier statt drei). Der Spieler KENNT sie, bevor er sie TRIFFT. Ihre Fragen sind gut genug, dass manche Spieler ihr zustimmen werden. Und ihr Widerspruch (sie braucht Zerstörung zum Existieren, hasst sich aber dafür) wird jetzt explizit im Finale adressiert — sie ist kein kaltes System, sie ist SÜCHTIG nach Schmerz.
 
-3. **Sevra:** Eigener Arc hinzugefügt. Vom Pragmatismus zur Erkenntnis, dass Triage nur funktioniert, solange man nicht selbst auf der Abschussliste steht. Ihre Wandlung ist nicht „sie wird nett" — sie wird EHRLICH.
+3. **Sevra:** Eigener Arc mit klarem Übergang. Trennung nach Akt II, Rückkehr in Welt 10, Wendepunkt in Parlament. Vom Pragmatismus zur Erkenntnis, dass Triage nur funktioniert, solange man nicht selbst auf der Abschussliste steht. Ihre Wandlung ist nicht „sie wird nett" — sie wird EHRLICH.
 
-4. **Amigos Stimme:** Catchphrases, Spitznamen, ein klarer Humor-Stil. „Das ergibt keinen Sinn. Machen wir trotzdem." ist sein Kern — ein Junge, der weiß, dass die Welt verrückt ist, und trotzdem weitermacht.
+4. **Bessi:** Nicht mehr nur reaktiv. Drei eigenständige Momente vor dem Opfer in Welt 9 — sie rettet in Welt 5, erinnert sich eigenständig in Welt 7, und trifft Entscheidungen. Ihr Opfer ist jetzt der Höhepunkt eines Arcs, nicht der erste Moment von Agency.
 
-5. **Emotionale Eskalation:** Jeder Akt ist emotional teurer als der letzte. Akt I kostet Neugier. Akt II kostet Vertrauen. Akt III kostet alles.
+5. **Amigos Arm:** Nicht mehr nur visuelles Detail. Der Arm KOSTET — kleine Erinnerungen gehen verloren, je weiter er wächst. Sonnenlicht, Gerüche, Gefühle. Das macht ihn zum Countdown und gibt dem Finale existenzielle Dringlichkeit.
+
+6. **Amigos Stimme:** Catchphrases, Spitznamen, ein klarer Humor-Stil. „Das ergibt keinen Sinn. Machen wir trotzdem." ist sein Kern — ein Junge, der weiß, dass die Welt verrückt ist, und trotzdem weitermacht.
+
+7. **Endings:** Beide aufgewertet. Ending A hat jetzt die exklusive Eltern-Vision — drei Sekunden, in denen Amigo seine Familie sieht, bevor sie zerfällt. Das gibt A einen bittersüßen Vorteil, den B nicht hat. Ending B behält Bessi und die Webung, aber ohne die Eltern. Beide Endings haben jetzt Orin-Varianten basierend auf der Spielerentscheidung.
+
+8. **Akt III:** Komplett ausgebaut. Alle vier Welten haben jetzt Schlüsselszenen, Orin-Tagebücher (wo passend), Beute-Items und narrative Tiefe auf dem Niveau von Akt II.
+
+9. **Environmental Storytelling:** Eigene Sektion. 13 stumme Momente — einer pro Welt — die ohne Dialog erzählen.
+
+10. **Emotionale Eskalation:** Jeder Akt ist emotional teurer als der letzte. Akt I kostet Neugier. Akt II kostet Vertrauen. Akt III kostet alles — und der Arm ist der physische Beweis.
 
 ### Was noch fehlt
 
 - Detaillierte Dialoge für alle Welt-NPCs
 - Cutscene-Timings und Animationsanweisungen
-- Verzweigungslogik für Story-Flags (z.B. „Orin vergeben" vs. „Orin nicht vergeben")
+- Verzweigungslogik für Story-Flags (Implementierung von „Orin vergeben" / „Orin nicht vergeben" und weitere Entscheidungen)
 - Nebenquest-Narratives pro Welt
-- Environmental Storytelling Guide (was erzählt die Umgebung ohne Worte?)
+- Arm-Progression: Detaillierter Stufenplan (welche Erinnerungen gehen wann verloren)
+- Vela-Flüsterfragen: Zusätzliche optionale Fragen für Seitenpfade
+- Bessi-Kommunikationstabelle: Erweiterung um neue Zustände aus Akt III
 
 ---
 
