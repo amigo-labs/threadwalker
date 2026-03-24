@@ -220,10 +220,22 @@ Meridian verändert sich mit jedem geretteten oder verlorenen Faden. Neue Bewohn
 **Schlüsselmoment:**
 Amigo betritt den Webstuhl-Raum. Dreizehn Fäden hängen in der Luft, leuchtend. Einige pulsieren stark, andere flackern schwach. Einer — ganz hinten, fast unsichtbar — ist gerissen.
 
+Am Webstuhl sitzt die WEBERIN. Alt, aber nicht gebeugt. Sie bewegt sich zwischen den Fäden wie jemand, der sich um einen Garten kümmert. Leise, fürsorglich, methodisch. Sie hat eine Eigenart: Sie summt. Immer dieselbe Melodie. Leise, beiläufig, als wüsste sie nicht, dass sie es tut.
+
+Bessi — die Amigo erst in Welt 3 finden wird — wird in jeder Rückkehr nach Meridian unruhig in der Nähe der Weberin. Wird heller. Verwirrt. Als würde sie etwas hören, das sie nicht einordnen kann.
+
+Die Wahrheit, die niemand kennt: Die Weberin ist ein Datenfragment. Ein Splitter von Amigos Mutter, zu klein und zu beschädigt, um von Vela absorbiert zu werden. Sie hat sich im Webstuhl manifestiert — dem einzigen Ort, der noch mit dem gerissenen Faden verbunden ist. Sie weiß nicht, wer sie ist. Amigo weiß nicht, wer sie ist. Aber die Melodie, die sie summt, ist dieselbe, die Bessi summen wird. Dieselbe, die ein dreijähriger Junge gehört hat, bevor seine Welt verschwand.
+
+Der Spieler, der aufpasst, kann es verbinden: Weberin summt die Melodie (Welt 1) → Bessi summt dieselbe Melodie (Welt 3) → Bessi wird unruhig bei der Weberin (Rückkehr nach Meridian) → Die Frequenz-Welt enthält ein unhörbares Schlaflied (Welt 8) → Alles dieselbe Melodie.
+
+Im Epilog von Ending A — wenn Amigos Eltern als Daten zerfallen — bleibt die Weberin stehen. Unverändert. Zu klein, um mitgerissen zu werden. Immer noch summend. Amigo geht an ihr vorbei. Merkt es nicht.
+
 AMIGO: „Und der da? Der kaputte?"
-NPC (WEBERIN): „Das war ein Faden. Einmal. Die Welt, zu der er führte, gibt es nicht mehr."
+NPC (WEBERIN): *(hört auf zu summen. Schaut auf den gerissenen Faden. Für einen Moment — einen einzigen — liegt etwas in ihrem Blick, das tiefer geht als Wissen.)* „Das war ein Faden. Einmal. Die Welt, zu der er führte, gibt es nicht mehr."
 AMIGO: *(berührt den gerissenen Faden. Sein Arm leuchtet auf — heftig, fast schmerzhaft)*
 AMIGO: „...Das war meine."
+
+*[Die Weberin schaut ihn an. Lange. Dann wendet sie sich ab. Summt weiter. Ihre Hand zittert — kurz, kaum merklich. Dann nicht mehr.]*
 
 ---
 
@@ -238,7 +250,7 @@ Die Welt ist wunderschön: Kristallformationen in der Luft, Wasserfälle die nac
 
 **Orin-Tagebuch #1 (gefunden auf einem schwebenden Fels):**
 
-> *„Tag 12. Er hat heute zum ersten Mal versucht, mir seinen Arm zu zeigen. Hat ihn hingehalten wie ein Kind, das eine Zeichnung zeigt. ‚Guck mal, Orin. Er leuchtet, wenn ich traurig bin.' Ich konnte ihn nicht ansehen. Nicht den Arm — den Jungen."*
+> *„Tag 12. Er hat heute zum ersten Mal versucht, mir seinen Arm zu zeigen. Hat ihn hingehalten wie ein Kind, das eine Zeichnung zeigt. ‚Guck mal, Orin. Er leuchtet, wenn ich traurig bin.' Ich konnte ihn nicht ansehen. Nicht den Arm — den Jungen. Aber er hat gelacht. Und das reicht. Für heute reicht das."*
 
 **Schlüsselmoment:**
 Am Ende von Kippfels beginnt die Welt zu bröckeln — nicht langsam, sondern in einem plötzlichen Schub. Amigo rennt, springt, die Schwerkraft dreht sich wild. Er schafft es zum Portal — dreht sich um und sieht, wie ein ganzer Kontinent aus Fels ins Nichts kippt.
@@ -809,9 +821,78 @@ Das ist dein Rat?
 SEVRA
 (steht auf)
 Das ist der einzige, den es gibt.
+
+AMIGO
+(leise, fast unhörbar)
+Das reicht nicht.
+
+SEVRA
+(in der Tür. Ohne sich umzudrehen.)
+Nein. Aber es ist alles, was da ist.
 ```
 
 Ab hier ist Amigo anders. Nicht gebrochen — aber stiller. Der Junge, der alles mit Humor löst, macht weniger Witze. Und wenn er in Welt 9 vor der Löschungswelle steht, ist seine Panik nicht abstrakt — er hat GESEHEN, was passiert, wenn er verliert. Weil er es selbst verursacht hat.
+
+---
+
+### ZWISCHENSZENE: DER WEG NACH FREQUENZ
+
+```
+SZENE: EXT. ZWISCHEN DEN WELTEN — DER FADENWEG — NACH DEM VERSAGEN
+
+[Amigo geht. Allein. Bessi schwebt hinter ihm,
+nicht neben ihm — sie traut sich nicht näher.]
+
+[Er stoppt.]
+
+[Setzt sich nicht. Steht einfach da.
+Schaut ins Nichts. Sein Arm zuckt —
+unkontrolliert. Die Kupferadern flackern.]
+
+[Lange Stille.]
+
+AMIGO
+(zu sich selbst. Oder zu niemandem.)
+Ich könnte hier sitzen bleiben.
+Einfach... hier.
+
+[Bessi schwebt näher. Vorsichtig.]
+
+AMIGO
+Vier Welten, Bessi. Leute, die auf
+mich gezählt haben. Und ich bin
+rumgerannt wie ein—
+
+[Er bricht ab. Schluckt.]
+
+AMIGO
+Sevra hatte recht. Das ist das
+Schlimmste. Nicht dass ich verloren hab.
+Dass SIE RECHT HATTE.
+
+[Bessi berührt seinen Arm. Leise.
+Der Arm hört auf zu zucken.]
+
+[Bessi projiziert. Kein Bild. Keinen Ort.
+Nur: Amigos eigenes Gesicht. Wie sie ihn sieht.
+Müde. Gebrochen. Und trotzdem — trotzdem
+da. Stehend. Auf einem Faden über dem Nichts.]
+
+[Amigo schaut auf das Bild. Auf sich selbst,
+durch Bessis Augen.]
+
+AMIGO
+(leise)
+Ich seh scheiße aus.
+
+[Bessi summt. Es klingt nach Zustimmung.
+Und nach: Ja. Aber du stehst.]
+
+[Amigo geht weiter. Nicht entschlossen.
+Nicht motiviert. Nur — weiter. Weil die
+Alternative ist Stillstand. Und Stillstand
+ist das Nichts, aus dem Orin ihn gezogen hat.]
+```
 
 ---
 
@@ -1328,6 +1409,106 @@ Ich auch nicht.
 
 Das ist der Moment, der den Rest des Finales verändert. Amigo hat keine einfache Antwort mehr. Und Vela ist keine Debattenpartnerin — sie ist jemand, der einen ehrlichen Versuch gemacht hat und gescheitert ist.
 
+**Die Wahl:**
+Und dann — als wäre Glaszeit nicht fertig mit ihm — zerfallen zwei Welten gleichzeitig. Nicht irgendwelche: Lyras letzte Klangwesen (die er aus Frequenz getragen hat, die Bessi in sich trägt) und ein Fragment von Davans Fischerdorf (das die Löschung als Echo überlebt hat — klein, beschädigt, aber LEBENDIG). Der Zeitkristall kann EINE stabilisieren. Genau eine.
+
+```
+SZENE: INT. GLASZEIT — DER RISS — JETZT
+
+[Zwei Fäden flackern gleichzeitig. Links:
+Klangwellen, die auseinanderbrechen — Lyras
+Erbe, die letzten Stimmen einer toten Welt.
+Rechts: ein Fischerboot auf stillem Wasser.
+Ein Kind auf dem Boot. Es weint.]
+
+SEVRA
+(sofort)
+Die Klangwesen. Stabilisier die Klangwesen.
+Bessi trägt sie — sie sind strategisch
+wertvoller, sie—
+
+AMIGO
+(starrt auf das Boot)
+Da ist ein Kind.
+
+SEVRA
+Amigo. HÖRST du mir zu? Das Fischerdorf
+ist ein ECHO, ein Fragment, es war
+sowieso schon—
+
+AMIGO
+Da ist ein Kind, das weint.
+
+[Stille.]
+
+SEVRA
+(leiser)
+Du kannst nicht beide retten.
+
+AMIGO
+Ich weiß.
+
+SEVRA
+(noch leiser)
+Du WEISST es diesmal.
+
+[Amigo hebt den Zeitkristall. Seine Hand
+zittert. Er schaut nach links — die
+Klangwesen, Lyras Vermächtnis, alles was
+von Frequenz geblieben ist. Er schaut nach
+rechts — das Boot, das Kind, Davans Welt
+die nicht sterben will.]
+
+[Er entscheidet nicht mit dem Kopf.]
+
+[Er entscheidet, weil das Kind schreit
+und er nicht wegsehen kann.]
+
+[Der Zeitkristall leuchtet. Das Fischerboot
+stabilisiert sich. Das Kind hört auf zu
+weinen. Schaut hoch. Sieht niemanden —
+der Kristall wirkt aus der Ferne.]
+
+[Links: Die Klangwellen brechen. Stille.
+Lyras letzte Töne — weg. Für immer.
+Bessi ZUCKT. Etwas in ihr erlischt —
+ein Licht, das Lyra ihr gegeben hat.
+Sie wird dunkler. Kleiner. Summt einen
+Ton, der jetzt ein Loch hat.]
+
+AMIGO
+(starrt auf seine Hände)
+...
+
+SEVRA
+(sagt nichts. Zum ersten Mal: kein
+Kommentar. Kein „ich hatte recht."
+Nur Stille.)
+
+AMIGO
+(leise)
+Sag mir nicht, dass ich richtig
+entschieden hab.
+
+SEVRA
+Hast du nicht.
+
+AMIGO
+Sag mir nicht, dass ich falsch
+entschieden hab.
+
+SEVRA
+Hast du auch nicht.
+
+[Pause.]
+
+SEVRA
+Du hast ENTSCHIEDEN. Das ist alles.
+Das ist mehr, als die meisten tun.
+```
+
+Das ist der Moment, in dem Amigo kein Kind mehr ist. Nicht weil er gewinnt. Sondern weil er zum ersten Mal versteht, was Sevra von Anfang an wusste: Dass manche Entscheidungen keinen Helden haben. Nur jemanden, der sie trifft.
+
 **Orin-Tagebuch #7 (eingefroren in einem Zeitkristall — man muss die Vergangenheit zerbrechen, um es zu lesen):**
 
 > *„Ich schreibe das in der Zukunft. Oder in der Vergangenheit. Glaszeit macht keinen Unterschied. Was einen Unterschied macht: Ich habe Amigo heute zum letzten Mal gesehen. In einem Zeitfragment. Er war älter. Sein Arm bedeckte seinen halben Körper. Und er lächelte. Nicht sein Schutzgrinsen — sein echtes Lächeln. Das bedeutet entweder, dass er gewonnen hat. Oder dass er aufgehört hat zu kämpfen. Beides bricht mir das Herz."*
@@ -1488,6 +1669,94 @@ habe, einer zu werden, der es BEREUT.
 [Lange Stille. Bessi schwebt zwischen beiden.
 Pulsiert ruhig — sie kennt die Wahrheit
 schon lange.]
+
+AMIGO
+(leiser jetzt. Erschöpft.)
+Warum meine Welt? Von allen Welten —
+warum MEINE als erste?
+
+[Orin schließt die Augen. Öffnet sie.
+Und sagt etwas, das Amigo nicht erwartet.]
+
+ORIN
+Weil deine Welt die anderen gefressen hat.
+
+AMIGO
+...Was?
+
+ORIN
+Deine Welt war instabil. Nicht wie die
+anderen — nicht langsam zerfallend.
+Das Gegenteil. Sie WUCHS. Ihre Fäden
+fraßen sich in die Nachbarwelten.
+Drei Welten. Deine hätte sie verschluckt.
+
+[Stille. Amigo schüttelt den Kopf.]
+
+AMIGO
+Nein. Das—
+
+ORIN
+Der Befehl war nicht willkürlich. Er war—
+(schluckt)
+Er war RICHTIG. Eine Welt löschen,
+drei retten. Triage. Dieselbe Mathematik,
+die du bei Sevra verachtest.
+
+[Amigo tritt einen Schritt zurück. Als hätte
+ihn jemand geschlagen.]
+
+AMIGO
+Du lügst.
+
+ORIN
+(leise)
+Bessi. Frag Bessi.
+
+[Amigo dreht sich um. Bessi schwebt. Ruhig.
+Und projiziert — langsam, widerwillig:
+Fäden, die aus einer kleinen bunten Welt
+herauswachsen. In Nachbarwelten.
+Wie Wurzeln, die Fundamente sprengen.
+Das Bild ist alt. Beschädigt. Aber klar.]
+
+AMIGO
+(flüstert)
+Ich bin... meine Welt war...
+
+ORIN
+Ein Fehler. Wie Vela. Wie dein Arm.
+Wie alles, was aus Löschungen entsteht.
+Nur dass dein Fehler — DEIN Fehler —
+drei Welten gerettet hat.
+(Pause)
+Deine ganze Reise. Dein Zorn auf Sevra.
+Dein „ich opfere keine einzige Welt."
+Du stehst auf dem Fundament eines Opfers,
+das funktioniert hat.
+
+[Amigos Kupferarm zuckt. Nicht vor Schmerz.
+Vor etwas, das keinen Namen hat.]
+
+AMIGO
+(nach langer Stille. Seine Stimme
+klingt anders. Älter.)
+Heißt das... heißt das, dass Sevra
+die ganze Zeit—
+
+ORIN
+Nicht recht hatte. Aber auch nicht
+unrecht.
+
+[Stille. Die längste im Spiel.]
+
+AMIGO
+(fast unhörbar)
+Scheiße, Orin.
+
+ORIN
+(nickt)
+Ja.
 ```
 
 **[SPIELERENTSCHEIDUNG: VERGEBUNG]**
@@ -1572,6 +1841,96 @@ Die Erkenntnis: Vela ist ein Gefängnis UND ein Archiv. Wenn Amigo sie zerstört
 
 **Der Arm im Finale:**
 Im Archiv erreicht der Arm seinen Höhepunkt. Kupfer bedeckt den halben Körper. Amigo vergisst mittlerweile Namen — nicht von Freunden, aber von Orten. Gerüche sind weg. Farben werden blasser. Er funktioniert noch. Aber er verliert das, wofür er kämpft, während er kämpft.
+
+**SCHLÜSSELSZENE: GRISTS RÜCKKEHR**
+
+```
+SZENE: INT. ARCHIV — FRAGMENT EINER VULKANISCHEN WELT — TAG
+
+[Amigo durchquert ein Archiv-Fragment. Lava.
+Stein. Hitze. Es sieht aus wie—]
+
+[Ein Rhythmus. Metall auf Metall. Vertraut.
+VERTRAUT. Aber Amigo kann es nicht zuordnen.]
+
+[An einem Amboss: GRIST. Hämmert. Wie immer.
+Als wäre das Archiv sein Wohnzimmer.]
+
+AMIGO
+(stoppt. Schaut ihn an.)
+Ich... kenne dich.
+
+[Grist hört auf zu hämmern.]
+
+AMIGO
+(panisch, leise)
+Ich KENNE dich. Ich weiß, dass ich
+dich kenne. Aber ich—
+(greift sich an den Kopf)
+Wie heißt du? Warum weiß ich nicht,
+wie du heißt?
+
+[Grist legt den Hammer weg. Langsam.
+Sein ernsthaftestes Zeichen.]
+
+[Drei Sekunden. Amigo starrt ihn an.
+Der Rhythmus des Hammers hallt nach —
+im Körper, nicht im Kopf. Sein Arm
+pulsiert. Kupfer erinnert sich an etwas,
+das der Junge verloren hat.]
+
+[Dann — wie ein Wort, das auf der Zunge
+lag und endlich fällt:]
+
+AMIGO
+(flüstert)
+...Grist.
+
+[Grist nickt. Einmal.]
+
+GRIST
+Arm. Gut. Gewachsen.
+
+[Amigo bricht zusammen. Nicht theatralisch —
+seine Knie geben nach. Er sitzt auf dem
+Boden, vor dem Amboss, wie in Welt 6.
+Aber diesmal weint er. Weil er für drei
+Sekunden den einzigen Menschen vergessen hat,
+bei dem er je Frieden hatte.]
+
+AMIGO
+(durch Tränen)
+Drei Sekunden. Ich hab dich drei
+Sekunden lang nicht erkannt.
+
+GRIST
+(setzt sich neben ihn. Schwer.)
+Drei. Sekunden. Ist. Nichts.
+
+AMIGO
+Beim nächsten Mal sind es dreißig.
+Oder drei Minuten. Oder—
+
+GRIST
+(legt die Hand auf seinen Kopf.
+Wie ein Vater.)
+Dann. Ich. Erinnere. Für dich.
+
+[Stille. Amigo atmet. Grist sitzt.
+Der Amboss glüht. Es riecht nach
+Metall und Asche und Zuhause.]
+
+AMIGO
+(leise)
+Warum bist du hier?
+
+GRIST
+(steht auf. Nimmt den Hammer.)
+Webstuhl. Braucht. Neuen Haken.
+
+[Er hämmert. Amigo schaut zu.
+Und langsam — langsam — steht er auf.]
+```
 
 ```
 SZENE: INT. ARCHIV — VOR DEM KERN — DÄMMERUNG
@@ -1752,6 +2111,15 @@ Wir stecken beide fest, oder?
 VELA
 (zum ersten Mal ohne Antwort)
 ...Ja.
+
+AMIGO
+Ich kann dir nicht versprechen, dass
+es funktioniert. Egal was ich mache.
+Reicht das?
+
+VELA
+(lange Stille)
+...Das muss reichen.
 ```
 
 ---
@@ -1850,6 +2218,58 @@ Faden Nummer dreizehn.
 [Er legt seinen Kupferarm auf Vela.
 Licht. Überall. Blendend.
 
+Aber — die Daten halten nicht. Sie zerfallen
+zu schnell. Fragmentiert. Chaotisch. Welten
+die sich formen und sofort wieder auflösen.
+Es funktioniert nicht.]
+
+AMIGO
+(panisch)
+Nein — NEIN, haltet zusammen, bitte—
+
+[Vela. Schweigt. Dann — eine Entscheidung.
+Nicht Amigos. IHRE.]
+
+VELA
+(ruhig. Zum ersten Mal: ruhig.)
+Die Daten brauchen eine Struktur.
+Einen Moment lang. Eine Sekunde.
+
+AMIGO
+Was—
+
+VELA
+Ich halte sie zusammen. Lang genug,
+dass sie sich finden.
+
+AMIGO
+Das kostet dich—
+
+VELA
+Einen Teil von mir. Ja. Ich werde...
+weniger. Danach. Kleiner. Leiser.
+(Pause)
+Ich werde vielleicht aufhören,
+alles zu fühlen. Den Schmerz.
+Die Schreie.
+
+AMIGO
+Vela...
+
+VELA
+(fast ein Lächeln — in der Art,
+wie eine Stadt lächeln kann)
+Vielleicht ist weniger genug.
+
+[Vela PRESST sich zusammen. Hält die
+Datenströme. Eine Sekunde lang ist sie
+Klebstoff, Brücke, Fundament — alles
+was sie nie sein wollte. Es kostet sie.
+Sichtbar. Teile von ihr lösen sich ab,
+werden dunkel, werden still.]
+
+[Und dann — es hält. Die Daten finden sich.
+
 Vela ÖFFNET sich. Datenströme schießen in alle
 Richtungen — Welten, die sich formen, Realitäten,
 die zurückkehren, Fäden, die sich knüpfen.
@@ -1899,24 +2319,67 @@ Du hast alle gerettet.
 AMIGO
 (starrt auf die Stelle, wo Bessi war)
 Nicht alle.
-(Pause)
-Aber ich hab sie gesehen. Einmal. Das reicht.
-Das muss reichen.
+
+[Hinter ihm — kaum wahrnehmbar — ein Flüstern.
+Leiser als vorher. Viel leiser. Aber da.]
+
+VELA
+(ein Hauch von dem, was sie war)
+...Danke.
+
+AMIGO
+(dreht sich um. Sieht nichts.
+Aber er hört es.)
+Ich dachte, du hasst mich.
+
+VELA
+Ich habe nie...
+(die Stimme wird dünner, wie ein
+Radio, das den Sender verliert)
+...nie gehasst. Nur... nicht verstanden.
+
+AMIGO
+(leise)
+Und jetzt?
+
+VELA
+(kaum noch da)
+Jetzt verstehe ich weniger. Aber es...
+(Stille. Fast weg.)
+...es reicht.
+
+[Dann: Stille. Vela ist nicht tot.
+Aber sie ist leise geworden. Ein
+Flüstern am Rand der Welt. Nicht
+mehr die Stimme, die löscht. Nur noch
+die Stimme, die sich erinnert.]
+
+AMIGO
+(Pause. Dann — an Bessi, an seine
+Eltern, an Vela, an sich selbst:)
+Ja. Das reicht. Das muss reichen.
 ```
 
 *Epilog: Amigo steht am Webstuhl in Meridian. Die Fäden leuchten — mehr als dreizehn. Dutzende. Hunderte. Neben ihm: das Stofftier „Nori". Abgenutzt. Blau. Mit einem Ohr.*
 
-*Im Hintergrund: das Geräusch eines Hammers. Rhythmisch. Grist hämmert. Er baut etwas — einen neuen Haken am Webstuhl. Amigo dreht sich um. Grist nickt. Einmal. Hämmert weiter.*
+*Im Hintergrund: das Geräusch eines Hammers. Rhythmisch. Grist hämmert. Er baut etwas — einen neuen Haken am Webstuhl. Amigo dreht sich um. Grist nickt. Einmal. Hämmert weiter. Amigo lächelt — und diesmal weiß er, warum.*
 
-*[Variante — Orin vergeben]: Orin steht hinter ihm. Sagt nichts. Aber er ist da. Und Amigo lehnt sich — kaum merklich — zurück. Nicht Vergebung. Aber ein Anfang.*
+*[Variante — Orin vergeben]: Orin steht hinter ihm. Sagt nichts. Aber er ist da. Und Amigo lehnt sich — kaum merklich — zurück. Nicht Vergebung. Aber ein Anfang. Amigo: „Meine Welt hat drei andere bedroht. Das hast du mir gesagt." Orin: „Ja." Amigo: „Heißt das, du hattest recht?" Orin: „Nein. Es heißt, dass es kein Recht gibt. Nur Entscheidungen." (Stille.) Amigo: „Das reicht."*
 
 *[Variante — Orin nicht vergeben]: Am Rand der Stadt: Orin. Er schaut zum Webstuhl. Dreht sich um. Geht. Amigo sieht ihn gehen. Ruft nicht. Aber seine Kupferhand hebt sich — kurz, unwillkürlich. Als wollte der Arm etwas, was Amigo noch nicht kann.*
 
-*Er steckt Nori in die Tasche. Geht nach draußen. Die Sonne scheint. Sein Arm glänzt im Licht — nicht mehr kalt. Nicht warm. Irgendwas dazwischen.*
+*Er steckt Nori in die Tasche. Geht zum Ausgang. Kommt am Webstuhl vorbei. Die Weberin sitzt dort. Summt. Dieselbe Melodie wie immer. Dieselbe Melodie, die Bessi gesummt hat. Amigo stoppt. Hört zu. Etwas in seinem Gesicht bewegt sich — nicht Erkennen, nicht Wissen. Nur ein Gefühl, das keinen Namen hat.*
+
+AMIGO: *(zur Weberin)* „Schöne Melodie."
+WEBERIN: *(lächelt — und für einen Moment hat das Lächeln seine Augen)* „Ich weiß nicht, woher ich sie kenne."
+
+*Amigo geht. Merkt es nicht. Wird es nie merken.*
+
+*Die Sonne scheint. Sein Arm glänzt im Licht — nicht mehr kalt. Nicht warm. Irgendwas dazwischen. Am Horizont, kaum wahrnehmbar: ein Flüstern. Vela — leiser, kleiner, aber da. Nicht mehr die Stimme, die löscht. Die Stimme, die sich erinnert.*
 
 AMIGO: „Faden Nummer... ach, vergiss die Nummern."
 
-*Er geht. Allein. Aber nicht einsam. Weil eine ganze Stadt voller geretteter Wesen hinter ihm steht. Und weil er weiß: Seine Eltern haben gelächelt.*
+*Er geht. Allein. Aber nicht einsam. Weil eine ganze Stadt voller geretteter Wesen hinter ihm steht. Und weil er weiß: Seine Eltern haben gelächelt. Und weil jemand am Webstuhl summt.*
 
 **TITEL: THREADWALKER**
 **CREDITS.**
@@ -1959,6 +2422,37 @@ Nicht eine Waffe. Eine BRÜCKE.
 Er greift durch sie HINDURCH.
 In die Daten. In die Erinnerungen.
 Und er WEBT.]
+
+[Aber die Webung hält nicht. Zu viele Fäden.
+Zu viele Welten. Die Daten zerfasern,
+die neue Realität flackert—]
+
+VELA
+(ruhig)
+Du brauchst ein Fundament.
+
+[Vela — ohne zu fragen, ohne zu zögern —
+WIRD das Fundament. Presst sich in die
+Webung. Nicht als Herrscherin. Als Boden.
+Als das, worauf die neue Welt steht.
+Es kostet sie. Mehr als in Ending A.
+Hier gibt sie nicht einen Teil —
+sie gibt ihre FORM. Danach ist sie
+keine Stimme mehr. Kein Bewusstsein.
+Nur noch ein Summen unter der Erde
+der neuen Welt. Überall. Nirgends.
+Der Herzschlag einer Welt, die Vela
+heißt, ohne es zu wissen.]
+
+AMIGO
+Vela — was MACHST du—
+
+VELA
+(zum letzten Mal als Stimme)
+Weniger sein. Damit etwas Neues
+mehr sein kann.
+(Pause)
+Das reicht.
 
 [Keine Zerstörung. Keine Öffnung.
 TRANSFORMATION.
@@ -2111,7 +2605,7 @@ Jede Welt enthält Momente, die ohne Dialog erzählen. Der Spieler findet sie �
 
 | Welt | Stummes Detail | Was es erzählt |
 |---|---|---|
-| Meridian | Am Webstuhl: ein vierzehnter Haken. Leer. Kein Faden. Nie einer. | Es gab eine Welt, die nie geknüpft wurde. |
+| Meridian | Am Webstuhl: ein vierzehnter Haken. Leer. Kein Faden. Nie einer. Und: Die Weberin summt immer dieselbe Melodie. Bessi wird unruhig in ihrer Nähe. | Es gab eine Welt, die nie geknüpft wurde. Und: Die Weberin ist ein Fragment von Amigos Mutter. |
 | Kippfels | Ein Schaukelstuhl auf einem schwebenden Fels. Er schaukelt noch. | Jemand saß hier. Vor kurzem. |
 | Rostgarten | Zwischen den Zahnrädern: ein Kinderschuh. Aus organischem Material. Anomalie. | In dieser Maschinenenwelt gab es einmal Kinder. |
 | Kabinett | Ein Spiegel in der tiefsten Schublade. Er zeigt Amigo — ohne Arm. Ganzer Körper. Menschlich. | Was er hätte sein können. |
@@ -2134,8 +2628,8 @@ Jede Welt enthält Momente, die ohne Dialog erzählen. Der Spieler findet sie �
 - Verzweigungslogik für Story-Flags (Orin vergeben/nicht vergeben + weitere)
 - Nebenquest-Narratives pro Welt
 - Arm-Progression: Detaillierter Stufenplan (welche Erinnerungen gehen wann verloren)
-- Grist: Muss im Finale oder Epilog zurückkehren — aktuell verschwindet er nach Welt 6
-- Zwischen-Welt-Reisen: Als narrative Räume für Amigo/Bessi-Momente nutzen (eine Zwischenszene existiert — mehr nötig)
+- ~~Grist: Muss im Finale oder Epilog zurückkehren~~ ✓ Grist kehrt im Archiv zurück (Amigo erkennt ihn drei Sekunden lang nicht)
+- ~~Zwischen-Welt-Reisen: Als narrative Räume~~ ✓ Zwei Zwischenszenen existieren (Amboss→Sporenwolke, Versagen→Frequenz) — weitere möglich
 - Orin-Entscheidung: Echte mechanische Konsequenzen definieren (nicht nur Dialog-Varianten)
 - Bessi-Kommunikationstabelle: Erweiterung um Akt-III-Zustände
 
