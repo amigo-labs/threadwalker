@@ -180,7 +180,7 @@ Anführerin einer Rebellion in einer halb-gelöschten Welt. Sie hat dieselbe Wah
 **Sevras Arc:**
 - **Einführung (Welt 5):** Selbstsicher, charismatisch, pragmatisch. Sieht Amigo als naiven Jungen.
 - **Konflikt (Welt 7-8):** Sevra opfert eine Welt, um drei andere zu retten. Amigo ist entsetzt. Sevra: „Du willst alle retten? Dann verlierst du alle."
-- **Bruch (Welt 9):** Die Welt, die Sevra geopfert hat, war die Heimatwelt eines ihrer eigenen Leute. Er hat es gewusst. Er hat zugestimmt. Aber er weint, und Sevra schaut weg.
+- **Bruch (Welt 9):** Die Welt, die Sevra geopfert hat, war Davans Fischerdorf. Er hat es gewusst. Er hat zugestimmt. Aber als der Faden erlischt, greift Davan nach seinem Holzmedaillon — und es zerfällt. Das Material stammte aus seiner Welt. Sevra schaut weg. Davan weint nicht. Er steht einfach da und schaut auf seine leere Hand. Das ist schlimmer.
 - **Wendepunkt (Welt 11):** Sevra findet heraus, dass ihre eigene Limbo-Welt als nächstes gelöscht wird. Plötzlich ist Triage nicht mehr abstrakt.
 - **Finale:** Sevra kämpft an Amigos Seite — nicht weil sie seine Philosophie teilt, sondern weil sie verstanden hat: Wer entscheidet, welche Welt es „wert" ist? Wenn alle Welten fehlerhaft sind, ist keine weniger wert als die andere.
 
@@ -362,6 +362,8 @@ Eine Welt aus stillem Wasser, das nicht die Gegenwart spiegelt, sondern die Verg
 
 Hier trifft Amigo zum ersten Mal auf SEVRA. Sie ist älter, härter, pragmatisch. Führt eine kleine Gruppe von Überlebenden einer halb-gelöschten Welt. Sie kennt die Fäden. Sie kennt die Löschung. Und sie hat einen Plan — der Amigo nicht gefallen wird.
 
+Unter Sevras Leuten: DAVAN. Ein stiller Mann mit einem Bart, der älter aussieht als er ist. Seine Heimatwelt — ein Fischerdorf am Rand eines schwachen Fadens — steht auf Sevras Opferliste. Er weiß es. Er hat zugestimmt. Aber er trägt ein Holzmedaillon um den Hals, das er nie ablegt.
+
 **Velas erste Frage (Flüstern im Wasser):**
 
 > *„Warum rettest du, was zerbrochen ist?"*
@@ -472,6 +474,65 @@ AMIGO
 Bisher hat's gereicht.
 ```
 
+**Schlüsselszene: Davan**
+
+```
+SZENE: EXT. MEER — UFER — NACHT
+
+[Amigo kann nicht schlafen. Sitzt am Wasser.
+Die Vergangenheit spiegelt sich: ein Fischerdorf.
+Lichter in Fenstern. Ein Boot auf dem Wasser.]
+
+[DAVAN sitzt neben ihm. Starrt auf dasselbe Spiegelbild.]
+
+DAVAN
+Das ist meins. Das Dorf.
+
+AMIGO
+...Ist schön.
+
+DAVAN
+Ja.
+(Pause. Dreht das Holzmedaillon.)
+Meine Tochter hat das geschnitzt. Hat gesagt:
+„Damit du mich nicht vergisst, wenn du
+weg bist." War ein Witz. Sie war sieben.
+
+AMIGO
+Sevra will deine Welt—
+
+DAVAN
+Ich weiß. Ich hab zugestimmt.
+
+[Stille.]
+
+AMIGO
+Warum?
+
+DAVAN
+Weil die Mathematik stimmt. Eine Welt
+gegen drei. Das ist — richtig.
+(seine Stimme bricht kurz)
+Das ist richtig.
+
+AMIGO
+Du weinst.
+
+DAVAN
+(wischt sich übers Gesicht. Hart.)
+Die Mathematik stimmt trotzdem.
+
+[Amigo schaut auf das Spiegelbild.
+Das Fischerdorf. Die Lichter. Das Boot.]
+
+AMIGO
+(leise)
+Nein. Tut sie nicht.
+
+[Davan antwortet nicht. Dreht das Medaillon.
+Das Spiegelbild flackert.]
+```
+
 **Beute:** Tiefwasser-Essenz
 
 ---
@@ -579,6 +640,51 @@ Es muss nichts passieren.]
 Pilzwälder mit symbiotischen Kreaturen. Biolumineszente Nächte. Psychedelische Schönheit, die Gefahr verbirgt — die Sporen sind berauschend, und wer zu tief einatmet, verliert sich in Visionen.
 
 Bessi absorbiert hier die Biolumineszenz — ihre erste visuelle Evolution. Nach Sporenwolke schimmert sie grünlich-golden, und Sporen tanzen in ihrem Inneren.
+
+**Schlüsselszene: Sporenwolke bei Nacht**
+
+```
+SZENE: EXT. SPORENWOLKE — PILZWALD-LICHTUNG — NACHT
+
+[Amigo tritt auf eine Lichtung. Stoppt.]
+
+[Biolumineszente Pilze, so weit das Auge reicht.
+Jeder eine andere Farbe. Sporen steigen in die
+Luft wie langsamer Schnee — aber leuchtend.
+Blau. Gold. Grün. Violett. Sie tanzen.
+Nicht zufällig — sie tanzen MITEINANDER.]
+
+[Bessi schwebt voraus. Wird langsamer.
+Ihre Lichter synchronisieren sich — zum
+ersten Mal nicht mit Amigos Arm, sondern
+mit der Welt selbst. Sie leuchtet grün.
+Dann gold. Dann alles gleichzeitig.]
+
+[Amigo sagt nichts. Steht nur da.
+Mund offen. Sechzehn Jahre alt und
+zum ersten Mal in seinem Leben
+sprachlos vor Schönheit. Nicht
+traurig-sprachlos. Nicht ehrfürchtig.
+Einfach nur — voll davon.]
+
+[Eine Spore landet auf seinem Kupferarm.
+Leuchtet auf. Der Arm leuchtet zurück.
+Dann noch eine. Und noch eine. Bis sein
+ganzer Arm ein Sternenhimmel ist.]
+
+[Amigo lacht. Kein Witz. Kein Grinsen.
+Ein Lachen, das aus dem Bauch kommt,
+weil die Welt gerade zu schön ist,
+um sie mit Worten zu ruinieren.]
+
+[Bessi tanzt zwischen den Sporen.
+Zum ersten Mal seit Rostgarten:
+Sie SPIELT.]
+
+[Dreißig Sekunden. Kein Dialog.
+Kein Gegner. Kein Faden.
+Nur das.]
+```
 
 **Bessis Erinnerung:**
 In der tiefsten Pilzhöhle passiert etwas Unerwartetes: Bessi löst sich von Amigo und schwebt tiefer hinein. Allein. Amigo folgt — und findet sie vor einer Wand aus biolumineszenten Pilzen, die ein Muster bilden. Bessi projiziert dasselbe Muster — sie ERKENNT es. Ein Fragment einer gelöschten Welt, das hier überlebt hat.
@@ -716,7 +822,86 @@ Ab hier ist Amigo anders. Nicht gebrochen — aber stiller. Der Junge, der alles
 **Treatment:**
 Eine Welt aus Schallwellen. Farben sind Frequenzen. Musik ist Architektur. Ein vertikaler Shmup, in dem Kugeln im Takt fliegen und Amigo selbst zum Schiff wird — sein Arm ist die Waffe, der Beat ist sein Schild.
 
-Die intensivste sensorische Erfahrung im Spiel. Und mitten drin — versteckt in einer Frequenz, die nur Amigos Arm empfangen kann:
+Die intensivste sensorische Erfahrung im Spiel. Und die Welt hat eine Hüterin: LYRA. Kein Körper — nur eine Stimme, die sich selbst singt. Lyra IST der Grundton, der Frequenz zusammenhält. Ohne sie zerfällt die Welt in Dissonanz. Und Lyra wird leiser. Jede gelöschte Nachbarwelt hat eine Obertöne gerissen, und Lyra kompensiert, indem sie sich selbst verbraucht.
+
+**Schlüsselszene: Lyras Bitte**
+
+```
+SZENE: INT. FREQUENZ — KERN DER RESONANZ — ZEITLOS
+
+[Ein Raum, der kein Raum ist. Schallwellen bilden
+Wände, die atmen. In der Mitte: ein Ton. Kein
+Instrument. Kein Mund. Nur ein Ton, der sich hält
+wie ein letzter Atemzug.]
+
+LYRA
+(die Stimme kommt von überall)
+Du bist der Junge, der nach Kupfer klingt.
+
+AMIGO
+(dreht sich. Sieht nichts.)
+Und du bist...?
+
+LYRA
+Ich bin das Letzte, was diese Welt hört,
+bevor sie still wird. Ich bin der Grundton.
+
+AMIGO
+Du BIST die Welt?
+
+LYRA
+Ich bin das, was von ihr übrig ist, wenn
+alles andere verklungen ist.
+(Pause. Der Ton schwankt — kurz, fast
+unhörbar.)
+Ich werde leiser. Jede Stunde. Jede
+Minute. Irgendwann bin ich ein Flüstern.
+Dann Stille. Dann nichts.
+
+AMIGO
+Kann ich—
+
+LYRA
+Nein. Mich kannst du nicht retten.
+Aber die Bewohner — die Klangwesen —
+sie können anderswo klingen. Wenn jemand
+sie trägt.
+
+[Bessi pulsiert. Leuchtet in einer Frequenz,
+die Amigo nicht sehen, aber HÖREN kann.]
+
+AMIGO
+Bessi...?
+
+[Bessi summt. Lyras Ton. Exakt.
+Eine perfekte Resonanz zwischen den beiden.]
+
+LYRA
+(leise, fast zärtlich)
+Dein Lichtwesen kennt meinen Ton.
+Wir sind aus demselben Schmerz gemacht.
+
+AMIGO
+(schluckt)
+Ich nehme sie mit. Die Klangwesen.
+Im Arm. In Bessi. Egal wie.
+
+LYRA
+Und mich lässt du hier.
+
+[Stille.]
+
+AMIGO
+(leise)
+Ja. Und ich hasse es.
+
+LYRA
+(der Ton wird wärmer — ein Lächeln
+in Schallwellenform)
+Das reicht.
+```
+
+Und mitten drin — versteckt in einer Frequenz, die nur Amigos Arm empfangen kann:
 
 **Orin-Tagebuch #4 — Die Audiobotschaft:**
 
@@ -984,15 +1169,39 @@ Ich habe FÜR Kapitulation gestimmt. Weil ich
 Angst habe. Aber wenn du mir einen Grund gibst—
 
 AMIGO
-Ich kann dir keinen Grund geben. Ich habe
-selbst keinen. Nur einen Arm, der leuchtet,
-und eine Freundin, die nicht spricht.
-(schaut auf Bessi)
-Aber sie ist hier. Und ich bin hier.
-Und das war nicht geplant. Nichts davon
-war geplant. Und trotzdem: Hier sind wir.
+(öffnet den Mund. Schließt ihn.)
 
-[Stille. Dann — Kira wechselt die Seite.
+[Stille. Hunderte Krähen warten.]
+
+AMIGO
+Ich hab keinen.
+(Pause)
+Ich wollte... ich hatte was vorbereitet.
+Im Kopf. Auf dem Weg hierher. Klang gut.
+Klang nach jemandem, der weiß, was er tut.
+
+[Er schaut auf seinen Arm. Auf Bessi.
+Zurück zu Kira.]
+
+AMIGO
+Aber ich hab vier Welten verloren. Weil ich
+zu stur war, eine aufzugeben. Vier statt
+einer. Das war ICH. Meine Schuld.
+(seine Stimme wird dünner)
+Und ich steh hier und hab keinen Plan und
+keinen Grund und ich weiß nicht mal mehr,
+wie Sonnenlicht sich anfühlt, und ich—
+(bricht ab. Atmet.)
+Ich weiß nicht, was ich sagen soll.
+Das ist... das ist alles, was ich hab.
+Dass ich nicht weiß, was ich sagen soll.
+Und trotzdem hier stehe.
+
+[Lange Stille. Kira schaut ihn an.
+Nicht überzeugt. Etwas anderes — erkannt.
+Jemand, der auch Angst hat.]
+
+[Kira wechselt die Seite.
 Dreihundertzwölf zu dreihundertzwölf.
 Gleichstand.]
 
@@ -1587,12 +1796,55 @@ AMIGO
 (zu Bessi)
 Du wirst...
 
-[Bessi summt. Die Melodie, die sie immer summt —
-die Melodie aus einer Welt, die es nicht mehr gibt.
-Zum letzten Mal.]
+[Er versteht. Sein Gesicht verändert sich —
+nicht Trauer. Panik.]
 
 AMIGO
-(Tränen)
+Nein. NEIN. Wir finden einen anderen Weg.
+Es GIBT einen anderen Weg. Bessi — ich kann
+Vela öffnen und dich behalten, ich muss nur—
+
+[Er greift nach ihr. Seine Kupferhand
+schließt sich um Bessi. Aber sie leuchtet
+DURCH seine Finger. Man kann Licht nicht
+festhalten.]
+
+AMIGO
+(verzweifelt, an Vela)
+Ihre Daten — kannst du sie trennen?
+Bessi von den anderen? Du kannst das.
+Du kannst ALLES, du kannst doch—
+
+VELA
+(leise)
+Sie IST die Daten deiner Welt. Es gibt
+kein Bessi ohne sie. Es gibt kein sie
+ohne Bessi.
+
+[Amigo hält inne. Atmet. Schaut Bessi an.
+Bessi schaut zurück. Nicht traurig.
+Nicht ängstlich. Bereit.]
+
+[Und dann sieht er es — in ihren Augen:
+Sie WILL das. Nicht weil sie sterben will.
+Weil sie verstanden hat, was sie ist.
+Die Erinnerung einer ganzen Welt.
+Und Erinnerungen gehören nicht einer Person.]
+
+[Amigo lässt los. Langsam. Finger für Finger.
+Seine Kupferhand öffnet sich.]
+
+AMIGO
+(flüstert)
+Ich wollte dich behalten.
+
+[Bessi summt. Die Melodie, die sie immer summt —
+die Melodie aus einer Welt, die es nicht mehr gibt.
+Zum letzten Mal. Aber diesmal klingt sie nicht
+nach Abschied. Sie klingt nach Erlaubnis.]
+
+AMIGO
+(Tränen. Stimme bricht. Dann — ruhig:)
 Faden Nummer dreizehn.
 
 [Er legt seinen Kupferarm auf Vela.
@@ -1721,54 +1973,91 @@ Eine Flickwerk-Realität aus Kupfer neben
 Knochen neben Kristall neben Spore.
 Unperfekt. Chaotisch. LEBENDIG.]
 
+[Und dann — der Preis.
+
+Die Daten seiner Eltern. Seines Hauses.
+Seines Himmels. Sie werden TEIL der neuen
+Welt. Verwandelt. Unerkennbar. Sein Vater
+ist vielleicht ein Kupfergrashalm. Seine
+Mutter ein Ton, den niemand hört. Sie sind
+überall und nirgends. Für immer.]
+
+[Kein Moment, in dem er sie sieht.
+Keine drei Sekunden. Nicht mal einen
+Sekundenbruchteil. Die Daten fließen
+durch seine Hände und er SPÜRT sie —
+warm, kurz, fremd — aber er sieht
+nichts. Kein Gesicht. Kein Winken.
+Nur das Gefühl von etwas, das mal
+seins war, und jetzt allen gehört.]
+
+AMIGO
+(flüstert. An niemanden.)
+Ich hab euch nicht gesehen. Ich...
+ich werde euch nie sehen.
+
 [Bessi leuchtet auf. Nicht weg — nicht aufgelöst.
-Sie WÄCHST. Absorbiert die Webung. Ihre endgültige
-Form: ein Wesen aus ALLEN Welten gleichzeitig.
+Aber ANDERS. Ihre alte Form — das scheue Wesen
+aus dem Rostgarten — zerfällt. Was bleibt, ist
+etwas Neues: ein Flickwerk aus allen Welten.
 Kupferschimmer. Biolumineszente Sporen. Kristalline
 Kanten. Knochenstrukturen. Klangwellen.
 Sie ist wunderschön. Sie ist unmöglich.
-Sie ist Bessi.]
+Aber sie ist nicht mehr die Bessi, die er kennt.
+Die Melodie, die sie immer summte — die Melodie
+seiner Welt — ist TEIL der neuen Welt geworden.
+Bessi summt noch. Aber die Melodie ist anders.
+Fremd. Schön. Aber nicht seine.]
 
-[Und Amigos Arm? Er hört auf zu wachsen.
-Zum ersten Mal: Er wird WARM.
-Er wird einfach... Amigos Arm.]
+[Amigos Arm hört auf zu wachsen.
+Er wird warm. Zum ersten Mal.
+Aber die Wärme ist nicht die seiner Welt.
+Es ist die Wärme von etwas Neuem.
+Etwas, das er noch nicht kennt.]
 
 VELA
 (nicht wütend — STAUNEND)
 Du hast... du hast keine Welt gerettet.
-Du hast eine NEUE gemacht.
+Du hast eine NEUE gemacht. Und deine
+eigene... dafür geopfert.
 
 AMIGO
-(grinst — sein echtes Grinsen)
-Das ergibt keinen Sinn.
+(kein Grinsen. Kein Witz. Ehrlich.)
+Ja.
 (Pause)
+Das ergibt keinen Sinn.
+(lange Pause)
 Machen wir trotzdem.
 ```
 
-*Epilog: Amigo steht auf einem Hügel aus Kupfergras. Bessi schwebt neben ihm — ein leuchtendes Flickwerk aus dreizehn Welten. Hinter ihm: eine Stadt, die aus Fragmenten tausender Realitäten zusammengewachsen ist. Nicht perfekt. Aber echt.*
+*Epilog: Amigo steht auf einem Hügel aus Kupfergras. Bessi schwebt neben ihm — ein leuchtendes Flickwerk aus dreizehn Welten. Sie ist da. Sie lebt. Aber sie ist anders, und manchmal schaut Amigo sie an und sucht etwas in ihrem Licht, das nicht mehr da ist.*
+
+*Hinter ihm: eine Stadt, die aus Fragmenten tausender Realitäten zusammengewachsen ist. Seine Eltern sind irgendwo darin. Im Gras. Im Wind. Im Licht. Überall und nirgends.*
+
+*Er hält Nori an sein Gesicht. Atmet ein. Das Stofftier riecht nach nichts. Nach einer Welt, die es nicht mehr gibt und nie mehr geben wird. Nicht mal als Echo.*
 
 *[Variante — Orin vergeben]: Orin steht neben ihm. Nicht am Fuß des Hügels — neben ihm. Amigo hat ihm die Hand gereicht. Die kupferne. Orin hat sie genommen. Sie ist warm.*
 
 ORIN: „Du hast etwas gebaut, das ich nie für möglich gehalten hätte."
-AMIGO: „Nein. ICH bin unmöglich. DAS hier" — *(zeigt auf die Welt)* — „das ist einfach nur stur."
-ORIN: *(leises Lachen. Das erste seit Jahren. Ehrlich.)* „Du hast das von mir."
-AMIGO: „Ich hab GAR NICHTS von dir." *(Pause. Dann, leise:)* „...Doch. Die Sturheit. Vielleicht."
+AMIGO: „Ich hab meine Eltern da rein gewebt. Irgendwo. Ich kann sie nicht sehen. Ich kann sie nicht finden. Aber sie sind drin."
+ORIN: *(Stille. Dann, kaum hörbar:)* „Ich auch. Meine Schuld. Meine dreiunddreißig Welten. Alles da drin."
+AMIGO: „...Gut." *(Pause.)* „Dann gehört die Welt auch dir. Ob ich will oder nicht."
 
-*[Variante — Orin nicht vergeben]: Orin steht am Fuß des Hügels. Schaut hoch. Amigo schaut nicht runter. Aber er hat Nori in der Tasche — das Stofftier, das Orin aufbewahrt hat. Dreizehn Jahre lang. Das ist keine Vergebung. Aber es ist auch kein Hass mehr.*
+*[Variante — Orin nicht vergeben]: Orin steht am Fuß des Hügels. Schaut hoch. Amigo schaut nicht runter. In seiner Tasche: Nori. Das Stofftier, das Orin dreizehn Jahre lang aufbewahrt hat. Das ist keine Vergebung. Aber es ist auch kein Hass mehr.*
 
-AMIGO: *(zu Bessi)* „ICH bin unmöglich. DAS hier" — *(zeigt auf die Welt)* — „das ist einfach nur stur."
+*Bessi schwebt. Summt. Die neue Melodie — nicht seine. Nicht die einer Welt, die es gab. Die einer Welt, die es geben WIRD.*
 
-*Bessi summt. Die Melodie — die Melodie aus einer Welt, die es nicht mehr gibt. Aber jetzt klingt sie nicht nach Verlust. Sie klingt nach Anfang.*
+*Amigo hört zu. Lange. Die Melodie ist fremd. Aber irgendwo darin — ganz leise, fast unhörbar — ein Ton, der nach Zuhause klingt. Nicht sein altes Zuhause. Dieses hier.*
 
-*Die Kamera zieht sich zurück. Die Flickwerk-Welt erstreckt sich bis zum Horizont. Fäden führen weiter — in unbekannte Ferne. Neue Welten? Neue Geschichten?*
+AMIGO: *(leise, zu sich selbst)* „Faden Nummer vierzehn."
 
-*Amigo dreht sich zur Kamera. Zwinkert.*
+*Er dreht sich nicht zur Kamera. Er schaut auf die Welt. Auf das, was er gebaut hat. Auf das, was er dafür aufgegeben hat.*
 
-AMIGO: „Faden Nummer vierzehn?"
+*Kein Zwinkern. Kein Grinsen. Nur ein Junge, der auf einem Hügel steht und lernt, ein neues Zuhause schön zu finden.*
 
 **TITEL: THREADWALKER**
 **CREDITS.**
-*[Nach den Credits: Ein einzelner Faden im Schwarz. Er leuchtet. Wartet.]*
+*[Nach den Credits: Ein einzelner Faden im Schwarz. Er leuchtet. Wartet. Und — ganz leise — summt jemand.]*
 
 ---
 
