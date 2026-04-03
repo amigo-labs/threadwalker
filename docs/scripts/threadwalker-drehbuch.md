@@ -2607,7 +2607,7 @@ Jede Welt enthält Momente, die ohne Dialog erzählen. Der Spieler findet sie �
 |---|---|---|
 | Meridian | Am Webstuhl: ein vierzehnter Haken. Leer. Kein Faden. Nie einer. Und: Die Weberin summt immer dieselbe Melodie. Bessi wird unruhig in ihrer Nähe. | Es gab eine Welt, die nie geknüpft wurde. Und: Die Weberin ist ein Fragment von Amigos Mutter. |
 | Kippfels | Ein Schaukelstuhl auf einem schwebenden Fels. Er schaukelt noch. | Jemand saß hier. Vor kurzem. |
-| Rostgarten | Zwischen den Zahnrädern: ein Kinderschuh. Aus organischem Material. Anomalie. | In dieser Maschinenenwelt gab es einmal Kinder. |
+| Rostgarten | Zwischen den Zahnrädern: ein Kinderschuh. Aus organischem Material. Anomalie. | In dieser Maschinenwelt gab es einmal Kinder. |
 | Kabinett | Ein Spiegel in der tiefsten Schublade. Er zeigt Amigo — ohne Arm. Ganzer Körper. Menschlich. | Was er hätte sein können. |
 | Meer | Am Meeresgrund: zwei Stühle, ein Tisch, zwei Tassen. Intakt. | Jemand hat hier zuletzt zusammen Tee getrunken. |
 | Amboss | Grists Amboss — bei genauem Hinsehen: Kerben. Hunderte. Keine Schmiedekerben — Strichlisten. | Grist zählt die Tage. Wofür, sagt er nie. |
