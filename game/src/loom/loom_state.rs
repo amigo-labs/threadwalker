@@ -1,7 +1,9 @@
 use amigo_engine::prelude::*;
 
+use crate::loom::loom_renderer;
 use crate::loom::world_node::WorldNode;
 use crate::player::PlayerData;
+use crate::worlds::WorldRegistry;
 
 /// Zustand der Worldmap ("Das Loom").
 pub struct LoomState {
@@ -21,35 +23,208 @@ impl LoomState {
         }
     }
 
-    pub fn update(&mut self, ctx: &mut GameContext, _player: &mut PlayerData) {
-        if ctx.input.pressed(KeyCode::ArrowUp) && self.selected_node > 0 {
-            self.selected_node -= 1;
-        }
-        if ctx.input.pressed(KeyCode::ArrowDown) && self.selected_node + 1 < self.nodes.len() {
-            self.selected_node += 1;
+    /// Erstellt einen LoomState mit Nodes aus der WorldRegistry.
+    pub fn from_registry() -> Self {
+        let registry = WorldRegistry::load_embedded();
+        let ordered_ids = registry.ordered_ids();
+
+        // Connection-Index-Map bauen: world_id → index
+        let id_to_idx: std::collections::HashMap<&str, usize> = ordered_ids
+            .iter()
+            .enumerate()
+            .map(|(i, id)| (id.as_str(), i))
+            .collect();
+
+        let nodes: Vec<WorldNode> = ordered_ids
+            .iter()
+            .filter_map(|id| {
+                let def = registry.get(id)?;
+                let connections: Vec<usize> = def
+                    .connections
+                    .iter()
+                    .filter_map(|c| id_to_idx.get(c.as_str()).copied())
+                    .collect();
+
+                Some(WorldNode {
+                    id: def.id.clone(),
+                    name: def.name.clone(),
+                    subtitle: def.subtitle.clone(),
+                    genre: def.genre.label().to_string(),
+                    x: def.position.0,
+                    y: def.position.1,
+                    color: Color::new(def.color.0, def.color.1, def.color.2, 1.0),
+                    locked: def.locked,
+                    required_items: def.required_items.clone(),
+                    connections,
+                    visited: false,
+                    completed: false,
+                    star_rating: None,
+                })
+            })
+            .collect();
+
+        // Kamera auf Meridian zentrieren
+        let cam_x = nodes.first().map(|n| n.x).unwrap_or(240.0);
+        let cam_y = nodes.first().map(|n| n.y).unwrap_or(135.0);
+
+        Self {
+            selected_node: 0,
+            nodes,
+            camera_x: cam_x,
+            camera_y: cam_y,
         }
     }
 
-    pub fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData) {
-        // Hintergrund: Tiefes Dunkelblau
-        ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::new(0.02, 0.02, 0.08, 1.0));
+    /// Aktualisiert den Loom-State. Gibt Some(world_id) zurück wenn eine Welt betreten wird.
+    pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> Option<String> {
+        // Lock-Status updaten basierend auf Inventar
+        for node in &mut self.nodes {
+            if node.locked {
+                let can_unlock = node
+                    .required_items
+                    .iter()
+                    .all(|item| player.inventory.has(item));
+                if can_unlock {
+                    node.locked = false;
+                }
+            }
+            node.visited = player.worlds_visited.contains(&node.id);
+            node.completed = player.worlds_completed.contains(&node.id);
+        }
+
+        // Navigation: Pfeiltasten bewegen zwischen verbundenen Knoten
+        let current_connections = self
+            .nodes
+            .get(self.selected_node)
+            .map(|n| n.connections.clone())
+            .unwrap_or_default();
+
+        if ctx.input.pressed(KeyCode::ArrowLeft) || ctx.input.pressed(KeyCode::ArrowUp) {
+            // Zum vorherigen verbundenen Knoten
+            if let Some(&prev) = current_connections.iter().rev().find(|&&idx| idx < self.selected_node) {
+                self.selected_node = prev;
+            } else if self.selected_node > 0 {
+                self.selected_node -= 1;
+            }
+        }
+
+        if ctx.input.pressed(KeyCode::ArrowRight) || ctx.input.pressed(KeyCode::ArrowDown) {
+            // Zum nächsten verbundenen Knoten
+            if let Some(&next) = current_connections.iter().find(|&&idx| idx > self.selected_node) {
+                self.selected_node = next;
+            } else if self.selected_node + 1 < self.nodes.len() {
+                self.selected_node += 1;
+            }
+        }
+
+        // Tab: direkt zum nächsten/vorherigen Knoten
+        if ctx.input.pressed(KeyCode::Tab) {
+            self.selected_node = (self.selected_node + 1) % self.nodes.len().max(1);
+        }
+
+        // Kamera sanft zum ausgewählten Knoten bewegen
+        if let Some(node) = self.nodes.get(self.selected_node) {
+            let lerp = 4.0 * ctx.time.dt;
+            self.camera_x += (node.x - self.camera_x) * lerp;
+            self.camera_y += (node.y - self.camera_y) * lerp;
+        }
+
+        // Welt betreten mit Enter
+        if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::Space) {
+            if let Some(node) = self.nodes.get(self.selected_node) {
+                if !node.locked {
+                    return Some(node.id.clone());
+                }
+            }
+        }
+
+        None
+    }
+
+    pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+        // Hintergrund
+        loom_renderer::draw_background_particles(ctx, 0.0);
+
+        // Threads zwischen Welten
+        loom_renderer::draw_threads(ctx, &self.nodes);
 
         // Knoten zeichnen
         for (i, node) in self.nodes.iter().enumerate() {
-            let color = if i == self.selected_node {
-                Color::WHITE
-            } else if node.locked {
-                Color::new(0.3, 0.3, 0.3, 0.5)
+            let is_selected = i == self.selected_node;
+
+            let base_color = if node.locked {
+                Color::new(0.3, 0.3, 0.3, 0.4)
+            } else if node.completed {
+                Color::new(node.color.r * 0.7, node.color.g * 0.7, node.color.b * 0.7, 1.0)
             } else {
                 node.color
             };
-            ctx.draw_rect(Rect::new(node.x - 8.0, node.y - 8.0, 16.0, 16.0), color);
+
+            let color = if is_selected {
+                Color::WHITE
+            } else {
+                base_color
+            };
+
+            // Knoten (Quadrat, wird später durch Sprites ersetzt)
+            let size = if is_selected { 12.0 } else { 8.0 };
+            ctx.draw_rect(
+                Rect::new(node.x - size / 2.0, node.y - size / 2.0, size, size),
+                color,
+            );
+
+            // Visited/Completed Indikator
+            if node.completed {
+                ctx.draw_rect(
+                    Rect::new(node.x - 2.0, node.y - 2.0, 4.0, 4.0),
+                    Color::new(1.0, 0.9, 0.3, 0.8),
+                );
+            } else if node.visited {
+                ctx.draw_rect(
+                    Rect::new(node.x - 1.0, node.y - 1.0, 2.0, 2.0),
+                    Color::new(0.8, 0.8, 0.8, 0.6),
+                );
+            }
+
+            // Lock-Symbol
+            if node.locked {
+                ctx.draw_text("X", node.x - 3.0, node.y - 4.0, Color::new(0.6, 0.2, 0.2, 0.8));
+            }
+
+            // Welt-Name bei Hover (nur ausgewählte)
+            if is_selected {
+                ctx.draw_text(
+                    &node.name,
+                    node.x - 20.0,
+                    node.y + size / 2.0 + 2.0,
+                    Color::WHITE,
+                );
+            }
         }
 
-        // Info-Panel unten
+        // Info-Panel
         if let Some(node) = self.nodes.get(self.selected_node) {
-            ctx.draw_text(&node.name, 10.0, 240.0, Color::WHITE);
-            ctx.draw_text(&node.subtitle, 10.0, 252.0, Color::new(0.7, 0.7, 0.7, 1.0));
+            crate::ui::loom_ui::draw_world_info_panel(ctx, node);
+
+            // Lock-Hinweis
+            if node.locked {
+                let items: Vec<&str> = node.required_items.iter().map(|s| s.as_str()).collect();
+                let hint = format!("Benötigt: {}", items.join(", "));
+                ctx.draw_text(&hint, 10.0, 210.0, Color::new(0.8, 0.3, 0.3, 0.8));
+            }
         }
+
+        // Controls
+        ctx.draw_text(
+            "[Pfeile] Navigieren  [ENTER] Betreten  [TAB] Weiter  [ESC] Zurück",
+            8.0,
+            4.0,
+            Color::new(0.35, 0.35, 0.35, 0.6),
+        );
+    }
+
+    /// Gibt den aktuell ausgewählten WorldNode zurück.
+    pub fn selected_world_node(&self) -> Option<&WorldNode> {
+        self.nodes.get(self.selected_node)
     }
 }
