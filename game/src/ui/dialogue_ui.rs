@@ -41,7 +41,8 @@ pub fn draw_dialogue_box(
 
     // Choices oder Advance-Hinweis
     let choices = dialogue.visible_choices(player_flags);
-    if !choices.is_empty() && dialogue.visible_chars >= node.text.len() {
+    let text_complete = dialogue.visible_chars >= node.text.chars().count();
+    if !choices.is_empty() && text_complete {
         for (i, (_, choice)) in choices.iter().enumerate() {
             let y = panel_y + 34.0 + i as f32 * 12.0;
             let is_selected = i == dialogue.selected_choice;
@@ -53,7 +54,7 @@ pub fn draw_dialogue_box(
             let prefix = if is_selected { "> " } else { "  " };
             ctx.draw_text(&format!("{}{}", prefix, choice.text), 16.0, y, color);
         }
-    } else if dialogue.visible_chars >= node.text.len() && node.choices.is_empty() {
+    } else if text_complete && choices.is_empty() {
         ctx.draw_text(
             "[ENTER]",
             430.0,
@@ -79,7 +80,7 @@ pub fn handle_dialogue_input(
     };
 
     // Text noch nicht komplett → Enter zeigt alles
-    if dialogue.visible_chars < node.text.len() {
+    if dialogue.visible_chars < node.text.chars().count() {
         if input.pressed(KeyCode::Enter) || input.pressed(KeyCode::Space) {
             dialogue.reveal_all();
         }

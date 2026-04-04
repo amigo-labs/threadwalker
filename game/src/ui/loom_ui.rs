@@ -21,5 +21,5 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode) {
     }
 
     // Controls
-    ctx.draw_text("[A] Betreten  [B] Zurück", 10.0, 254.0, Color::new(0.5, 0.5, 0.5, 1.0));
+    ctx.draw_text("[ENTER] Betreten  [ESC] Zurück", 10.0, 254.0, Color::new(0.5, 0.5, 0.5, 1.0));
 }

@@ -118,6 +118,7 @@ pub struct WorldsData {
 
 pub struct WorldRegistry {
     pub definitions: HashMap<String, WorldDefinition>,
+    pub ordered_ids: Vec<String>,
     pub story_threads: Vec<StoryThread>,
 }
 
@@ -125,6 +126,7 @@ impl WorldRegistry {
     pub fn new() -> Self {
         Self {
             definitions: HashMap::new(),
+            ordered_ids: Vec::new(),
             story_threads: Vec::new(),
         }
     }
@@ -134,6 +136,7 @@ impl WorldRegistry {
         let ron_str = include_str!("../../../assets/data/worlds.ron");
         let data: WorldsData = ron::from_str(ron_str).expect("Failed to parse worlds.ron");
 
+        let ordered_ids: Vec<String> = data.worlds.iter().map(|w| w.id.clone()).collect();
         let mut definitions = HashMap::new();
         for world in data.worlds {
             definitions.insert(world.id.clone(), world);
@@ -141,6 +144,7 @@ impl WorldRegistry {
 
         Self {
             definitions,
+            ordered_ids,
             story_threads: data.story_threads,
         }
     }
@@ -150,10 +154,8 @@ impl WorldRegistry {
     }
 
     /// Alle Welt-IDs in der Reihenfolge wie sie definiert sind.
-    pub fn ordered_ids(&self) -> Vec<String> {
-        let ron_str = include_str!("../../../assets/data/worlds.ron");
-        let data: WorldsData = ron::from_str(ron_str).expect("Failed to parse worlds.ron");
-        data.worlds.iter().map(|w| w.id.clone()).collect()
+    pub fn ordered_ids(&self) -> &[String] {
+        &self.ordered_ids
     }
 }
 

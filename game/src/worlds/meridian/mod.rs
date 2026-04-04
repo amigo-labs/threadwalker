@@ -116,8 +116,8 @@ impl MeridianWorld {
     }
 
     fn is_solid(&self, x: f32, y: f32) -> bool {
-        let tx = (x / TILE_SIZE) as i32;
-        let ty = (y / TILE_SIZE) as i32;
+        let tx = (x / TILE_SIZE).floor() as i32;
+        let ty = (y / TILE_SIZE).floor() as i32;
         if tx < 0 || ty < 0 || tx >= MAP_W as i32 || ty >= MAP_H as i32 {
             return true;
         }
@@ -174,18 +174,23 @@ impl World for MeridianWorld {
         if self.in_dialogue {
             dialogue_ui::handle_dialogue_input(&ctx.input, &mut self.dialogue, &player.story_flags);
 
-            // Effekte anwenden
+            // Effekte anwenden (mit Gold-Validierung)
             let (flags, items, gold) = self.dialogue.drain_effects();
-            for flag in flags {
-                player.story_flags.insert(flag);
-            }
-            for item in items {
-                player.inventory.add(&item, 1);
-            }
-            if gold > 0 {
-                player.gold += gold as u32;
-            } else if gold < 0 {
-                player.gold = player.gold.saturating_sub((-gold) as u32);
+            let required_gold = if gold < 0 { (-gold) as u32 } else { 0 };
+            let can_afford = gold >= 0 || player.gold >= required_gold;
+
+            if can_afford {
+                for flag in flags {
+                    player.story_flags.insert(flag);
+                }
+                for item in items {
+                    player.inventory.add(&item, 1);
+                }
+                if gold > 0 {
+                    player.gold += gold as u32;
+                } else if gold < 0 {
+                    player.gold = player.gold.saturating_sub(required_gold);
+                }
             }
 
             if !self.dialogue.is_active() {

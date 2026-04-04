@@ -141,16 +141,45 @@ impl LoomState {
         None
     }
 
-    pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    pub fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData) {
         // Hintergrund
         loom_renderer::draw_background_particles(ctx, 0.0);
 
-        // Threads zwischen Welten
-        loom_renderer::draw_threads(ctx, &self.nodes);
+        // Kamera-Offset (zentriert auf ausgewählten Knoten)
+        let cam_x = self.camera_x - 240.0;
+        let cam_y = self.camera_y - 135.0;
+
+        // Threads zwischen Welten (mit Kamera-Offset, pixelweise für alle Richtungen)
+        for (index, node) in self.nodes.iter().enumerate() {
+            for &target_index in &node.connections {
+                if target_index >= self.nodes.len() || target_index <= index {
+                    continue; // Jede Verbindung nur einmal zeichnen
+                }
+                let target = &self.nodes[target_index];
+                let thread_color = if node.locked || target.locked {
+                    Color::new(0.3, 0.3, 0.3, 0.25)
+                } else {
+                    Color::new(0.4, 0.5, 0.8, 0.35)
+                };
+
+                // Pixel-Linie zwischen den Knoten
+                let dx = target.x - node.x;
+                let dy = target.y - node.y;
+                let steps = dx.abs().max(dy.abs()).max(1.0) as i32;
+                for step in 0..=steps {
+                    let t = step as f32 / steps as f32;
+                    let x = node.x + dx * t - cam_x;
+                    let y = node.y + dy * t - cam_y;
+                    ctx.draw_rect(Rect::new(x - 0.5, y - 0.5, 1.0, 1.0), thread_color);
+                }
+            }
+        }
 
         // Knoten zeichnen
         for (i, node) in self.nodes.iter().enumerate() {
             let is_selected = i == self.selected_node;
+            let nx = node.x - cam_x;
+            let ny = node.y - cam_y;
 
             let base_color = if node.locked {
                 Color::new(0.3, 0.3, 0.3, 0.4)
@@ -169,34 +198,34 @@ impl LoomState {
             // Knoten (Quadrat, wird später durch Sprites ersetzt)
             let size = if is_selected { 12.0 } else { 8.0 };
             ctx.draw_rect(
-                Rect::new(node.x - size / 2.0, node.y - size / 2.0, size, size),
+                Rect::new(nx - size / 2.0, ny - size / 2.0, size, size),
                 color,
             );
 
             // Visited/Completed Indikator
             if node.completed {
                 ctx.draw_rect(
-                    Rect::new(node.x - 2.0, node.y - 2.0, 4.0, 4.0),
+                    Rect::new(nx - 2.0, ny - 2.0, 4.0, 4.0),
                     Color::new(1.0, 0.9, 0.3, 0.8),
                 );
             } else if node.visited {
                 ctx.draw_rect(
-                    Rect::new(node.x - 1.0, node.y - 1.0, 2.0, 2.0),
+                    Rect::new(nx - 1.0, ny - 1.0, 2.0, 2.0),
                     Color::new(0.8, 0.8, 0.8, 0.6),
                 );
             }
 
             // Lock-Symbol
             if node.locked {
-                ctx.draw_text("X", node.x - 3.0, node.y - 4.0, Color::new(0.6, 0.2, 0.2, 0.8));
+                ctx.draw_text("X", nx - 3.0, ny - 4.0, Color::new(0.6, 0.2, 0.2, 0.8));
             }
 
             // Welt-Name bei Hover (nur ausgewählte)
             if is_selected {
                 ctx.draw_text(
                     &node.name,
-                    node.x - 20.0,
-                    node.y + size / 2.0 + 2.0,
+                    nx - 20.0,
+                    ny + size / 2.0 + 2.0,
                     Color::WHITE,
                 );
             }

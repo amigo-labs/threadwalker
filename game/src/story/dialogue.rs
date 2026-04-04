@@ -120,7 +120,7 @@ impl DialogueRunner {
     /// Typewriter-Effekt updaten. Gibt true zurück wenn der Text komplett ist.
     pub fn update_typewriter(&mut self, dt: f32) -> bool {
         if let Some(node) = self.current_node() {
-            let total = node.text.len();
+            let total = node.text.chars().count();
             if self.visible_chars >= total {
                 return true;
             }
@@ -143,7 +143,7 @@ impl DialogueRunner {
     /// Text komplett anzeigen (Skip Typewriter).
     pub fn reveal_all(&mut self) {
         if let Some(node) = self.current_node() {
-            self.visible_chars = node.text.len();
+            self.visible_chars = node.text.chars().count();
         }
     }
 
