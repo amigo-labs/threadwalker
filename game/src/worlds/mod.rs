@@ -12,10 +12,39 @@ pub mod glaszeit;
 pub mod inverse_meridian;
 pub mod archiv;
 
+use amigo_engine::prelude::*;
+use serde::Deserialize;
 use std::collections::HashMap;
 
-/// Genre-Typen für die Welten.
-#[derive(Debug, Clone, PartialEq, Eq)]
+use crate::player::PlayerData;
+
+// ---------------------------------------------------------------------------
+// World trait – jede Welt implementiert dieses Interface
+// ---------------------------------------------------------------------------
+
+/// Gemeinsames Interface für alle 13 Welten.
+pub trait World {
+    fn init(&mut self, ctx: &mut GameContext);
+    fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction;
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData);
+}
+
+/// Rückgabewert von World::update – steuert Zustandsübergänge.
+#[derive(Debug, Clone, PartialEq)]
+pub enum WorldAction {
+    /// Welt läuft weiter.
+    Continue,
+    /// Spieler verlässt die Welt zurück zum Loom.
+    ExitToLoom,
+    /// Welt abgeschlossen mit Stern-Bewertung.
+    Complete { stars: u8 },
+}
+
+// ---------------------------------------------------------------------------
+// Genre-Typen
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub enum Genre {
     Hub,
     Platformer,
@@ -32,28 +61,184 @@ pub enum Genre {
     Roguelike,
 }
 
-/// Definition einer Welt (Daten aus worlds.ron).
+impl Genre {
+    pub fn label(&self) -> &'static str {
+        match self {
+            Genre::Hub => "Hub/RPG",
+            Genre::Platformer => "Platformer",
+            Genre::TowerDefense => "Tower Defense",
+            Genre::DungeonCrawler => "Dungeon Crawler",
+            Genre::Stealth => "Stealth/Puzzle",
+            Genre::FarmingCrafting => "Farming/Crafting",
+            Genre::Collection => "Collection",
+            Genre::RhythmShmup => "Rhythm-Shmup",
+            Genre::Survival => "Survival",
+            Genre::TacticsRPG => "Tactics RPG",
+            Genre::PuzzleAdventure => "Puzzle-Adventure",
+            Genre::StoryRPG => "Story RPG",
+            Genre::Roguelike => "Roguelike",
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// World Definition (geladen aus worlds.ron)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct WorldDefinition {
     pub id: String,
     pub name: String,
     pub subtitle: String,
     pub genre: Genre,
     pub position: (f32, f32),
-    pub color: [f32; 4],
+    pub color: (f32, f32, f32),
     pub locked: bool,
     pub required_items: Vec<String>,
     pub connections: Vec<String>,
 }
 
-/// Registry aller Welt-Definitionen.
+#[derive(Debug, Clone, Deserialize)]
+pub struct StoryThread {
+    pub from: String,
+    pub to: String,
+    pub visible_after: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct WorldsData {
+    pub worlds: Vec<WorldDefinition>,
+    #[serde(default)]
+    pub story_threads: Vec<StoryThread>,
+}
+
+// ---------------------------------------------------------------------------
+// World Registry – lädt und verwaltet Welt-Definitionen
+// ---------------------------------------------------------------------------
+
 pub struct WorldRegistry {
     pub definitions: HashMap<String, WorldDefinition>,
+    pub ordered_ids: Vec<String>,
+    pub story_threads: Vec<StoryThread>,
 }
 
 impl WorldRegistry {
     pub fn new() -> Self {
         Self {
             definitions: HashMap::new(),
+            ordered_ids: Vec::new(),
+            story_threads: Vec::new(),
         }
+    }
+
+    /// Lädt Welt-Definitionen aus eingebettetem RON-String.
+    pub fn load_embedded() -> Self {
+        let ron_str = include_str!("../../../assets/data/worlds.ron");
+        let data: WorldsData = ron::from_str(ron_str).expect("Failed to parse worlds.ron");
+
+        let ordered_ids: Vec<String> = data.worlds.iter().map(|w| w.id.clone()).collect();
+        let mut definitions = HashMap::new();
+        for world in data.worlds {
+            definitions.insert(world.id.clone(), world);
+        }
+
+        Self {
+            definitions,
+            ordered_ids,
+            story_threads: data.story_threads,
+        }
+    }
+
+    pub fn get(&self, id: &str) -> Option<&WorldDefinition> {
+        self.definitions.get(id)
+    }
+
+    /// Alle Welt-IDs in der Reihenfolge wie sie definiert sind.
+    pub fn ordered_ids(&self) -> &[String] {
+        &self.ordered_ids
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Active World – Wrapper der die richtige Welt-Implementierung hält
+// ---------------------------------------------------------------------------
+
+pub struct ActiveWorld {
+    pub world_id: String,
+    pub genre: Genre,
+    inner: Box<dyn World>,
+}
+
+impl ActiveWorld {
+    /// Erstellt und initialisiert eine Welt anhand ihrer ID.
+    pub fn create(world_id: &str, ctx: &mut GameContext) -> Option<Self> {
+        let registry = WorldRegistry::load_embedded();
+        let def = registry.get(world_id)?;
+        let genre = def.genre.clone();
+
+        let mut inner: Box<dyn World> = match &genre {
+            Genre::Hub => Box::new(meridian::MeridianWorld::new()),
+            _ => Box::new(StubWorld::new(world_id, &genre)),
+        };
+
+        inner.init(ctx);
+
+        Some(Self {
+            world_id: world_id.to_string(),
+            genre,
+            inner,
+        })
+    }
+
+    pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        self.inner.update(ctx, player)
+    }
+
+    pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+        self.inner.draw(ctx, player);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Stub World – Platzhalter für noch nicht implementierte Welten
+// ---------------------------------------------------------------------------
+
+pub struct StubWorld {
+    name: String,
+    genre_label: String,
+}
+
+impl StubWorld {
+    pub fn new(id: &str, genre: &Genre) -> Self {
+        Self {
+            name: id.to_string(),
+            genre_label: genre.label().to_string(),
+        }
+    }
+}
+
+impl World for StubWorld {
+    fn init(&mut self, _ctx: &mut GameContext) {}
+
+    fn update(&mut self, ctx: &mut GameContext, _player: &mut PlayerData) -> WorldAction {
+        if ctx.input.pressed(KeyCode::Escape) {
+            return WorldAction::ExitToLoom;
+        }
+        WorldAction::Continue
+    }
+
+    fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData) {
+        ctx.draw_rect(
+            Rect::new(0.0, 0.0, 480.0, 270.0),
+            Color::new(0.05, 0.05, 0.1, 1.0),
+        );
+        ctx.draw_text(
+            &format!("{} ({})", self.name, self.genre_label),
+            140.0,
+            120.0,
+            Color::WHITE,
+        );
+        ctx.draw_text("Coming soon...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
+        ctx.draw_text("[ESC] Zurück zum Loom", 160.0, 200.0, Color::new(0.4, 0.4, 0.4, 1.0));
     }
 }
