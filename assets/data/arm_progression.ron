@@ -1,0 +1,112 @@
+(
+    // Arm-Stufenplan: Verbindet ArmState (game/src/player/arm.rs) mit
+    // narrativen Details, visuellen Effekten und Erinnerungsverlust.
+    //
+    // Referenz: threadwalker-drehbuch.md — Amigos Arm waechst mit jeder Welt.
+    // Jede Stufe kostet ihn etwas: kleine Erinnerungen, die das Leben
+    // lebenswert machen.
+
+    stages: [
+        (
+            state: "Elbow",
+            worlds: "1-3",
+            act: "I",
+            visual_description: "Kupfer bis Ellbogen. Zahnraeder drehen sich ohne Logik. Leuchtende Adern pulsieren unter unmöglichem Metall.",
+            abilities: ["ThreadSense"],
+            memory_loss: [],
+            narrative_notes: "Arm ist fremd und beaengstigend. Amigo nennt ihn 'Kupferklaus'. Gibt ihm Spitznamen um Distanz zu schaffen. In Rostgarten fuehlt sich der Arm zum ersten Mal nicht fremd — zwischen Rost und Mechanik gehoert er dazu.",
+            saturation: 1.0,
+            chromatic_aberration: 0.0,
+            ui_glitch_chance: 0.0,
+        ),
+        (
+            state: "Shoulder",
+            worlds: "4-6",
+            act: "I-II",
+            visual_description: "Kupfer bis Schulter. Adern pulsieren staerker, Kupfersegmente atmen sichtbar. Arm reagiert auf Faeden in der Naehe.",
+            abilities: ["ThreadSense", "ThreadGrip"],
+            memory_loss: [
+                "Gerueche verblassen — Amigo bemerkt es noch nicht",
+            ],
+            narrative_notes: "Arm wird akzeptiert. Kupferklaus-Name verschwindet still in Akt II. Grist nennt den Arm 'gute Arbeit' — hoechstes Kompliment. Am Amboss: erster Moment von Frieden.",
+            saturation: 0.95,
+            chromatic_aberration: 0.01,
+            ui_glitch_chance: 0.0,
+        ),
+        (
+            state: "Chest",
+            worlds: "7-9",
+            act: "II",
+            visual_description: "Kupfer ueber Brust. Unkontrolliertes Zucken nach emotionalem Stress. Kupferadern flackern bei Verlust.",
+            abilities: ["ThreadSense", "ThreadGrip", "ThreadCut"],
+            memory_loss: [
+                "Gerueche komplett weg",
+                "Sonnenlicht-Gefuehl verschwindet",
+                "Kleine Namen vergessen (Orte, nicht Personen)",
+                "Gras unter Fuessen — kein Gefuehl mehr",
+            ],
+            narrative_notes: "Wendepunkt. Grist warnt: 'Arm. Will. Mehr. Dich.' Nach dem Vier-Welten-Versagen: Arm zuckt unkontrolliert. Amigo wird stiller, weniger Witze. Der Junge der alles mit Humor loest, hoert auf zu lachen.",
+            saturation: 0.85,
+            chromatic_aberration: 0.03,
+            ui_glitch_chance: 0.02,
+        ),
+        (
+            state: "Half",
+            worlds: "10-12",
+            act: "III",
+            visual_description: "Kupfer bedeckt halben Koerper inkl. Hals. Zahnraeder knirschen bei Emotionen. Arm bewegt sich manchmal eigenstaendig.",
+            abilities: ["ThreadSense", "ThreadGrip", "ThreadCut", "ThreadWeave"],
+            memory_loss: [
+                "Woerter fehlen mitten im Satz",
+                "Farben werden blasser",
+                "Namen von Orten komplett weg",
+                "Regen-Geschmack vergessen (Szene mit Sevra)",
+                "Grist 3 Sekunden lang nicht erkannt (Archiv-Szene)",
+            ],
+            narrative_notes: "Amigo wird stiller. Weniger Witze, mehr Stille. Humor kehrt nur langsam zurueck. Im Parlament: vergisst Woerter vor den Kraehen. Im Inversen Meridian: Arm winkt Orin eigenstaendig — Amigo bemerkt es nicht. Kupferklaus ist laengst vergessen.",
+            saturation: 0.65,
+            chromatic_aberration: 0.06,
+            ui_glitch_chance: 0.08,
+        ),
+        (
+            state: "Full",
+            worlds: "13",
+            act: "III",
+            visual_description: "Fast vollstaendig bedeckt, nur Gesicht frei. Kupfer kriecht ueber Hals zum Kiefer. Zahnraeder drehen sich schnell.",
+            abilities: ["ThreadSense", "ThreadGrip", "ThreadCut", "ThreadWeave", "ThreadBridge"],
+            memory_loss: [
+                "Maximaler Verlust — kaempft um jeden Gedanken",
+                "Kampf zwischen Erinnern und Vergessen in Echtzeit",
+                "Nur emotionale Kern-Erinnerungen bleiben (Bessi, Grist, Orin)",
+            ],
+            narrative_notes: "Arm hat Maximum erreicht. Finale Konfrontation mit Vela. Der Arm ist hungrig — will ALLES. Amigo ist fast mehr Kupfer als Mensch. Aber er steht. Und das reicht.",
+            saturation: 0.40,
+            chromatic_aberration: 0.10,
+            ui_glitch_chance: 0.15,
+        ),
+        (
+            state: "Resolved",
+            worlds: "Ending B",
+            act: "Epilog",
+            visual_description: "Arm hoert auf zu wachsen. Wird warm. Kupfersegmente oeffnen sich wie Bluetenblaetter — darunter: Faeden aus jeder Welt. Flickwerk aller 13 Welten.",
+            abilities: ["ThreadSense", "ThreadGrip", "ThreadCut", "ThreadWeave", "ThreadBridge"],
+            memory_loss: [
+                "Erinnerungen kehren teilweise zurueck — aber anders",
+                "Neue Erinnerungen ersetzen alte (waermer, fremder)",
+                "Sonnenlicht fuehlt sich wieder an — aber nicht wie frueher",
+            ],
+            narrative_notes: "Der Arm ist nicht mehr Fluch sondern Bruecke. Nicht mehr hungrig — ruhig. Kupferklaus ist tot, was bleibt ist einfach: sein Arm. Teil von ihm. Amigo lernt ein neues Zuhause schoen zu finden.",
+            saturation: 1.1,
+            chromatic_aberration: 0.0,
+            ui_glitch_chance: 0.0,
+        ),
+    ],
+
+    // Visuelle Effekte pro Stufe:
+    // - saturation: 1.0 = normal, 0.0 = monochrom, >1.0 = waermer als normal
+    // - chromatic_aberration: Staerke des Farbversatz-Effekts (0.0 = aus)
+    // - ui_glitch_chance: Wahrscheinlichkeit pro Frame dass UI-Text kurz "glitcht"
+    //
+    // Implementierung: Post-Processing-Shader liest ArmState,
+    // interpoliert zwischen Stufen fuer sanfte Uebergaenge.
+)
