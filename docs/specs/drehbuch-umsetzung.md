@@ -90,7 +90,7 @@ Die Melodie verbindet:
 
 ### Konzept
 Das Drehbuch definiert das Finale als reines Gespräch. Erweiterung:
-**Dialog ZUERST → dann epischer Mehphasen-Bossfight → Schwierigkeit abhängig von Story-Entscheidungen.**
+**Dialog ZUERST → dann epischer Mehrphasen-Bossfight → Schwierigkeit abhängig von Story-Entscheidungen.**
 
 ### Phase 1: Das Gespräch
 Wie im Drehbuch. Amigo und Vela reden. Die Dialoge bleiben vollständig erhalten.
@@ -171,7 +171,7 @@ Neues System: Globale Farbentsättigung basierend auf `ArmState`:
 
 Visuelle Darstellung der Welt-Löschung:
 - Bäume → Daten → Code → Nichts (Pixel-Dissolve-Effekt)
-- Wand aus Nichts die sich auf den Spieler zubewegt
+- Wand aus Nichts, die sich auf den Spieler zubewegt
 - Bessis Explosion (blendend weißes Licht)
 
 ### 4.3 Vier-Welten-Scheitern als Gameplay
