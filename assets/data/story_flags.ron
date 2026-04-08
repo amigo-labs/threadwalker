@@ -1,22 +1,72 @@
 (
     flags: [
-        // Akt-Übergänge
+        // === Akt-Übergänge ===
         (id: "act1_start", description: "Amigo erwacht, erster Besuch in Meridian"),
         (id: "act2_start", description: "Wahrheit über den Arm wird enthüllt"),
         (id: "act3_start", description: "Der Weg zum Archiv öffnet sich"),
 
-        // Welt-Completion
+        // === Welt-Completion ===
+        (id: "meridian_complete", description: "Meridian-Hauptquest abgeschlossen"),
         (id: "kippfels_complete", description: "Kippfels abgeschlossen"),
         (id: "rostgarten_complete", description: "Rostgarten abgeschlossen"),
         (id: "kabinett_complete", description: "Kabinett abgeschlossen"),
+        (id: "meer_complete", description: "Das Meer das Erinnert abgeschlossen"),
+        (id: "amboss_complete", description: "Ambosswelt abgeschlossen"),
+        (id: "sporenwolke_complete", description: "Sporenwolke abgeschlossen"),
+        (id: "frequenz_complete", description: "Frequenz abgeschlossen"),
+        (id: "knochenhain_complete", description: "Knochenhain abgeschlossen"),
+        (id: "parlament_complete", description: "Parlament der Krähen abgeschlossen"),
+        (id: "glaszeit_complete", description: "Glaszeit abgeschlossen"),
+        (id: "inverser_meridian_complete", description: "Inverser Meridian abgeschlossen"),
+        (id: "archiv_complete", description: "Das Archiv der Gelöschten abgeschlossen"),
 
-        // Story-Entscheidungen
-        (id: "helped_orin", description: "Orin geholfen, Journal erhalten"),
-        (id: "grist_allied", description: "Grist als Verbündeten gewonnen"),
+        // === Bessi ===
+        (id: "bessi_found", description: "Bessi im Rostgarten gefunden (Welt 3)"),
         (id: "bessi_evolved", description: "Bessi hat sich weiterentwickelt"),
+        (id: "bessi_bioluminescent", description: "Bessi absorbiert Biolumineszenz in Sporenwolke (Welt 7)"),
+        (id: "bessi_fragmented", description: "Bessi nach Opfer in Knochenhain fragmentiert (Welt 9)"),
+        (id: "bessi_crystalline", description: "Bessi absorbiert Zeitkristall-Struktur in Glaszeit (Welt 11)"),
+        (id: "bessi_sacrificed", description: "Bessi wirft sich vor Löschungswelle (Welt 9 Klimax)"),
+        (id: "bessi_sibling_revealed", description: "Wahrheit enthüllt: Bessi und Arm sind Geschwister"),
 
-        // Geheimes Ende
+        // === Orin-Tagebücher ===
+        (id: "helped_orin", description: "Orin geholfen, Journal erhalten"),
+        (id: "orin_journal_1", description: "Orins Tagebuch in Kippfels gefunden (Welt 2)"),
+        (id: "orin_journal_2", description: "Orins Tagebuch im Kabinett gefunden (Welt 4)"),
+        (id: "orin_journal_3", description: "Orins Tagebuch in Amboss gefunden (Welt 6)"),
+        (id: "orin_journal_4", description: "Orins Audiobotschaft in Frequenz gehört — er war Archivar (Welt 8)"),
+        (id: "orin_journal_5", description: "Orins Eintrag in Knochenhain — deine Welt war die erste (Welt 9)"),
+        (id: "orin_journal_6", description: "Orins Rat-Eintrag im Parlament (Welt 10)"),
+        (id: "orin_journal_7", description: "Orins Zeitfragment-Eintrag in Glaszeit (Welt 11)"),
+        (id: "orin_full_truth", description: "Orin enthüllt: Amigos Welt war instabil und fraß Nachbarwelten (Welt 12)"),
+
+        // === Spielerentscheidungen ===
+        (id: "orin_forgiven", description: "Amigo setzt sich neben Orin — Vergebung beginnt (Welt 12)"),
+        (id: "orin_not_forgiven", description: "Amigo geht zur Tür — keine Vergebung (Welt 12)"),
+        (id: "glaszeit_saved_child", description: "Zeitkristall rettet Fischerdorf-Kind statt Klangwesen (Welt 11)"),
+        (id: "glaszeit_saved_klangwesen", description: "Zeitkristall rettet Lyras Klangwesen statt Fischerdorf (Welt 11)"),
+        (id: "sevra_allied", description: "Sevra kehrt als Verbündete zurück (Welt 10)"),
+        (id: "grist_allied", description: "Grist als Verbündeten gewonnen"),
+        (id: "four_worlds_lost", description: "Vier Welten gleichzeitig verloren durch Amigos Sturheit (Akt II)"),
+
+        // === Vela ===
+        (id: "vela_first_seen", description: "Erster Glitch — Velas Gesicht hinter dem Riss (Welt 4 Ende)"),
+        (id: "vela_question_1", description: "Velas Flüstern im Wasser: Warum rettest du was zerbrochen ist? (Welt 5)"),
+        (id: "vela_question_2", description: "Sporen formen Worte: Instabilität ist kein Wert (Welt 7)"),
+        (id: "vela_question_3", description: "Knochen summen: Erinnerung ohne Zukunft ist Grausamkeit (Welt 9)"),
+        (id: "vela_experiment_witnessed", description: "Vela rettet und verliert eine Welt in Glaszeit (Welt 11)"),
+        (id: "vela_question_4", description: "Zeitkristalle: Wenn ich aufhöre sterbe ich (Welt 11)"),
+
+        // === Besondere Funde ===
+        (id: "nori_found", description: "Stofftier Nori im Knochenhain gefunden (Welt 9)"),
+        (id: "lyra_met", description: "Lyra, den Grundton von Frequenz, getroffen (Welt 8)"),
+        (id: "weberin_melody_noticed", description: "Verbindung zwischen Weberin-Melodie und Bessi bemerkt (optional)"),
+        (id: "amigos_drawing_found", description: "Kinderzeichnung auf Knochen gefunden — drei Figuren, eine mit leuchtendem Arm (Welt 9)"),
+
+        // === Endings ===
         (id: "all_worlds_complete", description: "Alle 13 Welten abgeschlossen"),
-        (id: "secret_ending_available", description: "Geheimes Ende freigeschaltet"),
+        (id: "secret_ending_available", description: "Geheimes Ende freigeschaltet (alle Cross-World-Items)"),
+        (id: "ending_a_chosen", description: "Ending A: Der Preis — Vela öffnen, Welten befreien"),
+        (id: "ending_b_chosen", description: "Ending B: Der Weber — Neue Flickwerk-Realität weben"),
     ],
 )
