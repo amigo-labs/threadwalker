@@ -104,9 +104,15 @@
 
     // Visuelle Effekte pro Stufe:
     // - saturation: 1.0 = normal, 0.0 = monochrom, >1.0 = wärmer als normal
-    // - chromatic_aberration: Stärke des Farbversatz-Effekts (0.0 = aus)
-    // - ui_glitch_chance: Wahrscheinlichkeit pro Frame dass UI-Text kurz "glitcht"
+    // - chromatic_aberration: Normalisierter Authoring-Wert für den
+    //   Farbversatz-Effekt (0.0 = aus). Nicht direkt als Shader-Offset
+    //   verwenden — im Code auf die tatsächliche Post-Processing-Skala
+    //   mappen (aktuell 0.5–4.0 in post_processing.rs).
+    // - ui_glitch_chance: Framerate-unabhängige Glitch-Rate pro Sekunde
+    //   für kurze UI-Textstörungen. Im Code mit Delta-Zeit normalisieren,
+    //   nicht als feste Wahrscheinlichkeit pro Frame verwenden.
     //
-    // Implementierung: Post-Processing-Shader liest ArmState,
+    // Implementierung: Post-Processing-Shader liest ArmState, mappt
+    // normalisierte Effektwerte auf konkrete Runtime-/Shader-Parameter und
     // interpoliert zwischen Stufen für sanfte Übergänge.
 )

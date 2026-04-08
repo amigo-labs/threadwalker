@@ -18,7 +18,7 @@ Bessi spricht nie, kommuniziert aber durch:
 - Körpersprache (Schwebehöhe, Größe, Transparenz)
 
 **Technisch:** Partikel-System + Projektions-Overlay + Audio-States
-**Code-Referenz:** `game/src/player/amigo.rs` → `BessiState` (existiert in `persistence.rs`)
+**Code-Referenz:** `game/src/bessi/bessi.rs` → `BessiState`; Persistierung in `game/src/systems/persistence.rs`
 
 **Offene Fragen:**
 - Wie viele visuelle Zustände braucht Bessi pro Akt?
