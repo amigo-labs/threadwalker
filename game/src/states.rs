@@ -5,7 +5,9 @@ use crate::bessi::bessi_behavior::{draw_bessi, update_bessi_idle};
 use crate::loom::LoomState;
 use crate::loom::transition::WorldTransition;
 use crate::player::PlayerData;
+use crate::systems::difficulty::PerformanceTracker;
 use crate::systems::persistence::GamePersistence;
+use crate::systems::rewind::GameRewind;
 use crate::worlds::{ActiveWorld, WorldAction};
 
 /// Alle Top-Level Zustände des Spiels.
@@ -146,6 +148,30 @@ impl Game for Threadwalker {
             }
         }
 
+        // Quicksave (F5) / Quickload (F9) – funktioniert in Loom und InWorld.
+        if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
+            if ctx.input.pressed(KeyCode::F5) {
+                let rewind = GameRewind::default();
+                let perf = PerformanceTracker::default();
+                let save = GamePersistence::build_save(
+                    &self.player,
+                    &self.bessi,
+                    &rewind,
+                    &perf,
+                    self.player.playtime,
+                );
+                let _ = self.persistence.save(0, "Quicksave", &save);
+            }
+            if ctx.input.pressed(KeyCode::F9) {
+                if let Ok(save) = self.persistence.load(0) {
+                    self.player = save.player;
+                    self.bessi = save.bessi;
+                    self.active_world = None;
+                    self.state = GameState::Loom;
+                }
+            }
+        }
+
         SceneAction::Continue
     }
 
@@ -214,6 +240,12 @@ impl Game for Threadwalker {
             GameState::InWorld(_) => {
                 if let Some(ref world) = self.active_world {
                     world.draw(ctx, &self.player);
+                    // Bessi schwebt ab dem Rostgarten (Welt 3) neben Amigo.
+                    if self.player.story_flags.contains("met_bessi") {
+                        if let Some((bx, by)) = world.companion_pos(&self.player) {
+                            draw_bessi(ctx, &self.bessi, bx, by);
+                        }
+                    }
                 }
             }
 

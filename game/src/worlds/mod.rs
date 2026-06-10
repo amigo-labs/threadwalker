@@ -27,6 +27,13 @@ pub trait World {
     fn init(&mut self, ctx: &mut GameContext);
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction;
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData);
+
+    /// Bildschirm-Position (in virtuellen Pixeln), an der Bessi neben Amigo
+    /// schweben soll. `None` = Bessi wird in dieser Welt nicht gezeichnet
+    /// (z.B. bevor der Spieler sie im Rostgarten trifft).
+    fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
+        None
+    }
 }
 
 /// Rückgabewert von World::update – steuert Zustandsübergänge.
@@ -176,8 +183,12 @@ impl ActiveWorld {
         let def = registry.get(world_id)?;
         let genre = def.genre.clone();
 
-        let mut inner: Box<dyn World> = match &genre {
-            Genre::Hub => Box::new(meridian::MeridianWorld::new()),
+        // Echte Welten werden per ID aufgelöst; alles andere bleibt vorerst Stub.
+        let mut inner: Box<dyn World> = match world_id {
+            "meridian" => Box::new(meridian::MeridianWorld::new()),
+            "kippfels" => Box::new(kippfels::KippfelsWorld::new()),
+            "rostgarten" => Box::new(rostgarten::RostgartenWorld::new()),
+            "kabinett" => Box::new(kabinett::KabinettWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 
@@ -196,6 +207,11 @@ impl ActiveWorld {
 
     pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
         self.inner.draw(ctx, player);
+    }
+
+    /// Wo Bessi in der aktiven Welt schweben soll (falls überhaupt).
+    pub fn companion_pos(&self, player: &PlayerData) -> Option<(f32, f32)> {
+        self.inner.companion_pos(player)
     }
 }
 
