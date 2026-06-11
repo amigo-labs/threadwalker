@@ -47,7 +47,7 @@ impl MeridianWorld {
 
         // Ränder sind Wände
         for x in 0..MAP_W {
-            tiles[(0 * MAP_W + x) as usize] = 1;
+            tiles[x as usize] = 1;
             tiles[((MAP_H - 1) * MAP_W + x) as usize] = 1;
         }
         for y in 0..MAP_H {
