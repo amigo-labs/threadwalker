@@ -76,6 +76,12 @@ pub struct BessiFollowPath {
     max_history: usize,
 }
 
+impl Default for BessiFollowPath {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl BessiFollowPath {
     pub fn new() -> Self {
         Self {

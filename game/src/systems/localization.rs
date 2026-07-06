@@ -1,4 +1,5 @@
-use amigo_engine::amigo_core::localization::{LocaleId, LocaleManager};
+use amigo_engine::amigo_core::localization::{LocaleId, LocaleManager, StringEntry};
+use rustc_hash::FxHashMap;
 use std::path::Path;
 
 /// Game-Layer Localization-Wrapper.
@@ -11,6 +12,12 @@ pub struct GameLocale {
     pub manager: LocaleManager,
 }
 
+impl Default for GameLocale {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl GameLocale {
     /// Erstellt den Locale-Manager mit Deutsch als Default.
     pub fn new() -> Self {
@@ -19,8 +26,29 @@ impl GameLocale {
         }
     }
 
-    /// Lädt Locale-Dateien aus dem Assets-Verzeichnis.
+    /// Lädt die eingebetteten Locale-Tabellen (de + en).
+    pub fn load_embedded() -> Self {
+        let mut this = Self::new();
+        let de: FxHashMap<String, StringEntry> =
+            ron::from_str(include_str!("../../../assets/locale/de.ron"))
+                .expect("locale/de.ron ist kein gültiges RON (String -> StringEntry)");
+        let en: FxHashMap<String, StringEntry> =
+            ron::from_str(include_str!("../../../assets/locale/en.ron"))
+                .expect("locale/en.ron ist kein gültiges RON (String -> StringEntry)");
+        this.manager.insert_table(LocaleId::new("de"), de);
+        this.manager.insert_table(LocaleId::new("en"), en);
+        this
+    }
+
+    /// Wechselt zyklisch zwischen den verfügbaren Sprachen (de ↔ en).
+    pub fn toggle_language(&mut self) {
+        let next = if self.current_locale() == "de" { "en" } else { "de" };
+        self.set_locale(next);
+    }
+
+    /// Lädt Locale-Dateien aus dem Assets-Verzeichnis (Dev/Hot-Reload).
     /// Erwartet: `assets/locale/de.ron`, `assets/locale/en.ron`.
+    #[allow(dead_code)] // TODO: für Hot-Reload im Dev-Modus vorgesehen.
     pub fn load_locales(&mut self, base_path: &str) {
         let de_path = format!("{}/de.ron", base_path);
         let en_path = format!("{}/en.ron", base_path);

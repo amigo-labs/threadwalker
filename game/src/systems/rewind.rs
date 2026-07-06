@@ -117,6 +117,13 @@ impl GameRewind {
         self.snapshots.len()
     }
 
+    /// Leert den Snapshot-Puffer (beim Welt-Wechsel: Snapshots gehören
+    /// immer zur aktiven Welt).
+    pub fn clear_buffer(&mut self) {
+        self.snapshots.clear();
+        self.rewinding = false;
+    }
+
     /// Glaszeit-Modus: dreifache Destabilisierung.
     pub fn set_glaszeit_mode(&mut self) {
         self.rewind_cost = 0.06;

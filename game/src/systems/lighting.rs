@@ -1,3 +1,5 @@
+// TODO(M3): Noch nicht verdrahtet – Lighting-Profile pro Welt (Kabinett
+// nutzt aktuell ein eigenes einfaches Licht-Modell im Welt-Code).
 use amigo_engine::prelude::*;
 
 use crate::bessi::BessiForm;

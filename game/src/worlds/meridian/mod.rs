@@ -41,6 +41,12 @@ pub struct MeridianWorld {
     in_dialogue: bool,
 }
 
+impl Default for MeridianWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl MeridianWorld {
     pub fn new() -> Self {
         let mut tiles = vec![0u8; (MAP_W * MAP_H) as usize];
@@ -51,7 +57,7 @@ impl MeridianWorld {
             tiles[((MAP_H - 1) * MAP_W + x) as usize] = 1;
         }
         for y in 0..MAP_H {
-            tiles[(y * MAP_W + 0) as usize] = 1;
+            tiles[(y * MAP_W) as usize] = 1;
             tiles[(y * MAP_W + MAP_W - 1) as usize] = 1;
         }
 
@@ -251,11 +257,10 @@ impl World for MeridianWorld {
         }
 
         // Loom-Portal Check (rechte Seite der Map)
-        if self.player_x > 25.0 * TILE_SIZE && (7.0..10.0).contains(&(self.player_y / TILE_SIZE)) {
-            if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE) {
+        if self.player_x > 25.0 * TILE_SIZE && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
+            && (ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE)) {
                 return WorldAction::ExitToLoom;
             }
-        }
 
         // Mark als besucht
         player.worlds_visited.insert("meridian".into());
@@ -280,7 +285,7 @@ impl World for MeridianWorld {
                 let py = ty as f32 * TILE_SIZE - cam_y;
 
                 // Nur sichtbare Tiles zeichnen
-                if px < -TILE_SIZE || px > 480.0 || py < -TILE_SIZE || py > 270.0 {
+                if !(-TILE_SIZE..=480.0).contains(&px) || !(-TILE_SIZE..=270.0).contains(&py) {
                     continue;
                 }
 

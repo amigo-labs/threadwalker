@@ -48,7 +48,7 @@ impl Default for PlayerData {
             max_hp: 100,
             arm_state: ArmState::Elbow,
             inventory: Inventory::default(),
-            journal: Journal::default(),
+            journal: Journal::with_default_entries(),
             // Kleines Startbudget, damit der Meridian-Shop nicht von Anfang
             // an unbenutzbar ist (Gold-Quellen kommen mit späteren Welten).
             gold: 15,

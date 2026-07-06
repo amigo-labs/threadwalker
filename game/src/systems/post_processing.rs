@@ -1,3 +1,6 @@
+// TODO(M3/M4): Noch nicht verdrahtet – PostFx-Profile pro Welt und
+// Arm-Distortion (arm_progression.ron liefert die Werte bereits).
+// Benoetigt Anbindung an die Engine-Post-Processing-Pipeline.
 use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +20,12 @@ pub struct PostFxManager {
     /// Zusätzliche Verzerrung durch Arm-Wachstum und Rewind-Destabilisierung.
     distortion_ca: f32,
     distortion_vignette: f32,
+}
+
+impl Default for PostFxManager {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl PostFxManager {

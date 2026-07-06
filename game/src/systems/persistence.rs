@@ -46,6 +46,12 @@ pub struct GamePersistence {
     pub save_manager: SaveManager,
 }
 
+impl Default for GamePersistence {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl GamePersistence {
     pub fn new() -> Self {
         let config = SaveConfig {

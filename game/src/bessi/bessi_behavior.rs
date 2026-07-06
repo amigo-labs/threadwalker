@@ -1,12 +1,33 @@
 use amigo_engine::prelude::*;
 
 use crate::bessi::bessi::{BessiForm, BessiState};
+use crate::player::PlayerData;
+use crate::story::acts::Act;
 
 /// Bessi schwebt neben dem Cursor auf dem Loom, pulsiert, reagiert auf Hover.
 pub fn update_bessi_idle(bessi: &mut BessiState, dt: f32) {
     bessi.pulse_timer += dt;
     if bessi.pulse_timer > std::f32::consts::TAU {
         bessi.pulse_timer -= std::f32::consts::TAU;
+    }
+}
+
+/// Entwickelt Bessis Form entlang der Akte (bessi.rs: Spark → Flame nach
+/// Akt I, → Wisp nach Akt II, → Nova im Finale). Setzt `bessi_evolved`
+/// beim ersten Formwechsel.
+pub fn update_bessi_form(bessi: &mut BessiState, player: &mut PlayerData) {
+    let target = if player.worlds_completed.len() >= 13 {
+        BessiForm::Nova
+    } else {
+        match player.current_act {
+            Act::One => BessiForm::Spark,
+            Act::Two => BessiForm::Flame,
+            Act::Three => BessiForm::Wisp,
+        }
+    };
+    if bessi.form != target {
+        bessi.form = target;
+        player.set_flag("bessi_evolved");
     }
 }
 

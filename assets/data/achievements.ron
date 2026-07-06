@@ -1,0 +1,63 @@
+// Achievement-Definitionen (Engine-Format: Vec<AchievementDef>).
+// Flags folgen der Story-Flag-Konvention `<world_id>_complete`
+// (siehe story_flags.ron); gesetzt via GameAchievements::on_world_completed.
+[
+    (
+        id: "bessi_found",
+        name: "Ein Funke im Rost",
+        description: "Bessi im Rostgarten gefunden.",
+        icon_sprite: "",
+        hidden: false,
+        condition: FlagSet("bessi_found"),
+        sort_order: 10,
+    ),
+    (
+        id: "kippfels_complete",
+        name: "Schwerkraft ist Ansichtssache",
+        description: "Kippfels abgeschlossen.",
+        icon_sprite: "",
+        hidden: false,
+        condition: FlagSet("kippfels_complete"),
+        sort_order: 20,
+    ),
+    (
+        id: "rostgarten_complete",
+        name: "Der Garten lebt",
+        description: "Rostgarten verteidigt.",
+        icon_sprite: "",
+        hidden: false,
+        condition: FlagSet("rostgarten_complete"),
+        sort_order: 30,
+    ),
+    (
+        id: "kabinett_complete",
+        name: "Licht in den Schubladen",
+        description: "Das Kabinett durchquert.",
+        icon_sprite: "",
+        hidden: false,
+        condition: FlagSet("kabinett_complete"),
+        sort_order: 40,
+    ),
+    (
+        id: "slice_complete",
+        name: "Der erste Bogen",
+        description: "Kippfels, Rostgarten und Kabinett abgeschlossen.",
+        icon_sprite: "",
+        hidden: false,
+        condition: All([
+            FlagSet("kippfels_complete"),
+            FlagSet("rostgarten_complete"),
+            FlagSet("kabinett_complete"),
+        ]),
+        sort_order: 50,
+    ),
+    (
+        id: "first_rewind",
+        name: "Der Faden gibt nach",
+        description: "Zum ersten Mal die Zeit zurückgespult.",
+        icon_sprite: "",
+        hidden: false,
+        condition: StatReached(stat: "total_rewinds", threshold: 1.0),
+        sort_order: 60,
+    ),
+]

@@ -1,3 +1,5 @@
+// TODO(M3): Noch nicht verdrahtet – Spatial-Audio-Presets für Meer,
+// Sporenwolke und Frequenz. Anbindung folgt mit diesen Welten.
 use amigo_engine::amigo_audio::spatial::{
     AttenuationModel, SpatialAudioSystem, SpatialEmitter, SpatialListener,
 };
@@ -87,15 +89,16 @@ impl WorldSpatialAudio {
 
     /// Erstellt einen SpatialEmitter aus einer AmbientSource.
     pub fn emitter_for_source(&self, source: &AmbientSource) -> SpatialEmitter {
-        let mut emitter = SpatialEmitter::default();
-        emitter.position = SimVec2::new(
-            Fix::from_num(source.position.0),
-            Fix::from_num(source.position.1),
-        );
-        emitter.max_distance = Fix::from_num(source.max_distance);
-        emitter.attenuation = self.config.attenuation.to_engine_model();
-        emitter.gain = source.gain;
-        emitter
+        SpatialEmitter {
+            position: SimVec2::new(
+                Fix::from_num(source.position.0),
+                Fix::from_num(source.position.1),
+            ),
+            max_distance: Fix::from_num(source.max_distance),
+            attenuation: self.config.attenuation.to_engine_model(),
+            gain: source.gain,
+            ..SpatialEmitter::default()
+        }
     }
 }
 

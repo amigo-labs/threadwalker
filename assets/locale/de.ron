@@ -1,7 +1,12 @@
 {
     // --- Titel & Menü ---
     "title_game": "THREADWALKER",
+    "title_subtitle": "Die Fäden aller Welten",
     "title_press_start": "Drücke ENTER zum Starten",
+    "title_start": "[ENTER] Starten",
+    "title_quit": "[ESC] Beenden",
+    "title_language": "[F10] Sprache: {lang}",
+    "loading": "Laden...",
     "menu_continue": "Fortsetzen",
     "menu_new_game": "Neues Spiel",
     "menu_load": "Laden",
@@ -9,7 +14,8 @@
     "menu_quit": "Beenden",
 
     // --- Pause ---
-    "pause_title": "Pause",
+    "pause_title": "PAUSE",
+    "pause_resume": "[P/ESC] Fortsetzen",
     "pause_save": "Speichern",
     "pause_load": "Laden",
     "pause_settings": "Einstellungen",
@@ -30,6 +36,22 @@
     "loom_locked": "Verschlossen",
     "loom_requires": "Benötigt: {item}",
     "loom_enter": "Betreten",
+    "loom_controls": "[Pfeile] Navigieren  [ENTER] Betreten  [TAB] Weiter  [ESC] Zurück",
+
+    // --- Overlays (Journal / Inventar) ---
+    "journal_title": "Orins Journal",
+    "journal_empty": "Noch keine Einträge entdeckt.",
+    "inventory_title": "Inventar",
+    "inventory_empty": "Leer",
+    "inventory_use_hint": "[ENTER] Trinken (+25 LP)",
+    "overlay_close_hint": "[ESC] Schließen",
+
+    // --- Stub-Welten ---
+    "stub_coming_soon": "Coming soon...",
+    "stub_back": "[ESC] Zurück zum Loom",
+
+    // --- Arm-Progression ---
+    "arm_grew": "Der Arm wächst weiter...",
 
     // --- Items (IDs aus assets/data/items.ron, mit Plural) ---
     "item_health_potion": Plural(

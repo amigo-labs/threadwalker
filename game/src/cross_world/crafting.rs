@@ -1,3 +1,5 @@
+// TODO(M3): Stub ohne craft()-Logik – Grists Schmiede kommt mit der
+// Amboss-Welt (Welt 6); Rezept-Daten (recipes.ron) existieren noch nicht.
 /// Grist's Schmiede – Cross-World Crafting System.
 pub struct CraftingRecipe {
     pub id: String,
@@ -10,6 +12,12 @@ pub struct CraftingRecipe {
 pub struct Forge {
     pub recipes: Vec<CraftingRecipe>,
     pub unlocked: bool,
+}
+
+impl Default for Forge {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Forge {

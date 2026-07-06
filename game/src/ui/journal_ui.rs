@@ -1,9 +1,10 @@
 use amigo_engine::prelude::*;
 
 use crate::player::journal::Journal;
+use crate::systems::localization::GameLocale;
 
 /// Zeichnet das Journal-Overlay.
-pub fn draw_journal(ctx: &mut DrawContext, journal: &Journal) {
+pub fn draw_journal(ctx: &mut DrawContext, journal: &Journal, locale: &GameLocale) {
     // Panel-Hintergrund
     ctx.draw_rect(
         Rect::new(60.0, 30.0, 360.0, 210.0),
@@ -14,13 +15,24 @@ pub fn draw_journal(ctx: &mut DrawContext, journal: &Journal) {
         Color::new(0.5, 0.4, 0.3, 0.8),
     );
 
-    ctx.draw_text("Orins Journal", 70.0, 36.0, Color::new(0.9, 0.8, 0.6, 1.0));
+    ctx.draw_text(
+        &locale.get("journal_title"),
+        70.0,
+        36.0,
+        Color::new(0.9, 0.8, 0.6, 1.0),
+    );
+    ctx.draw_text(
+        &locale.get("overlay_close_hint"),
+        330.0,
+        36.0,
+        Color::new(0.5, 0.5, 0.5, 0.7),
+    );
 
     let discovered: Vec<_> = journal.entries.iter().filter(|e| e.discovered).collect();
 
     if discovered.is_empty() {
         ctx.draw_text(
-            "Noch keine Einträge entdeckt.",
+            &locale.get("journal_empty"),
             140.0,
             130.0,
             Color::new(0.5, 0.5, 0.5, 0.6),

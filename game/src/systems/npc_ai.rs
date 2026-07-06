@@ -67,12 +67,23 @@ impl MeridianNpc {
         self.relationship = (self.relationship + delta).clamp(-1.0, 1.0);
     }
 
-    /// Wählt den passendsten Dialog basierend auf aktuellem Zustand.
+    /// Wählt den passendsten Dialog basierend auf aktuellem Zustand:
+    /// höchste erfüllte `min_relationship`, Need-Bedingung muss erfüllt sein.
     pub fn pick_dialogue(&self) -> Option<&str> {
         self.dialogue_pool
             .iter()
             .filter(|d| self.relationship >= d.min_relationship)
-            .last()
+            .filter(|d| {
+                d.required_need
+                    .is_none_or(|(need, threshold)| {
+                        self.agent.needs.get(need) >= threshold
+                    })
+            })
+            .max_by(|a, b| {
+                a.min_relationship
+                    .partial_cmp(&b.min_relationship)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            })
             .map(|d| d.key.as_str())
     }
 }

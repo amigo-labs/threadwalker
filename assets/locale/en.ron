@@ -1,7 +1,12 @@
 {
     // --- Title & Menu ---
     "title_game": "THREADWALKER",
+    "title_subtitle": "The Threads of All Worlds",
     "title_press_start": "Press ENTER to start",
+    "title_start": "[ENTER] Start",
+    "title_quit": "[ESC] Quit",
+    "title_language": "[F10] Language: {lang}",
+    "loading": "Loading...",
     "menu_continue": "Continue",
     "menu_new_game": "New Game",
     "menu_load": "Load",
@@ -9,7 +14,8 @@
     "menu_quit": "Quit",
 
     // --- Pause ---
-    "pause_title": "Paused",
+    "pause_title": "PAUSED",
+    "pause_resume": "[P/ESC] Resume",
     "pause_save": "Save",
     "pause_load": "Load",
     "pause_settings": "Settings",
@@ -30,6 +36,22 @@
     "loom_locked": "Locked",
     "loom_requires": "Requires: {item}",
     "loom_enter": "Enter",
+    "loom_controls": "[Arrows] Navigate  [ENTER] Enter  [TAB] Next  [ESC] Back",
+
+    // --- Overlays (Journal / Inventory) ---
+    "journal_title": "Orin's Journal",
+    "journal_empty": "No entries discovered yet.",
+    "inventory_title": "Inventory",
+    "inventory_empty": "Empty",
+    "inventory_use_hint": "[ENTER] Drink (+25 HP)",
+    "overlay_close_hint": "[ESC] Close",
+
+    // --- Stub Worlds ---
+    "stub_coming_soon": "Coming soon...",
+    "stub_back": "[ESC] Back to the Loom",
+
+    // --- Arm Progression ---
+    "arm_grew": "The arm keeps growing...",
 
     // --- Items (IDs from assets/data/items.ron, with plurals) ---
     "item_health_potion": Plural(

@@ -8,6 +8,7 @@
 // Belohnung: Gravitit-Kristall (schaltet Rostgarten frei).
 
 use amigo_engine::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::player::PlayerData;
 use crate::ui::hud::draw_hud;
@@ -33,6 +34,7 @@ const T_SPIKE: u8 = 2;
 const T_CRYSTAL: u8 = 3;
 const T_CHECKPOINT: u8 = 5;
 
+#[derive(Serialize, Deserialize)]
 pub struct KippfelsWorld {
     tiles: Vec<u8>,
     anchors: Vec<(f32, f32)>,
@@ -56,6 +58,12 @@ pub struct KippfelsWorld {
     crystal_collected: bool,
     deaths: u32,
     flash: f32,
+}
+
+impl Default for KippfelsWorld {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl KippfelsWorld {
@@ -159,7 +167,7 @@ impl World for KippfelsWorld {
                 let mut best: Option<(usize, f32)> = None;
                 for (i, (ax, ay)) in self.anchors.iter().enumerate() {
                     let d = ((ax - self.px).powi(2) + (ay - self.py).powi(2)).sqrt();
-                    if d <= GRAPPLE_RANGE && best.map_or(true, |(_, bd)| d < bd) {
+                    if d <= GRAPPLE_RANGE && best.is_none_or(|(_, bd)| d < bd) {
                         best = Some((i, d));
                     }
                 }
@@ -286,7 +294,7 @@ impl World for KippfelsWorld {
                 }
                 let x = tx as f32 * TILE - cam_x;
                 let y = ty as f32 * TILE - cam_y;
-                if x < -TILE || x > 480.0 {
+                if !(-TILE..=480.0).contains(&x) {
                     continue;
                 }
                 match t {
@@ -328,7 +336,7 @@ impl World for KippfelsWorld {
         for (ax, ay) in &self.anchors {
             let x = ax - cam_x;
             let y = ay - cam_y;
-            if x < -TILE || x > 480.0 {
+            if !(-TILE..=480.0).contains(&x) {
                 continue;
             }
             let d = ((ax - self.px).powi(2) + (ay - self.py).powi(2)).sqrt();
@@ -392,7 +400,7 @@ impl World for KippfelsWorld {
             Color::new(0.8, 0.7, 0.4, 0.8),
         );
         ctx.draw_text(
-            "[A/D] Bewegen  [Space] Schwerkraft drehen  [F] Faden-Grip  [R] Neu  [ESC] Loom",
+            "[A/D] Bewegen  [Space] Flip  [F] Faden-Grip  [Q halten] Zurückspulen  [R] Neu  [ESC] Loom",
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),
@@ -402,6 +410,18 @@ impl World for KippfelsWorld {
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         // Bessi wird erst im Rostgarten getroffen.
         None
+    }
+
+    // Rewind (Thread-Sense): Kippfels ist die Präzisions-Welt – hier zählt
+    // Zurückspulen am meisten.
+    fn snapshot(&self) -> Option<Vec<u8>> {
+        serde_json::to_vec(self).ok()
+    }
+
+    fn restore(&mut self, data: &[u8]) {
+        if let Ok(state) = serde_json::from_slice::<KippfelsWorld>(data) {
+            *self = state;
+        }
     }
 }
 

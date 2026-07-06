@@ -1,9 +1,10 @@
 use amigo_engine::prelude::*;
 
 use crate::loom::world_node::WorldNode;
+use crate::systems::localization::GameLocale;
 
 /// Zeichnet das Info-Panel für den ausgewählten Knoten.
-pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode) {
+pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &GameLocale) {
     // Panel-Hintergrund
     ctx.draw_rect(Rect::new(4.0, 220.0, 472.0, 46.0), Color::new(0.05, 0.05, 0.12, 0.9));
 
@@ -21,5 +22,14 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode) {
     }
 
     // Controls
-    ctx.draw_text("[ENTER] Betreten  [ESC] Zurück", 10.0, 254.0, Color::new(0.5, 0.5, 0.5, 1.0));
+    ctx.draw_text(
+        &format!(
+            "[ENTER] {}  [J/I] Journal/{}",
+            locale.get("loom_enter"),
+            locale.get("inventory_title")
+        ),
+        10.0,
+        254.0,
+        Color::new(0.5, 0.5, 0.5, 1.0),
+    );
 }

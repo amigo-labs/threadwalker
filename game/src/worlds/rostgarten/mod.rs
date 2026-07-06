@@ -95,6 +95,12 @@ pub struct RostgartenWorld {
     completed: bool,
 }
 
+impl Default for RostgartenWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RostgartenWorld {
     pub fn new() -> Self {
         let path_cells = build_path();
