@@ -30,6 +30,8 @@ pub struct Threadwalker {
     pub active_world: Option<ActiveWorld>,
     pub transition: Option<WorldTransition>,
     pub persistence: GamePersistence,
+    pub rewind: GameRewind,
+    pub performance: PerformanceTracker,
 }
 
 impl Threadwalker {
@@ -42,6 +44,8 @@ impl Threadwalker {
             active_world: None,
             transition: None,
             persistence: GamePersistence::new(),
+            rewind: GameRewind::default(),
+            performance: PerformanceTracker::default(),
         }
     }
 
@@ -70,8 +74,17 @@ impl Game for Threadwalker {
         // Bessi idle-Animation immer updaten
         update_bessi_idle(&mut self.bessi, dt);
 
-        // Spielzeit tracken
-        self.player.playtime += dt as f64;
+        // Spielzeit tracken (nur im eigentlichen Spiel, nicht in Menüs/Pause)
+        if matches!(
+            self.state,
+            GameState::Loom | GameState::WorldTransition(_) | GameState::InWorld(_)
+        ) {
+            self.player.playtime += dt as f64;
+        }
+
+        // Merker für den Pause-Toggle unten: Entpausen und erneutes Pausieren
+        // dürfen nicht denselben Tastendruck im selben Frame konsumieren.
+        let was_paused = matches!(self.state, GameState::Pause);
 
         match &self.state {
             GameState::Loading => {
@@ -90,8 +103,15 @@ impl Game for Threadwalker {
             GameState::Loom => {
                 // Loom-Navigation
                 if let Some(world_id) = self.loom.update(ctx, &mut self.player) {
+                    let display_name = self
+                        .loom
+                        .nodes
+                        .iter()
+                        .find(|n| n.id == world_id)
+                        .map(|n| n.name.clone())
+                        .unwrap_or_else(|| world_id.clone());
                     self.state = GameState::WorldTransition(world_id.clone());
-                    self.transition = Some(WorldTransition::new(world_id));
+                    self.transition = Some(WorldTransition::new(world_id, display_name));
                 }
 
                 if ctx.input.pressed(KeyCode::Escape) {
@@ -120,8 +140,14 @@ impl Game for Threadwalker {
                         }
                         WorldAction::Complete { stars } => {
                             let wid = world.world_id.clone();
-                            self.player.worlds_completed.insert(wid);
-                            self.player.total_stars += stars as u32;
+                            // Sterne und Story-Flag nur beim Erstabschluss –
+                            // sonst wären sie durch Wiederholen farmbar.
+                            if self.player.worlds_completed.insert(wid.clone()) {
+                                self.player.total_stars += stars as u32;
+                                self.player
+                                    .story_flags
+                                    .insert(format!("{}_complete", wid));
+                            }
                             self.return_to_loom();
                         }
                     }
@@ -141,24 +167,23 @@ impl Game for Threadwalker {
             }
         }
 
-        // Pause-Toggle (nur in Loom oder InWorld)
-        if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
-            if ctx.input.pressed(KeyCode::KeyP) {
-                self.state = GameState::Pause;
-            }
+        // Pause-Toggle (nur in Loom oder InWorld). `!was_paused` verhindert,
+        // dass der P-Druck, der gerade entpaust hat, sofort wieder pausiert.
+        if !was_paused
+            && matches!(self.state, GameState::Loom | GameState::InWorld(_))
+            && ctx.input.pressed(KeyCode::KeyP)
+        {
+            self.state = GameState::Pause;
         }
 
         // Quicksave (F5) / Quickload (F9) – funktioniert in Loom und InWorld.
         if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
             if ctx.input.pressed(KeyCode::F5) {
-                let rewind = GameRewind::default();
-                let perf = PerformanceTracker::default();
                 let save = GamePersistence::build_save(
                     &self.player,
                     &self.bessi,
-                    &rewind,
-                    &perf,
-                    self.player.playtime,
+                    &self.rewind,
+                    &self.performance,
                 );
                 let _ = self.persistence.save(0, "Quicksave", &save);
             }
@@ -166,6 +191,8 @@ impl Game for Threadwalker {
                 if let Ok(save) = self.persistence.load(0) {
                     self.player = save.player;
                     self.bessi = save.bessi;
+                    self.performance = save.performance;
+                    self.rewind.apply_save_data(&save.rewind);
                     self.active_world = None;
                     self.state = GameState::Loom;
                 }
@@ -212,9 +239,12 @@ impl Game for Threadwalker {
 
             GameState::Loom => {
                 self.loom.draw(ctx, &self.player);
-                // Bessi neben ausgewähltem Knoten
+                // Bessi neben ausgewähltem Knoten – mit demselben Kamera-Offset,
+                // mit dem das Loom seine Knoten zeichnet.
                 if let Some(node) = self.loom.selected_world_node() {
-                    draw_bessi(ctx, &self.bessi, node.x + 14.0, node.y - 4.0);
+                    let nx = node.x - (self.loom.camera_x - 240.0);
+                    let ny = node.y - (self.loom.camera_y - 135.0);
+                    draw_bessi(ctx, &self.bessi, nx + 14.0, ny - 4.0);
                 }
             }
 
@@ -229,8 +259,13 @@ impl Game for Threadwalker {
                     Rect::new(0.0, 0.0, 480.0, 270.0),
                     Color::new(0.0, 0.0, 0.0, alpha),
                 );
+                let label = self
+                    .transition
+                    .as_ref()
+                    .map(|t| t.display_name.as_str())
+                    .unwrap_or(world_id.as_str());
                 ctx.draw_text(
-                    world_id,
+                    label,
                     200.0,
                     130.0,
                     Color::new(1.0, 1.0, 1.0, 1.0 - alpha),

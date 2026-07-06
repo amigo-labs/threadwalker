@@ -37,7 +37,9 @@ impl Default for PlayerData {
             arm_state: ArmState::Elbow,
             inventory: Inventory::default(),
             journal: Journal::default(),
-            gold: 0,
+            // Kleines Startbudget, damit der Meridian-Shop nicht von Anfang
+            // an unbenutzbar ist (Gold-Quellen kommen mit späteren Welten).
+            gold: 15,
             story_flags: HashSet::new(),
             current_act: Act::One,
             worlds_visited: HashSet::new(),

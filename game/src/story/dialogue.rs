@@ -33,6 +33,10 @@ pub struct DialogueChoice {
     /// Flag das gesetzt wird wenn gewählt.
     #[serde(default)]
     pub sets_flag: Option<String>,
+    /// Gold-Kosten: Choice ist nur wählbar, wenn der Spieler sie sich
+    /// leisten kann (Anzeige ausgegraut sonst).
+    #[serde(default)]
+    pub cost: u32,
 }
 
 /// RON-Dateiformat für Dialoge.

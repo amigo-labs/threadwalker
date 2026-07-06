@@ -247,8 +247,11 @@ impl World for KippfelsWorld {
 
         if self.overlaps(T_CRYSTAL) && !self.crystal_collected {
             self.crystal_collected = true;
-            player.inventory.add("gravitit_crystal", 1);
-            player.story_flags.insert("kippfels_clear".into());
+            // Belohnung nur beim Erstabschluss – Cross-World-Items werden nie
+            // verbraucht, `has()` ist daher ein sicherer Marker.
+            if !player.inventory.has("gravitit_crystal") {
+                player.inventory.add("gravitit_crystal", 1);
+            }
             // Sternebewertung: weniger Tode = mehr Sterne.
             let stars = if self.deaths == 0 {
                 3

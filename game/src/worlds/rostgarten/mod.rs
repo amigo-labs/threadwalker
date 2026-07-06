@@ -195,8 +195,10 @@ impl World for RostgartenWorld {
             Phase::Won => {
                 if !self.completed {
                     self.completed = true;
-                    player.inventory.add("living_seed", 1);
-                    player.story_flags.insert("rostgarten_clear".into());
+                    // Belohnung nur beim Erstabschluss (kein Item-Farming).
+                    if !player.inventory.has("living_seed") {
+                        player.inventory.add("living_seed", 1);
+                    }
                     let stars = if self.core_hp >= CORE_HP_START {
                         3
                     } else if self.core_hp >= CORE_HP_START / 2 {

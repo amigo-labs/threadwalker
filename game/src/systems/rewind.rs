@@ -65,9 +65,16 @@ impl GameRewind {
     }
 
     /// Startet den Rewind-Modus.
+    ///
+    /// Der zuletzt gepushte Snapshot entspricht dem aktuellen Zustand und wird
+    /// verworfen, damit der erste `rewind_step` sichtbar zurückspult statt den
+    /// Ist-Zustand zu liefern.
     pub fn start_rewind(&mut self) {
         if !self.snapshots.is_empty() {
             self.rewinding = true;
+            if self.snapshots.len() > 1 {
+                self.snapshots.pop_back();
+            }
         }
     }
 
@@ -91,6 +98,15 @@ impl GameRewind {
             self.stop_rewind();
         }
         snapshot
+    }
+
+    /// Stellt die persistenten Felder aus einem Save wieder her.
+    /// Buffer und Rewind-Modus sind flüchtig und werden zurückgesetzt.
+    pub fn apply_save_data(&mut self, data: &crate::systems::persistence::RewindSaveData) {
+        self.total_rewinds = data.total_rewinds;
+        self.destabilization = data.destabilization;
+        self.snapshots.clear();
+        self.rewinding = false;
     }
 
     pub fn is_rewinding(&self) -> bool {

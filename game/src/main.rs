@@ -1,16 +1,6 @@
 use amigo_engine::Engine;
 
-mod states;
-mod loom;
-mod player;
-mod bessi;
-mod worlds;
-mod story;
-mod cross_world;
-mod ui;
-mod systems;
-
-use crate::states::Threadwalker;
+use threadwalker::states::Threadwalker;
 
 fn main() {
     let game = Threadwalker::new();

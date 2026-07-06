@@ -265,8 +265,10 @@ impl World for KabinettWorld {
             let d = ((self.px - ex).powi(2) + (self.py - ey).powi(2)).sqrt();
             if d <= TILE && !self.completed {
                 self.completed = true;
-                player.inventory.add("shadow_key", 1);
-                player.story_flags.insert("kabinett_clear".into());
+                // Belohnung nur beim Erstabschluss (kein Item-Farming).
+                if !player.inventory.has("shadow_key") {
+                    player.inventory.add("shadow_key", 1);
+                }
                 let stars = if self.deaths == 0 { 3 } else if self.deaths <= 2 { 2 } else { 1 };
                 return WorldAction::Complete { stars };
             }
