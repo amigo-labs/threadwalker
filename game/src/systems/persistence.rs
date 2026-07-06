@@ -80,14 +80,21 @@ impl GamePersistence {
     /// Laden aus einem Slot (mit Versions-Prüfung).
     pub fn load(&self, slot: u32) -> Result<ThreadwalkerSave, SaveError> {
         let save: ThreadwalkerSave = self.save_manager.load(slot)?;
+        Self::validate_version(&save)?;
+        // save.version < SAVE_VERSION: hier künftig Migrationen einhängen.
+        Ok(save)
+    }
+
+    /// Neuere Saves als die unterstützte Version werden abgelehnt statt
+    /// halb-korrekt geladen.
+    pub fn validate_version(save: &ThreadwalkerSave) -> Result<(), SaveError> {
         if save.version > SAVE_VERSION {
             return Err(SaveError::DeserializeError(format!(
                 "Save-Version {} ist neuer als unterstützt ({})",
                 save.version, SAVE_VERSION
             )));
         }
-        // save.version < SAVE_VERSION: hier künftig Migrationen einhängen.
-        Ok(save)
+        Ok(())
     }
 
     /// Alle belegten Slots auflisten (für Load-UI).
