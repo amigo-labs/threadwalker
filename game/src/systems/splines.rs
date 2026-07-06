@@ -60,6 +60,7 @@ impl LoomThread {
 
     /// Samplet N Punkte entlang der Kurve (für Line-Rendering).
     pub fn sample_points(&self, segments: usize) -> Vec<(f32, f32)> {
+        let segments = segments.max(1); // 0 Segmente → Division durch 0
         (0..=segments)
             .map(|i| {
                 let t = Fix::from_num(i as f32 / segments as f32);
@@ -73,6 +74,12 @@ impl LoomThread {
 pub struct BessiFollowPath {
     history: Vec<SimVec2>,
     max_history: usize,
+}
+
+impl Default for BessiFollowPath {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl BessiFollowPath {
@@ -119,7 +126,8 @@ impl CameraPath {
 
         Self {
             spline: CatmullRomSpline::new(sim_waypoints),
-            duration,
+            // duration == 0 würde in `position` NaN erzeugen.
+            duration: duration.max(f32::EPSILON),
             elapsed: 0.0,
         }
     }
@@ -129,7 +137,7 @@ impl CameraPath {
     }
 
     pub fn position(&self) -> (f32, f32) {
-        let t = Fix::from_num(self.elapsed / self.duration);
+        let t = Fix::from_num((self.elapsed / self.duration).clamp(0.0, 1.0));
         from_sim(self.spline.sample(t))
     }
 

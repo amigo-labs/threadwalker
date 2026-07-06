@@ -9,7 +9,7 @@ pub fn draw_hud(ctx: &mut DrawContext, player: &PlayerData, world_name: &str, ge
     let hp_bg = Rect::new(8.0, 6.0, 80.0, 8.0);
     ctx.draw_rect(hp_bg, Color::new(0.15, 0.05, 0.05, 0.8));
 
-    let hp_frac = player.hp as f32 / player.max_hp.max(1) as f32;
+    let hp_frac = (player.hp as f32 / player.max_hp.max(1) as f32).clamp(0.0, 1.0);
     let hp_color = if hp_frac > 0.5 {
         Color::new(0.3, 0.8, 0.3, 1.0)
     } else if hp_frac > 0.25 {

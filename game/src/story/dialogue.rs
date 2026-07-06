@@ -33,6 +33,10 @@ pub struct DialogueChoice {
     /// Flag das gesetzt wird wenn gewählt.
     #[serde(default)]
     pub sets_flag: Option<String>,
+    /// Gold-Kosten: Choice ist nur wählbar, wenn der Spieler sie sich
+    /// leisten kann (Anzeige ausgegraut sonst).
+    #[serde(default)]
+    pub cost: u32,
 }
 
 /// RON-Dateiformat für Dialoge.
@@ -56,6 +60,12 @@ pub struct DialogueRunner {
     pub pending_items: Vec<String>,
     /// Gold-Änderungen.
     pub pending_gold: i32,
+}
+
+impl Default for DialogueRunner {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl DialogueRunner {
@@ -156,7 +166,7 @@ impl DialogueRunner {
                 .filter(|(_, c)| {
                     c.required_flag
                         .as_ref()
-                        .map_or(true, |f| player_flags.contains(f))
+                        .is_none_or(|f| player_flags.contains(f))
                 })
                 .collect()
         } else {

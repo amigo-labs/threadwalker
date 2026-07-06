@@ -12,6 +12,9 @@ use crate::systems::rewind::GameRewind;
 pub struct ThreadwalkerSave {
     pub player: PlayerData,
     pub bessi: BessiState,
+    /// Reserviert für zukünftige In-World-Saves. Aktuell immer leer:
+    /// Welten werden bei jedem Betreten frisch aufgebaut und Quickload
+    /// kehrt designgemäß zum Loom zurück.
     pub world_states: HashMap<String, Vec<u8>>,
     pub performance: PerformanceTracker,
     pub rewind: RewindSaveData,
@@ -43,6 +46,12 @@ pub struct GamePersistence {
     pub save_manager: SaveManager,
 }
 
+impl Default for GamePersistence {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl GamePersistence {
     pub fn new() -> Self {
         let config = SaveConfig {
@@ -68,9 +77,24 @@ impl GamePersistence {
         self.save_manager.save(slot, label, data, data.playtime)
     }
 
-    /// Laden aus einem Slot.
+    /// Laden aus einem Slot (mit Versions-Prüfung).
     pub fn load(&self, slot: u32) -> Result<ThreadwalkerSave, SaveError> {
-        self.save_manager.load(slot)
+        let save: ThreadwalkerSave = self.save_manager.load(slot)?;
+        Self::validate_version(&save)?;
+        // save.version < SAVE_VERSION: hier künftig Migrationen einhängen.
+        Ok(save)
+    }
+
+    /// Neuere Saves als die unterstützte Version werden abgelehnt statt
+    /// halb-korrekt geladen.
+    pub fn validate_version(save: &ThreadwalkerSave) -> Result<(), SaveError> {
+        if save.version > SAVE_VERSION {
+            return Err(SaveError::DeserializeError(format!(
+                "Save-Version {} ist neuer als unterstützt ({})",
+                save.version, SAVE_VERSION
+            )));
+        }
+        Ok(())
     }
 
     /// Alle belegten Slots auflisten (für Load-UI).
@@ -79,12 +103,13 @@ impl GamePersistence {
     }
 
     /// Baut ein ThreadwalkerSave aus dem aktuellen Spielzustand.
+    /// `playtime` ist denormalisierte Slot-Metadata; kanonisch ist
+    /// `player.playtime`.
     pub fn build_save(
         player: &PlayerData,
         bessi: &BessiState,
         rewind: &GameRewind,
         performance: &PerformanceTracker,
-        playtime: f64,
     ) -> ThreadwalkerSave {
         ThreadwalkerSave {
             player: player.clone(),
@@ -92,7 +117,7 @@ impl GamePersistence {
             world_states: HashMap::new(),
             performance: performance.clone(),
             rewind: RewindSaveData::from(rewind),
-            playtime,
+            playtime: player.playtime,
             version: SAVE_VERSION,
         }
     }

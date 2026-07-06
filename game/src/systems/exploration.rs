@@ -1,3 +1,6 @@
+// TODO(M3): Noch nicht verdrahtet – Fog-of-War-Kern für die Overworld-Welten
+// (Sporenwolke, Knochenhain, Meer). Wird mit dem Engine-Cluster "Overworld"
+// angebunden (scope-vertical-slice-plan.md §4).
 use amigo_engine::amigo_core::fog_of_war::{update_visibility, FogOfWarGrid, TileVisibility};
 use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};

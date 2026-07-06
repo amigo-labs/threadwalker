@@ -1,3 +1,5 @@
+// TODO(M4): Noch nicht verdrahtet – Timeline-Cutscenes für Story-Momente
+// (Bessi-Intro, Vela-Sichtungen, Endings).
 use amigo_engine::amigo_core::timeline::{Timeline, TimelinePlayer, PlaybackState};
 
 /// Cutscene-Manager: Lädt und spielt Timelines für Story-Momente.
@@ -18,6 +20,12 @@ pub enum CutsceneType {
     WorldIntro,
     /// Finale (60s+, nicht skippable).
     Finale,
+}
+
+impl Default for CutsceneManager {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl CutsceneManager {

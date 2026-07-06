@@ -8,6 +8,7 @@
 // Belohnung: Gravitit-Kristall (schaltet Rostgarten frei).
 
 use amigo_engine::prelude::*;
+use serde::{Deserialize, Serialize};
 
 use crate::player::PlayerData;
 use crate::ui::hud::draw_hud;
@@ -56,6 +57,12 @@ pub struct KippfelsWorld {
     crystal_collected: bool,
     deaths: u32,
     flash: f32,
+}
+
+impl Default for KippfelsWorld {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl KippfelsWorld {
@@ -159,7 +166,7 @@ impl World for KippfelsWorld {
                 let mut best: Option<(usize, f32)> = None;
                 for (i, (ax, ay)) in self.anchors.iter().enumerate() {
                     let d = ((ax - self.px).powi(2) + (ay - self.py).powi(2)).sqrt();
-                    if d <= GRAPPLE_RANGE && best.map_or(true, |(_, bd)| d < bd) {
+                    if d <= GRAPPLE_RANGE && best.is_none_or(|(_, bd)| d < bd) {
                         best = Some((i, d));
                     }
                 }
@@ -247,8 +254,11 @@ impl World for KippfelsWorld {
 
         if self.overlaps(T_CRYSTAL) && !self.crystal_collected {
             self.crystal_collected = true;
-            player.inventory.add("gravitit_crystal", 1);
-            player.story_flags.insert("kippfels_clear".into());
+            // Belohnung nur beim Erstabschluss – Cross-World-Items werden nie
+            // verbraucht, `has()` ist daher ein sicherer Marker.
+            if !player.inventory.has("gravitit_crystal") {
+                player.inventory.add("gravitit_crystal", 1);
+            }
             // Sternebewertung: weniger Tode = mehr Sterne.
             let stars = if self.deaths == 0 {
                 3
@@ -283,7 +293,7 @@ impl World for KippfelsWorld {
                 }
                 let x = tx as f32 * TILE - cam_x;
                 let y = ty as f32 * TILE - cam_y;
-                if x < -TILE || x > 480.0 {
+                if !(-TILE..=480.0).contains(&x) {
                     continue;
                 }
                 match t {
@@ -325,7 +335,7 @@ impl World for KippfelsWorld {
         for (ax, ay) in &self.anchors {
             let x = ax - cam_x;
             let y = ay - cam_y;
-            if x < -TILE || x > 480.0 {
+            if !(-TILE..=480.0).contains(&x) {
                 continue;
             }
             let d = ((ax - self.px).powi(2) + (ay - self.py).powi(2)).sqrt();
@@ -389,7 +399,7 @@ impl World for KippfelsWorld {
             Color::new(0.8, 0.7, 0.4, 0.8),
         );
         ctx.draw_text(
-            "[A/D] Bewegen  [Space] Schwerkraft drehen  [F] Faden-Grip  [R] Neu  [ESC] Loom",
+            "[A/D] Bewegen  [Space] Flip  [F] Faden-Grip  [Q halten] Zurückspulen  [R] Neu  [ESC] Loom",
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),
@@ -400,6 +410,67 @@ impl World for KippfelsWorld {
         // Bessi wird erst im Rostgarten getroffen.
         None
     }
+
+    // Rewind (Thread-Sense): Kippfels ist die Präzisions-Welt – hier zählt
+    // Zurückspulen am meisten. Snapshot enthält nur die mutierenden Felder;
+    // `tiles`/`anchors` sind nach `build_level()` unveränderlich.
+    fn snapshot(&self) -> Option<Vec<u8>> {
+        serde_json::to_vec(&KippfelsSnapshot {
+            px: self.px,
+            py: self.py,
+            vx: self.vx,
+            vy: self.vy,
+            grav_dir: self.grav_dir,
+            on_surface: self.on_surface,
+            facing: self.facing,
+            spawn_x: self.spawn_x,
+            spawn_y: self.spawn_y,
+            latched: self.latched,
+            mementos: self.mementos,
+            crystal_collected: self.crystal_collected,
+            deaths: self.deaths,
+            flash: self.flash,
+        })
+        .ok()
+    }
+
+    fn restore(&mut self, data: &[u8]) {
+        if let Ok(s) = serde_json::from_slice::<KippfelsSnapshot>(data) {
+            self.px = s.px;
+            self.py = s.py;
+            self.vx = s.vx;
+            self.vy = s.vy;
+            self.grav_dir = s.grav_dir;
+            self.on_surface = s.on_surface;
+            self.facing = s.facing;
+            self.spawn_x = s.spawn_x;
+            self.spawn_y = s.spawn_y;
+            self.latched = s.latched;
+            self.mementos = s.mementos;
+            self.crystal_collected = s.crystal_collected;
+            self.deaths = s.deaths;
+            self.flash = s.flash;
+        }
+    }
+}
+
+/// Kompakter Rewind-Snapshot: nur die Felder, die sich im Spielverlauf ändern.
+#[derive(Serialize, Deserialize)]
+struct KippfelsSnapshot {
+    px: f32,
+    py: f32,
+    vx: f32,
+    vy: f32,
+    grav_dir: f32,
+    on_surface: bool,
+    facing: f32,
+    spawn_x: f32,
+    spawn_y: f32,
+    latched: Option<usize>,
+    mementos: u32,
+    crystal_collected: bool,
+    deaths: u32,
+    flash: f32,
 }
 
 /// Baut das handgesetzte Level. Garantiert begehbar: in keiner Spalte sind

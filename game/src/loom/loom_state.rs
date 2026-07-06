@@ -1,8 +1,10 @@
 use amigo_engine::prelude::*;
 
+use crate::cross_world::items::ItemCatalog;
 use crate::loom::loom_renderer;
 use crate::loom::world_node::WorldNode;
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::worlds::WorldRegistry;
 
 /// Zustand der Worldmap ("Das Loom").
@@ -11,6 +13,14 @@ pub struct LoomState {
     pub nodes: Vec<WorldNode>,
     pub camera_x: f32,
     pub camera_y: f32,
+    /// Für Anzeigenamen von benötigten Items im Lock-Hinweis.
+    item_catalog: ItemCatalog,
+}
+
+impl Default for LoomState {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl LoomState {
@@ -20,6 +30,7 @@ impl LoomState {
             nodes: Vec::new(),
             camera_x: 240.0,
             camera_y: 135.0,
+            item_catalog: ItemCatalog::load_embedded(),
         }
     }
 
@@ -72,6 +83,7 @@ impl LoomState {
             nodes,
             camera_x: cam_x,
             camera_y: cam_y,
+            item_catalog: ItemCatalog::load_embedded(),
         }
     }
 
@@ -141,7 +153,7 @@ impl LoomState {
         None
     }
 
-    pub fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData) {
+    pub fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData, locale: &GameLocale) {
         // Hintergrund
         loom_renderer::draw_background_particles(ctx, 0.0);
 
@@ -233,19 +245,23 @@ impl LoomState {
 
         // Info-Panel
         if let Some(node) = self.nodes.get(self.selected_node) {
-            crate::ui::loom_ui::draw_world_info_panel(ctx, node);
+            crate::ui::loom_ui::draw_world_info_panel(ctx, node, locale);
 
-            // Lock-Hinweis
+            // Lock-Hinweis (Anzeigenamen statt roher Item-IDs)
             if node.locked {
-                let items: Vec<&str> = node.required_items.iter().map(|s| s.as_str()).collect();
-                let hint = format!("Benötigt: {}", items.join(", "));
+                let items: Vec<&str> = node
+                    .required_items
+                    .iter()
+                    .map(|id| self.item_catalog.name(id))
+                    .collect();
+                let hint = locale.get_fmt("loom_requires", &[("item", &items.join(", "))]);
                 ctx.draw_text(&hint, 10.0, 210.0, Color::new(0.8, 0.3, 0.3, 0.8));
             }
         }
 
         // Controls
         ctx.draw_text(
-            "[Pfeile] Navigieren  [ENTER] Betreten  [TAB] Weiter  [ESC] Zurück",
+            &locale.get("loom_controls"),
             8.0,
             4.0,
             Color::new(0.35, 0.35, 0.35, 0.6),

@@ -65,9 +65,16 @@ impl GameRewind {
     }
 
     /// Startet den Rewind-Modus.
+    ///
+    /// Der zuletzt gepushte Snapshot entspricht dem aktuellen Zustand und wird
+    /// verworfen, damit der erste `rewind_step` sichtbar zurückspult statt den
+    /// Ist-Zustand zu liefern. Mit nur einem Snapshot (= Present-Frame) gibt es
+    /// nichts zurückzuspulen – dann startet der Rewind gar nicht, damit keine
+    /// Kosten (total_rewinds/Destabilisierung) ohne echtes Zurückspulen anfallen.
     pub fn start_rewind(&mut self) {
-        if !self.snapshots.is_empty() {
+        if self.snapshots.len() > 1 {
             self.rewinding = true;
+            self.snapshots.pop_back();
         }
     }
 
@@ -93,12 +100,28 @@ impl GameRewind {
         snapshot
     }
 
+    /// Stellt die persistenten Felder aus einem Save wieder her.
+    /// Buffer und Rewind-Modus sind flüchtig und werden zurückgesetzt.
+    pub fn apply_save_data(&mut self, data: &crate::systems::persistence::RewindSaveData) {
+        self.total_rewinds = data.total_rewinds;
+        self.destabilization = data.destabilization;
+        self.snapshots.clear();
+        self.rewinding = false;
+    }
+
     pub fn is_rewinding(&self) -> bool {
         self.rewinding
     }
 
     pub fn buffer_len(&self) -> usize {
         self.snapshots.len()
+    }
+
+    /// Leert den Snapshot-Puffer (beim Welt-Wechsel: Snapshots gehören
+    /// immer zur aktiven Welt).
+    pub fn clear_buffer(&mut self) {
+        self.snapshots.clear();
+        self.rewinding = false;
     }
 
     /// Glaszeit-Modus: dreifache Destabilisierung.

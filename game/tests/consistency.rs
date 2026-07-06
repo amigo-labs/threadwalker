@@ -1,0 +1,550 @@
+//! Regressionstests für die im Deep Scan gefundenen Fehlerklassen:
+//! RON-Parsebarkeit, ID-/Flag-/Locale-Konsistenz zwischen Code und Assets,
+//! Save/Load-Roundtrip und Kernlogik (Rewind, Splines, Inventar, Arm).
+
+use std::collections::HashSet;
+
+use amigo_engine::amigo_core::achievements::AchievementCondition;
+use amigo_engine::amigo_core::localization::StringEntry;
+use rustc_hash::FxHashMap;
+
+use threadwalker::bessi::BessiState;
+use threadwalker::cross_world::items::ItemCatalog;
+use threadwalker::player::arm::{ArmProgression, ArmState};
+use threadwalker::player::journal::Journal;
+use threadwalker::player::PlayerData;
+use threadwalker::story::acts::Act;
+use threadwalker::story::dialogue::DialogueRunner;
+use threadwalker::story::flags::FlagRegistry;
+use threadwalker::systems::achievements::GameAchievements;
+use threadwalker::systems::difficulty::PerformanceTracker;
+use threadwalker::systems::localization::GameLocale;
+use threadwalker::systems::persistence::{GamePersistence, ThreadwalkerSave, SAVE_VERSION};
+use threadwalker::systems::rewind::{GameRewind, GameSnapshot};
+use threadwalker::systems::splines::{CameraPath, LoomThread};
+use threadwalker::worlds::WorldRegistry;
+
+// ---------------------------------------------------------------------------
+// RON-Parse (alle eingebetteten Asset-Dateien)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn all_embedded_ron_files_parse() {
+    // Jeder Loader panict bei defektem RON – der Test schlägt dann fehl.
+    let _ = WorldRegistry::load_embedded();
+    let _ = ItemCatalog::load_embedded();
+    let _ = FlagRegistry::load_embedded();
+    let _ = ArmProgression::load_embedded();
+    let _ = GameLocale::load_embedded();
+    let _ = GameAchievements::load_embedded();
+}
+
+// ---------------------------------------------------------------------------
+// worlds.ron ↔ items.ron ↔ story_flags.ron
+// ---------------------------------------------------------------------------
+
+#[test]
+fn world_required_items_exist_in_item_catalog() {
+    let registry = WorldRegistry::load_embedded();
+    let catalog = ItemCatalog::load_embedded();
+    for def in registry.definitions.values() {
+        for item in &def.required_items {
+            assert!(
+                catalog.get(item).is_some(),
+                "Welt '{}' verlangt Item '{}', das nicht in items.ron existiert",
+                def.id,
+                item
+            );
+        }
+    }
+}
+
+#[test]
+fn world_connections_reference_existing_worlds() {
+    let registry = WorldRegistry::load_embedded();
+    for def in registry.definitions.values() {
+        for conn in &def.connections {
+            assert!(
+                registry.get(conn).is_some(),
+                "Welt '{}' verbindet zu unbekannter Welt '{}'",
+                def.id,
+                conn
+            );
+        }
+    }
+}
+
+#[test]
+fn item_source_worlds_exist() {
+    let registry = WorldRegistry::load_embedded();
+    let catalog = ItemCatalog::load_embedded();
+    for item in catalog.items.values() {
+        assert!(
+            registry.get(&item.source_world).is_some(),
+            "Item '{}' hat unbekannte source_world '{}'",
+            item.id,
+            item.source_world
+        );
+    }
+}
+
+#[test]
+fn every_world_has_registered_complete_flag() {
+    let registry = WorldRegistry::load_embedded();
+    let flags = FlagRegistry::load_embedded();
+    for id in registry.ordered_ids() {
+        let flag = format!("{}_complete", id);
+        assert!(
+            flags.is_known(&flag),
+            "Abschluss-Flag '{}' fehlt in story_flags.ron",
+            flag
+        );
+    }
+}
+
+#[test]
+fn code_set_flags_are_registered() {
+    // Spiegelbild aller Flags, die der Code setzt (states.rs, Welten,
+    // Meridian-Dialoge, Bessi-Evolution). Bei neuen set_flag-Aufrufen hier
+    // ergänzen – die Debug-Warnung in PlayerData::set_flag deckt Laufzeit ab.
+    let flags = FlagRegistry::load_embedded();
+    for flag in [
+        "act1_start",
+        "act2_start",
+        "act3_start",
+        "bessi_found",
+        "bessi_evolved",
+        "talked_about_arm",
+        "used_loom_portal",
+    ] {
+        assert!(
+            flags.is_known(flag),
+            "Im Code gesetztes Flag '{}' ist nicht in story_flags.ron registriert",
+            flag
+        );
+    }
+}
+
+#[test]
+fn achievement_flag_conditions_are_registered_flags() {
+    let achievements = GameAchievements::load_embedded();
+    let flags = FlagRegistry::load_embedded();
+
+    fn collect_flags(cond: &AchievementCondition, out: &mut Vec<String>) {
+        match cond {
+            AchievementCondition::FlagSet(f) => out.push(f.clone()),
+            AchievementCondition::All(list) | AchievementCondition::Any(list) => {
+                for c in list {
+                    collect_flags(c, out);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    for def in achievements.tracker.all_definitions() {
+        let mut used = Vec::new();
+        collect_flags(&def.condition, &mut used);
+        for flag in used {
+            assert!(
+                flags.is_known(&flag),
+                "Achievement '{}' referenziert unregistriertes Flag '{}'",
+                def.id,
+                flag
+            );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Locale-Konsistenz (de ↔ en ↔ items.ron)
+// ---------------------------------------------------------------------------
+
+fn parse_locale(src: &str) -> FxHashMap<String, StringEntry> {
+    ron::from_str(src).expect("Locale-RON nicht parsebar")
+}
+
+#[test]
+fn locale_files_have_identical_key_sets() {
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    let en = parse_locale(include_str!("../../assets/locale/en.ron"));
+
+    let de_keys: HashSet<&String> = de.keys().collect();
+    let en_keys: HashSet<&String> = en.keys().collect();
+    let only_de: Vec<_> = de_keys.difference(&en_keys).collect();
+    let only_en: Vec<_> = en_keys.difference(&de_keys).collect();
+    assert!(
+        only_de.is_empty() && only_en.is_empty(),
+        "Locale-Drift – nur in de.ron: {:?}, nur in en.ron: {:?}",
+        only_de,
+        only_en
+    );
+}
+
+#[test]
+fn locale_item_keys_match_item_catalog() {
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    let catalog = ItemCatalog::load_embedded();
+
+    let locale_item_ids: HashSet<String> = de
+        .keys()
+        .filter_map(|k| k.strip_prefix("item_").map(str::to_string))
+        .collect();
+    let catalog_ids: HashSet<String> = catalog.items.keys().cloned().collect();
+
+    let stale: Vec<_> = locale_item_ids.difference(&catalog_ids).collect();
+    let missing: Vec<_> = catalog_ids.difference(&locale_item_ids).collect();
+    assert!(
+        stale.is_empty() && missing.is_empty(),
+        "item_-Keys ↔ items.ron Drift – Karteileichen: {:?}, fehlende: {:?}",
+        stale,
+        missing
+    );
+}
+
+#[test]
+fn locale_lookup_and_toggle_work() {
+    let mut locale = GameLocale::load_embedded();
+    assert_eq!(locale.current_locale(), "de");
+    assert_eq!(locale.get("inventory_title"), "Inventar");
+    assert!(locale.get_plural("item_health_potion", 2).contains("2"));
+
+    locale.toggle_language();
+    assert_eq!(locale.current_locale(), "en");
+    assert_eq!(locale.get("inventory_title"), "Inventory");
+    locale.toggle_language();
+    assert_eq!(locale.current_locale(), "de");
+}
+
+// ---------------------------------------------------------------------------
+// Save/Load-Roundtrip + Versions-Check
+// ---------------------------------------------------------------------------
+
+#[test]
+fn save_roundtrip_preserves_state() {
+    let mut player = PlayerData {
+        gold: 42,
+        playtime: 123.5,
+        ..PlayerData::default()
+    };
+    player.set_flag("bessi_found");
+    player.worlds_completed.insert("kippfels".into());
+    player.inventory.add("gravitit_crystal", 1);
+
+    let bessi = BessiState::default();
+    let mut rewind = GameRewind::default();
+    rewind.total_rewinds = 7;
+    rewind.destabilization = 0.14;
+    let performance = PerformanceTracker::default();
+
+    let save = GamePersistence::build_save(&player, &bessi, &rewind, &performance);
+    assert_eq!(save.version, SAVE_VERSION);
+    // playtime-Metadata ist von player.playtime abgeleitet (eine Quelle).
+    assert_eq!(save.playtime, player.playtime);
+
+    let json = serde_json::to_string(&save).expect("Save serialisierbar");
+    let restored: ThreadwalkerSave = serde_json::from_str(&json).expect("Save deserialisierbar");
+
+    assert_eq!(restored.player.gold, 42);
+    assert!(restored.player.story_flags.contains("bessi_found"));
+    assert!(restored.player.worlds_completed.contains("kippfels"));
+    assert_eq!(restored.player.inventory.count("gravitit_crystal"), 1);
+    assert_eq!(restored.rewind.total_rewinds, 7);
+    assert!((restored.rewind.destabilization - 0.14).abs() < f32::EPSILON);
+
+    // Rückrichtung: Save-Daten in eine frische GameRewind-Instanz anwenden.
+    let mut fresh = GameRewind::default();
+    fresh.apply_save_data(&restored.rewind);
+    assert_eq!(fresh.total_rewinds, 7);
+    assert!(!fresh.is_rewinding());
+    assert_eq!(fresh.buffer_len(), 0);
+}
+
+#[test]
+fn newer_save_version_is_rejected() {
+    let player = PlayerData::default();
+    let mut save = GamePersistence::build_save(
+        &player,
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+    );
+    assert!(GamePersistence::validate_version(&save).is_ok());
+    save.version = SAVE_VERSION + 1;
+    assert!(GamePersistence::validate_version(&save).is_err());
+}
+
+// ---------------------------------------------------------------------------
+// Rewind-Logik
+// ---------------------------------------------------------------------------
+
+fn snapshot(tick: u64) -> GameSnapshot {
+    GameSnapshot {
+        player: PlayerData::default(),
+        bessi: BessiState::default(),
+        world_state: vec![tick as u8],
+        tick,
+    }
+}
+
+#[test]
+fn rewind_skips_present_frame_and_respects_ring_limit() {
+    let mut rewind = GameRewind::default();
+    rewind.max_snapshots = 3;
+    for t in 0..5 {
+        rewind.push_snapshot(snapshot(t));
+    }
+    // Ring-Limit: nur die letzten 3 (Ticks 2,3,4).
+    assert_eq!(rewind.buffer_len(), 3);
+
+    rewind.start_rewind();
+    // Present-Frame (Tick 4) wird verworfen → erster Schritt liefert Tick 3.
+    let first = rewind.rewind_step().expect("Snapshot vorhanden");
+    assert_eq!(first.tick, 3);
+    let second = rewind.rewind_step().expect("Snapshot vorhanden");
+    assert_eq!(second.tick, 2);
+    // Puffer leer → Rewind endet automatisch und zählt als eine Nutzung.
+    assert!(rewind.rewind_step().is_none());
+    assert!(!rewind.is_rewinding());
+    assert_eq!(rewind.total_rewinds, 1);
+    assert!(rewind.destabilization > 0.0);
+}
+
+#[test]
+fn rewind_with_single_snapshot_does_not_start_or_cost() {
+    let mut rewind = GameRewind::default();
+    rewind.push_snapshot(snapshot(1));
+    // Nur der Present-Frame im Puffer → es gibt nichts zurückzuspulen.
+    rewind.start_rewind();
+    assert!(!rewind.is_rewinding());
+    assert!(rewind.rewind_step().is_none());
+    rewind.stop_rewind();
+    assert_eq!(rewind.total_rewinds, 0, "kein Rewind → keine Kosten");
+    assert_eq!(rewind.destabilization, 0.0);
+    // Der Present-Frame bleibt erhalten.
+    assert_eq!(rewind.buffer_len(), 1);
+}
+
+#[test]
+fn rewind_clear_buffer_resets_state() {
+    let mut rewind = GameRewind::default();
+    rewind.push_snapshot(snapshot(1));
+    rewind.push_snapshot(snapshot(2));
+    rewind.start_rewind();
+    rewind.clear_buffer();
+    assert_eq!(rewind.buffer_len(), 0);
+    assert!(!rewind.is_rewinding());
+}
+
+#[test]
+fn snapshots_are_not_recorded_while_rewinding() {
+    let mut rewind = GameRewind::default();
+    rewind.push_snapshot(snapshot(1));
+    rewind.push_snapshot(snapshot(2));
+    rewind.start_rewind();
+    rewind.push_snapshot(snapshot(3));
+    // Während des Rewinds darf nichts aufgezeichnet werden.
+    assert_eq!(rewind.buffer_len(), 1);
+}
+
+// ---------------------------------------------------------------------------
+// Splines: keine NaN bei Randfällen
+// ---------------------------------------------------------------------------
+
+#[test]
+fn spline_edge_cases_produce_finite_values() {
+    let thread = LoomThread::new((0.0, 0.0), (100.0, 50.0), amigo_engine::prelude::Color::WHITE);
+    // segments == 0 war eine Division durch 0.
+    for (x, y) in thread.sample_points(0) {
+        assert!(x.is_finite() && y.is_finite());
+    }
+
+    // duration == 0 war eine Division durch 0.
+    let path = CameraPath::new(vec![(0.0, 0.0), (10.0, 0.0), (20.0, 5.0), (30.0, 5.0)], 0.0);
+    let (x, y) = path.position();
+    assert!(x.is_finite() && y.is_finite());
+}
+
+// ---------------------------------------------------------------------------
+// Inventar
+// ---------------------------------------------------------------------------
+
+#[test]
+fn inventory_add_remove_semantics() {
+    let mut player = PlayerData::default();
+    assert!(!player.inventory.has("health_potion"));
+    player.inventory.add("health_potion", 2);
+    assert_eq!(player.inventory.count("health_potion"), 2);
+    assert!(player.inventory.remove("health_potion", 1));
+    assert_eq!(player.inventory.count("health_potion"), 1);
+    // Mehr entfernen als vorhanden schlägt fehl und ändert nichts.
+    assert!(!player.inventory.remove("health_potion", 5));
+    assert_eq!(player.inventory.count("health_potion"), 1);
+}
+
+// ---------------------------------------------------------------------------
+// Arm-Progression & Akte
+// ---------------------------------------------------------------------------
+
+#[test]
+fn arm_progression_follows_world_count() {
+    let prog = ArmProgression::load_embedded();
+    assert_eq!(prog.stage_for_completed(0), ArmState::Elbow);
+    assert_eq!(prog.stage_for_completed(2), ArmState::Elbow);
+    assert_eq!(prog.stage_for_completed(3), ArmState::Shoulder);
+    assert_eq!(prog.stage_for_completed(5), ArmState::Shoulder);
+    assert_eq!(prog.stage_for_completed(6), ArmState::Chest);
+    assert_eq!(prog.stage_for_completed(9), ArmState::Half);
+    assert_eq!(prog.stage_for_completed(12), ArmState::Full);
+    // Resolved ist nur über das Ende erreichbar, nie über den Zähler.
+    assert_eq!(prog.stage_for_completed(99), ArmState::Full);
+}
+
+#[test]
+fn arm_abilities_and_acts_progress() {
+    assert!(!ArmState::Elbow.has_thread_grip());
+    assert!(ArmState::Shoulder.has_thread_grip());
+    assert!(!ArmState::Shoulder.has_thread_cut());
+    assert!(ArmState::Chest.has_thread_cut());
+
+    assert_eq!(Act::for_arm(ArmState::Elbow), Act::One);
+    assert_eq!(Act::for_arm(ArmState::Shoulder), Act::One);
+    assert_eq!(Act::for_arm(ArmState::Chest), Act::Two);
+    assert_eq!(Act::for_arm(ArmState::Half), Act::Three);
+}
+
+// ---------------------------------------------------------------------------
+// Journal
+// ---------------------------------------------------------------------------
+
+#[test]
+fn journal_unlocks_via_flags() {
+    let mut journal = Journal::with_default_entries();
+    assert!(journal.entries.iter().all(|e| !e.discovered));
+
+    let mut flags = HashSet::new();
+    flags.insert("bessi_found".to_string());
+    journal.sync_with_flags(&flags);
+
+    let bessi_entry = journal
+        .entries
+        .iter()
+        .find(|e| e.id == "journal_bessi")
+        .expect("journal_bessi existiert");
+    assert!(bessi_entry.discovered);
+    assert_eq!(
+        journal.entries.iter().filter(|e| e.discovered).count(),
+        1,
+        "nur der Bessi-Eintrag darf freigeschaltet sein"
+    );
+}
+
+#[test]
+fn journal_flags_reference_registered_flags() {
+    let flags = FlagRegistry::load_embedded();
+    for entry in Journal::with_default_entries().entries {
+        if let Some(flag) = entry.unlocked_by {
+            assert!(
+                flags.is_known(&flag),
+                "Journal-Eintrag '{}' referenziert unregistriertes Flag '{}'",
+                entry.id,
+                flag
+            );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dialog: Flag-Gating + Kosten
+// ---------------------------------------------------------------------------
+
+const TEST_DIALOGUE: &str = r#"(
+    dialogues: [
+        (
+            id: "start",
+            speaker: "Test",
+            text: "Hallo.",
+            choices: [
+                (text: "Kaufen", next_node: Some("buy"), cost: 10),
+                (text: "Geheim", next_node: None, required_flag: Some("secret")),
+                (text: "Tschüss", next_node: None),
+            ],
+        ),
+        (
+            id: "buy",
+            speaker: "Test",
+            text: "Gekauft!",
+            choices: [],
+            gives_item: Some("health_potion"),
+            gold_change: -10,
+        ),
+    ],
+)"#;
+
+#[test]
+fn dialogue_choices_respect_flags_and_costs() {
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(TEST_DIALOGUE);
+    runner.start("start");
+
+    let no_flags = HashSet::new();
+    let visible = runner.visible_choices(&no_flags);
+    assert_eq!(visible.len(), 2, "Flag-gegatete Choice muss ausgeblendet sein");
+    assert_eq!(visible[0].1.cost, 10);
+    assert_eq!(visible[1].1.cost, 0, "cost hat serde-Default 0");
+
+    let mut with_flag = HashSet::new();
+    with_flag.insert("secret".to_string());
+    assert_eq!(runner.visible_choices(&with_flag).len(), 3);
+
+    // Kauf-Choice führt zum Knoten mit Item + Gold-Abzug.
+    runner.choose(0);
+    let (_, items, gold) = runner.drain_effects();
+    assert_eq!(items, vec!["health_potion".to_string()]);
+    assert_eq!(gold, -10);
+}
+
+// ---------------------------------------------------------------------------
+// Achievements: drain_recent liefert jede ID genau einmal
+// ---------------------------------------------------------------------------
+
+#[test]
+fn achievements_drain_recent_only_once() {
+    let mut achievements = GameAchievements::load_embedded();
+    achievements.tracker.set_flag("bessi_found");
+
+    let first = achievements.drain_recent();
+    assert!(
+        first.contains(&"bessi_found".to_string()),
+        "Achievement muss beim Setzen des Flags freigeschaltet werden"
+    );
+    assert!(
+        achievements.drain_recent().is_empty(),
+        "zweiter Drain muss leer sein (Toast-Spam-Bug)"
+    );
+    assert!(achievements.tracker.is_unlocked("bessi_found"));
+}
+
+// ---------------------------------------------------------------------------
+// Anti-Farming-Invarianten (Logik-Spiegel des Complete-Arms in states.rs)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn first_completion_gate_via_hashset_insert() {
+    let mut player = PlayerData::default();
+    let mut total_stars = 0u32;
+    for _ in 0..3 {
+        if player.worlds_completed.insert("kippfels".to_string()) {
+            total_stars += 3;
+        }
+    }
+    assert_eq!(total_stars, 3, "Sterne dürfen nur beim Erstabschluss vergeben werden");
+
+    // Item-Guard: has() verhindert Duplikate.
+    for _ in 0..3 {
+        if !player.inventory.has("gravitit_crystal") {
+            player.inventory.add("gravitit_crystal", 1);
+        }
+    }
+    assert_eq!(player.inventory.count("gravitit_crystal"), 1);
+}

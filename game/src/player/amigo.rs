@@ -28,6 +28,18 @@ pub struct PlayerData {
     pub save_slot: u8,
 }
 
+impl PlayerData {
+    /// Setzt ein Story-Flag und validiert es (Debug) gegen die FlagRegistry.
+    pub fn set_flag(&mut self, flag: &str) {
+        crate::story::flags::FlagRegistry::warn_if_unknown(flag);
+        self.story_flags.insert(flag.to_string());
+    }
+
+    pub fn has_flag(&self, flag: &str) -> bool {
+        self.story_flags.contains(flag)
+    }
+}
+
 impl Default for PlayerData {
     fn default() -> Self {
         Self {
@@ -36,8 +48,10 @@ impl Default for PlayerData {
             max_hp: 100,
             arm_state: ArmState::Elbow,
             inventory: Inventory::default(),
-            journal: Journal::default(),
-            gold: 0,
+            journal: Journal::with_default_entries(),
+            // Kleines Startbudget, damit der Meridian-Shop nicht von Anfang
+            // an unbenutzbar ist (Gold-Quellen kommen mit späteren Welten).
+            gold: 15,
             story_flags: HashSet::new(),
             current_act: Act::One,
             worlds_visited: HashSet::new(),

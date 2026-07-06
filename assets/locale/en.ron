@@ -1,69 +1,116 @@
 {
     // --- Title & Menu ---
-    "title_game": "THREADWALKER",
-    "title_press_start": "Press ENTER to start",
-    "menu_continue": "Continue",
-    "menu_new_game": "New Game",
-    "menu_load": "Load",
-    "menu_settings": "Settings",
-    "menu_quit": "Quit",
-
+    "title_game": Simple("THREADWALKER"),
+    "title_subtitle": Simple("The Threads of All Worlds"),
+    "title_press_start": Simple("Press ENTER to start"),
+    "title_start": Simple("[ENTER] Start"),
+    "title_quit": Simple("[ESC] Quit"),
+    "title_language": Simple("[F10] Language: {lang}"),
+    "loading": Simple("Loading..."),
+    "menu_continue": Simple("Continue"),
+    "menu_new_game": Simple("New Game"),
+    "menu_load": Simple("Load"),
+    "menu_settings": Simple("Settings"),
+    "menu_quit": Simple("Quit"),
     // --- Pause ---
-    "pause_title": "Paused",
-    "pause_save": "Save",
-    "pause_load": "Load",
-    "pause_settings": "Settings",
-    "pause_quit_world": "Back to Loom",
-    "pause_quit_game": "Quit Game",
-
+    "pause_title": Simple("PAUSED"),
+    "pause_resume": Simple("[P/ESC] Resume"),
+    "pause_save": Simple("Save"),
+    "pause_load": Simple("Load"),
+    "pause_settings": Simple("Settings"),
+    "pause_quit_world": Simple("Back to Loom"),
+    "pause_quit_game": Simple("Quit Game"),
     // --- Save/Load ---
-    "save_quicksave": "Quick Save",
-    "save_autosave": "Auto Save",
-    "save_slot": "Slot {slot}",
-    "save_empty": "Empty",
-    "save_corrupted": "Save corrupted",
-    "save_success": "Saved!",
-    "save_playtime": "Playtime: {hours}h {minutes}m",
-
+    "save_quicksave": Simple("Quick Save"),
+    "save_autosave": Simple("Auto Save"),
+    "save_slot": Simple("Slot {slot}"),
+    "save_empty": Simple("Empty"),
+    "save_corrupted": Simple("Save corrupted"),
+    "save_success": Simple("Saved!"),
+    "save_playtime": Simple("Playtime: {hours}h {minutes}m"),
     // --- Loom (World Map) ---
-    "loom_title": "The Loom",
-    "loom_locked": "Locked",
-    "loom_requires": "Requires: {item}",
-    "loom_enter": "Enter",
-
-    // --- Items (with Plurals) ---
+    "loom_title": Simple("The Loom"),
+    "loom_locked": Simple("Locked"),
+    "loom_requires": Simple("Requires: {item}"),
+    "loom_enter": Simple("Enter"),
+    "loom_controls": Simple("[Arrows] Navigate  [ENTER] Enter  [TAB] Next  [ESC] Back"),
+    // --- Overlays (Journal / Inventory) ---
+    "journal_title": Simple("Orin's Journal"),
+    "journal_empty": Simple("No entries discovered yet."),
+    "inventory_title": Simple("Inventory"),
+    "inventory_empty": Simple("Empty"),
+    "inventory_use_hint": Simple("[ENTER] Drink (+25 HP)"),
+    "overlay_close_hint": Simple("[ESC] Close"),
+    // --- Stub Worlds ---
+    "stub_coming_soon": Simple("Coming soon..."),
+    "stub_back": Simple("[ESC] Back to the Loom"),
+    // --- Arm Progression ---
+    "arm_grew": Simple("The arm keeps growing..."),
+    // --- Items (IDs from assets/data/items.ron, with plurals) ---
+    "item_health_potion": Plural(
+        one: "{count} Health Potion",
+        other: "{count} Health Potions",
+    ),
     "item_gravitit_crystal": Plural(
         one: "{count} Gravitite Crystal",
         other: "{count} Gravitite Crystals",
     ),
-    "item_sporenessenz": Plural(
-        one: "{count} Spore Essence",
-        other: "{count} Spore Essences",
+    "item_living_seed": Plural(
+        one: "{count} Living Seed",
+        other: "{count} Living Seeds",
     ),
-    "item_kupferzahnrad": Plural(
-        one: "{count} Copper Cogwheel",
-        other: "{count} Copper Cogwheels",
+    "item_shadow_key": Plural(
+        one: "{count} Shadow Key",
+        other: "{count} Shadow Keys",
+    ),
+    "item_deep_coral": Plural(
+        one: "{count} Deep Coral",
+        other: "{count} Deep Corals",
+    ),
+    "item_iron_bloom": Plural(
+        one: "{count} Iron Bloom",
+        other: "{count} Iron Blooms",
+    ),
+    "item_spore_echo": Plural(
+        one: "{count} Spore Echo",
+        other: "{count} Spore Echoes",
+    ),
+    "item_rhythm_shard": Plural(
+        one: "{count} Rhythm Shard",
+        other: "{count} Rhythm Shards",
+    ),
+    "item_bone_marrow": Plural(
+        one: "{count} Bone Marrow",
+        other: "{count} Bone Marrows",
+    ),
+    "item_voting_seal": Plural(
+        one: "{count} Voting Seal",
+        other: "{count} Voting Seals",
+    ),
+    "item_glass_memory": Plural(
+        one: "{count} Glass Memory",
+        other: "{count} Glass Memories",
+    ),
+    "item_inverse_thread": Plural(
+        one: "{count} Inverse Thread",
+        other: "{count} Inverse Threads",
     ),
 
     // --- Arm ---
-    "arm_thread_sense": "Thread Sense",
-    "arm_thread_grip": "Thread Grip",
-    "arm_thread_cut": "Thread Cut",
-
+    "arm_thread_sense": Simple("Thread Sense"),
+    "arm_thread_grip": Simple("Thread Grip"),
+    "arm_thread_cut": Simple("Thread Cut"),
     // --- Bessi ---
-    "bessi_mood_happy": "Bessi pulses happily",
-    "bessi_mood_scared": "Bessi fades almost invisible",
-    "bessi_mood_sad": "Bessi's hum falls silent",
-
+    "bessi_mood_happy": Simple("Bessi pulses happily"),
+    "bessi_mood_scared": Simple("Bessi fades almost invisible"),
+    "bessi_mood_sad": Simple("Bessi's hum falls silent"),
     // --- Rewind ---
-    "rewind_hint": "Thread Sense: Hold R to rewind",
-    "rewind_destabilization": "The world flickers...",
-
+    "rewind_hint": Simple("Thread Sense: Hold Q to rewind"),
+    "rewind_destabilization": Simple("The world flickers..."),
     // --- NPCs ---
-    "npc_grist_greeting": "Fine work. Whoever forged that.",
-    "npc_grist_busy": "Can't talk. Forging.",
-
+    "npc_grist_greeting": Simple("Fine work. Whoever forged that."),
+    "npc_grist_busy": Simple("Can't talk. Forging."),
     // --- Achievements ---
-    "achievement_unlocked": "Achievement Unlocked!",
-    "achievement_secret": "???",
+    "achievement_unlocked": Simple("Achievement Unlocked!"),
+    "achievement_secret": Simple("???"),
 }

@@ -41,6 +41,12 @@ pub struct MeridianWorld {
     in_dialogue: bool,
 }
 
+impl Default for MeridianWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl MeridianWorld {
     pub fn new() -> Self {
         let mut tiles = vec![0u8; (MAP_W * MAP_H) as usize];
@@ -51,7 +57,7 @@ impl MeridianWorld {
             tiles[((MAP_H - 1) * MAP_W + x) as usize] = 1;
         }
         for y in 0..MAP_H {
-            tiles[(y * MAP_W + 0) as usize] = 1;
+            tiles[(y * MAP_W) as usize] = 1;
             tiles[(y * MAP_W + MAP_W - 1) as usize] = 1;
         }
 
@@ -158,7 +164,7 @@ impl MeridianWorld {
             .min_by(|(_, a), (_, b)| {
                 let da = (a.x - self.player_x).powi(2) + (a.y - self.player_y).powi(2);
                 let db = (b.x - self.player_x).powi(2) + (b.y - self.player_y).powi(2);
-                da.partial_cmp(&db).unwrap()
+                da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
             })
             .map(|(i, _)| i)
     }
@@ -172,25 +178,22 @@ impl World for MeridianWorld {
 
         // Dialog-Input hat Priorität
         if self.in_dialogue {
-            dialogue_ui::handle_dialogue_input(&ctx.input, &mut self.dialogue, &player.story_flags);
+            dialogue_ui::handle_dialogue_input(&ctx.input, &mut self.dialogue, player);
 
-            // Effekte anwenden (mit Gold-Validierung)
+            // Effekte anwenden. Bezahlbarkeit wird bereits an der Choice
+            // geprüft (`cost`-Feld) – ein Erfolgs-Knoten ist also nur
+            // erreichbar, wenn das Gold da war.
             let (flags, items, gold) = self.dialogue.drain_effects();
-            let required_gold = if gold < 0 { (-gold) as u32 } else { 0 };
-            let can_afford = gold >= 0 || player.gold >= required_gold;
-
-            if can_afford {
-                for flag in flags {
-                    player.story_flags.insert(flag);
-                }
-                for item in items {
-                    player.inventory.add(&item, 1);
-                }
-                if gold > 0 {
-                    player.gold += gold as u32;
-                } else if gold < 0 {
-                    player.gold = player.gold.saturating_sub(required_gold);
-                }
+            for flag in flags {
+                player.set_flag(&flag);
+            }
+            for item in items {
+                player.inventory.add(&item, 1);
+            }
+            if gold > 0 {
+                player.gold += gold as u32;
+            } else if gold < 0 {
+                player.gold = player.gold.saturating_sub((-gold) as u32);
             }
 
             if !self.dialogue.is_active() {
@@ -254,11 +257,10 @@ impl World for MeridianWorld {
         }
 
         // Loom-Portal Check (rechte Seite der Map)
-        if self.player_x > 25.0 * TILE_SIZE && (7.0..10.0).contains(&(self.player_y / TILE_SIZE)) {
-            if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE) {
+        if self.player_x > 25.0 * TILE_SIZE && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
+            && (ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE)) {
                 return WorldAction::ExitToLoom;
             }
-        }
 
         // Mark als besucht
         player.worlds_visited.insert("meridian".into());
@@ -283,7 +285,7 @@ impl World for MeridianWorld {
                 let py = ty as f32 * TILE_SIZE - cam_y;
 
                 // Nur sichtbare Tiles zeichnen
-                if px < -TILE_SIZE || px > 480.0 || py < -TILE_SIZE || py > 270.0 {
+                if !(-TILE_SIZE..=480.0).contains(&px) || !(-TILE_SIZE..=270.0).contains(&py) {
                     continue;
                 }
 
@@ -372,7 +374,7 @@ impl World for MeridianWorld {
 
         // Dialogue-Box (über allem)
         if self.in_dialogue {
-            dialogue_ui::draw_dialogue_box(ctx, &self.dialogue, &player.story_flags);
+            dialogue_ui::draw_dialogue_box(ctx, &self.dialogue, player);
         }
 
         // Controls-Hinweis wenn kein Dialog aktiv
@@ -459,6 +461,7 @@ const MERIDIAN_DIALOGUES: &str = r#"(
                 (
                     text: "Heiltrank kaufen (10G)",
                     next_node: Some("shop_buy_potion"),
+                    cost: 10,
                 ),
                 (
                     text: "Vielleicht später.",

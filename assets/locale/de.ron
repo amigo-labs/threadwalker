@@ -1,69 +1,116 @@
 {
     // --- Titel & Menü ---
-    "title_game": "THREADWALKER",
-    "title_press_start": "Drücke ENTER zum Starten",
-    "menu_continue": "Fortsetzen",
-    "menu_new_game": "Neues Spiel",
-    "menu_load": "Laden",
-    "menu_settings": "Einstellungen",
-    "menu_quit": "Beenden",
-
+    "title_game": Simple("THREADWALKER"),
+    "title_subtitle": Simple("Die Fäden aller Welten"),
+    "title_press_start": Simple("Drücke ENTER zum Starten"),
+    "title_start": Simple("[ENTER] Starten"),
+    "title_quit": Simple("[ESC] Beenden"),
+    "title_language": Simple("[F10] Sprache: {lang}"),
+    "loading": Simple("Laden..."),
+    "menu_continue": Simple("Fortsetzen"),
+    "menu_new_game": Simple("Neues Spiel"),
+    "menu_load": Simple("Laden"),
+    "menu_settings": Simple("Einstellungen"),
+    "menu_quit": Simple("Beenden"),
     // --- Pause ---
-    "pause_title": "Pause",
-    "pause_save": "Speichern",
-    "pause_load": "Laden",
-    "pause_settings": "Einstellungen",
-    "pause_quit_world": "Zur Weltkarte",
-    "pause_quit_game": "Spiel beenden",
-
+    "pause_title": Simple("PAUSE"),
+    "pause_resume": Simple("[P/ESC] Fortsetzen"),
+    "pause_save": Simple("Speichern"),
+    "pause_load": Simple("Laden"),
+    "pause_settings": Simple("Einstellungen"),
+    "pause_quit_world": Simple("Zur Weltkarte"),
+    "pause_quit_game": Simple("Spiel beenden"),
     // --- Save/Load ---
-    "save_quicksave": "Schnellspeicherung",
-    "save_autosave": "Automatische Speicherung",
-    "save_slot": "Speicherplatz {slot}",
-    "save_empty": "Leer",
-    "save_corrupted": "Speicherstand beschädigt",
-    "save_success": "Gespeichert!",
-    "save_playtime": "Spielzeit: {hours}h {minutes}m",
-
+    "save_quicksave": Simple("Schnellspeicherung"),
+    "save_autosave": Simple("Automatische Speicherung"),
+    "save_slot": Simple("Speicherplatz {slot}"),
+    "save_empty": Simple("Leer"),
+    "save_corrupted": Simple("Speicherstand beschädigt"),
+    "save_success": Simple("Gespeichert!"),
+    "save_playtime": Simple("Spielzeit: {hours}h {minutes}m"),
     // --- Loom (Weltkarte) ---
-    "loom_title": "Das Webgestell",
-    "loom_locked": "Verschlossen",
-    "loom_requires": "Benötigt: {item}",
-    "loom_enter": "Betreten",
-
-    // --- Items (mit Plural) ---
+    "loom_title": Simple("Das Webgestell"),
+    "loom_locked": Simple("Verschlossen"),
+    "loom_requires": Simple("Benötigt: {item}"),
+    "loom_enter": Simple("Betreten"),
+    "loom_controls": Simple("[Pfeile] Navigieren  [ENTER] Betreten  [TAB] Weiter  [ESC] Zurück"),
+    // --- Overlays (Journal / Inventar) ---
+    "journal_title": Simple("Orins Journal"),
+    "journal_empty": Simple("Noch keine Einträge entdeckt."),
+    "inventory_title": Simple("Inventar"),
+    "inventory_empty": Simple("Leer"),
+    "inventory_use_hint": Simple("[ENTER] Trinken (+25 LP)"),
+    "overlay_close_hint": Simple("[ESC] Schließen"),
+    // --- Stub-Welten ---
+    "stub_coming_soon": Simple("In Arbeit..."),
+    "stub_back": Simple("[ESC] Zurück zum Loom"),
+    // --- Arm-Progression ---
+    "arm_grew": Simple("Der Arm wächst weiter..."),
+    // --- Items (IDs aus assets/data/items.ron, mit Plural) ---
+    "item_health_potion": Plural(
+        one: "{count} Heiltrank",
+        other: "{count} Heiltränke",
+    ),
     "item_gravitit_crystal": Plural(
         one: "{count} Gravitit-Kristall",
         other: "{count} Gravitit-Kristalle",
     ),
-    "item_sporenessenz": Plural(
-        one: "{count} Sporenessenz",
-        other: "{count} Sporenessenze",
+    "item_living_seed": Plural(
+        one: "{count} Lebend-Samen",
+        other: "{count} Lebend-Samen",
     ),
-    "item_kupferzahnrad": Plural(
-        one: "{count} Kupferzahnrad",
-        other: "{count} Kupferzahnräder",
+    "item_shadow_key": Plural(
+        one: "{count} Schattenschlüssel",
+        other: "{count} Schattenschlüssel",
+    ),
+    "item_deep_coral": Plural(
+        one: "{count} Tiefenkoralle",
+        other: "{count} Tiefenkorallen",
+    ),
+    "item_iron_bloom": Plural(
+        one: "{count} Eisenblüte",
+        other: "{count} Eisenblüten",
+    ),
+    "item_spore_echo": Plural(
+        one: "{count} Sporenecho",
+        other: "{count} Sporenechos",
+    ),
+    "item_rhythm_shard": Plural(
+        one: "{count} Rhythmus-Splitter",
+        other: "{count} Rhythmus-Splitter",
+    ),
+    "item_bone_marrow": Plural(
+        one: "{count} Knochenmark",
+        other: "{count} Knochenmark",
+    ),
+    "item_voting_seal": Plural(
+        one: "{count} Stimmsiegel",
+        other: "{count} Stimmsiegel",
+    ),
+    "item_glass_memory": Plural(
+        one: "{count} Glaserinnerung",
+        other: "{count} Glaserinnerungen",
+    ),
+    "item_inverse_thread": Plural(
+        one: "{count} Inverser Faden",
+        other: "{count} Inverse Fäden",
     ),
 
     // --- Arm ---
-    "arm_thread_sense": "Faden-Sinn",
-    "arm_thread_grip": "Faden-Griff",
-    "arm_thread_cut": "Faden-Schnitt",
-
+    "arm_thread_sense": Simple("Faden-Sinn"),
+    "arm_thread_grip": Simple("Faden-Griff"),
+    "arm_thread_cut": Simple("Faden-Schnitt"),
     // --- Bessi ---
-    "bessi_mood_happy": "Bessi pulsiert fröhlich",
-    "bessi_mood_scared": "Bessi wird fast unsichtbar",
-    "bessi_mood_sad": "Bessis Summen verstummt",
-
+    "bessi_mood_happy": Simple("Bessi pulsiert fröhlich"),
+    "bessi_mood_scared": Simple("Bessi wird fast unsichtbar"),
+    "bessi_mood_sad": Simple("Bessis Summen verstummt"),
     // --- Rewind ---
-    "rewind_hint": "Thread-Sense: Halte R zum Zurückspulen",
-    "rewind_destabilization": "Die Welt flackert...",
-
+    "rewind_hint": Simple("Thread-Sense: Halte Q zum Zurückspulen"),
+    "rewind_destabilization": Simple("Die Welt flackert..."),
     // --- NPCs ---
-    "npc_grist_greeting": "Gute Arbeit. Wer auch immer das geschmiedet hat.",
-    "npc_grist_busy": "Kann nicht reden. Schmiede.",
-
+    "npc_grist_greeting": Simple("Gute Arbeit. Wer auch immer das geschmiedet hat."),
+    "npc_grist_busy": Simple("Kann nicht reden. Schmiede."),
     // --- Achievements ---
-    "achievement_unlocked": "Errungenschaft freigeschaltet!",
-    "achievement_secret": "???",
+    "achievement_unlocked": Simple("Errungenschaft freigeschaltet!"),
+    "achievement_secret": Simple("???"),
 }

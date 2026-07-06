@@ -34,6 +34,15 @@ pub trait World {
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         None
     }
+
+    /// Serialisiert den Welt-Zustand für das Rewind-System (Thread-Sense).
+    /// `None` = Welt unterstützt kein Rewind (Default).
+    fn snapshot(&self) -> Option<Vec<u8>> {
+        None
+    }
+
+    /// Stellt einen mit `snapshot` erzeugten Zustand wieder her.
+    fn restore(&mut self, _data: &[u8]) {}
 }
 
 /// Rückgabewert von World::update – steuert Zustandsübergänge.
@@ -129,6 +138,12 @@ pub struct WorldRegistry {
     pub story_threads: Vec<StoryThread>,
 }
 
+impl Default for WorldRegistry {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WorldRegistry {
     pub fn new() -> Self {
         Self {
@@ -213,6 +228,16 @@ impl ActiveWorld {
     pub fn companion_pos(&self, player: &PlayerData) -> Option<(f32, f32)> {
         self.inner.companion_pos(player)
     }
+
+    /// Rewind-Snapshot der aktiven Welt (None = nicht unterstützt).
+    pub fn snapshot(&self) -> Option<Vec<u8>> {
+        self.inner.snapshot()
+    }
+
+    /// Rewind-Restore der aktiven Welt.
+    pub fn restore(&mut self, data: &[u8]) {
+        self.inner.restore(data);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -254,7 +279,7 @@ impl World for StubWorld {
             120.0,
             Color::WHITE,
         );
-        ctx.draw_text("Coming soon...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
+        ctx.draw_text("In Arbeit...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
         ctx.draw_text("[ESC] Zurück zum Loom", 160.0, 200.0, Color::new(0.4, 0.4, 0.4, 1.0));
     }
 }

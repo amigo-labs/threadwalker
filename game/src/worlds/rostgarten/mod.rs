@@ -7,7 +7,7 @@
 // Arm-Mechanik (Thread-Grip): Zwei benachbarte Türme lassen sich per Faden
 // VERBINDEN – verbundene Türme erhalten einen Synergie-Schadensbonus.
 //
-// Story: Hier trifft Amigo zum ersten Mal auf Bessi (setzt `met_bessi`).
+// Story: Hier trifft Amigo zum ersten Mal auf Bessi (setzt `bessi_found`).
 // Belohnung: Lebend-Samen (schaltet das Kabinett frei).
 
 use amigo_engine::prelude::*;
@@ -95,6 +95,12 @@ pub struct RostgartenWorld {
     completed: bool,
 }
 
+impl Default for RostgartenWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RostgartenWorld {
     pub fn new() -> Self {
         let path_cells = build_path();
@@ -176,9 +182,10 @@ impl World for RostgartenWorld {
         }
 
         // --- Bessi-Erstkontakt ---
-        let first_meet = !player.story_flags.contains("met_bessi");
-        if first_meet {
-            player.story_flags.insert("met_bessi".into());
+        // Flag erst setzen, wenn die Intro-Einblendung bestätigt/vorbei ist,
+        // damit Bessi nicht schon im ersten Frame neben Amigo schwebt.
+        if !matches!(self.phase, Phase::Intro) && !player.has_flag("bessi_found") {
+            player.set_flag("bessi_found");
         }
 
         match self.phase {
@@ -195,8 +202,10 @@ impl World for RostgartenWorld {
             Phase::Won => {
                 if !self.completed {
                     self.completed = true;
-                    player.inventory.add("living_seed", 1);
-                    player.story_flags.insert("rostgarten_clear".into());
+                    // Belohnung nur beim Erstabschluss (kein Item-Farming).
+                    if !player.inventory.has("living_seed") {
+                        player.inventory.add("living_seed", 1);
+                    }
                     let stars = if self.core_hp >= CORE_HP_START {
                         3
                     } else if self.core_hp >= CORE_HP_START / 2 {

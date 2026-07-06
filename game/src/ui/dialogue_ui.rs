@@ -1,14 +1,10 @@
 use amigo_engine::prelude::*;
-use std::collections::HashSet;
 
+use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
 
 /// Zeichnet die Dialogue-Box am unteren Bildschirmrand.
-pub fn draw_dialogue_box(
-    ctx: &mut DrawContext,
-    dialogue: &DialogueRunner,
-    player_flags: &HashSet<String>,
-) {
+pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, player: &PlayerData) {
     let node = match dialogue.current_node() {
         Some(n) => n,
         None => return,
@@ -40,17 +36,24 @@ pub fn draw_dialogue_box(
     ctx.draw_text(&visible_text, 12.0, panel_y + 16.0, Color::WHITE);
 
     // Choices oder Advance-Hinweis
-    let choices = dialogue.visible_choices(player_flags);
+    let choices = dialogue.visible_choices(&player.story_flags);
     let text_complete = dialogue.visible_chars >= node.text.chars().count();
     if !choices.is_empty() && text_complete {
+        let selected = dialogue.selected_choice.min(choices.len() - 1);
         for (i, (_, choice)) in choices.iter().enumerate() {
             let y = panel_y + 34.0 + i as f32 * 12.0;
-            let is_selected = i == dialogue.selected_choice;
-            let color = if is_selected {
+            let is_selected = i == selected;
+            let affordable = player.gold >= choice.cost;
+            let color = if !affordable {
+                Color::new(0.4, 0.35, 0.35, 1.0)
+            } else if is_selected {
                 Color::new(1.0, 0.9, 0.4, 1.0)
             } else {
                 Color::new(0.6, 0.6, 0.6, 1.0)
             };
+            // Unbezahlbar wird nur über die ausgegraute Farbe signalisiert –
+            // die Kosten stehen bereits im Choice-Text, ein Text-Suffix wäre
+            // hier nicht lokalisierbar (Welten haben keinen Locale-Zugriff).
             let prefix = if is_selected { "> " } else { "  " };
             ctx.draw_text(&format!("{}{}", prefix, choice.text), 16.0, y, color);
         }
@@ -68,7 +71,7 @@ pub fn draw_dialogue_box(
 pub fn handle_dialogue_input(
     input: &InputState,
     dialogue: &mut DialogueRunner,
-    player_flags: &HashSet<String>,
+    player: &PlayerData,
 ) -> bool {
     if !dialogue.is_active() {
         return false;
@@ -88,10 +91,10 @@ pub fn handle_dialogue_input(
     }
 
     // Choices-Info extrahieren um Borrow-Konflikte zu vermeiden
-    let choices_info: Vec<usize> = dialogue
-        .visible_choices(player_flags)
+    let choices_info: Vec<(usize, u32)> = dialogue
+        .visible_choices(&player.story_flags)
         .iter()
-        .map(|(idx, _)| *idx)
+        .map(|(idx, c)| (*idx, c.cost))
         .collect();
     let num_choices = choices_info.len();
 
@@ -101,6 +104,10 @@ pub fn handle_dialogue_input(
             dialogue.advance();
         }
     } else {
+        // Falls die sichtbare Liste geschrumpft ist (Flag im selben Node
+        // geändert): Auswahl in den gültigen Bereich zurückholen.
+        dialogue.selected_choice = dialogue.selected_choice.min(num_choices - 1);
+
         // Choices navigieren
         if input.pressed(KeyCode::ArrowUp) && dialogue.selected_choice > 0 {
             dialogue.selected_choice -= 1;
@@ -109,8 +116,12 @@ pub fn handle_dialogue_input(
             dialogue.selected_choice += 1;
         }
         if input.pressed(KeyCode::Enter) || input.pressed(KeyCode::Space) {
-            let real_index = choices_info[dialogue.selected_choice];
-            dialogue.choose(real_index);
+            if let Some(&(real_index, cost)) = choices_info.get(dialogue.selected_choice) {
+                // Unbezahlbare Choices sind sichtbar, aber nicht wählbar.
+                if player.gold >= cost {
+                    dialogue.choose(real_index);
+                }
+            }
         }
     }
 

@@ -1,3 +1,6 @@
+// Referenz der Tastenbelegung. Noch KEIN Runtime-Loader – die Welten fragen
+// aktuell rohe KeyCodes ab. Diese Datei ist mit dem Code abgeglichen
+// (Stand: Vertical Slice M1); ein Rebinding-System ist ein Follow-up.
 (
     actions: [
         (name: "confirm", keys: ["Return", "Space"], gamepad: ["South"]),
@@ -6,11 +9,19 @@
         (name: "down", keys: ["S", "Down"], gamepad: ["DPadDown"]),
         (name: "left", keys: ["A", "Left"], gamepad: ["DPadLeft"]),
         (name: "right", keys: ["D", "Right"], gamepad: ["DPadRight"]),
-        (name: "pause", keys: ["Escape", "P"], gamepad: ["Start"]),
-        (name: "journal", keys: ["J", "Tab"], gamepad: ["Select"]),
+        (name: "pause", keys: ["P"], gamepad: ["Start"]),
+        (name: "journal", keys: ["J"], gamepad: ["Select"]),
         (name: "inventory", keys: ["I"], gamepad: ["West"]),
+        // Arm-Modi (pro Welt eine Ausprägung):
+        // Thread-Sense = Rewind (Halten), Thread-Grip = Grapple (Kippfels)
+        // bzw. Turm-Link (Rostgarten, Taste L), Thread-Cut = Angriff (Kabinett).
         (name: "arm_sense", keys: ["Q"], gamepad: ["LeftTrigger"]),
-        (name: "arm_grip", keys: ["E"], gamepad: ["RightTrigger"]),
-        (name: "arm_cut", keys: ["R"], gamepad: ["RightBumper"]),
+        (name: "arm_grip", keys: ["F"], gamepad: ["RightTrigger"]),
+        (name: "arm_link", keys: ["L"], gamepad: ["RightBumper"]),
+        (name: "arm_cut", keys: ["Space", "K"], gamepad: ["West"]),
+        (name: "respawn", keys: ["R"], gamepad: ["North"]),
+        (name: "interact", keys: ["E", "Return"], gamepad: ["South"]),
+        (name: "quicksave", keys: ["F5"], gamepad: []),
+        (name: "quickload", keys: ["F9"], gamepad: []),
     ],
 )

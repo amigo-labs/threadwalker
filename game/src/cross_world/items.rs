@@ -25,10 +25,13 @@ pub struct ItemCatalog {
 impl ItemCatalog {
     pub fn load_embedded() -> Self {
         let ron_str = include_str!("../../../assets/data/items.ron");
-        let data: ItemsData = ron::from_str(ron_str).expect("Failed to parse items.ron");
+        let data: ItemsData =
+            ron::from_str(ron_str).expect("items.ron ist kein gültiges RON (ItemsData)");
         let mut items = HashMap::new();
         for item in data.items {
-            items.insert(item.id.clone(), item);
+            if let Some(old) = items.insert(item.id.clone(), item) {
+                debug_assert!(false, "items.ron: doppelte Item-ID '{}'", old.id);
+            }
         }
         Self { items }
     }

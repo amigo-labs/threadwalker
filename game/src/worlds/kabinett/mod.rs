@@ -69,6 +69,12 @@ pub struct KabinettWorld {
     deaths: u32,
 }
 
+impl Default for KabinettWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl KabinettWorld {
     pub fn new() -> Self {
         let (tiles, exit_cell, enemy_spots) = build_dungeon();
@@ -191,7 +197,8 @@ impl World for KabinettWorld {
         }
 
         // --- Angriff (Thread-Cut) ---
-        if (ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyJ)) && self.attack_cd <= 0.0 {
+        // K statt J: J öffnet das Journal-Overlay.
+        if (ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyK)) && self.attack_cd <= 0.0 {
             self.attack_cd = ATTACK_COOLDOWN;
             self.attack_active = ATTACK_ACTIVE;
             let hx = self.px + self.face_x * ATTACK_REACH;
@@ -265,8 +272,10 @@ impl World for KabinettWorld {
             let d = ((self.px - ex).powi(2) + (self.py - ey).powi(2)).sqrt();
             if d <= TILE && !self.completed {
                 self.completed = true;
-                player.inventory.add("shadow_key", 1);
-                player.story_flags.insert("kabinett_clear".into());
+                // Belohnung nur beim Erstabschluss (kein Item-Farming).
+                if !player.inventory.has("shadow_key") {
+                    player.inventory.add("shadow_key", 1);
+                }
                 let stars = if self.deaths == 0 { 3 } else if self.deaths <= 2 { 2 } else { 1 };
                 return WorldAction::Complete { stars };
             }
@@ -293,7 +302,7 @@ impl World for KabinettWorld {
                 }
                 let x = tx as f32 * TILE - cam_x;
                 let y = ty as f32 * TILE - cam_y;
-                if x < -TILE || x > 480.0 || y < -TILE || y > 270.0 {
+                if !(-TILE..=480.0).contains(&x) || !(-TILE..=270.0).contains(&y) {
                     continue;
                 }
                 let t = self.tiles[ty * MAP_W + tx];
@@ -364,7 +373,7 @@ impl World for KabinettWorld {
             ctx.draw_text("Der Ausgang leuchtet auf...", 150.0, 6.0, Color::new(0.4, 0.9, 0.5, 0.9));
         }
         ctx.draw_text(
-            "[WASD] Bewegen  [Space/J] Arm-Schnitt  [ESC] Loom",
+            "[WASD] Bewegen  [Space/K] Arm-Schnitt  [ESC] Loom",
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),
@@ -388,9 +397,12 @@ fn tile_solid(tiles: &[u8], x: f32, y: f32) -> bool {
     tiles[ty as usize * MAP_W + tx as usize] == T_WALL
 }
 
+/// (Tiles, Ausgangs-Zelle, Gegner-Startzellen)
+type DungeonLayout = (Vec<u8>, (usize, usize), Vec<(usize, usize)>);
+
 /// Baut ein begehbares Kabinett: Rand-Wände, ein paar "Möbel"-Blöcke als
 /// Hindernisse, Gegner verstreut, Ausgang oben rechts.
-fn build_dungeon() -> (Vec<u8>, (usize, usize), Vec<(usize, usize)>) {
+fn build_dungeon() -> DungeonLayout {
     let mut t = vec![T_FLOOR; MAP_W * MAP_H];
     let set = |t: &mut Vec<u8>, x: usize, y: usize, v: u8| {
         if x < MAP_W && y < MAP_H {

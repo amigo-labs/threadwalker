@@ -1,6 +1,13 @@
 (
     items: [
         (
+            id: "health_potion",
+            name: "Heiltrank",
+            description: "Stellt 25 LP wieder her. Von der Händlerin in Meridian.",
+            source_world: "meridian",
+            stackable: true,
+        ),
+        (
             id: "gravitit_crystal",
             name: "Gravitit-Kristall",
             description: "Ein Kristall, der die Schwerkraft verbiegt. Aus Kippfels.",

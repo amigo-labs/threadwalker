@@ -1,12 +1,18 @@
-use amigo_engine::amigo_core::achievements::{AchievementTracker, AchievementDef};
-use std::path::Path;
+use amigo_engine::amigo_core::achievements::{AchievementDef, AchievementTracker};
 
 /// Game-Layer Achievement-Integration.
 ///
 /// Wrappet den Engine `AchievementTracker` mit Threadwalker-spezifischen
-/// Custom-Conditions und Convenience-Methoden.
+/// Custom-Conditions und Convenience-Methoden. Definitionen kommen aus
+/// `assets/data/achievements.ron`.
 pub struct GameAchievements {
     pub tracker: AchievementTracker,
+}
+
+impl Default for GameAchievements {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl GameAchievements {
@@ -16,12 +22,22 @@ impl GameAchievements {
         }
     }
 
-    /// Lädt Achievement-Definitionen aus RON-Datei.
-    pub fn load_definitions(&mut self, path: &str) {
-        let _ = self.tracker.load_definitions(Path::new(path));
+    /// Lädt die eingebetteten Achievement-Definitionen und registriert die
+    /// Custom-Conditions.
+    pub fn load_embedded() -> Self {
+        let ron_str = include_str!("../../../assets/data/achievements.ron");
+        let defs: Vec<AchievementDef> = ron::from_str(ron_str)
+            .expect("achievements.ron ist kein gültiges RON (Vec<AchievementDef>)");
+        let mut this = Self::new();
+        for def in defs {
+            this.tracker.register(def);
+        }
+        this.register_custom_conditions();
+        this
     }
 
     /// Registriert die Threadwalker-spezifischen Custom-Conditions.
+    /// TODO(M3): werden aktiv, sobald die zugehörigen Welten Events melden.
     pub fn register_custom_conditions(&mut self) {
         self.tracker.register_custom_condition(
             "rostgarten_perfect",
@@ -41,12 +57,14 @@ impl GameAchievements {
 
     // --- Convenience-Methoden für häufige Events ---
 
-    /// Welt abgeschlossen.
+    /// Welt abgeschlossen. Nutzt dieselbe Konvention wie die Story-Flags
+    /// (`<world_id>_complete`, siehe story_flags.ron).
     pub fn on_world_completed(&mut self, world_id: &str) {
-        self.tracker.set_flag(&format!("{}_completed", world_id));
+        self.tracker.set_flag(&format!("{}_complete", world_id));
     }
 
     /// Tod an Checkpoint.
+    /// TODO(M3): von den Welten melden lassen.
     pub fn on_death(&mut self, checkpoint_id: &str) {
         self.tracker
             .report_event(&format!("death_at_{}", checkpoint_id));
@@ -58,38 +76,45 @@ impl GameAchievements {
     }
 
     /// Boss besiegt.
+    /// TODO(M4): Vela-Bossfight.
     pub fn on_boss_defeated(&mut self, boss_id: &str) {
         self.tracker.set_flag(&format!("boss_{}_defeated", boss_id));
     }
 
     /// Thread-Riss gefunden und bestanden.
+    /// TODO(M3): Difficulty-System meldet Thread-Riss-Abschlüsse.
     pub fn on_thread_riss_completed(&mut self, world_id: &str) {
         self.tracker
             .set_flag(&format!("thread_riss_{}", world_id));
     }
 
-    /// NPC-Beziehung geändert.
+    /// NPC-Beziehung maximiert.
+    /// TODO(M3): NPC-Beziehungssystem (npc_ai.rs) anbinden.
     pub fn on_relationship_maxed(&mut self, npc_id: &str) {
         self.tracker
             .set_flag(&format!("npc_{}_max_relationship", npc_id));
     }
 
     /// Kreatur gebunden (Sporenwolke).
+    /// TODO(M3): Sporenwolke-Welt.
     pub fn on_creature_bound(&mut self, creature_id: &str) {
         self.tracker
             .set_flag(&format!("creature_{}_bound", creature_id));
     }
 
-    /// Gibt alle frisch freigeschalteten Achievements zurück (für Toast-UI).
-    pub fn recently_unlocked(&self) -> Vec<String> {
-        let mut unlocked = Vec::new();
-        for def in self.tracker.all_definitions() {
-            if let Some(progress) = self.tracker.get_progress(&def.id) {
-                if progress.unlocked {
-                    unlocked.push(def.id.clone());
-                }
-            }
-        }
-        unlocked
+    /// Nimmt die frisch freigeschalteten Achievements (für Toast-UI).
+    /// Jede ID wird genau einmal geliefert.
+    pub fn drain_recent(&mut self) -> Vec<String> {
+        self.tracker.drain_toasts()
+    }
+
+    /// Anzeigename eines Achievements (Fallback: ID).
+    pub fn name_of(&self, id: &str) -> String {
+        self.tracker
+            .all_definitions()
+            .into_iter()
+            .find(|d| d.id == id)
+            .map(|d| d.name.clone())
+            .unwrap_or_else(|| id.to_string())
     }
 }

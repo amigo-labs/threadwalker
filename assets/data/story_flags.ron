@@ -17,7 +17,7 @@
         (id: "knochenhain_complete", description: "Knochenhain abgeschlossen"),
         (id: "parlament_complete", description: "Parlament der Krähen abgeschlossen"),
         (id: "glaszeit_complete", description: "Glaszeit abgeschlossen"),
-        (id: "inverser_meridian_complete", description: "Inverser Meridian abgeschlossen"),
+        (id: "inverse_meridian_complete", description: "Inverser Meridian abgeschlossen"),
         (id: "archiv_complete", description: "Das Archiv der Gelöschten abgeschlossen"),
 
         // === Bessi ===
@@ -28,6 +28,10 @@
         (id: "bessi_crystalline", description: "Bessi absorbiert Zeitkristall-Struktur in Glaszeit (Welt 11)"),
         (id: "bessi_sacrificed", description: "Bessi wirft sich vor Löschungswelle (Welt 9 Klimax)"),
         (id: "bessi_sibling_revealed", description: "Wahrheit enthüllt: Bessi und Arm sind Geschwister"),
+
+        // === Meridian-Dialoge ===
+        (id: "talked_about_arm", description: "Orin über den Arm befragt (Meridian)"),
+        (id: "used_loom_portal", description: "Loom-Portal über den Wächter benutzt (Meridian)"),
 
         // === Orin-Tagebücher ===
         (id: "helped_orin", description: "Orin geholfen, Journal erhalten"),
