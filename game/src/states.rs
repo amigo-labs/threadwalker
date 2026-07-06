@@ -327,9 +327,12 @@ impl Game for Threadwalker {
                 if !self.handle_overlay_input(ctx) {
                     if let Some(ref mut world) = self.active_world {
                         // --- Rewind (Thread-Sense): Q halten spult zurück ---
+                        // buffer_len() > 1: mit nur dem Present-Frame startet
+                        // start_rewind nicht – dann normal weiterlaufen statt
+                        // die Welt bei gehaltenem Q einzufrieren.
                         let rewind_held = ctx.input.held(KeyCode::KeyQ);
                         if rewind_held
-                            && (self.rewind.is_rewinding() || self.rewind.buffer_len() > 0)
+                            && (self.rewind.is_rewinding() || self.rewind.buffer_len() > 1)
                         {
                             if !self.rewind.is_rewinding() {
                                 self.rewind.start_rewind();

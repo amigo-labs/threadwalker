@@ -279,7 +279,7 @@ impl World for StubWorld {
             120.0,
             Color::WHITE,
         );
-        ctx.draw_text("Coming soon...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
+        ctx.draw_text("In Arbeit...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
         ctx.draw_text("[ESC] Zurück zum Loom", 160.0, 200.0, Color::new(0.4, 0.4, 0.4, 1.0));
     }
 }

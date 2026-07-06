@@ -51,9 +51,11 @@ pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, playe
             } else {
                 Color::new(0.6, 0.6, 0.6, 1.0)
             };
+            // Unbezahlbar wird nur über die ausgegraute Farbe signalisiert –
+            // die Kosten stehen bereits im Choice-Text, ein Text-Suffix wäre
+            // hier nicht lokalisierbar (Welten haben keinen Locale-Zugriff).
             let prefix = if is_selected { "> " } else { "  " };
-            let suffix = if affordable { "" } else { " (zu wenig Gold)" };
-            ctx.draw_text(&format!("{}{}{}", prefix, choice.text, suffix), 16.0, y, color);
+            ctx.draw_text(&format!("{}{}", prefix, choice.text), 16.0, y, color);
         }
     } else if text_complete && choices.is_empty() {
         ctx.draw_text(

@@ -68,13 +68,13 @@ impl GameRewind {
     ///
     /// Der zuletzt gepushte Snapshot entspricht dem aktuellen Zustand und wird
     /// verworfen, damit der erste `rewind_step` sichtbar zurückspult statt den
-    /// Ist-Zustand zu liefern.
+    /// Ist-Zustand zu liefern. Mit nur einem Snapshot (= Present-Frame) gibt es
+    /// nichts zurückzuspulen – dann startet der Rewind gar nicht, damit keine
+    /// Kosten (total_rewinds/Destabilisierung) ohne echtes Zurückspulen anfallen.
     pub fn start_rewind(&mut self) {
-        if !self.snapshots.is_empty() {
+        if self.snapshots.len() > 1 {
             self.rewinding = true;
-            if self.snapshots.len() > 1 {
-                self.snapshots.pop_back();
-            }
+            self.snapshots.pop_back();
         }
     }
 

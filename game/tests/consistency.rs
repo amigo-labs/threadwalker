@@ -311,6 +311,21 @@ fn rewind_skips_present_frame_and_respects_ring_limit() {
 }
 
 #[test]
+fn rewind_with_single_snapshot_does_not_start_or_cost() {
+    let mut rewind = GameRewind::default();
+    rewind.push_snapshot(snapshot(1));
+    // Nur der Present-Frame im Puffer → es gibt nichts zurückzuspulen.
+    rewind.start_rewind();
+    assert!(!rewind.is_rewinding());
+    assert!(rewind.rewind_step().is_none());
+    rewind.stop_rewind();
+    assert_eq!(rewind.total_rewinds, 0, "kein Rewind → keine Kosten");
+    assert_eq!(rewind.destabilization, 0.0);
+    // Der Present-Frame bleibt erhalten.
+    assert_eq!(rewind.buffer_len(), 1);
+}
+
+#[test]
 fn rewind_clear_buffer_resets_state() {
     let mut rewind = GameRewind::default();
     rewind.push_snapshot(snapshot(1));

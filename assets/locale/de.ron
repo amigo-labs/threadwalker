@@ -42,7 +42,7 @@
     "inventory_use_hint": Simple("[ENTER] Trinken (+25 LP)"),
     "overlay_close_hint": Simple("[ESC] Schließen"),
     // --- Stub-Welten ---
-    "stub_coming_soon": Simple("Coming soon..."),
+    "stub_coming_soon": Simple("In Arbeit..."),
     "stub_back": Simple("[ESC] Zurück zum Loom"),
     // --- Arm-Progression ---
     "arm_grew": Simple("Der Arm wächst weiter..."),

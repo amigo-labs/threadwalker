@@ -34,7 +34,6 @@ const T_SPIKE: u8 = 2;
 const T_CRYSTAL: u8 = 3;
 const T_CHECKPOINT: u8 = 5;
 
-#[derive(Serialize, Deserialize)]
 pub struct KippfelsWorld {
     tiles: Vec<u8>,
     anchors: Vec<(f32, f32)>,
@@ -413,16 +412,65 @@ impl World for KippfelsWorld {
     }
 
     // Rewind (Thread-Sense): Kippfels ist die Präzisions-Welt – hier zählt
-    // Zurückspulen am meisten.
+    // Zurückspulen am meisten. Snapshot enthält nur die mutierenden Felder;
+    // `tiles`/`anchors` sind nach `build_level()` unveränderlich.
     fn snapshot(&self) -> Option<Vec<u8>> {
-        serde_json::to_vec(self).ok()
+        serde_json::to_vec(&KippfelsSnapshot {
+            px: self.px,
+            py: self.py,
+            vx: self.vx,
+            vy: self.vy,
+            grav_dir: self.grav_dir,
+            on_surface: self.on_surface,
+            facing: self.facing,
+            spawn_x: self.spawn_x,
+            spawn_y: self.spawn_y,
+            latched: self.latched,
+            mementos: self.mementos,
+            crystal_collected: self.crystal_collected,
+            deaths: self.deaths,
+            flash: self.flash,
+        })
+        .ok()
     }
 
     fn restore(&mut self, data: &[u8]) {
-        if let Ok(state) = serde_json::from_slice::<KippfelsWorld>(data) {
-            *self = state;
+        if let Ok(s) = serde_json::from_slice::<KippfelsSnapshot>(data) {
+            self.px = s.px;
+            self.py = s.py;
+            self.vx = s.vx;
+            self.vy = s.vy;
+            self.grav_dir = s.grav_dir;
+            self.on_surface = s.on_surface;
+            self.facing = s.facing;
+            self.spawn_x = s.spawn_x;
+            self.spawn_y = s.spawn_y;
+            self.latched = s.latched;
+            self.mementos = s.mementos;
+            self.crystal_collected = s.crystal_collected;
+            self.deaths = s.deaths;
+            self.flash = s.flash;
         }
     }
+}
+
+/// Kompakter Rewind-Snapshot: nur die Felder, die sich im Spielverlauf ändern.
+#[derive(Serialize, Deserialize)]
+struct KippfelsSnapshot {
+    px: f32,
+    py: f32,
+    vx: f32,
+    vy: f32,
+    grav_dir: f32,
+    on_surface: bool,
+    facing: f32,
+    spawn_x: f32,
+    spawn_y: f32,
+    latched: Option<usize>,
+    mementos: u32,
+    crystal_collected: bool,
+    deaths: u32,
+    flash: f32,
 }
 
 /// Baut das handgesetzte Level. Garantiert begehbar: in keiner Spalte sind
