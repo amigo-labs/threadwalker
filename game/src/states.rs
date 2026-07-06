@@ -144,9 +144,7 @@ impl Game for Threadwalker {
                             // sonst wären sie durch Wiederholen farmbar.
                             if self.player.worlds_completed.insert(wid.clone()) {
                                 self.player.total_stars += stars as u32;
-                                self.player
-                                    .story_flags
-                                    .insert(format!("{}_complete", wid));
+                                self.player.set_flag(&format!("{}_complete", wid));
                             }
                             self.return_to_loom();
                         }
@@ -276,7 +274,7 @@ impl Game for Threadwalker {
                 if let Some(ref world) = self.active_world {
                     world.draw(ctx, &self.player);
                     // Bessi schwebt ab dem Rostgarten (Welt 3) neben Amigo.
-                    if self.player.story_flags.contains("met_bessi") {
+                    if self.player.story_flags.contains("bessi_found") {
                         if let Some((bx, by)) = world.companion_pos(&self.player) {
                             draw_bessi(ctx, &self.bessi, bx, by);
                         }

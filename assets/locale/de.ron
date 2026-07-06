@@ -31,18 +31,54 @@
     "loom_requires": "Benötigt: {item}",
     "loom_enter": "Betreten",
 
-    // --- Items (mit Plural) ---
+    // --- Items (IDs aus assets/data/items.ron, mit Plural) ---
+    "item_health_potion": Plural(
+        one: "{count} Heiltrank",
+        other: "{count} Heiltränke",
+    ),
     "item_gravitit_crystal": Plural(
         one: "{count} Gravitit-Kristall",
         other: "{count} Gravitit-Kristalle",
     ),
-    "item_sporenessenz": Plural(
-        one: "{count} Sporenessenz",
-        other: "{count} Sporenessenze",
+    "item_living_seed": Plural(
+        one: "{count} Lebend-Samen",
+        other: "{count} Lebend-Samen",
     ),
-    "item_kupferzahnrad": Plural(
-        one: "{count} Kupferzahnrad",
-        other: "{count} Kupferzahnräder",
+    "item_shadow_key": Plural(
+        one: "{count} Schattenschlüssel",
+        other: "{count} Schattenschlüssel",
+    ),
+    "item_deep_coral": Plural(
+        one: "{count} Tiefenkoralle",
+        other: "{count} Tiefenkorallen",
+    ),
+    "item_iron_bloom": Plural(
+        one: "{count} Eisenblüte",
+        other: "{count} Eisenblüten",
+    ),
+    "item_spore_echo": Plural(
+        one: "{count} Sporenecho",
+        other: "{count} Sporenechos",
+    ),
+    "item_rhythm_shard": Plural(
+        one: "{count} Rhythmus-Splitter",
+        other: "{count} Rhythmus-Splitter",
+    ),
+    "item_bone_marrow": Plural(
+        one: "{count} Knochenmark",
+        other: "{count} Knochenmark",
+    ),
+    "item_voting_seal": Plural(
+        one: "{count} Stimmsiegel",
+        other: "{count} Stimmsiegel",
+    ),
+    "item_glass_memory": Plural(
+        one: "{count} Glaserinnerung",
+        other: "{count} Glaserinnerungen",
+    ),
+    "item_inverse_thread": Plural(
+        one: "{count} Inverser Faden",
+        other: "{count} Inverse Fäden",
     ),
 
     // --- Arm ---
@@ -56,7 +92,7 @@
     "bessi_mood_sad": "Bessis Summen verstummt",
 
     // --- Rewind ---
-    "rewind_hint": "Thread-Sense: Halte R zum Zurückspulen",
+    "rewind_hint": "Thread-Sense: Halte Q zum Zurückspulen",
     "rewind_destabilization": "Die Welt flackert...",
 
     // --- NPCs ---

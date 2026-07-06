@@ -179,7 +179,7 @@ impl World for MeridianWorld {
             // erreichbar, wenn das Gold da war.
             let (flags, items, gold) = self.dialogue.drain_effects();
             for flag in flags {
-                player.story_flags.insert(flag);
+                player.set_flag(&flag);
             }
             for item in items {
                 player.inventory.add(&item, 1);

@@ -7,7 +7,7 @@
 // Arm-Mechanik (Thread-Grip): Zwei benachbarte Türme lassen sich per Faden
 // VERBINDEN – verbundene Türme erhalten einen Synergie-Schadensbonus.
 //
-// Story: Hier trifft Amigo zum ersten Mal auf Bessi (setzt `met_bessi`).
+// Story: Hier trifft Amigo zum ersten Mal auf Bessi (setzt `bessi_found`).
 // Belohnung: Lebend-Samen (schaltet das Kabinett frei).
 
 use amigo_engine::prelude::*;
@@ -176,9 +176,10 @@ impl World for RostgartenWorld {
         }
 
         // --- Bessi-Erstkontakt ---
-        let first_meet = !player.story_flags.contains("met_bessi");
-        if first_meet {
-            player.story_flags.insert("met_bessi".into());
+        // Flag erst setzen, wenn die Intro-Einblendung bestätigt/vorbei ist,
+        // damit Bessi nicht schon im ersten Frame neben Amigo schwebt.
+        if !matches!(self.phase, Phase::Intro) && !player.has_flag("bessi_found") {
+            player.set_flag("bessi_found");
         }
 
         match self.phase {

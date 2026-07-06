@@ -28,6 +28,18 @@ pub struct PlayerData {
     pub save_slot: u8,
 }
 
+impl PlayerData {
+    /// Setzt ein Story-Flag und validiert es (Debug) gegen die FlagRegistry.
+    pub fn set_flag(&mut self, flag: &str) {
+        crate::story::flags::FlagRegistry::warn_if_unknown(flag);
+        self.story_flags.insert(flag.to_string());
+    }
+
+    pub fn has_flag(&self, flag: &str) -> bool {
+        self.story_flags.contains(flag)
+    }
+}
+
 impl Default for PlayerData {
     fn default() -> Self {
         Self {

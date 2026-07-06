@@ -31,18 +31,54 @@
     "loom_requires": "Requires: {item}",
     "loom_enter": "Enter",
 
-    // --- Items (with Plurals) ---
+    // --- Items (IDs from assets/data/items.ron, with plurals) ---
+    "item_health_potion": Plural(
+        one: "{count} Health Potion",
+        other: "{count} Health Potions",
+    ),
     "item_gravitit_crystal": Plural(
         one: "{count} Gravitite Crystal",
         other: "{count} Gravitite Crystals",
     ),
-    "item_sporenessenz": Plural(
-        one: "{count} Spore Essence",
-        other: "{count} Spore Essences",
+    "item_living_seed": Plural(
+        one: "{count} Living Seed",
+        other: "{count} Living Seeds",
     ),
-    "item_kupferzahnrad": Plural(
-        one: "{count} Copper Cogwheel",
-        other: "{count} Copper Cogwheels",
+    "item_shadow_key": Plural(
+        one: "{count} Shadow Key",
+        other: "{count} Shadow Keys",
+    ),
+    "item_deep_coral": Plural(
+        one: "{count} Deep Coral",
+        other: "{count} Deep Corals",
+    ),
+    "item_iron_bloom": Plural(
+        one: "{count} Iron Bloom",
+        other: "{count} Iron Blooms",
+    ),
+    "item_spore_echo": Plural(
+        one: "{count} Spore Echo",
+        other: "{count} Spore Echoes",
+    ),
+    "item_rhythm_shard": Plural(
+        one: "{count} Rhythm Shard",
+        other: "{count} Rhythm Shards",
+    ),
+    "item_bone_marrow": Plural(
+        one: "{count} Bone Marrow",
+        other: "{count} Bone Marrows",
+    ),
+    "item_voting_seal": Plural(
+        one: "{count} Voting Seal",
+        other: "{count} Voting Seals",
+    ),
+    "item_glass_memory": Plural(
+        one: "{count} Glass Memory",
+        other: "{count} Glass Memories",
+    ),
+    "item_inverse_thread": Plural(
+        one: "{count} Inverse Thread",
+        other: "{count} Inverse Threads",
     ),
 
     // --- Arm ---
@@ -56,7 +92,7 @@
     "bessi_mood_sad": "Bessi's hum falls silent",
 
     // --- Rewind ---
-    "rewind_hint": "Thread Sense: Hold R to rewind",
+    "rewind_hint": "Thread Sense: Hold Q to rewind",
     "rewind_destabilization": "The world flickers...",
 
     // --- NPCs ---

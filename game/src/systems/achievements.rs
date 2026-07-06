@@ -41,9 +41,10 @@ impl GameAchievements {
 
     // --- Convenience-Methoden für häufige Events ---
 
-    /// Welt abgeschlossen.
+    /// Welt abgeschlossen. Nutzt dieselbe Konvention wie die Story-Flags
+    /// (`<world_id>_complete`, siehe story_flags.ron).
     pub fn on_world_completed(&mut self, world_id: &str) {
-        self.tracker.set_flag(&format!("{}_completed", world_id));
+        self.tracker.set_flag(&format!("{}_complete", world_id));
     }
 
     /// Tod an Checkpoint.
