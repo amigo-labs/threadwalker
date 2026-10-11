@@ -205,6 +205,49 @@ fn locale_item_keys_match_item_catalog() {
 }
 
 #[test]
+fn locale_keys_used_in_code_exist() {
+    // Scannt game/src nach `locale.get("…")`, `locale.get_fmt("…")` und
+    // `locale.get_plural("…")`. Ein Tippfehler im Code würde sonst zur
+    // Laufzeit nur als Key-Echo auffallen.
+    fn collect(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+        for entry in std::fs::read_dir(dir).expect("src lesbar") {
+            let path = entry.expect("Eintrag lesbar").path();
+            if path.is_dir() {
+                collect(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let src = std::fs::read_to_string(&path).expect("Quelle lesbar");
+                for needle in ["locale.get(\"", "locale.get_fmt(\"", "locale.get_plural(\""] {
+                    for (idx, _) in src.match_indices(needle) {
+                        let rest = &src[idx + needle.len()..];
+                        if let Some(end) = rest.find('"') {
+                            out.push((path.display().to_string(), rest[..end].to_string()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let src_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut used = Vec::new();
+    collect(&src_dir, &mut used);
+    assert!(
+        !used.is_empty(),
+        "Scanner hat keine Locale-Aufrufe gefunden"
+    );
+
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    for (file, key) in used {
+        assert!(
+            de.contains_key(&key),
+            "{} benutzt Locale-Key '{}', der nicht in de.ron existiert",
+            file,
+            key
+        );
+    }
+}
+
+#[test]
 fn locale_lookup_and_toggle_work() {
     let mut locale = GameLocale::load_embedded();
     assert_eq!(locale.current_locale(), "de");

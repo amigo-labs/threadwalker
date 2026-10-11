@@ -27,6 +27,8 @@
     "save_empty": Simple("Leer"),
     "save_corrupted": Simple("Speicherstand beschädigt"),
     "save_success": Simple("Gespeichert!"),
+    "save_failed": Simple("Speichern fehlgeschlagen!"),
+    "load_failed": Simple("Kein Spielstand ladbar."),
     "save_playtime": Simple("Spielzeit: {hours}h {minutes}m"),
     // --- Loom (Weltkarte) ---
     "loom_title": Simple("Das Webgestell"),

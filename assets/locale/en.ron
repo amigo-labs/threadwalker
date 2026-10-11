@@ -27,6 +27,8 @@
     "save_empty": Simple("Empty"),
     "save_corrupted": Simple("Save corrupted"),
     "save_success": Simple("Saved!"),
+    "save_failed": Simple("Saving failed!"),
+    "load_failed": Simple("No save to load."),
     "save_playtime": Simple("Playtime: {hours}h {minutes}m"),
     // --- Loom (World Map) ---
     "loom_title": Simple("The Loom"),
