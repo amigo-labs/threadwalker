@@ -53,6 +53,8 @@ pub struct KippfelsWorld {
     /// Aktuell angeklinkter Anker (Index in `anchors`).
     latched: Option<usize>,
     mementos: u32,
+    /// Pro Anker: Memento bereits eingesammelt (Index wie `anchors`).
+    collected: Vec<bool>,
 
     crystal_collected: bool,
     deaths: u32,
@@ -70,6 +72,7 @@ impl KippfelsWorld {
         let (tiles, anchors) = build_level();
         let spawn_x = 3.0 * TILE;
         let spawn_y = (MAP_H as f32 - 2.0) * TILE - HALF_H;
+        let collected = vec![false; anchors.len()];
         Self {
             tiles,
             anchors,
@@ -84,6 +87,7 @@ impl KippfelsWorld {
             spawn_y,
             latched: None,
             mementos: 0,
+            collected,
             crystal_collected: false,
             deaths: 0,
             flash: 0.0,
@@ -124,6 +128,45 @@ impl KippfelsWorld {
             let ty = (y / TILE).floor() as i32;
             self.tile_at(tx, ty) == kind
         })
+    }
+
+    /// Zieht Amigo einen Tick weit zum angeklinkten Anker (Schwerkraft wird
+    /// ignoriert). Führt der nächste Schritt in ein Solid-Tile, löst sich der
+    /// Faden an Ort und Stelle – vorher wurde der Körper ins Tile gezogen und
+    /// saß dort fest (`solid_box` blockiert dann jede Bewegung, Softlock).
+    /// Das Memento eines Ankers zählt nur beim ersten Erreichen.
+    fn grapple_step(&mut self, dt: f32) {
+        let Some(idx) = self.latched else {
+            return;
+        };
+        let (ax, ay) = self.anchors[idx];
+        let dx = ax - self.px;
+        let dy = ay - self.py;
+        let dist = (dx * dx + dy * dy).sqrt().max(0.001);
+        let step = GRAPPLE_SPEED * dt;
+        let arrives = dist <= step + 2.0;
+        let (nx, ny) = if arrives {
+            (ax, ay)
+        } else {
+            (self.px + dx / dist * step, self.py + dy / dist * step)
+        };
+
+        if self.solid_box(nx, ny) {
+            self.latched = None;
+            return;
+        }
+
+        self.px = nx;
+        self.py = ny;
+        if arrives {
+            self.vx = 0.0;
+            self.vy = 0.0;
+            self.latched = None;
+            if !self.collected[idx] {
+                self.collected[idx] = true;
+                self.mementos += 1;
+            }
+        }
     }
 
     fn respawn(&mut self) {
@@ -174,24 +217,8 @@ impl World for KippfelsWorld {
             }
         }
 
-        if let Some(idx) = self.latched {
-            // Zum Anker ziehen, Schwerkraft ignorieren.
-            let (ax, ay) = self.anchors[idx];
-            let dx = ax - self.px;
-            let dy = ay - self.py;
-            let dist = (dx * dx + dy * dy).sqrt().max(0.001);
-            let step = GRAPPLE_SPEED * dt;
-            if dist <= step + 2.0 {
-                self.px = ax;
-                self.py = ay;
-                self.vx = 0.0;
-                self.vy = 0.0;
-                self.latched = None;
-                self.mementos += 1;
-            } else {
-                self.px += dx / dist * step;
-                self.py += dy / dist * step;
-            }
+        if self.latched.is_some() {
+            self.grapple_step(dt);
         } else {
             // --- Horizontale Bewegung ---
             let mut dir = 0.0;
@@ -427,6 +454,7 @@ impl World for KippfelsWorld {
             spawn_y: self.spawn_y,
             latched: self.latched,
             mementos: self.mementos,
+            collected: self.collected.clone(),
             crystal_collected: self.crystal_collected,
             deaths: self.deaths,
             flash: self.flash,
@@ -447,6 +475,9 @@ impl World for KippfelsWorld {
             self.spawn_y = s.spawn_y;
             self.latched = s.latched;
             self.mementos = s.mementos;
+            if s.collected.len() == self.collected.len() {
+                self.collected = s.collected;
+            }
             self.crystal_collected = s.crystal_collected;
             self.deaths = s.deaths;
             self.flash = s.flash;
@@ -468,6 +499,7 @@ struct KippfelsSnapshot {
     spawn_y: f32,
     latched: Option<usize>,
     mementos: u32,
+    collected: Vec<bool>,
     crystal_collected: bool,
     deaths: u32,
     flash: f32,
@@ -533,4 +565,79 @@ fn build_level() -> (Vec<u8>, Vec<(f32, f32)>) {
     ];
 
     (t, anchors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DT: f32 = 1.0 / 60.0;
+
+    /// Grapple-Pull darf den Körper nie in ein Solid-Tile ziehen – egal aus
+    /// welcher freien Startposition in Reichweite.
+    #[test]
+    fn grapple_never_pulls_into_solid_tiles() {
+        let mut w = KippfelsWorld::new();
+        let offsets: [(f32, f32); 8] = [
+            (0.0, -48.0),
+            (0.0, 48.0),
+            (-48.0, 0.0),
+            (48.0, 0.0),
+            (34.0, -34.0),
+            (-34.0, 34.0),
+            (34.0, 34.0),
+            (-34.0, -34.0),
+        ];
+        let mut checked = 0;
+        for idx in 0..w.anchors.len() {
+            for (ox, oy) in offsets {
+                let (ax, ay) = w.anchors[idx];
+                let (sx, sy) = (ax + ox, ay + oy);
+                if w.solid_box(sx, sy) {
+                    continue;
+                }
+                w.px = sx;
+                w.py = sy;
+                w.latched = Some(idx);
+                for _ in 0..600 {
+                    w.grapple_step(DT);
+                    assert!(
+                        !w.solid_box(w.px, w.py),
+                        "Anker {idx}, Start ({sx},{sy}): Spieler steckt bei ({},{}) im Tile",
+                        w.px,
+                        w.py
+                    );
+                    if w.latched.is_none() {
+                        break;
+                    }
+                }
+                assert!(w.latched.is_none(), "Pull muss in endlicher Zeit enden");
+                checked += 1;
+            }
+        }
+        assert!(checked > 0, "Level hat Anker mit freien Startpositionen");
+    }
+
+    /// Mementos zählen pro Anker genau einmal, auch bei erneutem Anklinken.
+    #[test]
+    fn memento_is_counted_once_per_anchor() {
+        let mut w = KippfelsWorld::new();
+        let (ax, ay) = w.anchors[0];
+        assert!(!w.solid_box(ax, ay), "Anker 0 liegt im Freien");
+        for _ in 0..3 {
+            w.px = ax;
+            w.py = ay;
+            w.latched = Some(0);
+            w.grapple_step(DT);
+            assert!(w.latched.is_none());
+        }
+        assert_eq!(w.mementos, 1, "Memento darf nicht mehrfach zählen");
+
+        // Rewind-Snapshot transportiert den Sammelstand mit.
+        let snap = w.snapshot().expect("Kippfels unterstützt Snapshots");
+        let mut fresh = KippfelsWorld::new();
+        fresh.restore(&snap);
+        assert_eq!(fresh.mementos, 1);
+        assert!(fresh.collected[0]);
+    }
 }
