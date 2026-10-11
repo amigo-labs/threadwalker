@@ -237,7 +237,13 @@ fn save_roundtrip_preserves_state() {
     rewind.destabilization = 0.14;
     let performance = PerformanceTracker::default();
 
-    let save = GamePersistence::build_save(&player, &bessi, &rewind, &performance);
+    let save = GamePersistence::build_save(
+        &player,
+        &bessi,
+        &rewind,
+        &performance,
+        &GameAchievements::load_embedded(),
+    );
     assert_eq!(save.version, SAVE_VERSION);
     // playtime-Metadata ist von player.playtime abgeleitet (eine Quelle).
     assert_eq!(save.playtime, player.playtime);
@@ -268,10 +274,72 @@ fn newer_save_version_is_rejected() {
         &BessiState::default(),
         &GameRewind::default(),
         &PerformanceTracker::default(),
+        &GameAchievements::load_embedded(),
     );
     assert!(GamePersistence::validate_version(&save).is_ok());
     save.version = SAVE_VERSION + 1;
     assert!(GamePersistence::validate_version(&save).is_err());
+}
+
+#[test]
+fn save_roundtrip_preserves_achievements() {
+    // Bug: Achievement-Fortschritt stand nicht im Save. Nach Neustart/Quickload
+    // wurden alle Achievements über die gespiegelten Flags erneut freigeschaltet
+    // (Toast-Spam) und Stat-basierte Achievements gingen verloren.
+    let mut achievements = GameAchievements::load_embedded();
+    achievements.tracker.set_flag("bessi_found");
+    let _ = achievements.drain_recent();
+    assert!(achievements.tracker.is_unlocked("bessi_found"));
+
+    let save = GamePersistence::build_save(
+        &PlayerData::default(),
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+        &achievements,
+    );
+    let json = serde_json::to_string(&save).expect("Save serialisierbar");
+    let restored: ThreadwalkerSave = serde_json::from_str(&json).expect("Save deserialisierbar");
+
+    let mut fresh = GameAchievements::load_embedded();
+    fresh.apply_save_data(restored.achievements.as_ref());
+    assert!(
+        fresh.tracker.is_unlocked("bessi_found"),
+        "Achievement-Fortschritt muss den Save-Roundtrip überleben"
+    );
+    assert!(
+        fresh.drain_recent().is_empty(),
+        "geladene Achievements dürfen keinen neuen Toast erzeugen"
+    );
+}
+
+#[test]
+fn v1_save_without_achievements_still_loads() {
+    // Migrationspfad: Saves der Version 1 haben kein achievements-Feld.
+    let save = GamePersistence::build_save(
+        &PlayerData::default(),
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+        &GameAchievements::load_embedded(),
+    );
+    let mut value = serde_json::to_value(&save).expect("Save serialisierbar");
+    let obj = value.as_object_mut().expect("Save ist ein JSON-Objekt");
+    obj.remove("achievements");
+    obj.insert("version".into(), serde_json::json!(1));
+
+    let restored: ThreadwalkerSave =
+        serde_json::from_value(value).expect("v1-Save ohne Achievements muss ladbar bleiben");
+    assert_eq!(restored.version, 1);
+    assert!(restored.achievements.is_none());
+    assert!(GamePersistence::validate_version(&restored).is_ok());
+
+    // Ohne gespeicherte Daten startet der Tracker sauber (keine Altlasten
+    // aus der laufenden Session).
+    let mut tracker = GameAchievements::load_embedded();
+    tracker.tracker.set_flag("bessi_found");
+    tracker.apply_save_data(restored.achievements.as_ref());
+    assert!(!tracker.tracker.is_unlocked("bessi_found"));
 }
 
 // ---------------------------------------------------------------------------

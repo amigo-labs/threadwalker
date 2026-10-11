@@ -1,4 +1,6 @@
-use amigo_engine::amigo_core::achievements::{AchievementDef, AchievementTracker};
+use amigo_engine::amigo_core::achievements::{
+    AchievementDef, AchievementSaveData, AchievementTracker,
+};
 
 /// Game-Layer Achievement-Integration.
 ///
@@ -99,6 +101,21 @@ impl GameAchievements {
     pub fn on_creature_bound(&mut self, creature_id: &str) {
         self.tracker
             .set_flag(&format!("creature_{}_bound", creature_id));
+    }
+
+    /// Persistenter Zustand (Fortschritt, Flags, Stats) für das Save.
+    pub fn save_data(&self) -> AchievementSaveData {
+        self.tracker.save_state()
+    }
+
+    /// Stellt den Zustand aus einem Save wieder her. `None` (Save ohne
+    /// Achievement-Daten, Version 1) setzt den Tracker auf den Startzustand
+    /// zurück, damit keine Altlasten der laufenden Session übrig bleiben.
+    pub fn apply_save_data(&mut self, data: Option<&AchievementSaveData>) {
+        match data {
+            Some(data) => self.tracker.load_state(data),
+            None => *self = Self::load_embedded(),
+        }
     }
 
     /// Nimmt die frisch freigeschalteten Achievements (für Toast-UI).

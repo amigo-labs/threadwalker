@@ -431,6 +431,7 @@ impl Game for Threadwalker {
                     &self.bessi,
                     &self.rewind,
                     &self.performance,
+                    &self.achievements,
                 );
                 let _ = self.persistence.save(0, "Quicksave", &save);
             }
@@ -440,6 +441,8 @@ impl Game for Threadwalker {
                     self.bessi = save.bessi;
                     self.performance = save.performance;
                     self.rewind.apply_save_data(&save.rewind);
+                    self.achievements
+                        .apply_save_data(save.achievements.as_ref());
                     self.active_world = None;
                     self.show_journal = false;
                     self.show_inventory = false;
