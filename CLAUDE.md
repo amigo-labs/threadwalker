@@ -35,3 +35,4 @@ Phase 0: Worldmap (Loom) + Navigation + Amigo core + World loading
 - Pixel art at 480x270 virtual resolution
 - All game state serializable (save/load)
 - Game uses `amigo_engine::scene::SceneAction` for state transitions
+- `/deep-scan [fokus]` startet eine Bugfix-/Review-/Optimierungs-Runde (siehe `.claude/commands/deep-scan.md`)
