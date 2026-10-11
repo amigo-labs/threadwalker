@@ -39,15 +39,15 @@ impl GameAchievements {
     /// Registriert die Threadwalker-spezifischen Custom-Conditions.
     /// TODO(M3): werden aktiv, sobald die zugehörigen Welten Events melden.
     pub fn register_custom_conditions(&mut self) {
-        self.tracker.register_custom_condition(
-            "rostgarten_perfect",
-            |tracker: &AchievementTracker| tracker.stat_value("rostgarten_towers_lost") == 0.0,
-        );
+        self.tracker
+            .register_custom_condition("rostgarten_perfect", |tracker: &AchievementTracker| {
+                tracker.stat_value("rostgarten_towers_lost") == 0.0
+            });
 
-        self.tracker.register_custom_condition(
-            "glaszeit_under_5min",
-            |tracker: &AchievementTracker| tracker.stat_value("glaszeit_completion_time") < 300.0,
-        );
+        self.tracker
+            .register_custom_condition("glaszeit_under_5min", |tracker: &AchievementTracker| {
+                tracker.stat_value("glaszeit_completion_time") < 300.0
+            });
 
         self.tracker.register_custom_condition(
             "all_npcs_max_relationship",
@@ -84,8 +84,7 @@ impl GameAchievements {
     /// Thread-Riss gefunden und bestanden.
     /// TODO(M3): Difficulty-System meldet Thread-Riss-Abschlüsse.
     pub fn on_thread_riss_completed(&mut self, world_id: &str) {
-        self.tracker
-            .set_flag(&format!("thread_riss_{}", world_id));
+        self.tracker.set_flag(&format!("thread_riss_{}", world_id));
     }
 
     /// NPC-Beziehung maximiert.

@@ -32,16 +32,15 @@ impl Journal {
     /// Journal mit den Einträgen des Vertical Slice (M1).
     /// TODO(M4): Journal-Pacing laut Drehbuch (7 Orin-Einträge) datengetrieben.
     pub fn with_default_entries() -> Self {
-        let entry = |id: &str, title: &str, text: &str, cat: JournalCategory, flag: &str| {
-            JournalEntry {
+        let entry =
+            |id: &str, title: &str, text: &str, cat: JournalCategory, flag: &str| JournalEntry {
                 id: id.to_string(),
                 title: title.to_string(),
                 text: text.to_string(),
                 category: cat,
                 discovered: false,
                 unlocked_by: Some(flag.to_string()),
-            }
-        };
+            };
         Self {
             entries: vec![
                 entry(

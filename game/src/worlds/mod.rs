@@ -1,16 +1,16 @@
-pub mod meridian;
-pub mod kippfels;
-pub mod rostgarten;
-pub mod kabinett;
-pub mod meer;
 pub mod amboss;
-pub mod sporenwolke;
+pub mod archiv;
 pub mod frequenz;
-pub mod knochenhain;
-pub mod parlament;
 pub mod glaszeit;
 pub mod inverse_meridian;
-pub mod archiv;
+pub mod kabinett;
+pub mod kippfels;
+pub mod knochenhain;
+pub mod meer;
+pub mod meridian;
+pub mod parlament;
+pub mod rostgarten;
+pub mod sporenwolke;
 
 use amigo_engine::prelude::*;
 use serde::Deserialize;
@@ -280,6 +280,11 @@ impl World for StubWorld {
             Color::WHITE,
         );
         ctx.draw_text("In Arbeit...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
-        ctx.draw_text("[ESC] Zurück zum Loom", 160.0, 200.0, Color::new(0.4, 0.4, 0.4, 1.0));
+        ctx.draw_text(
+            "[ESC] Zurück zum Loom",
+            160.0,
+            200.0,
+            Color::new(0.4, 0.4, 0.4, 1.0),
+        );
     }
 }

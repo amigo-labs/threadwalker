@@ -10,10 +10,10 @@ pub struct BessiState {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BessiForm {
-    Spark,    // Anfangsform: kleiner Funke
-    Flame,    // Nach Akt I: kleine Flamme
-    Wisp,     // Nach Akt II: schwebendes Licht
-    Nova,     // Finales Spiel: strahlend
+    Spark, // Anfangsform: kleiner Funke
+    Flame, // Nach Akt I: kleine Flamme
+    Wisp,  // Nach Akt II: schwebendes Licht
+    Nova,  // Finales Spiel: strahlend
 }
 
 impl Default for BessiState {

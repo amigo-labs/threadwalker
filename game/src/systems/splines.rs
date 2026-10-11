@@ -119,10 +119,7 @@ pub struct CameraPath {
 
 impl CameraPath {
     pub fn new(waypoints: Vec<(f32, f32)>, duration: f32) -> Self {
-        let sim_waypoints: Vec<SimVec2> = waypoints
-            .iter()
-            .map(|(x, y)| to_sim(*x, *y))
-            .collect();
+        let sim_waypoints: Vec<SimVec2> = waypoints.iter().map(|(x, y)| to_sim(*x, *y)).collect();
 
         Self {
             spline: CatmullRomSpline::new(sim_waypoints),

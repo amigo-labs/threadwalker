@@ -158,7 +158,10 @@ impl DialogueRunner {
     }
 
     /// Gibt die sichtbaren Choices zurück (gefiltert nach Flags).
-    pub fn visible_choices(&self, player_flags: &std::collections::HashSet<String>) -> Vec<(usize, &DialogueChoice)> {
+    pub fn visible_choices(
+        &self,
+        player_flags: &std::collections::HashSet<String>,
+    ) -> Vec<(usize, &DialogueChoice)> {
         if let Some(node) = self.current_node() {
             node.choices
                 .iter()
@@ -176,9 +179,7 @@ impl DialogueRunner {
 
     /// Advance: Nächster Knoten (bei linearem Dialog) oder beendet den Dialog.
     pub fn advance(&mut self) {
-        let next = self
-            .current_node()
-            .and_then(|n| n.next.clone());
+        let next = self.current_node().and_then(|n| n.next.clone());
 
         if let Some(next_id) = next {
             self.current_node_id = Some(next_id.clone());

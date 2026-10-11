@@ -1,3 +1,3 @@
-pub mod items;
-pub mod dependencies;
 pub mod crafting;
+pub mod dependencies;
+pub mod items;

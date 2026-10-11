@@ -39,10 +39,5 @@ pub fn draw_hud(ctx: &mut DrawContext, player: &PlayerData, world_name: &str, ge
     ctx.draw_text(world_name, 380.0, 6.0, Color::new(0.7, 0.7, 0.7, 0.8));
 
     // --- Genre-Label ---
-    ctx.draw_text(
-        genre.label(),
-        380.0,
-        18.0,
-        Color::new(0.5, 0.5, 0.5, 0.6),
-    );
+    ctx.draw_text(genre.label(), 380.0, 18.0, Color::new(0.5, 0.5, 0.5, 0.6));
 }

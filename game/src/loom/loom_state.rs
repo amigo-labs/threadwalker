@@ -113,7 +113,11 @@ impl LoomState {
 
         if ctx.input.pressed(KeyCode::ArrowLeft) || ctx.input.pressed(KeyCode::ArrowUp) {
             // Zum vorherigen verbundenen Knoten
-            if let Some(&prev) = current_connections.iter().rev().find(|&&idx| idx < self.selected_node) {
+            if let Some(&prev) = current_connections
+                .iter()
+                .rev()
+                .find(|&&idx| idx < self.selected_node)
+            {
                 self.selected_node = prev;
             } else if self.selected_node > 0 {
                 self.selected_node -= 1;
@@ -122,7 +126,10 @@ impl LoomState {
 
         if ctx.input.pressed(KeyCode::ArrowRight) || ctx.input.pressed(KeyCode::ArrowDown) {
             // Zum nächsten verbundenen Knoten
-            if let Some(&next) = current_connections.iter().find(|&&idx| idx > self.selected_node) {
+            if let Some(&next) = current_connections
+                .iter()
+                .find(|&&idx| idx > self.selected_node)
+            {
                 self.selected_node = next;
             } else if self.selected_node + 1 < self.nodes.len() {
                 self.selected_node += 1;
@@ -196,7 +203,12 @@ impl LoomState {
             let base_color = if node.locked {
                 Color::new(0.3, 0.3, 0.3, 0.4)
             } else if node.completed {
-                Color::new(node.color.r * 0.7, node.color.g * 0.7, node.color.b * 0.7, 1.0)
+                Color::new(
+                    node.color.r * 0.7,
+                    node.color.g * 0.7,
+                    node.color.b * 0.7,
+                    1.0,
+                )
             } else {
                 node.color
             };
@@ -234,12 +246,7 @@ impl LoomState {
 
             // Welt-Name bei Hover (nur ausgewählte)
             if is_selected {
-                ctx.draw_text(
-                    &node.name,
-                    nx - 20.0,
-                    ny + size / 2.0 + 2.0,
-                    Color::WHITE,
-                );
+                ctx.draw_text(&node.name, nx - 20.0, ny + size / 2.0 + 2.0, Color::WHITE);
             }
         }
 

@@ -114,13 +114,36 @@ impl RostgartenWorld {
         // Pixel-Wegpunkte (Zellzentren).
         let path: Vec<(f32, f32)> = path_cells
             .iter()
-            .map(|(c, r)| (OX + *c as f32 * CELL + CELL / 2.0, OY + *r as f32 * CELL + CELL / 2.0))
+            .map(|(c, r)| {
+                (
+                    OX + *c as f32 * CELL + CELL / 2.0,
+                    OY + *r as f32 * CELL + CELL / 2.0,
+                )
+            })
             .collect();
 
         let waves = vec![
-            Wave { count: 8, hp: 20.0, speed: 26.0, interval: 0.9, reward: KILL_REWARD },
-            Wave { count: 10, hp: 34.0, speed: 30.0, interval: 0.8, reward: KILL_REWARD },
-            Wave { count: 12, hp: 48.0, speed: 34.0, interval: 0.7, reward: KILL_REWARD + 2 },
+            Wave {
+                count: 8,
+                hp: 20.0,
+                speed: 26.0,
+                interval: 0.9,
+                reward: KILL_REWARD,
+            },
+            Wave {
+                count: 10,
+                hp: 34.0,
+                speed: 30.0,
+                interval: 0.8,
+                reward: KILL_REWARD,
+            },
+            Wave {
+                count: 12,
+                hp: 48.0,
+                speed: 34.0,
+                interval: 0.7,
+                reward: KILL_REWARD + 2,
+            },
         ];
 
         Self {
@@ -144,11 +167,16 @@ impl RostgartenWorld {
     }
 
     fn cell_center(col: usize, row: usize) -> (f32, f32) {
-        (OX + col as f32 * CELL + CELL / 2.0, OY + row as f32 * CELL + CELL / 2.0)
+        (
+            OX + col as f32 * CELL + CELL / 2.0,
+            OY + row as f32 * CELL + CELL / 2.0,
+        )
     }
 
     fn tower_at(&self, col: usize, row: usize) -> Option<usize> {
-        self.towers.iter().position(|t| t.col == col && t.row == row)
+        self.towers
+            .iter()
+            .position(|t| t.col == col && t.row == row)
     }
 
     fn reset(&mut self) {
@@ -395,7 +423,10 @@ impl World for RostgartenWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
         // Hintergrund: warmes Kupfer über kaltem Stahl.
-        ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::new(0.10, 0.08, 0.07, 1.0));
+        ctx.draw_rect(
+            Rect::new(0.0, 0.0, 480.0, 270.0),
+            Color::new(0.10, 0.08, 0.07, 1.0),
+        );
 
         // Gitter
         for r in 0..GH {
@@ -448,7 +479,10 @@ impl World for RostgartenWorld {
                 Color::new(0.85, 0.6, 0.3, 1.0) // verbunden = Kupferglühen
             };
             ctx.draw_rect(Rect::new(cx - 5.0, cy - 5.0, 10.0, 10.0), body);
-            ctx.draw_rect(Rect::new(cx - 2.0, cy - 2.0, 4.0, 4.0), Color::new(0.2, 0.2, 0.25, 1.0));
+            ctx.draw_rect(
+                Rect::new(cx - 2.0, cy - 2.0, 4.0, 4.0),
+                Color::new(0.2, 0.2, 0.25, 1.0),
+            );
             // Feuer-Strahl
             if let Some((bx, by)) = t.beam {
                 let steps = ((bx - cx).abs().max((by - cy).abs())).max(1.0) as i32;
@@ -467,11 +501,20 @@ impl World for RostgartenWorld {
             if !e.alive {
                 continue;
             }
-            ctx.draw_rect(Rect::new(e.x - 4.0, e.y - 4.0, 8.0, 8.0), Color::new(0.7, 0.3, 0.25, 1.0));
+            ctx.draw_rect(
+                Rect::new(e.x - 4.0, e.y - 4.0, 8.0, 8.0),
+                Color::new(0.7, 0.3, 0.25, 1.0),
+            );
             // HP-Balken
             let frac = (e.hp / e.max_hp).clamp(0.0, 1.0);
-            ctx.draw_rect(Rect::new(e.x - 5.0, e.y - 8.0, 10.0, 1.5), Color::new(0.2, 0.05, 0.05, 0.9));
-            ctx.draw_rect(Rect::new(e.x - 5.0, e.y - 8.0, 10.0 * frac, 1.5), Color::new(0.4, 0.9, 0.3, 0.9));
+            ctx.draw_rect(
+                Rect::new(e.x - 5.0, e.y - 8.0, 10.0, 1.5),
+                Color::new(0.2, 0.05, 0.05, 0.9),
+            );
+            ctx.draw_rect(
+                Rect::new(e.x - 5.0, e.y - 8.0, 10.0 * frac, 1.5),
+                Color::new(0.4, 0.9, 0.3, 0.9),
+            );
         }
 
         // Bau-Cursor
@@ -492,12 +535,25 @@ impl World for RostgartenWorld {
         ctx.draw_rect(Rect::new(cx + CELL - 2.0, cy, 1.0, CELL - 1.0), cur_col);
 
         // Amigo am Kern (er verteidigt den Garten)
-        ctx.draw_rect(Rect::new(ccx + 9.0, ccy - 5.0, 8.0, 10.0), Color::new(0.9, 0.85, 0.7, 1.0));
+        ctx.draw_rect(
+            Rect::new(ccx + 9.0, ccy - 5.0, 8.0, 10.0),
+            Color::new(0.9, 0.85, 0.7, 1.0),
+        );
 
         // HUD
         draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense);
-        ctx.draw_text(&format!("Energie: {}", self.energy), 100.0, 6.0, Color::new(0.9, 0.8, 0.4, 1.0));
-        ctx.draw_text(&format!("Kern: {}", self.core_hp), 180.0, 6.0, Color::new(0.4, 0.9, 0.4, 1.0));
+        ctx.draw_text(
+            &format!("Energie: {}", self.energy),
+            100.0,
+            6.0,
+            Color::new(0.9, 0.8, 0.4, 1.0),
+        );
+        ctx.draw_text(
+            &format!("Kern: {}", self.core_hp),
+            180.0,
+            6.0,
+            Color::new(0.4, 0.9, 0.4, 1.0),
+        );
         let wave_label = match self.phase {
             Phase::Won => "Garten gerettet!".to_string(),
             Phase::Lost => "Garten verloren".to_string(),
@@ -507,13 +563,36 @@ impl World for RostgartenWorld {
 
         match self.phase {
             Phase::Intro => {
-                ctx.draw_rect(Rect::new(40.0, 100.0, 400.0, 70.0), Color::new(0.0, 0.0, 0.0, 0.8));
-                ctx.draw_text("Etwas Kleines, Leuchtendes löst sich aus dem Rost...", 60.0, 116.0, Color::new(0.9, 0.7, 1.0, 1.0));
-                ctx.draw_text("Es hat zwei bernsteinfarbene Augen. Es bleibt bei dir.", 60.0, 132.0, Color::new(0.8, 0.8, 0.85, 1.0));
-                ctx.draw_text("- Bessi gesellt sich zu dir -   [Space] Weiter", 60.0, 152.0, Color::new(0.6, 0.6, 0.7, 1.0));
+                ctx.draw_rect(
+                    Rect::new(40.0, 100.0, 400.0, 70.0),
+                    Color::new(0.0, 0.0, 0.0, 0.8),
+                );
+                ctx.draw_text(
+                    "Etwas Kleines, Leuchtendes löst sich aus dem Rost...",
+                    60.0,
+                    116.0,
+                    Color::new(0.9, 0.7, 1.0, 1.0),
+                );
+                ctx.draw_text(
+                    "Es hat zwei bernsteinfarbene Augen. Es bleibt bei dir.",
+                    60.0,
+                    132.0,
+                    Color::new(0.8, 0.8, 0.85, 1.0),
+                );
+                ctx.draw_text(
+                    "- Bessi gesellt sich zu dir -   [Space] Weiter",
+                    60.0,
+                    152.0,
+                    Color::new(0.6, 0.6, 0.7, 1.0),
+                );
             }
             Phase::Lost => {
-                ctx.draw_text("[R] Erneut versuchen   [ESC] Loom", 150.0, 250.0, Color::new(0.9, 0.5, 0.5, 0.9));
+                ctx.draw_text(
+                    "[R] Erneut versuchen   [ESC] Loom",
+                    150.0,
+                    250.0,
+                    Color::new(0.9, 0.5, 0.5, 0.9),
+                );
             }
             _ => {
                 ctx.draw_text(

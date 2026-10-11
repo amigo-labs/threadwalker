@@ -145,10 +145,7 @@ impl MeridianWorld {
             && !self.is_solid(x - half, ny + half)
             && !self.is_solid(x + half, ny + half);
 
-        (
-            if can_x { nx } else { x },
-            if can_y { ny } else { y },
-        )
+        (if can_x { nx } else { x }, if can_y { ny } else { y })
     }
 
     fn nearest_npc(&self) -> Option<usize> {
@@ -257,10 +254,12 @@ impl World for MeridianWorld {
         }
 
         // Loom-Portal Check (rechte Seite der Map)
-        if self.player_x > 25.0 * TILE_SIZE && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
-            && (ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE)) {
-                return WorldAction::ExitToLoom;
-            }
+        if self.player_x > 25.0 * TILE_SIZE
+            && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
+            && (ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE))
+        {
+            return WorldAction::ExitToLoom;
+        }
 
         // Mark als besucht
         player.worlds_visited.insert("meridian".into());
@@ -292,7 +291,7 @@ impl World for MeridianWorld {
                 let tile = self.tiles[(ty * MAP_W + tx) as usize];
                 let color = match tile {
                     1 => Color::new(0.25, 0.20, 0.18, 1.0), // Wände
-                    _ => Color::new(0.18, 0.15, 0.12, 1.0),  // Boden
+                    _ => Color::new(0.18, 0.15, 0.12, 1.0), // Boden
                 };
                 ctx.draw_rect(Rect::new(px, py, TILE_SIZE, TILE_SIZE), color);
 

@@ -1,12 +1,12 @@
 use amigo_engine::prelude::*;
 
-use crate::bessi::BessiState;
 use crate::bessi::bessi_behavior::{draw_bessi, update_bessi_form, update_bessi_idle};
+use crate::bessi::BessiState;
 use crate::cross_world::items::ItemCatalog;
-use crate::loom::LoomState;
 use crate::loom::transition::WorldTransition;
-use crate::player::PlayerData;
+use crate::loom::LoomState;
 use crate::player::arm::ArmProgression;
+use crate::player::PlayerData;
 use crate::story::acts::Act;
 use crate::systems::achievements::GameAchievements;
 use crate::systems::difficulty::PerformanceTracker;
@@ -370,10 +370,8 @@ impl Game for Threadwalker {
                                     if self.player.worlds_completed.insert(wid.clone()) {
                                         self.player.total_stars += stars as u32;
                                         self.player.set_flag(&format!("{}_complete", wid));
-                                        self.performance.record_world_completion(
-                                            &wid,
-                                            self.player.playtime,
-                                        );
+                                        self.performance
+                                            .record_world_completion(&wid, self.player.playtime);
                                     }
                                     self.return_to_loom();
                                 }
@@ -461,7 +459,10 @@ impl Game for Threadwalker {
             }
 
             GameState::TitleScreen => {
-                ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::new(0.02, 0.02, 0.06, 1.0));
+                ctx.draw_rect(
+                    Rect::new(0.0, 0.0, 480.0, 270.0),
+                    Color::new(0.02, 0.02, 0.06, 1.0),
+                );
 
                 ctx.draw_text(&self.locale.get("title_game"), 160.0, 90.0, Color::WHITE);
                 ctx.draw_text(
@@ -508,11 +509,7 @@ impl Game for Threadwalker {
 
             GameState::WorldTransition(world_id) => {
                 // Fade-Effekt
-                let alpha = self
-                    .transition
-                    .as_ref()
-                    .map(|t| t.progress)
-                    .unwrap_or(1.0);
+                let alpha = self.transition.as_ref().map(|t| t.progress).unwrap_or(1.0);
                 ctx.draw_rect(
                     Rect::new(0.0, 0.0, 480.0, 270.0),
                     Color::new(0.0, 0.0, 0.0, alpha),
@@ -522,12 +519,7 @@ impl Game for Threadwalker {
                     .as_ref()
                     .map(|t| t.display_name.as_str())
                     .unwrap_or(world_id.as_str());
-                ctx.draw_text(
-                    label,
-                    200.0,
-                    130.0,
-                    Color::new(1.0, 1.0, 1.0, 1.0 - alpha),
-                );
+                ctx.draw_text(label, 200.0, 130.0, Color::new(1.0, 1.0, 1.0, 1.0 - alpha));
             }
 
             GameState::InWorld(_) => {

@@ -68,12 +68,7 @@ impl GamePersistence {
     }
 
     /// Manueller Save in einen Slot.
-    pub fn save(
-        &self,
-        slot: u32,
-        label: &str,
-        data: &ThreadwalkerSave,
-    ) -> Result<(), SaveError> {
+    pub fn save(&self, slot: u32, label: &str, data: &ThreadwalkerSave) -> Result<(), SaveError> {
         self.save_manager.save(slot, label, data, data.playtime)
     }
 

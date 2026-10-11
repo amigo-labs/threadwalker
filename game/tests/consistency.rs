@@ -353,7 +353,11 @@ fn snapshots_are_not_recorded_while_rewinding() {
 
 #[test]
 fn spline_edge_cases_produce_finite_values() {
-    let thread = LoomThread::new((0.0, 0.0), (100.0, 50.0), amigo_engine::prelude::Color::WHITE);
+    let thread = LoomThread::new(
+        (0.0, 0.0),
+        (100.0, 50.0),
+        amigo_engine::prelude::Color::WHITE,
+    );
     // segments == 0 war eine Division durch 0.
     for (x, y) in thread.sample_points(0) {
         assert!(x.is_finite() && y.is_finite());
@@ -489,7 +493,11 @@ fn dialogue_choices_respect_flags_and_costs() {
 
     let no_flags = HashSet::new();
     let visible = runner.visible_choices(&no_flags);
-    assert_eq!(visible.len(), 2, "Flag-gegatete Choice muss ausgeblendet sein");
+    assert_eq!(
+        visible.len(),
+        2,
+        "Flag-gegatete Choice muss ausgeblendet sein"
+    );
     assert_eq!(visible[0].1.cost, 10);
     assert_eq!(visible[1].1.cost, 0, "cost hat serde-Default 0");
 
@@ -538,7 +546,10 @@ fn first_completion_gate_via_hashset_insert() {
             total_stars += 3;
         }
     }
-    assert_eq!(total_stars, 3, "Sterne dürfen nur beim Erstabschluss vergeben werden");
+    assert_eq!(
+        total_stars, 3,
+        "Sterne dürfen nur beim Erstabschluss vergeben werden"
+    );
 
     // Item-Guard: has() verhindert Duplikate.
     for _ in 0..3 {

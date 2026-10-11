@@ -42,7 +42,11 @@ impl GameLocale {
 
     /// Wechselt zyklisch zwischen den verfügbaren Sprachen (de ↔ en).
     pub fn toggle_language(&mut self) {
-        let next = if self.current_locale() == "de" { "en" } else { "de" };
+        let next = if self.current_locale() == "de" {
+            "en"
+        } else {
+            "de"
+        };
         self.set_locale(next);
     }
 

@@ -38,11 +38,9 @@ impl AttenuationConfig {
     pub fn to_engine_model(&self) -> AttenuationModel {
         match self {
             AttenuationConfig::Linear => AttenuationModel::Linear,
-            AttenuationConfig::InverseSquare { ref_distance } => {
-                AttenuationModel::InverseSquare {
-                    ref_distance: Fix::from_num(*ref_distance),
-                }
-            }
+            AttenuationConfig::InverseSquare { ref_distance } => AttenuationModel::InverseSquare {
+                ref_distance: Fix::from_num(*ref_distance),
+            },
         }
     }
 }
@@ -66,11 +64,8 @@ pub struct WorldSpatialAudio {
 
 impl WorldSpatialAudio {
     pub fn new(config: WorldAudioConfig) -> Self {
-        let listener = SpatialListener::from_camera_params(
-            0.0,
-            0.0,
-            config.listener_viewport_half * 2.0,
-        );
+        let listener =
+            SpatialListener::from_camera_params(0.0, 0.0, config.listener_viewport_half * 2.0);
         Self {
             config,
             system: SpatialAudioSystem::new(),
@@ -80,11 +75,8 @@ impl WorldSpatialAudio {
 
     /// Listener-Position aktualisieren (Spieler-Position).
     pub fn update_listener(&mut self, x: f32, y: f32) {
-        self.listener = SpatialListener::from_camera_params(
-            x,
-            y,
-            self.config.listener_viewport_half * 2.0,
-        );
+        self.listener =
+            SpatialListener::from_camera_params(x, y, self.config.listener_viewport_half * 2.0);
     }
 
     /// Erstellt einen SpatialEmitter aus einer AmbientSource.
@@ -114,9 +106,7 @@ pub fn meer_audio_config() -> WorldAudioConfig {
             looping: true,
             gain: 0.6,
         }],
-        attenuation: AttenuationConfig::InverseSquare {
-            ref_distance: 30.0,
-        },
+        attenuation: AttenuationConfig::InverseSquare { ref_distance: 30.0 },
         listener_viewport_half: 240.0,
     }
 }
@@ -131,9 +121,7 @@ pub fn sporenwolke_audio_config() -> WorldAudioConfig {
             looping: true,
             gain: 0.4,
         }],
-        attenuation: AttenuationConfig::InverseSquare {
-            ref_distance: 20.0,
-        },
+        attenuation: AttenuationConfig::InverseSquare { ref_distance: 20.0 },
         listener_viewport_half: 200.0,
     }
 }

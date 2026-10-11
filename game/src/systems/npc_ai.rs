@@ -1,4 +1,4 @@
-use amigo_engine::amigo_core::agents::{Agent, Needs, NeedType};
+use amigo_engine::amigo_core::agents::{Agent, NeedType, Needs};
 use amigo_engine::amigo_core::behavior_tree::{BehaviorTree, BtContext, BtRegistry, NodeStatus};
 use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -41,11 +41,7 @@ pub struct DialogueEntry {
 }
 
 impl MeridianNpc {
-    pub fn new(
-        id: &str,
-        entity: EntityId,
-        schedule: Vec<ScheduleEntry>,
-    ) -> Self {
+    pub fn new(id: &str, entity: EntityId, schedule: Vec<ScheduleEntry>) -> Self {
         let needs = Needs::human();
         let agent = Agent::new(entity, id, needs);
         Self {
@@ -75,9 +71,7 @@ impl MeridianNpc {
             .filter(|d| self.relationship >= d.min_relationship)
             .filter(|d| {
                 d.required_need
-                    .is_none_or(|(need, threshold)| {
-                        self.agent.needs.get(need) >= threshold
-                    })
+                    .is_none_or(|(need, threshold)| self.agent.needs.get(need) >= threshold)
             })
             .max_by(|a, b| {
                 a.min_relationship
