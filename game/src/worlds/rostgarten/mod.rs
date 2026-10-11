@@ -62,7 +62,7 @@ struct Wave {
     reward: u32,
 }
 
-#[derive(PartialEq)]
+#[derive(Debug, PartialEq)]
 enum Phase {
     Intro,
     Spawning,
@@ -179,8 +179,36 @@ impl RostgartenWorld {
             .position(|t| t.col == col && t.row == row)
     }
 
-    fn reset(&mut self) {
+    /// Neustart nach Game Over. Das Bessi-Intro läuft nur beim allerersten
+    /// Besuch – ist `bessi_found` schon gesetzt, geht es direkt in die erste
+    /// Welle (sonst wiederholt sich der Erstkontakt-Text bei jedem Retry).
+    fn reset(&mut self, skip_intro: bool) {
         *self = RostgartenWorld::new();
+        if skip_intro {
+            self.phase = Phase::Spawning;
+        }
+    }
+
+    /// Schließt die Welt ab, sobald die letzte Welle überstanden ist. Läuft
+    /// als Erstes im Update – vor dem ESC-Check –, damit kein Tastendruck im
+    /// Frame zwischen `Phase::Won` und `Complete` die Belohnung verschluckt.
+    fn try_finish(&mut self, player: &mut PlayerData) -> Option<WorldAction> {
+        if self.phase != Phase::Won || self.completed {
+            return None;
+        }
+        self.completed = true;
+        // Belohnung nur beim Erstabschluss (kein Item-Farming).
+        if !player.inventory.has("living_seed") {
+            player.inventory.add("living_seed", 1);
+        }
+        let stars = if self.core_hp >= CORE_HP_START {
+            3
+        } else if self.core_hp >= CORE_HP_START / 2 {
+            2
+        } else {
+            1
+        };
+        Some(WorldAction::Complete { stars })
     }
 
     fn spawn_enemy(&mut self) {
@@ -205,6 +233,10 @@ impl World for RostgartenWorld {
         let dt = ctx.time.dt;
         player.worlds_visited.insert("rostgarten".into());
 
+        if let Some(action) = self.try_finish(player) {
+            return action;
+        }
+
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
         }
@@ -228,26 +260,12 @@ impl World for RostgartenWorld {
                 return WorldAction::Continue;
             }
             Phase::Won => {
-                if !self.completed {
-                    self.completed = true;
-                    // Belohnung nur beim Erstabschluss (kein Item-Farming).
-                    if !player.inventory.has("living_seed") {
-                        player.inventory.add("living_seed", 1);
-                    }
-                    let stars = if self.core_hp >= CORE_HP_START {
-                        3
-                    } else if self.core_hp >= CORE_HP_START / 2 {
-                        2
-                    } else {
-                        1
-                    };
-                    return WorldAction::Complete { stars };
-                }
+                // Abschluss ist bereits über try_finish gelaufen.
                 return WorldAction::Continue;
             }
             Phase::Lost => {
                 if ctx.input.pressed(KeyCode::KeyR) {
-                    self.reset();
+                    self.reset(player.has_flag("bessi_found"));
                 }
                 return WorldAction::Continue;
             }
@@ -545,13 +563,13 @@ impl World for RostgartenWorld {
         ctx.draw_text(
             &format!("Energie: {}", self.energy),
             100.0,
-            6.0,
+            18.0,
             Color::new(0.9, 0.8, 0.4, 1.0),
         );
         ctx.draw_text(
             &format!("Kern: {}", self.core_hp),
             180.0,
-            6.0,
+            18.0,
             Color::new(0.4, 0.9, 0.4, 1.0),
         );
         let wave_label = match self.phase {
@@ -559,7 +577,7 @@ impl World for RostgartenWorld {
             Phase::Lost => "Garten verloren".to_string(),
             _ => format!("Welle {}/{}", self.wave_index + 1, self.waves.len()),
         };
-        ctx.draw_text(&wave_label, 250.0, 6.0, Color::new(0.8, 0.8, 0.8, 0.9));
+        ctx.draw_text(&wave_label, 250.0, 18.0, Color::new(0.8, 0.8, 0.8, 0.9));
 
         match self.phase {
             Phase::Intro => {
@@ -606,6 +624,10 @@ impl World for RostgartenWorld {
     }
 
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
+        // Während des Erstkontakt-Intros ist Bessi noch nicht "da".
+        if self.phase == Phase::Intro {
+            return None;
+        }
         // Bessi schwebt neben Amigo am Kern.
         let (ccx, ccy) = Self::cell_center(self.core_cell.0, self.core_cell.1);
         Some((ccx + 20.0, ccy - 8.0))
@@ -643,4 +665,49 @@ fn build_path() -> Vec<(usize, usize)> {
         push(c, 9, &mut p);
     }
     p
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Der Abschluss darf nicht von einem Frame-Fenster abhängen: Sobald
+    /// Won gesetzt ist, liefert try_finish genau einmal Complete + Belohnung.
+    #[test]
+    fn won_phase_completes_exactly_once_with_reward() {
+        let mut w = RostgartenWorld::new();
+        let mut player = PlayerData::default();
+        assert!(w.try_finish(&mut player).is_none(), "vor dem Sieg nichts");
+
+        w.phase = Phase::Won;
+        match w.try_finish(&mut player) {
+            Some(WorldAction::Complete { stars }) => assert!((1..=3).contains(&stars)),
+            other => panic!("erwartet Complete, bekam {:?}", other),
+        }
+        assert!(player.inventory.has("living_seed"));
+        assert!(
+            w.try_finish(&mut player).is_none(),
+            "nur einmal abschließen"
+        );
+        assert_eq!(player.inventory.count("living_seed"), 1);
+    }
+
+    /// Retry nach Game Over wiederholt den Bessi-Erstkontakt nicht, wenn
+    /// Bessi schon gefunden wurde; Bessi wird im Intro nicht gezeichnet.
+    #[test]
+    fn reset_skips_intro_once_bessi_is_found() {
+        let mut w = RostgartenWorld::new();
+        let player = PlayerData::default();
+        assert_eq!(w.phase, Phase::Intro);
+        assert!(w.companion_pos(&player).is_none(), "im Intro keine Bessi");
+
+        w.phase = Phase::Lost;
+        w.reset(false);
+        assert_eq!(w.phase, Phase::Intro, "Erstbesuch: Intro bleibt");
+
+        w.phase = Phase::Lost;
+        w.reset(true);
+        assert_eq!(w.phase, Phase::Spawning, "Retry: direkt in die Welle");
+        assert!(w.companion_pos(&player).is_some());
+    }
 }
