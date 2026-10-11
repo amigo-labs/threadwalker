@@ -181,16 +181,31 @@ impl DialogueRunner {
     pub fn advance(&mut self) {
         let next = self.current_node().and_then(|n| n.next.clone());
 
-        if let Some(next_id) = next {
-            self.current_node_id = Some(next_id.clone());
-            self.visible_chars = 0;
-            self.typewriter_timer = 0.0;
-            self.selected_choice = 0;
-            self.apply_node_effects(&next_id);
-        } else {
+        match next {
+            Some(next_id) => self.jump_to(&next_id),
             // Kein nächster Knoten → Dialog beenden
-            self.current_node_id = None;
+            None => self.current_node_id = None,
         }
+    }
+
+    /// Springt zu einem Knoten. Zeigt die ID ins Leere (Tippfehler in den
+    /// Dialogdaten), endet der Dialog kontrolliert – vorher blieb
+    /// `is_active()` true ohne aktuellen Knoten, der Dialog-Input lief ins
+    /// Leere und die Welt verarbeitete kein ESC mehr (Softlock).
+    fn jump_to(&mut self, next_id: &str) {
+        if !self.nodes.contains_key(next_id) {
+            eprintln!(
+                "Dialog: unbekannter Zielknoten '{}', Dialog wird beendet",
+                next_id
+            );
+            self.current_node_id = None;
+            return;
+        }
+        self.current_node_id = Some(next_id.to_string());
+        self.visible_chars = 0;
+        self.typewriter_timer = 0.0;
+        self.selected_choice = 0;
+        self.apply_node_effects(next_id);
     }
 
     /// Choice auswählen und zum nächsten Knoten springen.
@@ -208,14 +223,9 @@ impl DialogueRunner {
             self.pending_flags.push(flag);
         }
 
-        if let Some(next_id) = next_node {
-            self.current_node_id = Some(next_id.clone());
-            self.visible_chars = 0;
-            self.typewriter_timer = 0.0;
-            self.selected_choice = 0;
-            self.apply_node_effects(&next_id);
-        } else {
-            self.current_node_id = None;
+        match next_node {
+            Some(next_id) => self.jump_to(&next_id),
+            None => self.current_node_id = None,
         }
     }
 

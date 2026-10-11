@@ -23,6 +23,7 @@ use threadwalker::systems::localization::GameLocale;
 use threadwalker::systems::persistence::{GamePersistence, ThreadwalkerSave, SAVE_VERSION};
 use threadwalker::systems::rewind::{GameRewind, GameSnapshot};
 use threadwalker::systems::splines::{CameraPath, LoomThread};
+use threadwalker::worlds::meridian::{MERIDIAN_DIALOGUES, PORTAL_FLAG};
 use threadwalker::worlds::WorldRegistry;
 
 // ---------------------------------------------------------------------------
@@ -396,6 +397,124 @@ fn loom_locks_follow_inventory_both_ways() {
         .map(|d| d.id.clone())
         .expect("mindestens eine offene Welt");
     assert!(!loom.nodes.iter().find(|n| n.id == open_id).unwrap().locked);
+}
+
+// ---------------------------------------------------------------------------
+// Dialoge: eingebettete Daten und Runner-Robustheit
+// ---------------------------------------------------------------------------
+
+#[test]
+fn meridian_dialogues_parse_and_reference_existing_data() {
+    // Bisher panikten fehlerhafte Dialogdaten erst beim Betreten von Meridian.
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(MERIDIAN_DIALOGUES);
+    assert!(!runner.nodes.is_empty());
+
+    let catalog = ItemCatalog::load_embedded();
+    let flags = FlagRegistry::load_embedded();
+    for node in runner.nodes.values() {
+        if let Some(next) = &node.next {
+            assert!(
+                runner.nodes.contains_key(next),
+                "Knoten '{}' verweist auf unbekannten next '{}'",
+                node.id,
+                next
+            );
+        }
+        if let Some(item) = &node.gives_item {
+            assert!(
+                catalog.get(item).is_some(),
+                "Knoten '{}' gibt unbekanntes Item '{}'",
+                node.id,
+                item
+            );
+        }
+        if let Some(flag) = &node.sets_flag {
+            assert!(
+                flags.is_known(flag),
+                "Knoten '{}' setzt unregistriertes Flag '{}'",
+                node.id,
+                flag
+            );
+        }
+        for choice in &node.choices {
+            if let Some(target) = &choice.next_node {
+                let target_node = runner.nodes.get(target).unwrap_or_else(|| {
+                    panic!(
+                        "Choice '{}' in '{}' verweist auf unbekannten Knoten '{}'",
+                        choice.text, node.id, target
+                    )
+                });
+                // Preis an der Choice und Abbuchung am Zielknoten sind zwei
+                // händisch gepflegte Zahlen – sie müssen zusammenpassen.
+                if choice.cost > 0 {
+                    assert_eq!(
+                        target_node.gold_change,
+                        -(choice.cost as i32),
+                        "Choice '{}' kostet {}, Zielknoten '{}' bucht {}",
+                        choice.text,
+                        choice.cost,
+                        target,
+                        target_node.gold_change
+                    );
+                }
+            }
+            if let Some(flag) = &choice.sets_flag {
+                assert!(
+                    flags.is_known(flag),
+                    "Choice '{}' setzt unregistriertes Flag '{}'",
+                    choice.text,
+                    flag
+                );
+            }
+        }
+    }
+
+    // Vertrag zwischen Dialogdaten und MeridianWorld: Der Wächter-Dialog
+    // bestätigt den Aufbruch über PORTAL_FLAG.
+    let guard = runner
+        .nodes
+        .get("loom_guard")
+        .expect("loom_guard-Dialog existiert");
+    assert!(
+        guard
+            .choices
+            .iter()
+            .any(|c| c.sets_flag.as_deref() == Some(PORTAL_FLAG)),
+        "loom_guard braucht eine Choice, die {} setzt",
+        PORTAL_FLAG
+    );
+    assert!(flags.is_known(PORTAL_FLAG));
+}
+
+#[test]
+fn dialogue_jump_to_unknown_node_ends_dialogue() {
+    // Bug: advance/choose setzten die Ziel-ID ungeprüft. Bei einem Tippfehler
+    // war der Dialog "aktiv" ohne Knoten – Input lief ins Leere, kein ESC.
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(
+        r#"(dialogues: [
+            (id: "a", speaker: "X", text: "linear", next: Some("fehlt")),
+            (id: "b", speaker: "X", text: "choice", choices: [
+                (text: "weiter", next_node: Some("fehlt_auch")),
+            ]),
+        ])"#,
+    );
+
+    runner.start("a");
+    assert!(runner.is_active());
+    runner.advance();
+    assert!(
+        !runner.is_active(),
+        "advance auf unbekannten Knoten muss den Dialog beenden"
+    );
+
+    runner.start("b");
+    runner.choose(0);
+    assert!(
+        !runner.is_active(),
+        "choose auf unbekannten Knoten muss den Dialog beenden"
+    );
 }
 
 // ---------------------------------------------------------------------------

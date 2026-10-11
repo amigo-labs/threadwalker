@@ -39,6 +39,9 @@ pub struct MeridianWorld {
     dialogue: DialogueRunner,
     /// Ob wir gerade im Dialog sind.
     in_dialogue: bool,
+    /// Der Loom-Wächter-Dialog hat den Aufbruch bestätigt (`PORTAL_FLAG`):
+    /// sobald der Dialog endet, geht es zurück zum Loom.
+    exit_after_dialogue: bool,
 }
 
 impl Default for MeridianWorld {
@@ -118,6 +121,7 @@ impl MeridianWorld {
             npcs,
             dialogue,
             in_dialogue: false,
+            exit_after_dialogue: false,
         }
     }
 
@@ -182,6 +186,9 @@ impl World for MeridianWorld {
             // erreichbar, wenn das Gold da war.
             let (flags, items, gold) = self.dialogue.drain_effects();
             for flag in flags {
+                if flag == PORTAL_FLAG {
+                    self.exit_after_dialogue = true;
+                }
                 player.set_flag(&flag);
             }
             for item in items {
@@ -195,6 +202,9 @@ impl World for MeridianWorld {
 
             if !self.dialogue.is_active() {
                 self.in_dialogue = false;
+                if std::mem::take(&mut self.exit_after_dialogue) {
+                    return WorldAction::ExitToLoom;
+                }
             }
 
             // Typewriter updaten
@@ -244,19 +254,24 @@ impl World for MeridianWorld {
         self.camera_x += (self.player_x - self.camera_x) * lerp;
         self.camera_y += (self.player_y - self.camera_y) * lerp;
 
-        // NPC-Interaktion
-        if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE) {
+        // NPC-Interaktion. Der Interaktionsradius des Loom-Wächters überlappt
+        // mit den Portal-Tiles – derselbe Tastendruck darf nicht erst den
+        // Dialog starten und dann sofort das Portal auslösen.
+        let interact = ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE);
+        if interact {
             if let Some(npc_idx) = self.nearest_npc() {
                 let start = self.npcs[npc_idx].dialogue_start.clone();
                 self.dialogue.start(&start);
                 self.in_dialogue = true;
+                player.worlds_visited.insert("meridian".into());
+                return WorldAction::Continue;
             }
         }
 
         // Loom-Portal Check (rechte Seite der Map)
-        if self.player_x > 25.0 * TILE_SIZE
+        if interact
+            && self.player_x > 25.0 * TILE_SIZE
             && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
-            && (ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE))
         {
             return WorldAction::ExitToLoom;
         }
@@ -392,7 +407,14 @@ impl World for MeridianWorld {
 // Eingebettete Dialoge für Meridian
 // ---------------------------------------------------------------------------
 
-const MERIDIAN_DIALOGUES: &str = r#"(
+/// Flag, mit dem der Loom-Wächter-Dialog den Aufbruch zum Loom bestätigt
+/// (siehe `loom_guard` in `MERIDIAN_DIALOGUES`).
+pub const PORTAL_FLAG: &str = "used_loom_portal";
+
+/// Eingebettete Dialogdaten des Hubs. `pub`, damit die Konsistenztests
+/// (tests/consistency.rs) Knoten-IDs, Kosten und Item-/Flag-Referenzen
+/// gegen die RON-Assets prüfen können.
+pub const MERIDIAN_DIALOGUES: &str = r#"(
     dialogues: [
         (
             id: "orin_intro",
