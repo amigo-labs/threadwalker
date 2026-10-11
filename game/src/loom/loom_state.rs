@@ -65,6 +65,7 @@ impl LoomState {
                     y: def.position.1,
                     color: Color::new(def.color.0, def.color.1, def.color.2, 1.0),
                     locked: def.locked,
+                    base_locked: def.locked,
                     required_items: def.required_items.clone(),
                     connections,
                     visited: false,
@@ -87,22 +88,25 @@ impl LoomState {
         }
     }
 
-    /// Aktualisiert den Loom-State. Gibt Some(world_id) zurück wenn eine Welt betreten wird.
-    pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> Option<String> {
-        // Lock-Status updaten basierend auf Inventar
+    /// Leitet Lock-/Besucht-/Abgeschlossen-Status der Knoten aus dem
+    /// Spielerstand ab. Idempotent und in beide Richtungen: Ein Schloss
+    /// schließt sich wieder, wenn die Items fehlen (z. B. nach Quickload auf
+    /// einen älteren Stand).
+    pub fn sync_with_player(&mut self, player: &PlayerData) {
         for node in &mut self.nodes {
-            if node.locked {
-                let can_unlock = node
-                    .required_items
-                    .iter()
-                    .all(|item| player.inventory.has(item));
-                if can_unlock {
-                    node.locked = false;
-                }
-            }
+            let has_items = node
+                .required_items
+                .iter()
+                .all(|item| player.inventory.has(item));
+            node.locked = node.base_locked && !has_items;
             node.visited = player.worlds_visited.contains(&node.id);
             node.completed = player.worlds_completed.contains(&node.id);
         }
+    }
+
+    /// Aktualisiert den Loom-State. Gibt Some(world_id) zurück wenn eine Welt betreten wird.
+    pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> Option<String> {
+        self.sync_with_player(player);
 
         // Navigation: Pfeiltasten bewegen zwischen verbundenen Knoten
         let current_connections = self

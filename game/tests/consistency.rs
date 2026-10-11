@@ -10,6 +10,7 @@ use rustc_hash::FxHashMap;
 
 use threadwalker::bessi::BessiState;
 use threadwalker::cross_world::items::ItemCatalog;
+use threadwalker::loom::LoomState;
 use threadwalker::player::arm::{ArmProgression, ArmState};
 use threadwalker::player::journal::Journal;
 use threadwalker::player::PlayerData;
@@ -340,6 +341,61 @@ fn v1_save_without_achievements_still_loads() {
     tracker.tracker.set_flag("bessi_found");
     tracker.apply_save_data(restored.achievements.as_ref());
     assert!(!tracker.tracker.is_unlocked("bessi_found"));
+}
+
+// ---------------------------------------------------------------------------
+// Loom: Lock-Status folgt dem Inventar in beide Richtungen
+// ---------------------------------------------------------------------------
+
+#[test]
+fn loom_locks_follow_inventory_both_ways() {
+    // Bug: Knoten wurden nur entsperrt, nie wieder gesperrt. Nach einem
+    // Quickload auf einen Stand ohne das Item blieb die Welt betretbar.
+    let mut loom = LoomState::from_registry();
+    let registry = WorldRegistry::load_embedded();
+    let gated = registry
+        .definitions
+        .values()
+        .find(|d| d.locked && !d.required_items.is_empty())
+        .expect("mindestens eine Welt mit Item-Schloss in worlds.ron");
+
+    let mut player = PlayerData::default();
+    let is_locked = |loom: &LoomState| {
+        loom.nodes
+            .iter()
+            .find(|n| n.id == gated.id)
+            .expect("Knoten existiert")
+            .locked
+    };
+
+    loom.sync_with_player(&player);
+    assert!(is_locked(&loom), "ohne Items muss der Knoten gesperrt sein");
+
+    for item in &gated.required_items {
+        player.inventory.add(item, 1);
+    }
+    loom.sync_with_player(&player);
+    assert!(
+        !is_locked(&loom),
+        "mit allen Items muss der Knoten offen sein"
+    );
+
+    // Quickload auf einen Stand ohne Items: Schloss muss zurückkommen.
+    let earlier = PlayerData::default();
+    loom.sync_with_player(&earlier);
+    assert!(
+        is_locked(&loom),
+        "nach Verlust der Items muss der Knoten wieder gesperrt sein"
+    );
+
+    // Von Haus aus offene Welten bleiben offen.
+    let open_id = registry
+        .definitions
+        .values()
+        .find(|d| !d.locked)
+        .map(|d| d.id.clone())
+        .expect("mindestens eine offene Welt");
+    assert!(!loom.nodes.iter().find(|n| n.id == open_id).unwrap().locked);
 }
 
 // ---------------------------------------------------------------------------
