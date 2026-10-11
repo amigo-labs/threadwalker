@@ -153,7 +153,8 @@ impl World for KabinettWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
-        let dt = ctx.time.dt;
+        // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
+        let dt = crate::TICK_DT;
         player.worlds_visited.insert("kabinett".into());
 
         if ctx.input.pressed(KeyCode::Escape) {

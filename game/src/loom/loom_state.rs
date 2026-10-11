@@ -147,7 +147,7 @@ impl LoomState {
 
         // Kamera sanft zum ausgewählten Knoten bewegen
         if let Some(node) = self.nodes.get(self.selected_node) {
-            let lerp = 4.0 * ctx.time.dt;
+            let lerp = 4.0 * crate::TICK_DT;
             self.camera_x += (node.x - self.camera_x) * lerp;
             self.camera_y += (node.y - self.camera_y) * lerp;
         }
