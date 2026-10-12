@@ -384,11 +384,9 @@ impl Game for Threadwalker {
                                 }
                                 WorldAction::Complete { stars } => {
                                     let wid = world.world_id.clone();
-                                    // Sterne und Story-Flag nur beim Erstabschluss –
-                                    // sonst wären sie durch Wiederholen farmbar.
-                                    if self.player.worlds_completed.insert(wid.clone()) {
-                                        self.player.total_stars += stars as u32;
-                                        self.player.set_flag(&format!("{}_complete", wid));
+                                    // Story-Flag und Abschlusszeit nur beim Erstabschluss;
+                                    // Sterne als Bestwert pro Welt (PlayerData).
+                                    if self.player.record_world_completion(&wid, stars) {
                                         let elapsed = self.world_elapsed();
                                         self.performance.record_world_completion(&wid, elapsed);
                                     }

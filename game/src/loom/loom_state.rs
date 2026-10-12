@@ -99,6 +99,7 @@ impl LoomState {
             node.locked = node.base_locked && !has_items;
             node.visited = player.worlds_visited.contains(&node.id);
             node.completed = player.worlds_completed.contains(&node.id);
+            node.star_rating = player.world_stars.get(&node.id).copied();
         }
     }
 

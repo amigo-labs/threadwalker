@@ -48,7 +48,9 @@ impl From<&GameRewind> for RewindSaveData {
 /// Aktuelle Save-Version für Migration.
 /// - 1: Erstversion.
 /// - 2: `achievements` ergänzt (optional, ältere Saves laden ohne).
-pub const SAVE_VERSION: u32 = 2;
+/// - 3: `player.world_stars` ergänzt (serde-default leer; `total_stars`
+///   bleibt gültig, Sterne pro Welt sind für alte Stände unbekannt).
+pub const SAVE_VERSION: u32 = 3;
 
 /// Game-Layer Persistence-Manager.
 pub struct GamePersistence {

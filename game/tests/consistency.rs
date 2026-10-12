@@ -561,6 +561,79 @@ fn dialogue_jump_to_unknown_node_ends_dialogue() {
 }
 
 // ---------------------------------------------------------------------------
+// Sterne pro Welt: Bestwert, nie farmbar, im Loom sichtbar
+// ---------------------------------------------------------------------------
+
+#[test]
+fn world_stars_keep_best_rating_without_farming() {
+    let mut player = PlayerData::default();
+
+    assert!(
+        player.record_world_completion("kippfels", 2),
+        "Erstabschluss"
+    );
+    assert_eq!(player.total_stars, 2);
+    assert!(player.has_flag("kippfels_complete"));
+
+    // Schlechtere Wiederholung: nichts ändert sich, kein Erstabschluss.
+    assert!(!player.record_world_completion("kippfels", 1));
+    assert_eq!(player.total_stars, 2);
+    assert_eq!(player.world_stars.get("kippfels"), Some(&2));
+
+    // Bessere Wiederholung: nur die Differenz kommt dazu.
+    assert!(!player.record_world_completion("kippfels", 3));
+    assert_eq!(player.total_stars, 3);
+    assert_eq!(player.world_stars.get("kippfels"), Some(&3));
+
+    // Gleiche Wertung noch zehnmal: kein Farming.
+    for _ in 0..10 {
+        player.record_world_completion("kippfels", 3);
+    }
+    assert_eq!(player.total_stars, 3);
+
+    // Loom zeigt den Bestwert am Knoten.
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let node = loom.nodes.iter().find(|n| n.id == "kippfels").unwrap();
+    assert_eq!(node.star_rating, Some(3));
+    assert!(node.completed);
+}
+
+#[test]
+fn v2_save_without_world_stars_still_loads() {
+    let mut player = PlayerData::default();
+    player.record_world_completion("kippfels", 3);
+    let save = GamePersistence::build_save(
+        &player,
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+        &GameAchievements::load_embedded(),
+    );
+    let mut value = serde_json::to_value(&save).expect("Save serialisierbar");
+    value["version"] = serde_json::json!(2);
+    value["player"]
+        .as_object_mut()
+        .expect("player ist ein Objekt")
+        .remove("world_stars");
+
+    let restored: ThreadwalkerSave =
+        serde_json::from_value(value).expect("v2-Save ohne world_stars muss ladbar bleiben");
+    assert!(GamePersistence::validate_version(&restored).is_ok());
+    assert_eq!(restored.player.total_stars, 3, "Summe bleibt erhalten");
+    assert!(restored.player.world_stars.is_empty());
+    // Migrierte Welt: Die erste Wiederholung liefert nur den Bestwert nach,
+    // die Summe darf die alten Sterne nicht doppelt zählen.
+    let mut p = restored.player;
+    assert!(!p.record_world_completion("kippfels", 3));
+    assert_eq!(p.total_stars, 3);
+    assert_eq!(p.world_stars.get("kippfels"), Some(&3));
+    // Danach gilt die normale Bestwert-Regel.
+    p.record_world_completion("kippfels", 1);
+    assert_eq!(p.total_stars, 3);
+}
+
+// ---------------------------------------------------------------------------
 // Rewind-Logik
 // ---------------------------------------------------------------------------
 

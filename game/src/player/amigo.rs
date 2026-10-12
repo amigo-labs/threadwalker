@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::player::arm::ArmState;
 use crate::player::inventory::Inventory;
@@ -22,6 +22,10 @@ pub struct PlayerData {
     pub current_act: Act,
     pub worlds_visited: HashSet<String>,
     pub worlds_completed: HashSet<String>,
+    /// Beste Sternewertung pro Welt (world_id -> 1..=3). Eine bessere
+    /// Wiederholung ersetzt den Eintrag; `total_stars` ist die Summe.
+    #[serde(default)]
+    pub world_stars: HashMap<String, u8>,
     pub total_stars: u32,
 
     pub playtime: f64,
@@ -37,6 +41,34 @@ impl PlayerData {
 
     pub fn has_flag(&self, flag: &str) -> bool {
         self.story_flags.contains(flag)
+    }
+
+    /// Verbucht einen Weltabschluss. Gibt `true` zurück, wenn es der
+    /// Erstabschluss war (Story-Flag, Performance-Eintrag). Sterne zählen
+    /// als Bestwert pro Welt: eine schlechtere Wiederholung ändert nichts,
+    /// eine bessere hebt nur die Differenz an – nie farmbar.
+    pub fn record_world_completion(&mut self, world_id: &str, stars: u8) -> bool {
+        let first = self.worlds_completed.insert(world_id.to_string());
+        let stars = stars.min(3);
+        match self.world_stars.get(world_id).copied() {
+            // Welt ist abgeschlossen, aber ohne Bestwert: Spielstand vor
+            // Save-Version 3. Die Wertung wird nur als Basis übernommen, sonst
+            // würde die Summe die alten Sterne doppelt zählen.
+            None if !first => {
+                self.world_stars.insert(world_id.to_string(), stars);
+            }
+            best => {
+                let best = best.unwrap_or(0);
+                if stars > best {
+                    self.total_stars += (stars - best) as u32;
+                    self.world_stars.insert(world_id.to_string(), stars);
+                }
+            }
+        }
+        if first {
+            self.set_flag(&format!("{}_complete", world_id));
+        }
+        first
     }
 }
 
@@ -56,6 +88,7 @@ impl Default for PlayerData {
             current_act: Act::One,
             worlds_visited: HashSet::new(),
             worlds_completed: HashSet::new(),
+            world_stars: HashMap::new(),
             total_stars: 0,
             playtime: 0.0,
             save_slot: 0,
