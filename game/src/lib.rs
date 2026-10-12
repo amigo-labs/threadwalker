@@ -10,13 +10,11 @@ pub mod worlds;
 
 /// Feste Tick-Dauer für alle Simulationsschritte in `update` (1/60 s).
 ///
-/// Workaround für ein Engine-Verhalten (amigo-engine Rev 8fbd0d6b,
-/// `crates/amigo_engine/src/engine.rs`, normaler Fenster-Loop): `Game::update`
-/// läuft zwar im Fixed-Step-Loop, `ctx.time.dt` wird dort aber auf das reale
-/// Frame-Delta gesetzt (gedeckelt auf 0,25 s) und für jeden Tick des Frames
-/// wiederverwendet. Nur der Headless-Pfad liefert die Tick-Dauer. Folge: bei
-/// 30 FPS liefe die Simulation doppelt, bei 144 Hz etwa 0,4-fach so schnell,
-/// und nach einem Hänger könnten Bewegungsschritte Wände überspringen.
-/// Bis die Engine das korrigiert, rechnen alle Update-Pfade mit dieser
-/// Konstante; `ctx.time.dt` bleibt dem Rendering vorbehalten.
+/// Historie: Bis amigo-engine Rev 8fbd0d6b setzte der Fenster-Loop
+/// `ctx.time.dt` auf das reale Frame-Delta statt auf die Tick-Dauer, obwohl
+/// `Game::update` im Fixed-Step-Loop lief. Seit Rev 6351f75 (`tick.rs`) ist
+/// `ctx.time.dt` im Update die Tick-Dauer. Die Konstante bleibt als einzige
+/// Quelle für Simulations-dt im Game-Layer: sie ist unabhängig vom
+/// Engine-Loop korrekt und dokumentiert, dass Spiellogik nie mit dem
+/// Render-Delta rechnet.
 pub const TICK_DT: f32 = amigo_engine::amigo_core::TimeInfo::TICK_DURATION as f32;

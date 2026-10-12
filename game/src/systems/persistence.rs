@@ -70,7 +70,6 @@ impl GamePersistence {
             autosave_slots: 3,
             autosave_interval_secs: 0.0, // Manuell getriggert
             app_name: "threadwalker".into(),
-            compression: false,
         };
 
         Self {
