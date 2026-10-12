@@ -1,5 +1,6 @@
 use amigo_engine::prelude::*;
 
+use crate::cross_world::dependencies::can_unlock_world;
 use crate::cross_world::items::ItemCatalog;
 use crate::loom::loom_renderer;
 use crate::loom::world_node::WorldNode;
@@ -94,10 +95,7 @@ impl LoomState {
     /// einen älteren Stand).
     pub fn sync_with_player(&mut self, player: &PlayerData) {
         for node in &mut self.nodes {
-            let has_items = node
-                .required_items
-                .iter()
-                .all(|item| player.inventory.has(item));
+            let has_items = can_unlock_world(&node.required_items, &player.inventory);
             node.locked = node.base_locked && !has_items;
             node.visited = player.worlds_visited.contains(&node.id);
             node.completed = player.worlds_completed.contains(&node.id);

@@ -44,7 +44,6 @@ pub struct KippfelsWorld {
     vy: f32,
     /// +1.0 = Schwerkraft nach unten, -1.0 = nach oben.
     grav_dir: f32,
-    on_surface: bool,
     facing: f32,
 
     spawn_x: f32,
@@ -81,7 +80,6 @@ impl KippfelsWorld {
             vx: 0.0,
             vy: 0.0,
             grav_dir: 1.0,
-            on_surface: false,
             facing: 1.0,
             spawn_x,
             spawn_y,
@@ -257,10 +255,8 @@ impl World for KippfelsWorld {
             let ny = self.py + self.vy * dt;
             if !self.solid_box(self.px, ny) {
                 self.py = ny;
-                self.on_surface = false;
             } else {
                 self.vy = 0.0;
-                self.on_surface = true;
             }
         }
 
@@ -449,7 +445,6 @@ impl World for KippfelsWorld {
             vx: self.vx,
             vy: self.vy,
             grav_dir: self.grav_dir,
-            on_surface: self.on_surface,
             facing: self.facing,
             spawn_x: self.spawn_x,
             spawn_y: self.spawn_y,
@@ -470,7 +465,6 @@ impl World for KippfelsWorld {
             self.vx = s.vx;
             self.vy = s.vy;
             self.grav_dir = s.grav_dir;
-            self.on_surface = s.on_surface;
             self.facing = s.facing;
             self.spawn_x = s.spawn_x;
             self.spawn_y = s.spawn_y;
@@ -494,7 +488,6 @@ struct KippfelsSnapshot {
     vx: f32,
     vy: f32,
     grav_dir: f32,
-    on_surface: bool,
     facing: f32,
     spawn_x: f32,
     spawn_y: f32,

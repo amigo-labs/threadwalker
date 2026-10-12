@@ -5,7 +5,9 @@ use std::path::Path;
 /// Game-Layer Localization-Wrapper.
 ///
 /// Kapselt den Engine `LocaleManager` mit Game-spezifischen Defaults:
-/// - Deutsch als Hauptsprache, Englisch als Fallback.
+/// - Deutsch als Hauptsprache und Fallback (`LocaleManager::new("de")`):
+///   fehlt ein Key in en.ron, erscheint der deutsche Text. Die Key-Parität
+///   sichert `locale_files_have_identical_key_sets` in tests/consistency.rs.
 /// - Germanische Plural-Regeln für Deutsch.
 /// - Alle Texte über `get()`, nie hardcoded.
 pub struct GameLocale {
