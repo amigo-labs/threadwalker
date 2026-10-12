@@ -68,6 +68,9 @@ pub struct KabinettWorld {
     exit_cell: (usize, usize),
     completed: bool,
     deaths: u32,
+    /// HP beim Betreten (im ersten Update gemerkt). Ein Tod setzt darauf
+    /// zurück statt voll zu heilen – sonst wäre Sterben eine Gratis-Heilung.
+    entry_hp: Option<u32>,
 }
 
 impl Default for KabinettWorld {
@@ -107,6 +110,28 @@ impl KabinettWorld {
             exit_cell,
             completed: false,
             deaths: 0,
+            entry_hp: None,
+        }
+    }
+
+    /// Merkt sich die HP beim Betreten (nur beim ersten Aufruf).
+    fn remember_entry_hp(&mut self, player: &PlayerData) {
+        if self.entry_hp.is_none() {
+            self.entry_hp = Some(player.hp.max(1));
+        }
+    }
+
+    /// Gegnerkontakt: Schaden, bei 0 HP Tod mit Rücksetzen an den Eingang
+    /// und auf die HP beim Betreten.
+    fn take_hit(&mut self, player: &mut PlayerData) {
+        self.iframe = IFRAME_TIME;
+        player.hp = player.hp.saturating_sub(ENEMY_TOUCH_DMG);
+        if player.hp == 0 {
+            self.deaths += 1;
+            player.hp = self.entry_hp.unwrap_or(player.max_hp).max(1);
+            self.px = self.start_x;
+            self.py = self.start_y;
+            self.iframe = IFRAME_TIME;
         }
     }
 
@@ -157,6 +182,7 @@ impl World for KabinettWorld {
         // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
         let dt = crate::TICK_DT;
         player.worlds_visited.insert("kabinett".into());
+        self.remember_entry_hp(player);
 
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
@@ -255,16 +281,7 @@ impl World for KabinettWorld {
         }
 
         if touched && self.iframe <= 0.0 {
-            self.iframe = IFRAME_TIME;
-            player.hp = player.hp.saturating_sub(ENEMY_TOUCH_DMG);
-            if player.hp == 0 {
-                // Tod: zurück zum Eingang, voll geheilt (vergebend für den Slice).
-                self.deaths += 1;
-                player.hp = player.max_hp;
-                self.px = self.start_x;
-                self.py = self.start_y;
-                self.iframe = IFRAME_TIME;
-            }
+            self.take_hit(player);
         }
 
         // Kamera folgen
@@ -492,4 +509,30 @@ fn build_dungeon() -> DungeonLayout {
     let enemy_spots = vec![(14, 7), (22, 8), (10, 14), (28, 14), (18, 22), (32, 20)];
 
     (t, exit_cell, enemy_spots)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn death_restores_entry_hp_instead_of_full_heal() {
+        let mut w = KabinettWorld::new();
+        let mut player = PlayerData {
+            hp: 40,
+            ..PlayerData::default()
+        };
+        w.remember_entry_hp(&player);
+        // Späterer Aufruf (z. B. nach Schaden) ändert den Eintrittswert nicht.
+        player.hp = 30;
+        w.remember_entry_hp(&player);
+
+        w.px += 50.0;
+        while w.deaths == 0 {
+            w.take_hit(&mut player);
+        }
+        assert_eq!(player.hp, 40, "Tod setzt auf die HP beim Betreten zurück");
+        assert_ne!(player.hp, player.max_hp, "keine Gratis-Vollheilung");
+        assert_eq!((w.px, w.py), (w.start_x, w.start_y));
+    }
 }
