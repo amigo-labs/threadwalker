@@ -8,6 +8,8 @@ use amigo_engine::amigo_core::achievements::AchievementCondition;
 use amigo_engine::amigo_core::localization::StringEntry;
 use rustc_hash::FxHashMap;
 
+use threadwalker::bessi::bessi::BessiForm;
+use threadwalker::bessi::bessi_behavior::update_bessi_form;
 use threadwalker::bessi::BessiState;
 use threadwalker::cross_world::items::ItemCatalog;
 use threadwalker::loom::LoomState;
@@ -646,6 +648,32 @@ fn v2_save_without_world_stars_still_loads() {
     // Danach gilt die normale Bestwert-Regel.
     p.record_world_completion("kippfels", 1);
     assert_eq!(p.total_stars, 3);
+}
+
+// ---------------------------------------------------------------------------
+// Bessi Nova: erreichbar über alle Nicht-Hub-Welten
+// ---------------------------------------------------------------------------
+
+#[test]
+fn bessi_nova_reachable_after_all_non_hub_worlds() {
+    let registry = WorldRegistry::load_embedded();
+    let finale = registry.non_hub_ids();
+    assert!(!finale.contains(&"meridian".to_string()), "Hub zählt nicht");
+    assert_eq!(finale.len(), registry.ordered_ids().len() - 1);
+
+    let mut player = PlayerData::default();
+    let mut bessi = BessiState::default();
+    for w in &finale[..finale.len() - 1] {
+        player.worlds_completed.insert(w.clone());
+    }
+    update_bessi_form(&mut bessi, &mut player, &finale);
+    assert_ne!(bessi.form, BessiForm::Nova, "eine Welt fehlt noch");
+
+    player
+        .worlds_completed
+        .insert(finale.last().unwrap().clone());
+    update_bessi_form(&mut bessi, &mut player, &finale);
+    assert_eq!(bessi.form, BessiForm::Nova);
 }
 
 // ---------------------------------------------------------------------------

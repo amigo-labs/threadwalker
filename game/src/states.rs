@@ -14,7 +14,7 @@ use crate::systems::localization::GameLocale;
 use crate::systems::persistence::GamePersistence;
 use crate::systems::rewind::{GameRewind, GameSnapshot};
 use crate::ui::{inventory_ui, journal_ui};
-use crate::worlds::{ActiveWorld, WorldAction};
+use crate::worlds::{ActiveWorld, WorldAction, WorldRegistry};
 
 /// Alle Top-Level Zustände des Spiels.
 #[derive(Debug, Clone, PartialEq)]
@@ -60,6 +60,8 @@ pub struct Threadwalker {
     /// `player.playtime` beim Betreten der aktiven Welt – für die
     /// Abschlusszeit pro Welt (PerformanceTracker).
     world_entered_at: f64,
+    /// Welten, deren Abschluss Bessis Endform auslöst (alle außer dem Hub).
+    finale_worlds: Vec<String>,
 }
 
 impl Default for Threadwalker {
@@ -90,6 +92,7 @@ impl Threadwalker {
             toasts: Vec::new(),
             tick: 0,
             world_entered_at: 0.0,
+            finale_worlds: WorldRegistry::load_embedded().non_hub_ids(),
         }
     }
 
@@ -154,7 +157,7 @@ impl Threadwalker {
         }
 
         // Bessi entwickelt sich entlang der Akte.
-        update_bessi_form(&mut self.bessi, &mut self.player);
+        update_bessi_form(&mut self.bessi, &mut self.player, &self.finale_worlds);
 
         // Journal-Einträge folgen den Story-Flags.
         self.player

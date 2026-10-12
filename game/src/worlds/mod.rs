@@ -200,6 +200,21 @@ impl WorldRegistry {
     pub fn ordered_ids(&self) -> &[String] {
         &self.ordered_ids
     }
+
+    /// Alle Welten außer dem Hub, in Definitionsreihenfolge. Der Hub
+    /// (Meridian) liefert nie `WorldAction::Complete` und zählt daher nicht
+    /// zum Abschluss aller Welten.
+    pub fn non_hub_ids(&self) -> Vec<String> {
+        self.ordered_ids
+            .iter()
+            .filter(|id| {
+                self.definitions
+                    .get(*id)
+                    .is_some_and(|d| d.genre != Genre::Hub)
+            })
+            .cloned()
+            .collect()
+    }
 }
 
 // ---------------------------------------------------------------------------

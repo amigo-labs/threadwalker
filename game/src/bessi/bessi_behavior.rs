@@ -15,8 +15,21 @@ pub fn update_bessi_idle(bessi: &mut BessiState, dt: f32) {
 /// Entwickelt Bessis Form entlang der Akte (bessi.rs: Spark → Flame nach
 /// Akt I, → Wisp nach Akt II, → Nova im Finale). Setzt `bessi_evolved`
 /// beim ersten Formwechsel.
-pub fn update_bessi_form(bessi: &mut BessiState, player: &mut PlayerData) {
-    let target = if player.worlds_completed.len() >= 13 {
+///
+/// `finale_worlds` sind alle Welten außer dem Hub
+/// (`WorldRegistry::non_hub_ids`). Vorher stand hier `>= 13` – mit 13
+/// Welten inklusive Meridian, das nie abgeschlossen wird, war Nova
+/// unerreichbar.
+pub fn update_bessi_form(
+    bessi: &mut BessiState,
+    player: &mut PlayerData,
+    finale_worlds: &[String],
+) {
+    let all_done = !finale_worlds.is_empty()
+        && finale_worlds
+            .iter()
+            .all(|w| player.worlds_completed.contains(w));
+    let target = if all_done {
         BessiForm::Nova
     } else {
         match player.current_act {
