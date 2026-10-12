@@ -20,6 +20,7 @@ use threadwalker::story::acts::Act;
 use threadwalker::story::dialogue::DialogueRunner;
 use threadwalker::story::flags::FlagRegistry;
 use threadwalker::systems::achievements::GameAchievements;
+use threadwalker::systems::content_keys;
 use threadwalker::systems::difficulty::PerformanceTracker;
 use threadwalker::systems::localization::GameLocale;
 use threadwalker::systems::persistence::{GamePersistence, ThreadwalkerSave, SAVE_VERSION};
@@ -674,6 +675,135 @@ fn bessi_nova_reachable_after_all_non_hub_worlds() {
         .insert(finale.last().unwrap().clone());
     update_bessi_form(&mut bessi, &mut player, &finale);
     assert_eq!(bessi.form, BessiForm::Nova);
+}
+
+// ---------------------------------------------------------------------------
+// Inhalts-Übersetzungsschicht (assets/locale/content.en.ron)
+// ---------------------------------------------------------------------------
+
+/// Alle Inhalts-Keys, die der Code bilden kann, mit deutschem Quelltext.
+fn all_content_keys() -> Vec<(String, String)> {
+    let mut keys = Vec::new();
+    let registry = WorldRegistry::load_embedded();
+    for def in registry.definitions.values() {
+        keys.push((content_keys::world_name(&def.id), def.name.clone()));
+        keys.push((content_keys::world_subtitle(&def.id), def.subtitle.clone()));
+    }
+    let catalog = ItemCatalog::load_embedded();
+    for (id, item) in &catalog.items {
+        keys.push((content_keys::item_name(id), item.name.clone()));
+        keys.push((content_keys::item_description(id), item.description.clone()));
+    }
+    for entry in Journal::with_default_entries().entries {
+        keys.push((content_keys::journal_title(&entry.id), entry.title.clone()));
+        keys.push((content_keys::journal_text(&entry.id), entry.text.clone()));
+    }
+    let achievements = GameAchievements::load_embedded();
+    for def in achievements.tracker.all_definitions() {
+        keys.push((content_keys::achievement_name(&def.id), def.name.clone()));
+    }
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(MERIDIAN_DIALOGUES);
+    for (id, node) in &runner.nodes {
+        keys.push((content_keys::dialog_text(id), node.text.clone()));
+        keys.push((content_keys::dialog_speaker(id), node.speaker.clone()));
+        for (i, choice) in node.choices.iter().enumerate() {
+            keys.push((content_keys::dialog_choice(id, i), choice.text.clone()));
+        }
+    }
+    keys
+}
+
+#[test]
+fn content_en_covers_all_content() {
+    let en = GameLocale::embedded_content_en();
+    let missing: Vec<_> = all_content_keys()
+        .into_iter()
+        .filter(|(k, _)| !en.contains_key(k))
+        .map(|(k, de)| format!("{k} (de: {de})"))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "content.en.ron fehlen Übersetzungen:\n{}",
+        missing.join("\n")
+    );
+}
+
+#[test]
+fn content_en_has_no_orphan_keys() {
+    let known: HashSet<String> = all_content_keys().into_iter().map(|(k, _)| k).collect();
+    let mut orphans: Vec<_> = GameLocale::embedded_content_en()
+        .into_keys()
+        .filter(|k| !known.contains(k))
+        .collect();
+    orphans.sort();
+    assert!(
+        orphans.is_empty(),
+        "content.en.ron enthält Keys ohne Inhalt (umbenannt/entfernt?): {orphans:?}"
+    );
+}
+
+#[test]
+fn content_en_values_are_not_empty_or_german_copies() {
+    for (key, de) in all_content_keys() {
+        let en = GameLocale::embedded_content_en()
+            .remove(&key)
+            .unwrap_or_default();
+        assert!(!en.trim().is_empty(), "{key}: leere Übersetzung");
+        // Eigennamen dürfen gleich bleiben (Meridian, Orin, Bessi …), Sätze nicht.
+        if de.contains(' ') && de.chars().count() > 20 {
+            assert_ne!(en, de, "{key}: Satz ist unübersetzt");
+        }
+    }
+}
+
+#[test]
+fn content_lookup_falls_back_to_source() {
+    let mut locale = GameLocale::load_embedded();
+    let key = content_keys::world_name("kippfels");
+    assert_eq!(locale.content(&key, "Kippfels"), "Kippfels", "de = Quelle");
+    locale.set_locale("en");
+    assert_eq!(locale.content(&key, "Kippfels"), "Tipping Crag");
+    assert_eq!(
+        locale.content("world.gibt_es_nicht.name", "Quelle"),
+        "Quelle",
+        "fehlende Übersetzung → deutscher Quelltext"
+    );
+}
+
+#[test]
+fn dialogue_localize_keeps_typewriter_consistent() {
+    let mut locale = GameLocale::load_embedded();
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(MERIDIAN_DIALOGUES);
+    let de_text = runner.nodes["orin_arm"].text.clone();
+
+    locale.set_locale("en");
+    runner.localize(&locale);
+    runner.start("orin_arm");
+    let en_text = runner.current_node().unwrap().text.clone();
+    assert_ne!(en_text, de_text);
+    assert_eq!(runner.current_node().unwrap().speaker, "Orin");
+    // Schreibmaschine läuft bis zur Länge des angezeigten (englischen) Texts.
+    while !runner.update_typewriter(0.1) {}
+    assert_eq!(runner.visible_chars, en_text.chars().count());
+
+    // Sprachwechsel mitten im Knoten: Fortschritt passt sich der neuen Länge an.
+    locale.set_locale("de");
+    runner.localize(&locale);
+    assert_eq!(runner.current_node().unwrap().text, de_text);
+    assert!(runner.visible_chars <= de_text.chars().count());
+
+    // Choices werden mit übersetzt, Kosten und Ziele bleiben gleich.
+    locale.set_locale("en");
+    runner.localize(&locale);
+    let browse = &runner.nodes["shop_browse"];
+    assert_eq!(browse.choices[0].text, "Buy healing potion (10G)");
+    assert_eq!(browse.choices[0].cost, 10);
+    assert_eq!(
+        browse.choices[0].next_node.as_deref(),
+        Some("shop_buy_potion")
+    );
 }
 
 // ---------------------------------------------------------------------------

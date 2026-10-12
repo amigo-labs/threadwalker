@@ -155,8 +155,26 @@ fn title_loom_and_worlds_run_headless() {
     h.press(KeyCode::F10);
     assert_eq!(h.game.locale.current_locale(), "en");
     h.press(KeyCode::Enter);
+    // Overlays in EN zeichnen (Journal hat durch Kippfels nichts Neues, das
+    // Inventar enthält nichts – beide Leer-Zustände und Rahmen).
+    h.press(KeyCode::KeyJ);
+    h.idle(2);
+    h.press(KeyCode::Escape);
+    h.press(KeyCode::KeyI);
+    h.idle(2);
+    h.press(KeyCode::Escape);
     h.enter_world("meridian");
     h.idle(30);
+    // Sprachwechsel in der Pause bei aktiver Welt: Welt wird neu lokalisiert.
+    h.press(KeyCode::KeyP);
+    assert_eq!(h.game.state, GameState::Pause);
+    h.press(KeyCode::F10);
+    assert_eq!(h.game.locale.current_locale(), "de");
+    h.press(KeyCode::F10);
+    assert_eq!(h.game.locale.current_locale(), "en");
+    h.press(KeyCode::KeyP);
+    assert_eq!(h.game.state, GameState::InWorld("meridian".to_string()));
+    h.idle(10);
     h.press(KeyCode::Escape);
     h.enter_world("kippfels");
     h.idle(30);
