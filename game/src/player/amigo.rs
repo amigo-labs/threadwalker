@@ -7,7 +7,7 @@ use crate::player::journal::Journal;
 use crate::story::acts::Act;
 
 /// Amigos persistente Daten – überlebt alle Welten.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PlayerData {
     pub name: String,
     pub hp: u32,

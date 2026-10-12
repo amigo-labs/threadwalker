@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Bessi – Amigos Companion, eine flackernde Energie-Kreatur.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BessiState {
     pub form: BessiForm,
     pub mood: f32, // 0.0 = traurig, 1.0 = glücklich

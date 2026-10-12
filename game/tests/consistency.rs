@@ -713,6 +713,56 @@ fn rewind_skips_present_frame_and_respects_ring_limit() {
 }
 
 #[test]
+fn rewind_reconstructs_exact_states_across_keyframes_and_ring_wrap() {
+    // Sichert die Delta-Rekonstruktion des Engine-Buffers ab: jeder Schritt
+    // zurück muss exakt den damals aufgezeichneten Zustand liefern – über
+    // Keyframe-Grenzen (alle 30) und nach Überlauf des Rings hinweg.
+    let mut rewind = GameRewind::default();
+    rewind.max_snapshots = 50;
+    let state = |t: u64| {
+        let mut player = PlayerData {
+            gold: t as u32 * 3,
+            hp: 100 - (t % 50) as u32,
+            playtime: t as f64 * 0.25,
+            ..PlayerData::default()
+        };
+        if t.is_multiple_of(7) {
+            player.set_flag("bessi_found");
+        }
+        player.inventory.add("health_potion", (t % 4) as u32);
+        GameSnapshot {
+            player,
+            bessi: BessiState::default(),
+            world_state: (0..(t % 13) as u8).collect(),
+            tick: t,
+        }
+    };
+    for t in 0..120 {
+        rewind.push_snapshot(state(t));
+    }
+    assert_eq!(rewind.buffer_len(), 50, "Ring hält die letzten 50");
+
+    rewind.start_rewind();
+    let mut expected = 118;
+    while let Some(snap) = rewind.rewind_step() {
+        assert_eq!(
+            snap,
+            state(expected),
+            "Tick {expected} falsch rekonstruiert"
+        );
+        expected -= 1;
+    }
+    assert_eq!(expected, 69, "49 Schritte zurück bis zum ältesten Frame");
+    assert_eq!(rewind.total_rewinds, 1);
+
+    // Nach dem Rewind aufzeichnen forkt die Zeitlinie: die alte Zukunft ist weg.
+    rewind.push_snapshot(state(500));
+    assert_eq!(rewind.buffer_len(), 2);
+    rewind.start_rewind();
+    assert_eq!(rewind.rewind_step(), Some(state(70)));
+}
+
+#[test]
 fn rewind_with_single_snapshot_does_not_start_or_cost() {
     let mut rewind = GameRewind::default();
     rewind.push_snapshot(snapshot(1));
