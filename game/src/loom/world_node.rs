@@ -1,12 +1,14 @@
 use amigo_engine::prelude::Color;
 
+use crate::worlds::Genre;
+
 /// Ein Knoten auf dem Loom (Worldmap).
 #[derive(Debug, Clone)]
 pub struct WorldNode {
     pub id: String,
     pub name: String,
     pub subtitle: String,
-    pub genre: String,
+    pub genre: Genre,
     pub x: f32,
     pub y: f32,
     pub color: Color,

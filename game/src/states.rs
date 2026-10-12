@@ -562,7 +562,7 @@ impl Game for Threadwalker {
 
             GameState::InWorld(_) => {
                 if let Some(ref world) = self.active_world {
-                    world.draw(ctx, &self.player);
+                    world.draw(ctx, &self.player, &self.locale);
                     // Bessi schwebt ab dem Rostgarten (Welt 3) neben Amigo.
                     if self.player.story_flags.contains("bessi_found") {
                         if let Some((bx, by)) = world.companion_pos(&self.player) {

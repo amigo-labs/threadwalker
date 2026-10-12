@@ -14,6 +14,7 @@
 use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
@@ -298,7 +299,7 @@ impl World for KabinettWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let cam_x = self.camera_x - 240.0;
         let cam_y = self.camera_y - 135.0;
 
@@ -401,25 +402,25 @@ impl World for KabinettWorld {
         }
 
         // HUD
-        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler);
+        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler, locale);
         let remaining = self.enemies.iter().filter(|e| e.alive).count();
         if remaining > 0 {
             ctx.draw_text(
-                &format!("Erinnerungen: {}", remaining),
+                &locale.get_fmt("kabinett_memories", &[("count", &remaining.to_string())]),
                 150.0,
                 6.0,
                 Color::new(0.7, 0.5, 0.7, 0.9),
             );
         } else {
             ctx.draw_text(
-                "Der Ausgang leuchtet auf...",
+                &locale.get("kabinett_exit_open"),
                 150.0,
                 6.0,
                 Color::new(0.4, 0.9, 0.5, 0.9),
             );
         }
         ctx.draw_text(
-            "[WASD] Bewegen  [Space/K] Arm-Schnitt  [ESC] Loom",
+            &locale.get("kabinett_controls"),
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),

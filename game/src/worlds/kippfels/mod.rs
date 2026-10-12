@@ -11,6 +11,7 @@ use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
@@ -331,7 +332,7 @@ impl World for KippfelsWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Kamera folgt horizontal, vertikal fixiert (Level passt in die Höhe).
         let cam_x = (self.px - 240.0).clamp(0.0, MAP_W as f32 * TILE - 480.0);
         let cam_y = 0.0;
@@ -450,15 +451,18 @@ impl World for KippfelsWorld {
             );
         }
 
-        draw_hud(ctx, player, "Kippfels", &Genre::Platformer);
+        draw_hud(ctx, player, "Kippfels", &Genre::Platformer, locale);
         ctx.draw_text(
-            &format!("Mementos: {}", self.mementos),
+            &locale.get_fmt(
+                "kippfels_mementos",
+                &[("count", &self.mementos.to_string())],
+            ),
             380.0,
             30.0,
             Color::new(0.8, 0.7, 0.4, 0.8),
         );
         ctx.draw_text(
-            "[A/D] Bewegen  [Space] Flip  [F] Faden-Grip  [Q halten] Zurückspulen  [R] Neu  [ESC] Loom",
+            &locale.get("kippfels_controls"),
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),

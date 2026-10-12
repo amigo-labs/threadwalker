@@ -61,7 +61,7 @@ impl LoomState {
                     id: def.id.clone(),
                     name: def.name.clone(),
                     subtitle: def.subtitle.clone(),
-                    genre: def.genre.label().to_string(),
+                    genre: def.genre.clone(),
                     x: def.position.0,
                     y: def.position.1,
                     color: Color::new(def.color.0, def.color.1, def.color.2, 1.0),

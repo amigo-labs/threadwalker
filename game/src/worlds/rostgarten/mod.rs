@@ -13,6 +13,7 @@
 use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
@@ -440,7 +441,7 @@ impl World for RostgartenWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Hintergrund: warmes Kupfer über kaltem Stahl.
         ctx.draw_rect(
             Rect::new(0.0, 0.0, 480.0, 270.0),
@@ -560,23 +561,29 @@ impl World for RostgartenWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense);
+        draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense, locale);
         ctx.draw_text(
-            &format!("Energie: {}", self.energy),
+            &locale.get_fmt("rostgarten_energy", &[("count", &self.energy.to_string())]),
             100.0,
             18.0,
             Color::new(0.9, 0.8, 0.4, 1.0),
         );
         ctx.draw_text(
-            &format!("Kern: {}", self.core_hp),
+            &locale.get_fmt("rostgarten_core", &[("count", &self.core_hp.to_string())]),
             180.0,
             18.0,
             Color::new(0.4, 0.9, 0.4, 1.0),
         );
         let wave_label = match self.phase {
-            Phase::Won => "Garten gerettet!".to_string(),
-            Phase::Lost => "Garten verloren".to_string(),
-            _ => format!("Welle {}/{}", self.wave_index + 1, self.waves.len()),
+            Phase::Won => locale.get("rostgarten_won"),
+            Phase::Lost => locale.get("rostgarten_lost"),
+            _ => locale.get_fmt(
+                "rostgarten_wave",
+                &[
+                    ("current", &(self.wave_index + 1).to_string()),
+                    ("total", &self.waves.len().to_string()),
+                ],
+            ),
         };
         ctx.draw_text(&wave_label, 250.0, 18.0, Color::new(0.8, 0.8, 0.8, 0.9));
 
@@ -587,19 +594,19 @@ impl World for RostgartenWorld {
                     Color::new(0.0, 0.0, 0.0, 0.8),
                 );
                 ctx.draw_text(
-                    "Etwas Kleines, Leuchtendes löst sich aus dem Rost...",
+                    &locale.get("rostgarten_intro_1"),
                     60.0,
                     116.0,
                     Color::new(0.9, 0.7, 1.0, 1.0),
                 );
                 ctx.draw_text(
-                    "Es hat zwei bernsteinfarbene Augen. Es bleibt bei dir.",
+                    &locale.get("rostgarten_intro_2"),
                     60.0,
                     132.0,
                     Color::new(0.8, 0.8, 0.85, 1.0),
                 );
                 ctx.draw_text(
-                    "- Bessi gesellt sich zu dir -   [Space] Weiter",
+                    &locale.get("rostgarten_intro_3"),
                     60.0,
                     152.0,
                     Color::new(0.6, 0.6, 0.7, 1.0),
@@ -607,7 +614,7 @@ impl World for RostgartenWorld {
             }
             Phase::Lost => {
                 ctx.draw_text(
-                    "[R] Erneut versuchen   [ESC] Loom",
+                    &locale.get("rostgarten_retry"),
                     150.0,
                     250.0,
                     Color::new(0.9, 0.5, 0.5, 0.9),
@@ -615,7 +622,7 @@ impl World for RostgartenWorld {
             }
             _ => {
                 ctx.draw_text(
-                    "[Pfeile] Cursor  [Space] Turm (20)  [L] Türme verbinden  [ESC] Loom",
+                    &locale.get("rostgarten_controls"),
                     6.0,
                     258.0,
                     Color::new(0.45, 0.45, 0.5, 0.7),

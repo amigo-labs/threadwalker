@@ -24,7 +24,7 @@ use threadwalker::systems::persistence::{GamePersistence, ThreadwalkerSave, SAVE
 use threadwalker::systems::rewind::{GameRewind, GameSnapshot};
 use threadwalker::systems::splines::{CameraPath, LoomThread};
 use threadwalker::worlds::meridian::{MERIDIAN_DIALOGUES, PORTAL_FLAG};
-use threadwalker::worlds::WorldRegistry;
+use threadwalker::worlds::{Genre, WorldRegistry};
 
 // ---------------------------------------------------------------------------
 // RON-Parse (alle eingebetteten Asset-Dateien)
@@ -243,6 +243,21 @@ fn locale_keys_used_in_code_exist() {
             "{} benutzt Locale-Key '{}', der nicht in de.ron existiert",
             file,
             key
+        );
+    }
+}
+
+#[test]
+fn every_genre_has_locale_key() {
+    // Genre-Labels werden über locale_key() aufgelöst (kein Literal im Code,
+    // daher vom Quelltext-Scanner nicht erfasst).
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    for genre in Genre::ALL {
+        assert!(
+            de.contains_key(genre.locale_key()),
+            "Genre {:?} ohne Locale-Key '{}'",
+            genre,
+            genre.locale_key()
         );
     }
 }

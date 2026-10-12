@@ -14,7 +14,10 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &G
     // Welt-Name und Genre
     ctx.draw_text(&node.name, 10.0, 224.0, Color::WHITE);
     ctx.draw_text(
-        &format!("Genre: {}", node.genre),
+        &locale.get_fmt(
+            "loom_genre",
+            &[("genre", &locale.get(node.genre.locale_key()))],
+        ),
         300.0,
         224.0,
         Color::WHITE,
@@ -36,11 +39,7 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &G
 
     // Controls
     ctx.draw_text(
-        &format!(
-            "[ENTER] {}  [J/I] Journal/{}",
-            locale.get("loom_enter"),
-            locale.get("inventory_title")
-        ),
+        &locale.get("loom_bottom_hint"),
         10.0,
         254.0,
         Color::new(0.5, 0.5, 0.5, 1.0),

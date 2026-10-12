@@ -2,6 +2,7 @@ use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
+use crate::systems::localization::GameLocale;
 use crate::ui::dialogue_ui;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
@@ -283,7 +284,7 @@ impl World for MeridianWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let cam_x = self.camera_x - 240.0;
         let cam_y = self.camera_y - 135.0;
 
@@ -372,7 +373,12 @@ impl World for MeridianWorld {
                 let npc = &self.npcs[npc_idx];
                 let sx = npc.x - cam_x;
                 let sy = npc.y - cam_y;
-                ctx.draw_text("[E]", sx - 6.0, sy - 22.0, Color::new(1.0, 0.9, 0.4, 1.0));
+                ctx.draw_text(
+                    &locale.get("interact_prompt"),
+                    sx - 6.0,
+                    sy - 22.0,
+                    Color::new(1.0, 0.9, 0.4, 1.0),
+                );
             }
         }
 
@@ -385,17 +391,17 @@ impl World for MeridianWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Meridian", &Genre::Hub);
+        draw_hud(ctx, player, "Meridian", &Genre::Hub, locale);
 
         // Dialogue-Box (über allem)
         if self.in_dialogue {
-            dialogue_ui::draw_dialogue_box(ctx, &self.dialogue, player);
+            dialogue_ui::draw_dialogue_box(ctx, &self.dialogue, player, locale);
         }
 
         // Controls-Hinweis wenn kein Dialog aktiv
         if !self.in_dialogue {
             ctx.draw_text(
-                "[WASD] Bewegen  [E] Interagieren  [ESC] Loom",
+                &locale.get("meridian_controls"),
                 8.0,
                 258.0,
                 Color::new(0.4, 0.4, 0.4, 0.6),

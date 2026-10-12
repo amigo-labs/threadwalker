@@ -2,6 +2,7 @@ use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
+use crate::systems::localization::GameLocale;
 
 /// Maximale Zeichen pro Dialogzeile (472-px-Panel, Builtin-Font ~6 px je Glyphe).
 pub const DIALOG_LINE_CHARS: usize = 74;
@@ -47,7 +48,12 @@ pub fn wrap_text(text: &str, max_chars: usize) -> Vec<String> {
 }
 
 /// Zeichnet die Dialogue-Box am unteren Bildschirmrand.
-pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, player: &PlayerData) {
+pub fn draw_dialogue_box(
+    ctx: &mut DrawContext,
+    dialogue: &DialogueRunner,
+    player: &PlayerData,
+    locale: &GameLocale,
+) {
     let node = match dialogue.current_node() {
         Some(n) => n,
         None => return,
@@ -106,14 +112,13 @@ pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, playe
                 Color::new(0.6, 0.6, 0.6, 1.0)
             };
             // Unbezahlbar wird nur über die ausgegraute Farbe signalisiert –
-            // die Kosten stehen bereits im Choice-Text, ein Text-Suffix wäre
-            // hier nicht lokalisierbar (Welten haben keinen Locale-Zugriff).
+            // die Kosten stehen bereits im Choice-Text.
             let prefix = if is_selected { "> " } else { "  " };
             ctx.draw_text(&format!("{}{}", prefix, choice.text), 16.0, y, color);
         }
     } else if text_complete && choices.is_empty() {
         ctx.draw_text(
-            "[ENTER]",
+            &locale.get("dialog_continue"),
             430.0,
             panel_y + 54.0,
             Color::new(0.4, 0.4, 0.4, 1.0),
