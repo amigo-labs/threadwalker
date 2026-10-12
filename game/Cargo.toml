@@ -10,3 +10,8 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Gleiche Version wie die Engine (für LocaleManager::insert_table).
 rustc-hash = "2"
+
+[dev-dependencies]
+# Nur für den Headless-Smoke-Test (tests/smoke.rs): Tastendrücke als
+# winit-Events einspeisen. Version wie in amigo-engine.
+winit = "0.30"
