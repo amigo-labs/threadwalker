@@ -846,6 +846,54 @@ fn journal_unlocks_via_flags() {
 }
 
 #[test]
+fn journal_saves_only_ids_and_reads_legacy_saves() {
+    // Neue Form: nur entdeckte IDs, keine Texte im Save.
+    let mut journal = Journal::with_default_entries();
+    journal.discover("journal_bessi");
+    let json = serde_json::to_value(&journal).expect("Journal serialisierbar");
+    assert_eq!(json, serde_json::json!({ "discovered": ["journal_bessi"] }));
+    let back: Journal = serde_json::from_value(json).expect("Journal lesbar");
+    assert_eq!(back, journal);
+
+    // Alte Form (Save-Version ≤ 3): komplette Einträge mit veraltetem Text
+    // und einem Eintrag, den es im Code nicht mehr gibt.
+    let legacy = serde_json::json!({
+        "entries": [
+            {
+                "id": "journal_bessi",
+                "title": "Alter Titel",
+                "text": "Alter Text",
+                "category": "Character",
+                "discovered": true,
+                "unlocked_by": "bessi_found"
+            },
+            {
+                "id": "journal_entfernt",
+                "title": "Weg",
+                "text": "Gibt es nicht mehr",
+                "category": "Lore",
+                "discovered": true
+            }
+        ]
+    });
+    let migrated: Journal = serde_json::from_value(legacy).expect("Alt-Save lesbar");
+    let fresh = Journal::with_default_entries();
+    assert_eq!(
+        migrated.entries.len(),
+        fresh.entries.len(),
+        "Einträge kommen aus dem Code, auch neue"
+    );
+    let bessi = migrated
+        .entries
+        .iter()
+        .find(|e| e.id == "journal_bessi")
+        .unwrap();
+    assert!(bessi.discovered, "Entdeckt-Status bleibt erhalten");
+    assert_ne!(bessi.text, "Alter Text", "Text kommt aus dem Code");
+    assert!(!migrated.entries.iter().any(|e| e.id == "journal_entfernt"));
+}
+
+#[test]
 fn journal_flags_reference_registered_flags() {
     let flags = FlagRegistry::load_embedded();
     for entry in Journal::with_default_entries().entries {

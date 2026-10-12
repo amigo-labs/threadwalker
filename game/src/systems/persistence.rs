@@ -50,7 +50,9 @@ impl From<&GameRewind> for RewindSaveData {
 /// - 2: `achievements` ergänzt (optional, ältere Saves laden ohne).
 /// - 3: `player.world_stars` ergänzt (serde-default leer; `total_stars`
 ///   bleibt gültig, Sterne pro Welt sind für alte Stände unbekannt).
-pub const SAVE_VERSION: u32 = 3;
+/// - 4: `player.journal` speichert nur entdeckte IDs; ältere Saves mit
+///   kompletten Einträgen werden weiter gelesen (`Journal`-Deserialize).
+pub const SAVE_VERSION: u32 = 4;
 
 /// Game-Layer Persistence-Manager.
 pub struct GamePersistence {
