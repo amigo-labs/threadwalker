@@ -1,3 +1,7 @@
+// TODO(M3): Noch nicht verdrahtet – NPC-Tagesablauf, Kreaturen-KI und
+// Fraktionen für Meridian, Sporenwolke und Parlament. MeridianWorld nutzt
+// derzeit eine eigene, einfache NPC-Struktur; Anbindung mit dem
+// Beziehungssystem (Achievement `all_npcs_max_relationship`).
 use amigo_engine::amigo_core::agents::{Agent, NeedType, Needs};
 use amigo_engine::amigo_core::behavior_tree::{BehaviorTree, BtContext, BtRegistry, NodeStatus};
 use amigo_engine::prelude::*;

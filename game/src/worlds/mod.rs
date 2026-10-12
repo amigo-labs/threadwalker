@@ -135,6 +135,9 @@ pub struct WorldDefinition {
     pub connections: Vec<String>,
 }
 
+// TODO(M3): Wird geladen, aber nicht gezeichnet – Story-Fäden auf dem Loom
+// (z. B. knochenhain → archiv ab `act3_start`) kommen mit dem
+// Loom-Rendering (siehe LoomThread in systems/splines.rs).
 #[derive(Debug, Clone, Deserialize)]
 pub struct StoryThread {
     pub from: String,

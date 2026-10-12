@@ -180,6 +180,8 @@ impl GameRewind {
         self.rewinding = false;
     }
 
+    // TODO(M3): Ohne Aufrufer – die Glaszeit-Welt schaltet beim Betreten
+    // auf dreifache Kosten und beim Verlassen zurück.
     /// Glaszeit-Modus: dreifache Destabilisierung.
     pub fn set_glaszeit_mode(&mut self) {
         self.rewind_cost = 0.06;
@@ -190,6 +192,8 @@ impl GameRewind {
         self.rewind_cost = 0.02;
     }
 
+    // TODO(M4): Ohne Aufrufer – Endings und Archiv-Sichtbarkeit (Akt III)
+    // werten diese Prüfungen aus.
     /// Prüft ob das geheime Ende möglich ist (0 Rewinds).
     pub fn qualifies_for_secret_ending(&self) -> bool {
         self.total_rewinds == 0

@@ -59,6 +59,9 @@ impl GameAchievements {
 
     // --- Convenience-Methoden für häufige Events ---
 
+    // TODO(M3): Ohne Aufrufer – Welt-Flags kommen über die Story-Flag-
+    // Spiegelung in Threadwalker::sync_progression. Nur nutzen, wenn ein
+    // Abschluss ohne Story-Flag gemeldet werden muss.
     /// Welt abgeschlossen. Nutzt dieselbe Konvention wie die Story-Flags
     /// (`<world_id>_complete`, siehe story_flags.ron).
     pub fn on_world_completed(&mut self, world_id: &str) {
@@ -72,6 +75,9 @@ impl GameAchievements {
             .report_event(&format!("death_at_{}", checkpoint_id));
     }
 
+    // TODO(M3): Ohne Aufrufer – `total_rewinds` wird in sync_progression
+    // per set_stat gespiegelt. Nicht zusätzlich aufrufen, sonst zählt der
+    // Stat doppelt.
     /// Rewind benutzt.
     pub fn on_rewind(&mut self) {
         self.tracker.increment_stat("total_rewinds", 1.0);

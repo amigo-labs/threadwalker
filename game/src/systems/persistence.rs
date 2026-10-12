@@ -104,6 +104,8 @@ impl GamePersistence {
         Ok(())
     }
 
+    // TODO(M3): Ohne Aufrufer – für das Lade-Menü mit mehreren Slots;
+    // aktuell gibt es nur Quicksave/-load auf Slot 0.
     /// Alle belegten Slots auflisten (für Load-UI).
     pub fn list_slots(&self) -> Vec<SlotInfo> {
         self.save_manager.list_slots()
