@@ -1,4 +1,5 @@
 pub mod achievements;
+pub mod content_keys;
 pub mod cutscenes;
 pub mod difficulty;
 pub mod exploration;

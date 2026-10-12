@@ -1,6 +1,9 @@
 use serde::Deserialize;
 use std::collections::HashMap;
 
+use crate::systems::content_keys;
+use crate::systems::localization::GameLocale;
+
 /// Ein Knoten im Dialogbaum.
 #[derive(Debug, Clone, Deserialize)]
 pub struct DialogueNode {
@@ -47,7 +50,10 @@ pub struct DialogueFile {
 
 /// Runner der Dialoge abspielt.
 pub struct DialogueRunner {
+    /// Knoten in der aktiven Sprache (siehe `localize`).
     pub nodes: HashMap<String, DialogueNode>,
+    /// Deutsche Quellknoten, wie geladen.
+    source_nodes: HashMap<String, DialogueNode>,
     pub current_node_id: Option<String>,
     /// Typewriter: wie viele Zeichen des aktuellen Textes sichtbar sind.
     pub visible_chars: usize,
@@ -72,6 +78,7 @@ impl DialogueRunner {
     pub fn new() -> Self {
         Self {
             nodes: HashMap::new(),
+            source_nodes: HashMap::new(),
             current_node_id: None,
             visible_chars: 0,
             typewriter_timer: 0.0,
@@ -86,7 +93,29 @@ impl DialogueRunner {
     pub fn load_from_str(&mut self, ron_str: &str) {
         let data: DialogueFile = ron::from_str(ron_str).expect("Failed to parse dialogue RON");
         for node in data.dialogues {
+            self.source_nodes.insert(node.id.clone(), node.clone());
             self.nodes.insert(node.id.clone(), node);
+        }
+    }
+
+    /// Baut die Knoten in der aktiven Sprache aus den deutschen Quellen neu
+    /// (Text, Sprecher, Choice-Texte). Läuft beim Betreten der Welt und nach
+    /// jedem Sprachwechsel – nicht erst beim Zeichnen, weil die
+    /// Schreibmaschine die Zeichen des angezeigten Texts zählt.
+    pub fn localize(&mut self, locale: &GameLocale) {
+        for (id, source) in &self.source_nodes {
+            let mut node = source.clone();
+            node.text = locale.content(&content_keys::dialog_text(id), &source.text);
+            node.speaker = locale.content(&content_keys::dialog_speaker(id), &source.speaker);
+            for (i, choice) in node.choices.iter_mut().enumerate() {
+                choice.text = locale.content(&content_keys::dialog_choice(id, i), &choice.text);
+            }
+            self.nodes.insert(id.clone(), node);
+        }
+        // Sprachwechsel mitten im Knoten: Fortschritt auf die neue Länge klemmen.
+        if let Some(node) = self.current_node() {
+            let len = node.text.chars().count();
+            self.visible_chars = self.visible_chars.min(len);
         }
     }
 

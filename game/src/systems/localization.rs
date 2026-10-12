@@ -1,5 +1,6 @@
 use amigo_engine::amigo_core::localization::{LocaleId, LocaleManager, StringEntry};
 use rustc_hash::FxHashMap;
+use std::collections::HashMap;
 use std::path::Path;
 
 /// Game-Layer Localization-Wrapper.
@@ -12,6 +13,9 @@ use std::path::Path;
 /// - Alle Texte über `get()`, nie hardcoded.
 pub struct GameLocale {
     pub manager: LocaleManager,
+    /// Englische Übersetzungen der Inhalte (Welten, Items, Journal,
+    /// Achievements, Dialoge). Keys aus `systems::content_keys`.
+    content_en: HashMap<String, String>,
 }
 
 impl Default for GameLocale {
@@ -25,6 +29,7 @@ impl GameLocale {
     pub fn new() -> Self {
         Self {
             manager: LocaleManager::new(LocaleId::new("de")),
+            content_en: HashMap::new(),
         }
     }
 
@@ -39,7 +44,27 @@ impl GameLocale {
                 .expect("locale/en.ron ist kein gültiges RON (String -> StringEntry)");
         this.manager.insert_table(LocaleId::new("de"), de);
         this.manager.insert_table(LocaleId::new("en"), en);
+        this.content_en = Self::embedded_content_en();
         this
+    }
+
+    /// Eingebettete Inhaltsübersetzungen (Englisch).
+    pub fn embedded_content_en() -> HashMap<String, String> {
+        ron::from_str(include_str!("../../../assets/locale/content.en.ron"))
+            .expect("locale/content.en.ron ist kein gültiges RON (String -> String)")
+    }
+
+    /// Inhaltstext in der aktiven Sprache. Deutsch ist die Quelle in den
+    /// Datendateien (`source`); andere Sprachen kommen aus der
+    /// Übersetzungsschicht, fehlt eine Übersetzung, erscheint die Quelle.
+    pub fn content(&self, key: &str, source: &str) -> String {
+        if self.current_locale() == "de" {
+            return source.to_string();
+        }
+        self.content_en
+            .get(key)
+            .cloned()
+            .unwrap_or_else(|| source.to_string())
     }
 
     /// Wechselt zyklisch zwischen den verfügbaren Sprachen (de ↔ en).

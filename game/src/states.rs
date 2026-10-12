@@ -9,6 +9,7 @@ use crate::player::arm::ArmProgression;
 use crate::player::PlayerData;
 use crate::story::acts::Act;
 use crate::systems::achievements::GameAchievements;
+use crate::systems::content_keys;
 use crate::systems::difficulty::PerformanceTracker;
 use crate::systems::localization::GameLocale;
 use crate::systems::persistence::GamePersistence;
@@ -99,6 +100,9 @@ impl Threadwalker {
     /// Welt betreten.
     fn enter_world(&mut self, world_id: &str, ctx: &mut GameContext) {
         self.active_world = ActiveWorld::create(world_id, ctx);
+        if let Some(world) = &mut self.active_world {
+            world.localize(&self.locale);
+        }
         self.state = GameState::InWorld(world_id.to_string());
         self.world_entered_at = self.player.playtime;
         // Rewind-Puffer gehört immer zur aktiven Welt.
@@ -115,6 +119,14 @@ impl Threadwalker {
         self.active_world = None;
         self.state = GameState::Loom;
         self.rewind.clear_buffer();
+    }
+
+    /// Sprache wechseln und eine aktive Welt (Pause) mitziehen.
+    fn toggle_language(&mut self) {
+        self.locale.toggle_language();
+        if let Some(world) = &mut self.active_world {
+            world.localize(&self.locale);
+        }
     }
 
     fn push_toast(&mut self, text: String) {
@@ -180,7 +192,10 @@ impl Threadwalker {
             let text = format!(
                 "{} {}",
                 self.locale.get("achievement_unlocked"),
-                self.achievements.name_of(&id)
+                self.locale.content(
+                    &content_keys::achievement_name(&id),
+                    &self.achievements.name_of(&id)
+                )
             );
             self.push_toast(text);
         }
@@ -308,7 +323,7 @@ impl Game for Threadwalker {
                     return SceneAction::Quit;
                 }
                 if ctx.input.pressed(KeyCode::F10) {
-                    self.locale.toggle_language();
+                    self.toggle_language();
                 }
             }
 
@@ -321,7 +336,10 @@ impl Game for Threadwalker {
                             .nodes
                             .iter()
                             .find(|n| n.id == world_id)
-                            .map(|n| n.name.clone())
+                            .map(|n| {
+                                self.locale
+                                    .content(&content_keys::world_name(&n.id), &n.name)
+                            })
                             .unwrap_or_else(|| world_id.clone());
                         self.state = GameState::WorldTransition(world_id.clone());
                         self.transition = Some(WorldTransition::new(world_id, display_name));
@@ -411,7 +429,7 @@ impl Game for Threadwalker {
                     }
                 }
                 if ctx.input.pressed(KeyCode::F10) {
-                    self.locale.toggle_language();
+                    self.toggle_language();
                 }
             }
         }

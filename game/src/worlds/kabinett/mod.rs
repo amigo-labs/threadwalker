@@ -16,7 +16,7 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{World, WorldAction};
 
 const TILE: f32 = 16.0;
 const MAP_W: usize = 40;
@@ -419,7 +419,7 @@ impl World for KabinettWorld {
         }
 
         // HUD
-        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler, locale);
+        draw_hud(ctx, player);
         let remaining = self.enemies.iter().filter(|e| e.alive).count();
         if remaining > 0 {
             ctx.draw_text(

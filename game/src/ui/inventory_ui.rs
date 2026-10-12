@@ -2,10 +2,12 @@ use amigo_engine::prelude::*;
 
 use crate::cross_world::items::ItemCatalog;
 use crate::player::inventory::Inventory;
+use crate::systems::content_keys;
 use crate::systems::localization::GameLocale;
 
-/// Deterministisch sortierte Item-Liste (nach Anzeigename) für Anzeige und
-/// Auswahl-Navigation.
+/// Deterministisch sortierte Item-Liste (nach deutschem Namen, unabhängig
+/// von der Sprache) für Anzeige und Auswahl-Navigation – `states.rs` und
+/// die Anzeige müssen dieselbe Reihenfolge sehen.
 pub fn sorted_items(inventory: &Inventory, catalog: &ItemCatalog) -> Vec<(String, u32)> {
     let mut items: Vec<(String, u32)> = inventory
         .items
@@ -58,7 +60,7 @@ pub fn draw_inventory(
     let selected = selected.min(items.len() - 1);
     let mut y = 64.0;
     for (i, (item_id, count)) in items.iter().enumerate() {
-        let name = catalog.name(item_id);
+        let name = locale.content(&content_keys::item_name(item_id), catalog.name(item_id));
         let text = if *count > 1 {
             format!("{} x{}", name, count)
         } else {
@@ -76,7 +78,7 @@ pub fn draw_inventory(
         // Beschreibung
         if let Some(item) = catalog.get(item_id) {
             ctx.draw_text(
-                &item.description,
+                &locale.content(&content_keys::item_description(item_id), &item.description),
                 96.0,
                 y + 10.0,
                 Color::new(0.5, 0.5, 0.5, 0.8),

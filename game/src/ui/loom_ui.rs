@@ -1,6 +1,7 @@
 use amigo_engine::prelude::*;
 
 use crate::loom::world_node::WorldNode;
+use crate::systems::content_keys;
 use crate::systems::localization::GameLocale;
 
 /// Zeichnet das Info-Panel für den ausgewählten Knoten.
@@ -12,7 +13,8 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &G
     );
 
     // Welt-Name und Genre
-    ctx.draw_text(&node.name, 10.0, 224.0, Color::WHITE);
+    let name = locale.content(&content_keys::world_name(&node.id), &node.name);
+    ctx.draw_text(&name, 10.0, 224.0, Color::WHITE);
     ctx.draw_text(
         &locale.get_fmt(
             "loom_genre",
@@ -25,7 +27,10 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &G
 
     // Subtitle
     ctx.draw_text(
-        &format!("\"{}\"", node.subtitle),
+        &format!(
+            "\"{}\"",
+            locale.content(&content_keys::world_subtitle(&node.id), &node.subtitle)
+        ),
         10.0,
         236.0,
         Color::new(0.7, 0.7, 0.7, 1.0),

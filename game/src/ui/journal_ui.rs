@@ -1,6 +1,7 @@
 use amigo_engine::prelude::*;
 
 use crate::player::journal::Journal;
+use crate::systems::content_keys;
 use crate::systems::localization::GameLocale;
 
 /// Zeichnet das Journal-Overlay.
@@ -42,8 +43,10 @@ pub fn draw_journal(ctx: &mut DrawContext, journal: &Journal, locale: &GameLocal
 
     let mut y = 54.0;
     for entry in &discovered {
-        ctx.draw_text(&entry.title, 76.0, y, Color::new(0.9, 0.85, 0.7, 1.0));
-        ctx.draw_text(&entry.text, 76.0, y + 11.0, Color::new(0.6, 0.6, 0.5, 0.8));
+        let title = locale.content(&content_keys::journal_title(&entry.id), &entry.title);
+        let text = locale.content(&content_keys::journal_text(&entry.id), &entry.text);
+        ctx.draw_text(&title, 76.0, y, Color::new(0.9, 0.85, 0.7, 1.0));
+        ctx.draw_text(&text, 76.0, y + 11.0, Color::new(0.6, 0.6, 0.5, 0.8));
         y += 28.0;
         if y > 230.0 {
             break;

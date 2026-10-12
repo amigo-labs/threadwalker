@@ -15,7 +15,7 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{World, WorldAction};
 
 const CELL: f32 = 16.0;
 const GW: usize = 27;
@@ -561,7 +561,7 @@ impl World for RostgartenWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense, locale);
+        draw_hud(ctx, player);
         ctx.draw_text(
             &locale.get_fmt("rostgarten_energy", &[("count", &self.energy.to_string())]),
             100.0,

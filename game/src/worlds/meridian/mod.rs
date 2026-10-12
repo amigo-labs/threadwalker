@@ -2,10 +2,11 @@ use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
+use crate::systems::content_keys;
 use crate::systems::localization::GameLocale;
 use crate::ui::dialogue_ui;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{World, WorldAction};
 
 // ---------------------------------------------------------------------------
 // Meridian – Die Stadt zwischen den Fäden (Hub/RPG)
@@ -284,6 +285,10 @@ impl World for MeridianWorld {
         WorldAction::Continue
     }
 
+    fn localize(&mut self, locale: &GameLocale) {
+        self.dialogue.localize(locale);
+    }
+
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let cam_x = self.camera_x - 240.0;
         let cam_y = self.camera_y - 135.0;
@@ -359,7 +364,10 @@ impl World for MeridianWorld {
                 ctx.draw_rect(Rect::new(sx - 5.0, sy - 5.0, 10.0, 10.0), npc.color);
                 // Name über dem Kopf
                 ctx.draw_text(
-                    &npc.name,
+                    &locale.content(
+                        &content_keys::dialog_speaker(&npc.dialogue_start),
+                        &npc.name,
+                    ),
                     sx - 12.0,
                     sy - 14.0,
                     Color::new(0.8, 0.8, 0.8, 0.7),
@@ -391,7 +399,7 @@ impl World for MeridianWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Meridian", &Genre::Hub, locale);
+        draw_hud(ctx, player);
 
         // Dialogue-Box (über allem)
         if self.in_dialogue {

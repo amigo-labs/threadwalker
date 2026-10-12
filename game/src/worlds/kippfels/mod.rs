@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{World, WorldAction};
 
 const TILE: f32 = 12.0;
 const MAP_W: usize = 60;
@@ -451,7 +451,7 @@ impl World for KippfelsWorld {
             );
         }
 
-        draw_hud(ctx, player, "Kippfels", &Genre::Platformer, locale);
+        draw_hud(ctx, player);
         ctx.draw_text(
             &locale.get_fmt(
                 "kippfels_mementos",

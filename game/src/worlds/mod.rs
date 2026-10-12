@@ -17,6 +17,7 @@ use serde::Deserialize;
 use std::collections::HashMap;
 
 use crate::player::PlayerData;
+use crate::systems::content_keys;
 use crate::systems::localization::GameLocale;
 
 // ---------------------------------------------------------------------------
@@ -46,6 +47,11 @@ pub trait World {
 
     /// Stellt einen mit `snapshot` erzeugten Zustand wieder her.
     fn restore(&mut self, _data: &[u8]) {}
+
+    /// Inhalte, deren Länge Spiellogik beeinflusst (z. B. Dialoge mit
+    /// Schreibmaschine), in die aktive Sprache bringen. Aufgerufen beim
+    /// Betreten und nach jedem Sprachwechsel.
+    fn localize(&mut self, _locale: &GameLocale) {}
 }
 
 /// Rückgabewert von World::update – steuert Zustandsübergänge.
@@ -227,6 +233,8 @@ impl WorldRegistry {
 pub struct ActiveWorld {
     pub world_id: String,
     pub genre: Genre,
+    /// Deutscher Anzeigename aus worlds.ron (Quelle für die Übersetzung).
+    pub name: String,
     inner: Box<dyn World>,
 }
 
@@ -236,6 +244,7 @@ impl ActiveWorld {
         let registry = WorldRegistry::load_embedded();
         let def = registry.get(world_id)?;
         let genre = def.genre.clone();
+        let name = def.name.clone();
 
         // Echte Welten werden per ID aufgelöst; alles andere bleibt vorerst Stub.
         let mut inner: Box<dyn World> = match world_id {
@@ -251,6 +260,7 @@ impl ActiveWorld {
         Some(Self {
             world_id: world_id.to_string(),
             genre,
+            name,
             inner,
         })
     }
@@ -261,6 +271,13 @@ impl ActiveWorld {
 
     pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         self.inner.draw(ctx, player, locale);
+        let name = locale.content(&content_keys::world_name(&self.world_id), &self.name);
+        crate::ui::hud::draw_world_label(ctx, &name, &self.genre, locale);
+    }
+
+    /// Siehe `World::localize`.
+    pub fn localize(&mut self, locale: &GameLocale) {
+        self.inner.localize(locale);
     }
 
     /// Wo Bessi in der aktiven Welt schweben soll (falls überhaupt).

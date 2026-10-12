@@ -5,6 +5,7 @@ use crate::cross_world::items::ItemCatalog;
 use crate::loom::loom_renderer;
 use crate::loom::world_node::WorldNode;
 use crate::player::PlayerData;
+use crate::systems::content_keys;
 use crate::systems::localization::GameLocale;
 use crate::worlds::WorldRegistry;
 
@@ -249,7 +250,8 @@ impl LoomState {
 
             // Welt-Name bei Hover (nur ausgewählte)
             if is_selected {
-                ctx.draw_text(&node.name, nx - 20.0, ny + size / 2.0 + 2.0, Color::WHITE);
+                let name = locale.content(&content_keys::world_name(&node.id), &node.name);
+                ctx.draw_text(&name, nx - 20.0, ny + size / 2.0 + 2.0, Color::WHITE);
             }
         }
 
@@ -259,10 +261,12 @@ impl LoomState {
 
             // Lock-Hinweis (Anzeigenamen statt roher Item-IDs)
             if node.locked {
-                let items: Vec<&str> = node
+                let items: Vec<String> = node
                     .required_items
                     .iter()
-                    .map(|id| self.item_catalog.name(id))
+                    .map(|id| {
+                        locale.content(&content_keys::item_name(id), self.item_catalog.name(id))
+                    })
                     .collect();
                 let hint = locale.get_fmt("loom_requires", &[("item", &items.join(", "))]);
                 ctx.draw_text(&hint, 10.0, 210.0, Color::new(0.8, 0.3, 0.3, 0.8));
