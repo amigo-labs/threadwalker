@@ -20,14 +20,17 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 - Fixed 60 tick/sec update loop, variable frame rate rendering
 
 ## Specs (read these first!)
-- `docs/specs/threadwalker-spec.md` – Story, worlds, characters
-- `docs/specs/amigo-td-spec.md` – TD gameplay (for Rostgarten world)
-- `docs/specs/amigo-td-ui-spec.md` – UI/UX patterns
-- `docs/specs/amigo-artgen-spec.md` – Art generation pipeline
-- `docs/specs/amigo-audiogen-spec.md` – Audio generation pipeline
+- `docs/specs/scope-vertical-slice-plan.md` – Verbindlicher Scope, Meilensteine M0–M4
+- `docs/specs/threadwalker-spec.md` – Story, worlds, characters (GDD)
+- `docs/specs/drehbuch-umsetzung.md` – Umsetzung des Drehbuchs (Flags, Arm, Vela)
+- `docs/specs/amigo-engine-access-spec.md` – Engine-Zugriff
+- `docs/adrs/001-rewind-system.md` – Rewind (Engine-Feature geplant, Game-Layer-Übergang implementiert)
+- TD-, Artgen- und Audiogen-Specs liegen im amigo-engine-Repo, nicht hier.
 
 ## Current Phase
-Phase 0: Worldmap (Loom) + Navigation + Amigo core + World loading
+M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
+Nächster Schritt: M2 Decision Gate (Playtest, Scope-Entscheidung) – siehe Scope-Plan §5.
+Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Conventions
 - All game data in RON (assets/data/)

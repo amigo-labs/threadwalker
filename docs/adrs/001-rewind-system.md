@@ -2,7 +2,12 @@
 
 ## Status
 
-Vorgeschlagen
+Vorgeschlagen (Engine-Feature offen). **Umsetzungsstand:** Im Spiel läuft die
+unter „Konsequenzen" vorgesehene Übergangslösung – Option A als Game-Layer-
+Rewind in `game/src/systems/rewind.rs` (Ring-Buffer aus `GameSnapshot`,
+Welten liefern `snapshot()`/`restore()` über das `World`-Trait; bisher nur
+Kippfels). Sobald `RewindBuffer`/`RewindController` in `amigo_core` landen,
+wird `GameRewind` darauf umgestellt; die Story-Konsequenzen bleiben im Game-Layer.
 
 ## Kontext
 
