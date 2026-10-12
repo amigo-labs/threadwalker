@@ -128,6 +128,40 @@ impl KippfelsWorld {
         })
     }
 
+    /// Sichtbarer Dorn-Bereich eines Spike-Tiles (deckungsgleich mit draw()).
+    fn spike_rect(tx: i32, ty: i32) -> (f32, f32, f32, f32) {
+        let x = tx as f32 * TILE;
+        let y = ty as f32 * TILE;
+        (x + 1.0, y + 3.0, TILE - 2.0, TILE - 4.0)
+    }
+
+    /// Trifft der Spielerkörper einen gezeichneten Dorn? Vorher zählte das
+    /// volle 12x12-Tile, der Tod kam bis zu 3 px über dem sichtbaren Spike.
+    fn touches_spike(&self) -> bool {
+        let (l, t, r, b) = (
+            self.px - HALF_W,
+            self.py - HALF_H,
+            self.px + HALF_W,
+            self.py + HALF_H,
+        );
+        let tx0 = (l / TILE).floor() as i32;
+        let tx1 = (r / TILE).floor() as i32;
+        let ty0 = (t / TILE).floor() as i32;
+        let ty1 = (b / TILE).floor() as i32;
+        for ty in ty0..=ty1 {
+            for tx in tx0..=tx1 {
+                if self.tile_at(tx, ty) != T_SPIKE {
+                    continue;
+                }
+                let (sx, sy, sw, sh) = Self::spike_rect(tx, ty);
+                if l < sx + sw && r > sx && t < sy + sh && b > sy {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
     /// Zieht Amigo einen Tick weit zum angeklinkten Anker (Schwerkraft wird
     /// ignoriert). Führt der nächste Schritt in ein Solid-Tile, löst sich der
     /// Faden an Ort und Stelle – vorher wurde der Körper ins Tile gezogen und
@@ -261,7 +295,7 @@ impl World for KippfelsWorld {
         }
 
         // --- Gefahren & Ziel ---
-        if self.overlaps(T_SPIKE) {
+        if self.touches_spike() {
             self.respawn();
             return WorldAction::Continue;
         }
@@ -332,8 +366,9 @@ impl World for KippfelsWorld {
                         );
                     }
                     T_SPIKE => {
+                        let (sx, sy, sw, sh) = Self::spike_rect(tx as i32, ty as i32);
                         ctx.draw_rect(
-                            Rect::new(x + 1.0, y + 3.0, TILE - 2.0, TILE - 4.0),
+                            Rect::new(sx - cam_x, sy - cam_y, sw, sh),
                             Color::new(0.75, 0.25, 0.30, 1.0),
                         );
                     }
@@ -610,6 +645,30 @@ mod tests {
             }
         }
         assert!(checked > 0, "Level hat Anker mit freien Startpositionen");
+    }
+
+    /// Spike-Hitbox ist deckungsgleich mit dem gezeichneten Dorn (y+3..y+11),
+    /// nicht mit dem vollen Tile.
+    #[test]
+    fn spike_hitbox_matches_drawn_rect() {
+        let mut w = KippfelsWorld::new();
+        let (tx, ty) = (0..MAP_W * MAP_H)
+            .find(|i| w.tiles[*i] == T_SPIKE)
+            .map(|i| (i % MAP_W, i / MAP_W))
+            .expect("Level hat Spikes");
+        let cx = tx as f32 * TILE + TILE / 2.0;
+        let tile_top = ty as f32 * TILE;
+        w.px = cx;
+        // Körper-Unterkante 2 px im Tile, aber über dem Dorn (beginnt bei +3).
+        w.py = tile_top + 2.0 - HALF_H;
+        assert!(w.overlaps(T_SPIKE), "altes Verhalten: volles Tile zählt");
+        assert!(
+            !w.touches_spike(),
+            "neues Verhalten: über dem Dorn kein Treffer"
+        );
+        // Unterkante 4 px im Tile → im Dorn.
+        w.py = tile_top + 4.0 - HALF_H;
+        assert!(w.touches_spike());
     }
 
     /// Mementos zählen pro Anker genau einmal, auch bei erneutem Anklinken.
