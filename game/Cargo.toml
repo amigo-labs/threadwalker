@@ -4,9 +4,14 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-amigo_engine = { git = "https://github.com/amigo-labs/amigo-engine.git", rev = "8fbd0d6b", features = ["audio"] }
+amigo_engine = { git = "https://github.com/amigo-labs/amigo-engine.git", rev = "6351f75", features = ["audio"] }
 ron = "0.8"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Gleiche Version wie die Engine (für LocaleManager::insert_table).
 rustc-hash = "2"
+
+[dev-dependencies]
+# Nur für den Headless-Smoke-Test (tests/smoke.rs): Tastendrücke als
+# winit-Events einspeisen. Version wie in amigo-engine.
+winit = "0.30"

@@ -2,6 +2,7 @@ use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
+use crate::systems::localization::GameLocale;
 use crate::ui::dialogue_ui;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
@@ -39,6 +40,9 @@ pub struct MeridianWorld {
     dialogue: DialogueRunner,
     /// Ob wir gerade im Dialog sind.
     in_dialogue: bool,
+    /// Der Loom-Wächter-Dialog hat den Aufbruch bestätigt (`PORTAL_FLAG`):
+    /// sobald der Dialog endet, geht es zurück zum Loom.
+    exit_after_dialogue: bool,
 }
 
 impl Default for MeridianWorld {
@@ -118,6 +122,7 @@ impl MeridianWorld {
             npcs,
             dialogue,
             in_dialogue: false,
+            exit_after_dialogue: false,
         }
     }
 
@@ -145,10 +150,7 @@ impl MeridianWorld {
             && !self.is_solid(x - half, ny + half)
             && !self.is_solid(x + half, ny + half);
 
-        (
-            if can_x { nx } else { x },
-            if can_y { ny } else { y },
-        )
+        (if can_x { nx } else { x }, if can_y { ny } else { y })
     }
 
     fn nearest_npc(&self) -> Option<usize> {
@@ -174,7 +176,8 @@ impl World for MeridianWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
-        let dt = ctx.time.dt;
+        // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
+        let dt = crate::TICK_DT;
 
         // Dialog-Input hat Priorität
         if self.in_dialogue {
@@ -185,6 +188,9 @@ impl World for MeridianWorld {
             // erreichbar, wenn das Gold da war.
             let (flags, items, gold) = self.dialogue.drain_effects();
             for flag in flags {
+                if flag == PORTAL_FLAG {
+                    self.exit_after_dialogue = true;
+                }
                 player.set_flag(&flag);
             }
             for item in items {
@@ -198,6 +204,9 @@ impl World for MeridianWorld {
 
             if !self.dialogue.is_active() {
                 self.in_dialogue = false;
+                if std::mem::take(&mut self.exit_after_dialogue) {
+                    return WorldAction::ExitToLoom;
+                }
             }
 
             // Typewriter updaten
@@ -247,20 +256,27 @@ impl World for MeridianWorld {
         self.camera_x += (self.player_x - self.camera_x) * lerp;
         self.camera_y += (self.player_y - self.camera_y) * lerp;
 
-        // NPC-Interaktion
-        if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE) {
+        // NPC-Interaktion. Der Interaktionsradius des Loom-Wächters überlappt
+        // mit den Portal-Tiles – derselbe Tastendruck darf nicht erst den
+        // Dialog starten und dann sofort das Portal auslösen.
+        let interact = ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE);
+        if interact {
             if let Some(npc_idx) = self.nearest_npc() {
                 let start = self.npcs[npc_idx].dialogue_start.clone();
                 self.dialogue.start(&start);
                 self.in_dialogue = true;
+                player.worlds_visited.insert("meridian".into());
+                return WorldAction::Continue;
             }
         }
 
         // Loom-Portal Check (rechte Seite der Map)
-        if self.player_x > 25.0 * TILE_SIZE && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
-            && (ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE)) {
-                return WorldAction::ExitToLoom;
-            }
+        if interact
+            && self.player_x > 25.0 * TILE_SIZE
+            && (7.0..10.0).contains(&(self.player_y / TILE_SIZE))
+        {
+            return WorldAction::ExitToLoom;
+        }
 
         // Mark als besucht
         player.worlds_visited.insert("meridian".into());
@@ -268,7 +284,7 @@ impl World for MeridianWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let cam_x = self.camera_x - 240.0;
         let cam_y = self.camera_y - 135.0;
 
@@ -292,7 +308,7 @@ impl World for MeridianWorld {
                 let tile = self.tiles[(ty * MAP_W + tx) as usize];
                 let color = match tile {
                     1 => Color::new(0.25, 0.20, 0.18, 1.0), // Wände
-                    _ => Color::new(0.18, 0.15, 0.12, 1.0),  // Boden
+                    _ => Color::new(0.18, 0.15, 0.12, 1.0), // Boden
                 };
                 ctx.draw_rect(Rect::new(px, py, TILE_SIZE, TILE_SIZE), color);
 
@@ -357,7 +373,12 @@ impl World for MeridianWorld {
                 let npc = &self.npcs[npc_idx];
                 let sx = npc.x - cam_x;
                 let sy = npc.y - cam_y;
-                ctx.draw_text("[E]", sx - 6.0, sy - 22.0, Color::new(1.0, 0.9, 0.4, 1.0));
+                ctx.draw_text(
+                    &locale.get("interact_prompt"),
+                    sx - 6.0,
+                    sy - 22.0,
+                    Color::new(1.0, 0.9, 0.4, 1.0),
+                );
             }
         }
 
@@ -370,17 +391,17 @@ impl World for MeridianWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Meridian", &Genre::Hub);
+        draw_hud(ctx, player, "Meridian", &Genre::Hub, locale);
 
         // Dialogue-Box (über allem)
         if self.in_dialogue {
-            dialogue_ui::draw_dialogue_box(ctx, &self.dialogue, player);
+            dialogue_ui::draw_dialogue_box(ctx, &self.dialogue, player, locale);
         }
 
         // Controls-Hinweis wenn kein Dialog aktiv
         if !self.in_dialogue {
             ctx.draw_text(
-                "[WASD] Bewegen  [E] Interagieren  [ESC] Loom",
+                &locale.get("meridian_controls"),
                 8.0,
                 258.0,
                 Color::new(0.4, 0.4, 0.4, 0.6),
@@ -393,7 +414,14 @@ impl World for MeridianWorld {
 // Eingebettete Dialoge für Meridian
 // ---------------------------------------------------------------------------
 
-const MERIDIAN_DIALOGUES: &str = r#"(
+/// Flag, mit dem der Loom-Wächter-Dialog den Aufbruch zum Loom bestätigt
+/// (siehe `loom_guard` in `MERIDIAN_DIALOGUES`).
+pub const PORTAL_FLAG: &str = "used_loom_portal";
+
+/// Eingebettete Dialogdaten des Hubs. `pub`, damit die Konsistenztests
+/// (tests/consistency.rs) Knoten-IDs, Kosten und Item-/Flag-Referenzen
+/// gegen die RON-Assets prüfen können.
+pub const MERIDIAN_DIALOGUES: &str = r#"(
     dialogues: [
         (
             id: "orin_intro",

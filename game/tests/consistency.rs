@@ -8,8 +8,11 @@ use amigo_engine::amigo_core::achievements::AchievementCondition;
 use amigo_engine::amigo_core::localization::StringEntry;
 use rustc_hash::FxHashMap;
 
+use threadwalker::bessi::bessi::BessiForm;
+use threadwalker::bessi::bessi_behavior::update_bessi_form;
 use threadwalker::bessi::BessiState;
 use threadwalker::cross_world::items::ItemCatalog;
+use threadwalker::loom::LoomState;
 use threadwalker::player::arm::{ArmProgression, ArmState};
 use threadwalker::player::journal::Journal;
 use threadwalker::player::PlayerData;
@@ -22,7 +25,8 @@ use threadwalker::systems::localization::GameLocale;
 use threadwalker::systems::persistence::{GamePersistence, ThreadwalkerSave, SAVE_VERSION};
 use threadwalker::systems::rewind::{GameRewind, GameSnapshot};
 use threadwalker::systems::splines::{CameraPath, LoomThread};
-use threadwalker::worlds::WorldRegistry;
+use threadwalker::worlds::meridian::{MERIDIAN_DIALOGUES, PORTAL_FLAG};
+use threadwalker::worlds::{Genre, WorldRegistry};
 
 // ---------------------------------------------------------------------------
 // RON-Parse (alle eingebetteten Asset-Dateien)
@@ -203,6 +207,64 @@ fn locale_item_keys_match_item_catalog() {
 }
 
 #[test]
+fn locale_keys_used_in_code_exist() {
+    // Scannt game/src nach `locale.get("…")`, `locale.get_fmt("…")` und
+    // `locale.get_plural("…")`. Ein Tippfehler im Code würde sonst zur
+    // Laufzeit nur als Key-Echo auffallen.
+    fn collect(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+        for entry in std::fs::read_dir(dir).expect("src lesbar") {
+            let path = entry.expect("Eintrag lesbar").path();
+            if path.is_dir() {
+                collect(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let src = std::fs::read_to_string(&path).expect("Quelle lesbar");
+                for needle in ["locale.get(\"", "locale.get_fmt(\"", "locale.get_plural(\""] {
+                    for (idx, _) in src.match_indices(needle) {
+                        let rest = &src[idx + needle.len()..];
+                        if let Some(end) = rest.find('"') {
+                            out.push((path.display().to_string(), rest[..end].to_string()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let src_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut used = Vec::new();
+    collect(&src_dir, &mut used);
+    assert!(
+        !used.is_empty(),
+        "Scanner hat keine Locale-Aufrufe gefunden"
+    );
+
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    for (file, key) in used {
+        assert!(
+            de.contains_key(&key),
+            "{} benutzt Locale-Key '{}', der nicht in de.ron existiert",
+            file,
+            key
+        );
+    }
+}
+
+#[test]
+fn every_genre_has_locale_key() {
+    // Genre-Labels werden über locale_key() aufgelöst (kein Literal im Code,
+    // daher vom Quelltext-Scanner nicht erfasst).
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    for genre in Genre::ALL {
+        assert!(
+            de.contains_key(genre.locale_key()),
+            "Genre {:?} ohne Locale-Key '{}'",
+            genre,
+            genre.locale_key()
+        );
+    }
+}
+
+#[test]
 fn locale_lookup_and_toggle_work() {
     let mut locale = GameLocale::load_embedded();
     assert_eq!(locale.current_locale(), "de");
@@ -237,7 +299,13 @@ fn save_roundtrip_preserves_state() {
     rewind.destabilization = 0.14;
     let performance = PerformanceTracker::default();
 
-    let save = GamePersistence::build_save(&player, &bessi, &rewind, &performance);
+    let save = GamePersistence::build_save(
+        &player,
+        &bessi,
+        &rewind,
+        &performance,
+        &GameAchievements::load_embedded(),
+    );
     assert_eq!(save.version, SAVE_VERSION);
     // playtime-Metadata ist von player.playtime abgeleitet (eine Quelle).
     assert_eq!(save.playtime, player.playtime);
@@ -268,10 +336,344 @@ fn newer_save_version_is_rejected() {
         &BessiState::default(),
         &GameRewind::default(),
         &PerformanceTracker::default(),
+        &GameAchievements::load_embedded(),
     );
     assert!(GamePersistence::validate_version(&save).is_ok());
     save.version = SAVE_VERSION + 1;
     assert!(GamePersistence::validate_version(&save).is_err());
+}
+
+#[test]
+fn save_roundtrip_preserves_achievements() {
+    // Bug: Achievement-Fortschritt stand nicht im Save. Nach Neustart/Quickload
+    // wurden alle Achievements über die gespiegelten Flags erneut freigeschaltet
+    // (Toast-Spam) und Stat-basierte Achievements gingen verloren.
+    let mut achievements = GameAchievements::load_embedded();
+    achievements.tracker.set_flag("bessi_found");
+    let _ = achievements.drain_recent();
+    assert!(achievements.tracker.is_unlocked("bessi_found"));
+
+    let save = GamePersistence::build_save(
+        &PlayerData::default(),
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+        &achievements,
+    );
+    let json = serde_json::to_string(&save).expect("Save serialisierbar");
+    let restored: ThreadwalkerSave = serde_json::from_str(&json).expect("Save deserialisierbar");
+
+    let mut fresh = GameAchievements::load_embedded();
+    fresh.apply_save_data(restored.achievements.as_ref());
+    assert!(
+        fresh.tracker.is_unlocked("bessi_found"),
+        "Achievement-Fortschritt muss den Save-Roundtrip überleben"
+    );
+    assert!(
+        fresh.drain_recent().is_empty(),
+        "geladene Achievements dürfen keinen neuen Toast erzeugen"
+    );
+}
+
+#[test]
+fn v1_save_without_achievements_still_loads() {
+    // Migrationspfad: Saves der Version 1 haben kein achievements-Feld.
+    let save = GamePersistence::build_save(
+        &PlayerData::default(),
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+        &GameAchievements::load_embedded(),
+    );
+    let mut value = serde_json::to_value(&save).expect("Save serialisierbar");
+    let obj = value.as_object_mut().expect("Save ist ein JSON-Objekt");
+    obj.remove("achievements");
+    obj.insert("version".into(), serde_json::json!(1));
+
+    let restored: ThreadwalkerSave =
+        serde_json::from_value(value).expect("v1-Save ohne Achievements muss ladbar bleiben");
+    assert_eq!(restored.version, 1);
+    assert!(restored.achievements.is_none());
+    assert!(GamePersistence::validate_version(&restored).is_ok());
+
+    // Ohne gespeicherte Daten startet der Tracker sauber (keine Altlasten
+    // aus der laufenden Session).
+    let mut tracker = GameAchievements::load_embedded();
+    tracker.tracker.set_flag("bessi_found");
+    tracker.apply_save_data(restored.achievements.as_ref());
+    assert!(!tracker.tracker.is_unlocked("bessi_found"));
+}
+
+// ---------------------------------------------------------------------------
+// Loom: Lock-Status folgt dem Inventar in beide Richtungen
+// ---------------------------------------------------------------------------
+
+#[test]
+fn loom_locks_follow_inventory_both_ways() {
+    // Bug: Knoten wurden nur entsperrt, nie wieder gesperrt. Nach einem
+    // Quickload auf einen Stand ohne das Item blieb die Welt betretbar.
+    let mut loom = LoomState::from_registry();
+    let registry = WorldRegistry::load_embedded();
+    let gated = registry
+        .definitions
+        .values()
+        .find(|d| d.locked && !d.required_items.is_empty())
+        .expect("mindestens eine Welt mit Item-Schloss in worlds.ron");
+
+    let mut player = PlayerData::default();
+    let is_locked = |loom: &LoomState| {
+        loom.nodes
+            .iter()
+            .find(|n| n.id == gated.id)
+            .expect("Knoten existiert")
+            .locked
+    };
+
+    loom.sync_with_player(&player);
+    assert!(is_locked(&loom), "ohne Items muss der Knoten gesperrt sein");
+
+    for item in &gated.required_items {
+        player.inventory.add(item, 1);
+    }
+    loom.sync_with_player(&player);
+    assert!(
+        !is_locked(&loom),
+        "mit allen Items muss der Knoten offen sein"
+    );
+
+    // Quickload auf einen Stand ohne Items: Schloss muss zurückkommen.
+    let earlier = PlayerData::default();
+    loom.sync_with_player(&earlier);
+    assert!(
+        is_locked(&loom),
+        "nach Verlust der Items muss der Knoten wieder gesperrt sein"
+    );
+
+    // Von Haus aus offene Welten bleiben offen.
+    let open_id = registry
+        .definitions
+        .values()
+        .find(|d| !d.locked)
+        .map(|d| d.id.clone())
+        .expect("mindestens eine offene Welt");
+    assert!(!loom.nodes.iter().find(|n| n.id == open_id).unwrap().locked);
+}
+
+// ---------------------------------------------------------------------------
+// Dialoge: eingebettete Daten und Runner-Robustheit
+// ---------------------------------------------------------------------------
+
+#[test]
+fn meridian_dialogues_parse_and_reference_existing_data() {
+    // Bisher panikten fehlerhafte Dialogdaten erst beim Betreten von Meridian.
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(MERIDIAN_DIALOGUES);
+    assert!(!runner.nodes.is_empty());
+
+    let catalog = ItemCatalog::load_embedded();
+    let flags = FlagRegistry::load_embedded();
+    for node in runner.nodes.values() {
+        if let Some(next) = &node.next {
+            assert!(
+                runner.nodes.contains_key(next),
+                "Knoten '{}' verweist auf unbekannten next '{}'",
+                node.id,
+                next
+            );
+        }
+        if let Some(item) = &node.gives_item {
+            assert!(
+                catalog.get(item).is_some(),
+                "Knoten '{}' gibt unbekanntes Item '{}'",
+                node.id,
+                item
+            );
+        }
+        if let Some(flag) = &node.sets_flag {
+            assert!(
+                flags.is_known(flag),
+                "Knoten '{}' setzt unregistriertes Flag '{}'",
+                node.id,
+                flag
+            );
+        }
+        for choice in &node.choices {
+            if let Some(target) = &choice.next_node {
+                let target_node = runner.nodes.get(target).unwrap_or_else(|| {
+                    panic!(
+                        "Choice '{}' in '{}' verweist auf unbekannten Knoten '{}'",
+                        choice.text, node.id, target
+                    )
+                });
+                // Preis an der Choice und Abbuchung am Zielknoten sind zwei
+                // händisch gepflegte Zahlen – sie müssen zusammenpassen.
+                if choice.cost > 0 {
+                    assert_eq!(
+                        target_node.gold_change,
+                        -(choice.cost as i32),
+                        "Choice '{}' kostet {}, Zielknoten '{}' bucht {}",
+                        choice.text,
+                        choice.cost,
+                        target,
+                        target_node.gold_change
+                    );
+                }
+            }
+            if let Some(flag) = &choice.sets_flag {
+                assert!(
+                    flags.is_known(flag),
+                    "Choice '{}' setzt unregistriertes Flag '{}'",
+                    choice.text,
+                    flag
+                );
+            }
+        }
+    }
+
+    // Vertrag zwischen Dialogdaten und MeridianWorld: Der Wächter-Dialog
+    // bestätigt den Aufbruch über PORTAL_FLAG.
+    let guard = runner
+        .nodes
+        .get("loom_guard")
+        .expect("loom_guard-Dialog existiert");
+    assert!(
+        guard
+            .choices
+            .iter()
+            .any(|c| c.sets_flag.as_deref() == Some(PORTAL_FLAG)),
+        "loom_guard braucht eine Choice, die {} setzt",
+        PORTAL_FLAG
+    );
+    assert!(flags.is_known(PORTAL_FLAG));
+}
+
+#[test]
+fn dialogue_jump_to_unknown_node_ends_dialogue() {
+    // Bug: advance/choose setzten die Ziel-ID ungeprüft. Bei einem Tippfehler
+    // war der Dialog "aktiv" ohne Knoten – Input lief ins Leere, kein ESC.
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(
+        r#"(dialogues: [
+            (id: "a", speaker: "X", text: "linear", next: Some("fehlt")),
+            (id: "b", speaker: "X", text: "choice", choices: [
+                (text: "weiter", next_node: Some("fehlt_auch")),
+            ]),
+        ])"#,
+    );
+
+    runner.start("a");
+    assert!(runner.is_active());
+    runner.advance();
+    assert!(
+        !runner.is_active(),
+        "advance auf unbekannten Knoten muss den Dialog beenden"
+    );
+
+    runner.start("b");
+    runner.choose(0);
+    assert!(
+        !runner.is_active(),
+        "choose auf unbekannten Knoten muss den Dialog beenden"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Sterne pro Welt: Bestwert, nie farmbar, im Loom sichtbar
+// ---------------------------------------------------------------------------
+
+#[test]
+fn world_stars_keep_best_rating_without_farming() {
+    let mut player = PlayerData::default();
+
+    assert!(
+        player.record_world_completion("kippfels", 2),
+        "Erstabschluss"
+    );
+    assert_eq!(player.total_stars, 2);
+    assert!(player.has_flag("kippfels_complete"));
+
+    // Schlechtere Wiederholung: nichts ändert sich, kein Erstabschluss.
+    assert!(!player.record_world_completion("kippfels", 1));
+    assert_eq!(player.total_stars, 2);
+    assert_eq!(player.world_stars.get("kippfels"), Some(&2));
+
+    // Bessere Wiederholung: nur die Differenz kommt dazu.
+    assert!(!player.record_world_completion("kippfels", 3));
+    assert_eq!(player.total_stars, 3);
+    assert_eq!(player.world_stars.get("kippfels"), Some(&3));
+
+    // Gleiche Wertung noch zehnmal: kein Farming.
+    for _ in 0..10 {
+        player.record_world_completion("kippfels", 3);
+    }
+    assert_eq!(player.total_stars, 3);
+
+    // Loom zeigt den Bestwert am Knoten.
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let node = loom.nodes.iter().find(|n| n.id == "kippfels").unwrap();
+    assert_eq!(node.star_rating, Some(3));
+    assert!(node.completed);
+}
+
+#[test]
+fn v2_save_without_world_stars_still_loads() {
+    let mut player = PlayerData::default();
+    player.record_world_completion("kippfels", 3);
+    let save = GamePersistence::build_save(
+        &player,
+        &BessiState::default(),
+        &GameRewind::default(),
+        &PerformanceTracker::default(),
+        &GameAchievements::load_embedded(),
+    );
+    let mut value = serde_json::to_value(&save).expect("Save serialisierbar");
+    value["version"] = serde_json::json!(2);
+    value["player"]
+        .as_object_mut()
+        .expect("player ist ein Objekt")
+        .remove("world_stars");
+
+    let restored: ThreadwalkerSave =
+        serde_json::from_value(value).expect("v2-Save ohne world_stars muss ladbar bleiben");
+    assert!(GamePersistence::validate_version(&restored).is_ok());
+    assert_eq!(restored.player.total_stars, 3, "Summe bleibt erhalten");
+    assert!(restored.player.world_stars.is_empty());
+    // Migrierte Welt: Die erste Wiederholung liefert nur den Bestwert nach,
+    // die Summe darf die alten Sterne nicht doppelt zählen.
+    let mut p = restored.player;
+    assert!(!p.record_world_completion("kippfels", 3));
+    assert_eq!(p.total_stars, 3);
+    assert_eq!(p.world_stars.get("kippfels"), Some(&3));
+    // Danach gilt die normale Bestwert-Regel.
+    p.record_world_completion("kippfels", 1);
+    assert_eq!(p.total_stars, 3);
+}
+
+// ---------------------------------------------------------------------------
+// Bessi Nova: erreichbar über alle Nicht-Hub-Welten
+// ---------------------------------------------------------------------------
+
+#[test]
+fn bessi_nova_reachable_after_all_non_hub_worlds() {
+    let registry = WorldRegistry::load_embedded();
+    let finale = registry.non_hub_ids();
+    assert!(!finale.contains(&"meridian".to_string()), "Hub zählt nicht");
+    assert_eq!(finale.len(), registry.ordered_ids().len() - 1);
+
+    let mut player = PlayerData::default();
+    let mut bessi = BessiState::default();
+    for w in &finale[..finale.len() - 1] {
+        player.worlds_completed.insert(w.clone());
+    }
+    update_bessi_form(&mut bessi, &mut player, &finale);
+    assert_ne!(bessi.form, BessiForm::Nova, "eine Welt fehlt noch");
+
+    player
+        .worlds_completed
+        .insert(finale.last().unwrap().clone());
+    update_bessi_form(&mut bessi, &mut player, &finale);
+    assert_eq!(bessi.form, BessiForm::Nova);
 }
 
 // ---------------------------------------------------------------------------
@@ -308,6 +710,56 @@ fn rewind_skips_present_frame_and_respects_ring_limit() {
     assert!(!rewind.is_rewinding());
     assert_eq!(rewind.total_rewinds, 1);
     assert!(rewind.destabilization > 0.0);
+}
+
+#[test]
+fn rewind_reconstructs_exact_states_across_keyframes_and_ring_wrap() {
+    // Sichert die Delta-Rekonstruktion des Engine-Buffers ab: jeder Schritt
+    // zurück muss exakt den damals aufgezeichneten Zustand liefern – über
+    // Keyframe-Grenzen (alle 30) und nach Überlauf des Rings hinweg.
+    let mut rewind = GameRewind::default();
+    rewind.max_snapshots = 50;
+    let state = |t: u64| {
+        let mut player = PlayerData {
+            gold: t as u32 * 3,
+            hp: 100 - (t % 50) as u32,
+            playtime: t as f64 * 0.25,
+            ..PlayerData::default()
+        };
+        if t.is_multiple_of(7) {
+            player.set_flag("bessi_found");
+        }
+        player.inventory.add("health_potion", (t % 4) as u32);
+        GameSnapshot {
+            player,
+            bessi: BessiState::default(),
+            world_state: (0..(t % 13) as u8).collect(),
+            tick: t,
+        }
+    };
+    for t in 0..120 {
+        rewind.push_snapshot(state(t));
+    }
+    assert_eq!(rewind.buffer_len(), 50, "Ring hält die letzten 50");
+
+    rewind.start_rewind();
+    let mut expected = 118;
+    while let Some(snap) = rewind.rewind_step() {
+        assert_eq!(
+            snap,
+            state(expected),
+            "Tick {expected} falsch rekonstruiert"
+        );
+        expected -= 1;
+    }
+    assert_eq!(expected, 69, "49 Schritte zurück bis zum ältesten Frame");
+    assert_eq!(rewind.total_rewinds, 1);
+
+    // Nach dem Rewind aufzeichnen forkt die Zeitlinie: die alte Zukunft ist weg.
+    rewind.push_snapshot(state(500));
+    assert_eq!(rewind.buffer_len(), 2);
+    rewind.start_rewind();
+    assert_eq!(rewind.rewind_step(), Some(state(70)));
 }
 
 #[test]
@@ -353,7 +805,11 @@ fn snapshots_are_not_recorded_while_rewinding() {
 
 #[test]
 fn spline_edge_cases_produce_finite_values() {
-    let thread = LoomThread::new((0.0, 0.0), (100.0, 50.0), amigo_engine::prelude::Color::WHITE);
+    let thread = LoomThread::new(
+        (0.0, 0.0),
+        (100.0, 50.0),
+        amigo_engine::prelude::Color::WHITE,
+    );
     // segments == 0 war eine Division durch 0.
     for (x, y) in thread.sample_points(0) {
         assert!(x.is_finite() && y.is_finite());
@@ -440,6 +896,54 @@ fn journal_unlocks_via_flags() {
 }
 
 #[test]
+fn journal_saves_only_ids_and_reads_legacy_saves() {
+    // Neue Form: nur entdeckte IDs, keine Texte im Save.
+    let mut journal = Journal::with_default_entries();
+    journal.discover("journal_bessi");
+    let json = serde_json::to_value(&journal).expect("Journal serialisierbar");
+    assert_eq!(json, serde_json::json!({ "discovered": ["journal_bessi"] }));
+    let back: Journal = serde_json::from_value(json).expect("Journal lesbar");
+    assert_eq!(back, journal);
+
+    // Alte Form (Save-Version ≤ 3): komplette Einträge mit veraltetem Text
+    // und einem Eintrag, den es im Code nicht mehr gibt.
+    let legacy = serde_json::json!({
+        "entries": [
+            {
+                "id": "journal_bessi",
+                "title": "Alter Titel",
+                "text": "Alter Text",
+                "category": "Character",
+                "discovered": true,
+                "unlocked_by": "bessi_found"
+            },
+            {
+                "id": "journal_entfernt",
+                "title": "Weg",
+                "text": "Gibt es nicht mehr",
+                "category": "Lore",
+                "discovered": true
+            }
+        ]
+    });
+    let migrated: Journal = serde_json::from_value(legacy).expect("Alt-Save lesbar");
+    let fresh = Journal::with_default_entries();
+    assert_eq!(
+        migrated.entries.len(),
+        fresh.entries.len(),
+        "Einträge kommen aus dem Code, auch neue"
+    );
+    let bessi = migrated
+        .entries
+        .iter()
+        .find(|e| e.id == "journal_bessi")
+        .unwrap();
+    assert!(bessi.discovered, "Entdeckt-Status bleibt erhalten");
+    assert_ne!(bessi.text, "Alter Text", "Text kommt aus dem Code");
+    assert!(!migrated.entries.iter().any(|e| e.id == "journal_entfernt"));
+}
+
+#[test]
 fn journal_flags_reference_registered_flags() {
     let flags = FlagRegistry::load_embedded();
     for entry in Journal::with_default_entries().entries {
@@ -489,7 +993,11 @@ fn dialogue_choices_respect_flags_and_costs() {
 
     let no_flags = HashSet::new();
     let visible = runner.visible_choices(&no_flags);
-    assert_eq!(visible.len(), 2, "Flag-gegatete Choice muss ausgeblendet sein");
+    assert_eq!(
+        visible.len(),
+        2,
+        "Flag-gegatete Choice muss ausgeblendet sein"
+    );
     assert_eq!(visible[0].1.cost, 10);
     assert_eq!(visible[1].1.cost, 0, "cost hat serde-Default 0");
 
@@ -538,7 +1046,10 @@ fn first_completion_gate_via_hashset_insert() {
             total_stars += 3;
         }
     }
-    assert_eq!(total_stars, 3, "Sterne dürfen nur beim Erstabschluss vergeben werden");
+    assert_eq!(
+        total_stars, 3,
+        "Sterne dürfen nur beim Erstabschluss vergeben werden"
+    );
 
     // Item-Guard: has() verhindert Duplikate.
     for _ in 0..3 {

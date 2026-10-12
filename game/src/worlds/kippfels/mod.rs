@@ -11,6 +11,7 @@ use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
@@ -44,7 +45,6 @@ pub struct KippfelsWorld {
     vy: f32,
     /// +1.0 = Schwerkraft nach unten, -1.0 = nach oben.
     grav_dir: f32,
-    on_surface: bool,
     facing: f32,
 
     spawn_x: f32,
@@ -53,6 +53,8 @@ pub struct KippfelsWorld {
     /// Aktuell angeklinkter Anker (Index in `anchors`).
     latched: Option<usize>,
     mementos: u32,
+    /// Pro Anker: Memento bereits eingesammelt (Index wie `anchors`).
+    collected: Vec<bool>,
 
     crystal_collected: bool,
     deaths: u32,
@@ -70,6 +72,7 @@ impl KippfelsWorld {
         let (tiles, anchors) = build_level();
         let spawn_x = 3.0 * TILE;
         let spawn_y = (MAP_H as f32 - 2.0) * TILE - HALF_H;
+        let collected = vec![false; anchors.len()];
         Self {
             tiles,
             anchors,
@@ -78,12 +81,12 @@ impl KippfelsWorld {
             vx: 0.0,
             vy: 0.0,
             grav_dir: 1.0,
-            on_surface: false,
             facing: 1.0,
             spawn_x,
             spawn_y,
             latched: None,
             mementos: 0,
+            collected,
             crystal_collected: false,
             deaths: 0,
             flash: 0.0,
@@ -126,6 +129,79 @@ impl KippfelsWorld {
         })
     }
 
+    /// Sichtbarer Dorn-Bereich eines Spike-Tiles (deckungsgleich mit draw()).
+    fn spike_rect(tx: i32, ty: i32) -> (f32, f32, f32, f32) {
+        let x = tx as f32 * TILE;
+        let y = ty as f32 * TILE;
+        (x + 1.0, y + 3.0, TILE - 2.0, TILE - 4.0)
+    }
+
+    /// Trifft der Spielerkörper einen gezeichneten Dorn? Vorher zählte das
+    /// volle 12x12-Tile, der Tod kam bis zu 3 px über dem sichtbaren Spike.
+    fn touches_spike(&self) -> bool {
+        let (l, t, r, b) = (
+            self.px - HALF_W,
+            self.py - HALF_H,
+            self.px + HALF_W,
+            self.py + HALF_H,
+        );
+        let tx0 = (l / TILE).floor() as i32;
+        let tx1 = (r / TILE).floor() as i32;
+        let ty0 = (t / TILE).floor() as i32;
+        let ty1 = (b / TILE).floor() as i32;
+        for ty in ty0..=ty1 {
+            for tx in tx0..=tx1 {
+                if self.tile_at(tx, ty) != T_SPIKE {
+                    continue;
+                }
+                let (sx, sy, sw, sh) = Self::spike_rect(tx, ty);
+                if l < sx + sw && r > sx && t < sy + sh && b > sy {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Zieht Amigo einen Tick weit zum angeklinkten Anker (Schwerkraft wird
+    /// ignoriert). Führt der nächste Schritt in ein Solid-Tile, löst sich der
+    /// Faden an Ort und Stelle – vorher wurde der Körper ins Tile gezogen und
+    /// saß dort fest (`solid_box` blockiert dann jede Bewegung, Softlock).
+    /// Das Memento eines Ankers zählt nur beim ersten Erreichen.
+    fn grapple_step(&mut self, dt: f32) {
+        let Some(idx) = self.latched else {
+            return;
+        };
+        let (ax, ay) = self.anchors[idx];
+        let dx = ax - self.px;
+        let dy = ay - self.py;
+        let dist = (dx * dx + dy * dy).sqrt().max(0.001);
+        let step = GRAPPLE_SPEED * dt;
+        let arrives = dist <= step + 2.0;
+        let (nx, ny) = if arrives {
+            (ax, ay)
+        } else {
+            (self.px + dx / dist * step, self.py + dy / dist * step)
+        };
+
+        if self.solid_box(nx, ny) {
+            self.latched = None;
+            return;
+        }
+
+        self.px = nx;
+        self.py = ny;
+        if arrives {
+            self.vx = 0.0;
+            self.vy = 0.0;
+            self.latched = None;
+            if !self.collected[idx] {
+                self.collected[idx] = true;
+                self.mementos += 1;
+            }
+        }
+    }
+
     fn respawn(&mut self) {
         self.px = self.spawn_x;
         self.py = self.spawn_y;
@@ -142,7 +218,8 @@ impl World for KippfelsWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
-        let dt = ctx.time.dt;
+        // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
+        let dt = crate::TICK_DT;
         player.worlds_visited.insert("kippfels".into());
 
         if self.flash > 0.0 {
@@ -174,24 +251,8 @@ impl World for KippfelsWorld {
             }
         }
 
-        if let Some(idx) = self.latched {
-            // Zum Anker ziehen, Schwerkraft ignorieren.
-            let (ax, ay) = self.anchors[idx];
-            let dx = ax - self.px;
-            let dy = ay - self.py;
-            let dist = (dx * dx + dy * dy).sqrt().max(0.001);
-            let step = GRAPPLE_SPEED * dt;
-            if dist <= step + 2.0 {
-                self.px = ax;
-                self.py = ay;
-                self.vx = 0.0;
-                self.vy = 0.0;
-                self.latched = None;
-                self.mementos += 1;
-            } else {
-                self.px += dx / dist * step;
-                self.py += dy / dist * step;
-            }
+        if self.latched.is_some() {
+            self.grapple_step(dt);
         } else {
             // --- Horizontale Bewegung ---
             let mut dir = 0.0;
@@ -229,15 +290,13 @@ impl World for KippfelsWorld {
             let ny = self.py + self.vy * dt;
             if !self.solid_box(self.px, ny) {
                 self.py = ny;
-                self.on_surface = false;
             } else {
                 self.vy = 0.0;
-                self.on_surface = true;
             }
         }
 
         // --- Gefahren & Ziel ---
-        if self.overlaps(T_SPIKE) {
+        if self.touches_spike() {
             self.respawn();
             return WorldAction::Continue;
         }
@@ -273,7 +332,7 @@ impl World for KippfelsWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Kamera folgt horizontal, vertikal fixiert (Level passt in die Höhe).
         let cam_x = (self.px - 240.0).clamp(0.0, MAP_W as f32 * TILE - 480.0);
         let cam_y = 0.0;
@@ -308,8 +367,9 @@ impl World for KippfelsWorld {
                         );
                     }
                     T_SPIKE => {
+                        let (sx, sy, sw, sh) = Self::spike_rect(tx as i32, ty as i32);
                         ctx.draw_rect(
-                            Rect::new(x + 1.0, y + 3.0, TILE - 2.0, TILE - 4.0),
+                            Rect::new(sx - cam_x, sy - cam_y, sw, sh),
                             Color::new(0.75, 0.25, 0.30, 1.0),
                         );
                     }
@@ -391,15 +451,18 @@ impl World for KippfelsWorld {
             );
         }
 
-        draw_hud(ctx, player, "Kippfels", &Genre::Platformer);
+        draw_hud(ctx, player, "Kippfels", &Genre::Platformer, locale);
         ctx.draw_text(
-            &format!("Mementos: {}", self.mementos),
+            &locale.get_fmt(
+                "kippfels_mementos",
+                &[("count", &self.mementos.to_string())],
+            ),
             380.0,
             30.0,
             Color::new(0.8, 0.7, 0.4, 0.8),
         );
         ctx.draw_text(
-            "[A/D] Bewegen  [Space] Flip  [F] Faden-Grip  [Q halten] Zurückspulen  [R] Neu  [ESC] Loom",
+            &locale.get("kippfels_controls"),
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),
@@ -421,12 +484,12 @@ impl World for KippfelsWorld {
             vx: self.vx,
             vy: self.vy,
             grav_dir: self.grav_dir,
-            on_surface: self.on_surface,
             facing: self.facing,
             spawn_x: self.spawn_x,
             spawn_y: self.spawn_y,
             latched: self.latched,
             mementos: self.mementos,
+            collected: self.collected.clone(),
             crystal_collected: self.crystal_collected,
             deaths: self.deaths,
             flash: self.flash,
@@ -441,12 +504,14 @@ impl World for KippfelsWorld {
             self.vx = s.vx;
             self.vy = s.vy;
             self.grav_dir = s.grav_dir;
-            self.on_surface = s.on_surface;
             self.facing = s.facing;
             self.spawn_x = s.spawn_x;
             self.spawn_y = s.spawn_y;
             self.latched = s.latched;
             self.mementos = s.mementos;
+            if s.collected.len() == self.collected.len() {
+                self.collected = s.collected;
+            }
             self.crystal_collected = s.crystal_collected;
             self.deaths = s.deaths;
             self.flash = s.flash;
@@ -462,12 +527,12 @@ struct KippfelsSnapshot {
     vx: f32,
     vy: f32,
     grav_dir: f32,
-    on_surface: bool,
     facing: f32,
     spawn_x: f32,
     spawn_y: f32,
     latched: Option<usize>,
     mementos: u32,
+    collected: Vec<bool>,
     crystal_collected: bool,
     deaths: u32,
     flash: f32,
@@ -533,4 +598,103 @@ fn build_level() -> (Vec<u8>, Vec<(f32, f32)>) {
     ];
 
     (t, anchors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DT: f32 = 1.0 / 60.0;
+
+    /// Grapple-Pull darf den Körper nie in ein Solid-Tile ziehen – egal aus
+    /// welcher freien Startposition in Reichweite.
+    #[test]
+    fn grapple_never_pulls_into_solid_tiles() {
+        let mut w = KippfelsWorld::new();
+        let offsets: [(f32, f32); 8] = [
+            (0.0, -48.0),
+            (0.0, 48.0),
+            (-48.0, 0.0),
+            (48.0, 0.0),
+            (34.0, -34.0),
+            (-34.0, 34.0),
+            (34.0, 34.0),
+            (-34.0, -34.0),
+        ];
+        let mut checked = 0;
+        for idx in 0..w.anchors.len() {
+            for (ox, oy) in offsets {
+                let (ax, ay) = w.anchors[idx];
+                let (sx, sy) = (ax + ox, ay + oy);
+                if w.solid_box(sx, sy) {
+                    continue;
+                }
+                w.px = sx;
+                w.py = sy;
+                w.latched = Some(idx);
+                for _ in 0..600 {
+                    w.grapple_step(DT);
+                    assert!(
+                        !w.solid_box(w.px, w.py),
+                        "Anker {idx}, Start ({sx},{sy}): Spieler steckt bei ({},{}) im Tile",
+                        w.px,
+                        w.py
+                    );
+                    if w.latched.is_none() {
+                        break;
+                    }
+                }
+                assert!(w.latched.is_none(), "Pull muss in endlicher Zeit enden");
+                checked += 1;
+            }
+        }
+        assert!(checked > 0, "Level hat Anker mit freien Startpositionen");
+    }
+
+    /// Spike-Hitbox ist deckungsgleich mit dem gezeichneten Dorn (y+3..y+11),
+    /// nicht mit dem vollen Tile.
+    #[test]
+    fn spike_hitbox_matches_drawn_rect() {
+        let mut w = KippfelsWorld::new();
+        let (tx, ty) = (0..MAP_W * MAP_H)
+            .find(|i| w.tiles[*i] == T_SPIKE)
+            .map(|i| (i % MAP_W, i / MAP_W))
+            .expect("Level hat Spikes");
+        let cx = tx as f32 * TILE + TILE / 2.0;
+        let tile_top = ty as f32 * TILE;
+        w.px = cx;
+        // Körper-Unterkante 2 px im Tile, aber über dem Dorn (beginnt bei +3).
+        w.py = tile_top + 2.0 - HALF_H;
+        assert!(w.overlaps(T_SPIKE), "altes Verhalten: volles Tile zählt");
+        assert!(
+            !w.touches_spike(),
+            "neues Verhalten: über dem Dorn kein Treffer"
+        );
+        // Unterkante 4 px im Tile → im Dorn.
+        w.py = tile_top + 4.0 - HALF_H;
+        assert!(w.touches_spike());
+    }
+
+    /// Mementos zählen pro Anker genau einmal, auch bei erneutem Anklinken.
+    #[test]
+    fn memento_is_counted_once_per_anchor() {
+        let mut w = KippfelsWorld::new();
+        let (ax, ay) = w.anchors[0];
+        assert!(!w.solid_box(ax, ay), "Anker 0 liegt im Freien");
+        for _ in 0..3 {
+            w.px = ax;
+            w.py = ay;
+            w.latched = Some(0);
+            w.grapple_step(DT);
+            assert!(w.latched.is_none());
+        }
+        assert_eq!(w.mementos, 1, "Memento darf nicht mehrfach zählen");
+
+        // Rewind-Snapshot transportiert den Sammelstand mit.
+        let snap = w.snapshot().expect("Kippfels unterstützt Snapshots");
+        let mut fresh = KippfelsWorld::new();
+        fresh.restore(&snap);
+        assert_eq!(fresh.mementos, 1);
+        assert!(fresh.collected[0]);
+    }
 }

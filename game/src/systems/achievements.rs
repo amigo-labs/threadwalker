@@ -1,4 +1,6 @@
-use amigo_engine::amigo_core::achievements::{AchievementDef, AchievementTracker};
+use amigo_engine::amigo_core::achievements::{
+    AchievementDef, AchievementSaveData, AchievementTracker,
+};
 
 /// Game-Layer Achievement-Integration.
 ///
@@ -39,15 +41,15 @@ impl GameAchievements {
     /// Registriert die Threadwalker-spezifischen Custom-Conditions.
     /// TODO(M3): werden aktiv, sobald die zugehörigen Welten Events melden.
     pub fn register_custom_conditions(&mut self) {
-        self.tracker.register_custom_condition(
-            "rostgarten_perfect",
-            |tracker: &AchievementTracker| tracker.stat_value("rostgarten_towers_lost") == 0.0,
-        );
+        self.tracker
+            .register_custom_condition("rostgarten_perfect", |tracker: &AchievementTracker| {
+                tracker.stat_value("rostgarten_towers_lost") == 0.0
+            });
 
-        self.tracker.register_custom_condition(
-            "glaszeit_under_5min",
-            |tracker: &AchievementTracker| tracker.stat_value("glaszeit_completion_time") < 300.0,
-        );
+        self.tracker
+            .register_custom_condition("glaszeit_under_5min", |tracker: &AchievementTracker| {
+                tracker.stat_value("glaszeit_completion_time") < 300.0
+            });
 
         self.tracker.register_custom_condition(
             "all_npcs_max_relationship",
@@ -57,6 +59,9 @@ impl GameAchievements {
 
     // --- Convenience-Methoden für häufige Events ---
 
+    // TODO(M3): Ohne Aufrufer – Welt-Flags kommen über die Story-Flag-
+    // Spiegelung in Threadwalker::sync_progression. Nur nutzen, wenn ein
+    // Abschluss ohne Story-Flag gemeldet werden muss.
     /// Welt abgeschlossen. Nutzt dieselbe Konvention wie die Story-Flags
     /// (`<world_id>_complete`, siehe story_flags.ron).
     pub fn on_world_completed(&mut self, world_id: &str) {
@@ -70,6 +75,9 @@ impl GameAchievements {
             .report_event(&format!("death_at_{}", checkpoint_id));
     }
 
+    // TODO(M3): Ohne Aufrufer – `total_rewinds` wird in sync_progression
+    // per set_stat gespiegelt. Nicht zusätzlich aufrufen, sonst zählt der
+    // Stat doppelt.
     /// Rewind benutzt.
     pub fn on_rewind(&mut self) {
         self.tracker.increment_stat("total_rewinds", 1.0);
@@ -84,8 +92,7 @@ impl GameAchievements {
     /// Thread-Riss gefunden und bestanden.
     /// TODO(M3): Difficulty-System meldet Thread-Riss-Abschlüsse.
     pub fn on_thread_riss_completed(&mut self, world_id: &str) {
-        self.tracker
-            .set_flag(&format!("thread_riss_{}", world_id));
+        self.tracker.set_flag(&format!("thread_riss_{}", world_id));
     }
 
     /// NPC-Beziehung maximiert.
@@ -100,6 +107,21 @@ impl GameAchievements {
     pub fn on_creature_bound(&mut self, creature_id: &str) {
         self.tracker
             .set_flag(&format!("creature_{}_bound", creature_id));
+    }
+
+    /// Persistenter Zustand (Fortschritt, Flags, Stats) für das Save.
+    pub fn save_data(&self) -> AchievementSaveData {
+        self.tracker.save_state()
+    }
+
+    /// Stellt den Zustand aus einem Save wieder her. `None` (Save ohne
+    /// Achievement-Daten, Version 1) setzt den Tracker auf den Startzustand
+    /// zurück, damit keine Altlasten der laufenden Session übrig bleiben.
+    pub fn apply_save_data(&mut self, data: Option<&AchievementSaveData>) {
+        match data {
+            Some(data) => self.tracker.load_state(data),
+            None => *self = Self::load_embedded(),
+        }
     }
 
     /// Nimmt die frisch freigeschalteten Achievements (für Toast-UI).

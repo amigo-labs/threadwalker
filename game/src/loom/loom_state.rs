@@ -1,5 +1,6 @@
 use amigo_engine::prelude::*;
 
+use crate::cross_world::dependencies::can_unlock_world;
 use crate::cross_world::items::ItemCatalog;
 use crate::loom::loom_renderer;
 use crate::loom::world_node::WorldNode;
@@ -60,11 +61,12 @@ impl LoomState {
                     id: def.id.clone(),
                     name: def.name.clone(),
                     subtitle: def.subtitle.clone(),
-                    genre: def.genre.label().to_string(),
+                    genre: def.genre.clone(),
                     x: def.position.0,
                     y: def.position.1,
                     color: Color::new(def.color.0, def.color.1, def.color.2, 1.0),
                     locked: def.locked,
+                    base_locked: def.locked,
                     required_items: def.required_items.clone(),
                     connections,
                     visited: false,
@@ -87,22 +89,23 @@ impl LoomState {
         }
     }
 
-    /// Aktualisiert den Loom-State. Gibt Some(world_id) zurück wenn eine Welt betreten wird.
-    pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> Option<String> {
-        // Lock-Status updaten basierend auf Inventar
+    /// Leitet Lock-/Besucht-/Abgeschlossen-Status der Knoten aus dem
+    /// Spielerstand ab. Idempotent und in beide Richtungen: Ein Schloss
+    /// schließt sich wieder, wenn die Items fehlen (z. B. nach Quickload auf
+    /// einen älteren Stand).
+    pub fn sync_with_player(&mut self, player: &PlayerData) {
         for node in &mut self.nodes {
-            if node.locked {
-                let can_unlock = node
-                    .required_items
-                    .iter()
-                    .all(|item| player.inventory.has(item));
-                if can_unlock {
-                    node.locked = false;
-                }
-            }
+            let has_items = can_unlock_world(&node.required_items, &player.inventory);
+            node.locked = node.base_locked && !has_items;
             node.visited = player.worlds_visited.contains(&node.id);
             node.completed = player.worlds_completed.contains(&node.id);
+            node.star_rating = player.world_stars.get(&node.id).copied();
         }
+    }
+
+    /// Aktualisiert den Loom-State. Gibt Some(world_id) zurück wenn eine Welt betreten wird.
+    pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> Option<String> {
+        self.sync_with_player(player);
 
         // Navigation: Pfeiltasten bewegen zwischen verbundenen Knoten
         let current_connections = self
@@ -113,7 +116,11 @@ impl LoomState {
 
         if ctx.input.pressed(KeyCode::ArrowLeft) || ctx.input.pressed(KeyCode::ArrowUp) {
             // Zum vorherigen verbundenen Knoten
-            if let Some(&prev) = current_connections.iter().rev().find(|&&idx| idx < self.selected_node) {
+            if let Some(&prev) = current_connections
+                .iter()
+                .rev()
+                .find(|&&idx| idx < self.selected_node)
+            {
                 self.selected_node = prev;
             } else if self.selected_node > 0 {
                 self.selected_node -= 1;
@@ -122,7 +129,10 @@ impl LoomState {
 
         if ctx.input.pressed(KeyCode::ArrowRight) || ctx.input.pressed(KeyCode::ArrowDown) {
             // Zum nächsten verbundenen Knoten
-            if let Some(&next) = current_connections.iter().find(|&&idx| idx > self.selected_node) {
+            if let Some(&next) = current_connections
+                .iter()
+                .find(|&&idx| idx > self.selected_node)
+            {
                 self.selected_node = next;
             } else if self.selected_node + 1 < self.nodes.len() {
                 self.selected_node += 1;
@@ -136,7 +146,7 @@ impl LoomState {
 
         // Kamera sanft zum ausgewählten Knoten bewegen
         if let Some(node) = self.nodes.get(self.selected_node) {
-            let lerp = 4.0 * ctx.time.dt;
+            let lerp = 4.0 * crate::TICK_DT;
             self.camera_x += (node.x - self.camera_x) * lerp;
             self.camera_y += (node.y - self.camera_y) * lerp;
         }
@@ -196,7 +206,12 @@ impl LoomState {
             let base_color = if node.locked {
                 Color::new(0.3, 0.3, 0.3, 0.4)
             } else if node.completed {
-                Color::new(node.color.r * 0.7, node.color.g * 0.7, node.color.b * 0.7, 1.0)
+                Color::new(
+                    node.color.r * 0.7,
+                    node.color.g * 0.7,
+                    node.color.b * 0.7,
+                    1.0,
+                )
             } else {
                 node.color
             };
@@ -234,12 +249,7 @@ impl LoomState {
 
             // Welt-Name bei Hover (nur ausgewählte)
             if is_selected {
-                ctx.draw_text(
-                    &node.name,
-                    nx - 20.0,
-                    ny + size / 2.0 + 2.0,
-                    Color::WHITE,
-                );
+                ctx.draw_text(&node.name, nx - 20.0, ny + size / 2.0 + 2.0, Color::WHITE);
             }
         }
 

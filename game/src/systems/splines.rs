@@ -1,6 +1,9 @@
 use amigo_engine::amigo_core::spline::{CatmullRomSpline, CubicBezier};
 use amigo_engine::prelude::*;
 
+// TODO(M3): Noch nicht verdrahtet – das Loom zeichnet Fäden als gerade
+// Pixel-Linien (loom_state.rs). LoomThread ersetzt sie durch animierte
+// Bezier-Fäden, sobald das Loom-Rendering überarbeitet wird.
 /// Loom-Faden: animierte Bezier-Kurve zwischen zwei Welten.
 #[derive(Debug, Clone)]
 pub struct LoomThread {
@@ -71,6 +74,9 @@ impl LoomThread {
 }
 
 /// Bessi-Follow-Spline: smooth movement hinter dem Spieler.
+// TODO(M4): Noch nicht verdrahtet – Bessi schwebt aktuell an festen
+// Offsets (World::companion_pos); weiches Folgen kommt mit den Bessi-
+// Zuständen aus dem Drehbuch.
 pub struct BessiFollowPath {
     history: Vec<SimVec2>,
     max_history: usize,
@@ -111,6 +117,8 @@ impl BessiFollowPath {
 }
 
 /// Kamera-Pfad für cinematische Sequenzen über CatmullRom.
+// TODO(M4): Noch nicht verdrahtet – Kamerafahrten für Cutscenes
+// (systems/cutscenes.rs).
 pub struct CameraPath {
     spline: CatmullRomSpline,
     duration: f32,
@@ -119,10 +127,7 @@ pub struct CameraPath {
 
 impl CameraPath {
     pub fn new(waypoints: Vec<(f32, f32)>, duration: f32) -> Self {
-        let sim_waypoints: Vec<SimVec2> = waypoints
-            .iter()
-            .map(|(x, y)| to_sim(*x, *y))
-            .collect();
+        let sim_waypoints: Vec<SimVec2> = waypoints.iter().map(|(x, y)| to_sim(*x, *y)).collect();
 
         Self {
             spline: CatmullRomSpline::new(sim_waypoints),

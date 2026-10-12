@@ -22,7 +22,10 @@ impl ArmState {
     }
 
     pub fn has_thread_cut(&self) -> bool {
-        matches!(self, ArmState::Chest | ArmState::Half | ArmState::Full | ArmState::Resolved)
+        matches!(
+            self,
+            ArmState::Chest | ArmState::Half | ArmState::Full | ArmState::Resolved
+        )
     }
 
     fn from_ron_name(name: &str) -> Option<ArmState> {

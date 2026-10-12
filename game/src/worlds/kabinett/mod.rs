@@ -14,6 +14,7 @@
 use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
@@ -67,6 +68,9 @@ pub struct KabinettWorld {
     exit_cell: (usize, usize),
     completed: bool,
     deaths: u32,
+    /// HP beim Betreten (im ersten Update gemerkt). Ein Tod setzt darauf
+    /// zurück statt voll zu heilen – sonst wäre Sterben eine Gratis-Heilung.
+    entry_hp: Option<u32>,
 }
 
 impl Default for KabinettWorld {
@@ -106,6 +110,28 @@ impl KabinettWorld {
             exit_cell,
             completed: false,
             deaths: 0,
+            entry_hp: None,
+        }
+    }
+
+    /// Merkt sich die HP beim Betreten (nur beim ersten Aufruf).
+    fn remember_entry_hp(&mut self, player: &PlayerData) {
+        if self.entry_hp.is_none() {
+            self.entry_hp = Some(player.hp.max(1));
+        }
+    }
+
+    /// Gegnerkontakt: Schaden, bei 0 HP Tod mit Rücksetzen an den Eingang
+    /// und auf die HP beim Betreten.
+    fn take_hit(&mut self, player: &mut PlayerData) {
+        self.iframe = IFRAME_TIME;
+        player.hp = player.hp.saturating_sub(ENEMY_TOUCH_DMG);
+        if player.hp == 0 {
+            self.deaths += 1;
+            player.hp = self.entry_hp.unwrap_or(player.max_hp).max(1);
+            self.px = self.start_x;
+            self.py = self.start_y;
+            self.iframe = IFRAME_TIME;
         }
     }
 
@@ -153,8 +179,10 @@ impl World for KabinettWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
-        let dt = ctx.time.dt;
+        // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
+        let dt = crate::TICK_DT;
         player.worlds_visited.insert("kabinett".into());
+        self.remember_entry_hp(player);
 
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
@@ -191,14 +219,21 @@ impl World for KabinettWorld {
             dy /= len;
             self.face_x = dx;
             self.face_y = dy;
-            let (nx, ny) = self.try_move(self.px, self.py, dx * PLAYER_SPEED * dt, dy * PLAYER_SPEED * dt);
+            let (nx, ny) = self.try_move(
+                self.px,
+                self.py,
+                dx * PLAYER_SPEED * dt,
+                dy * PLAYER_SPEED * dt,
+            );
             self.px = nx;
             self.py = ny;
         }
 
         // --- Angriff (Thread-Cut) ---
         // K statt J: J öffnet das Journal-Overlay.
-        if (ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyK)) && self.attack_cd <= 0.0 {
+        if (ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyK))
+            && self.attack_cd <= 0.0
+        {
             self.attack_cd = ATTACK_COOLDOWN;
             self.attack_active = ATTACK_ACTIVE;
             let hx = self.px + self.face_x * ATTACK_REACH;
@@ -246,16 +281,7 @@ impl World for KabinettWorld {
         }
 
         if touched && self.iframe <= 0.0 {
-            self.iframe = IFRAME_TIME;
-            player.hp = player.hp.saturating_sub(ENEMY_TOUCH_DMG);
-            if player.hp == 0 {
-                // Tod: zurück zum Eingang, voll geheilt (vergebend für den Slice).
-                self.deaths += 1;
-                player.hp = player.max_hp;
-                self.px = self.start_x;
-                self.py = self.start_y;
-                self.iframe = IFRAME_TIME;
-            }
+            self.take_hit(player);
         }
 
         // Kamera folgen
@@ -276,7 +302,13 @@ impl World for KabinettWorld {
                 if !player.inventory.has("shadow_key") {
                     player.inventory.add("shadow_key", 1);
                 }
-                let stars = if self.deaths == 0 { 3 } else if self.deaths <= 2 { 2 } else { 1 };
+                let stars = if self.deaths == 0 {
+                    3
+                } else if self.deaths <= 2 {
+                    2
+                } else {
+                    1
+                };
                 return WorldAction::Complete { stars };
             }
         }
@@ -284,12 +316,15 @@ impl World for KabinettWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let cam_x = self.camera_x - 240.0;
         let cam_y = self.camera_y - 135.0;
 
         // Dunkler Grund
-        ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::new(0.02, 0.02, 0.03, 1.0));
+        ctx.draw_rect(
+            Rect::new(0.0, 0.0, 480.0, 270.0),
+            Color::new(0.02, 0.02, 0.03, 1.0),
+        );
 
         // Tiles, abhängig vom lebenden Licht gedimmt
         for ty in 0..MAP_H {
@@ -340,8 +375,14 @@ impl World for KabinettWorld {
                 Color::new(0.6 * l, 0.2 * l, 0.5 * l, 1.0),
             );
             // "zu viele Augen"
-            ctx.draw_rect(Rect::new(x - 2.0, y - 1.0, 1.5, 1.5), Color::new(0.9 * l, 0.9 * l, 0.3 * l, 1.0));
-            ctx.draw_rect(Rect::new(x + 1.0, y - 1.0, 1.5, 1.5), Color::new(0.9 * l, 0.9 * l, 0.3 * l, 1.0));
+            ctx.draw_rect(
+                Rect::new(x - 2.0, y - 1.0, 1.5, 1.5),
+                Color::new(0.9 * l, 0.9 * l, 0.3 * l, 1.0),
+            );
+            ctx.draw_rect(
+                Rect::new(x + 1.0, y - 1.0, 1.5, 1.5),
+                Color::new(0.9 * l, 0.9 * l, 0.3 * l, 1.0),
+            );
         }
 
         // Amigo
@@ -352,28 +393,51 @@ impl World for KabinettWorld {
         } else {
             Color::new(0.9, 0.85, 0.7, 1.0)
         };
-        ctx.draw_rect(Rect::new(sx - PLAYER_HALF, sy - PLAYER_HALF, PLAYER_HALF * 2.0, PLAYER_HALF * 2.0), body);
+        ctx.draw_rect(
+            Rect::new(
+                sx - PLAYER_HALF,
+                sy - PLAYER_HALF,
+                PLAYER_HALF * 2.0,
+                PLAYER_HALF * 2.0,
+            ),
+            body,
+        );
 
         // Arm-Schnitt-Visual
         if self.attack_active > 0.0 {
             let hx = sx + self.face_x * ATTACK_REACH;
             let hy = sy + self.face_y * ATTACK_REACH;
             ctx.draw_rect(
-                Rect::new(hx - ATTACK_RADIUS / 2.0, hy - ATTACK_RADIUS / 2.0, ATTACK_RADIUS, ATTACK_RADIUS),
+                Rect::new(
+                    hx - ATTACK_RADIUS / 2.0,
+                    hy - ATTACK_RADIUS / 2.0,
+                    ATTACK_RADIUS,
+                    ATTACK_RADIUS,
+                ),
                 Color::new(0.95, 0.6, 0.3, 0.5),
             );
         }
 
         // HUD
-        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler);
+        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler, locale);
         let remaining = self.enemies.iter().filter(|e| e.alive).count();
         if remaining > 0 {
-            ctx.draw_text(&format!("Erinnerungen: {}", remaining), 150.0, 6.0, Color::new(0.7, 0.5, 0.7, 0.9));
+            ctx.draw_text(
+                &locale.get_fmt("kabinett_memories", &[("count", &remaining.to_string())]),
+                150.0,
+                6.0,
+                Color::new(0.7, 0.5, 0.7, 0.9),
+            );
         } else {
-            ctx.draw_text("Der Ausgang leuchtet auf...", 150.0, 6.0, Color::new(0.4, 0.9, 0.5, 0.9));
+            ctx.draw_text(
+                &locale.get("kabinett_exit_open"),
+                150.0,
+                6.0,
+                Color::new(0.4, 0.9, 0.5, 0.9),
+            );
         }
         ctx.draw_text(
-            "[WASD] Bewegen  [Space/K] Arm-Schnitt  [ESC] Loom",
+            &locale.get("kabinett_controls"),
             6.0,
             258.0,
             Color::new(0.45, 0.45, 0.5, 0.7),
@@ -442,14 +506,33 @@ fn build_dungeon() -> DungeonLayout {
     set(&mut t, exit_cell.0, exit_cell.1, T_EXIT);
 
     // Gegner-Positionen (auf Boden)
-    let enemy_spots = vec![
-        (14, 7),
-        (22, 8),
-        (10, 14),
-        (28, 14),
-        (18, 22),
-        (32, 20),
-    ];
+    let enemy_spots = vec![(14, 7), (22, 8), (10, 14), (28, 14), (18, 22), (32, 20)];
 
     (t, exit_cell, enemy_spots)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn death_restores_entry_hp_instead_of_full_heal() {
+        let mut w = KabinettWorld::new();
+        let mut player = PlayerData {
+            hp: 40,
+            ..PlayerData::default()
+        };
+        w.remember_entry_hp(&player);
+        // Späterer Aufruf (z. B. nach Schaden) ändert den Eintrittswert nicht.
+        player.hp = 30;
+        w.remember_entry_hp(&player);
+
+        w.px += 50.0;
+        while w.deaths == 0 {
+            w.take_hit(&mut player);
+        }
+        assert_eq!(player.hp, 40, "Tod setzt auf die HP beim Betreten zurück");
+        assert_ne!(player.hp, player.max_hp, "keine Gratis-Vollheilung");
+        assert_eq!((w.px, w.py), (w.start_x, w.start_y));
+    }
 }

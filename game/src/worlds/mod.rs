@@ -1,22 +1,23 @@
-pub mod meridian;
-pub mod kippfels;
-pub mod rostgarten;
-pub mod kabinett;
-pub mod meer;
 pub mod amboss;
-pub mod sporenwolke;
+pub mod archiv;
 pub mod frequenz;
-pub mod knochenhain;
-pub mod parlament;
 pub mod glaszeit;
 pub mod inverse_meridian;
-pub mod archiv;
+pub mod kabinett;
+pub mod kippfels;
+pub mod knochenhain;
+pub mod meer;
+pub mod meridian;
+pub mod parlament;
+pub mod rostgarten;
+pub mod sporenwolke;
 
 use amigo_engine::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 
 // ---------------------------------------------------------------------------
 // World trait – jede Welt implementiert dieses Interface
@@ -26,7 +27,9 @@ use crate::player::PlayerData;
 pub trait World {
     fn init(&mut self, ctx: &mut GameContext);
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction;
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData);
+    /// Zeichnet die Welt. `locale` liefert alle UI-Texte (HUD, Hinweise,
+    /// Dialog-Rahmen) – Welten halten keine hardcodierten Strings.
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale);
 
     /// Bildschirm-Position (in virtuellen Pixeln), an der Bessi neben Amigo
     /// schweben soll. `None` = Bessi wird in dieser Welt nicht gezeichnet
@@ -78,21 +81,39 @@ pub enum Genre {
 }
 
 impl Genre {
-    pub fn label(&self) -> &'static str {
+    /// Alle Varianten (für Konsistenztests: jede braucht einen Locale-Key).
+    pub const ALL: [Genre; 13] = [
+        Genre::Hub,
+        Genre::Platformer,
+        Genre::TowerDefense,
+        Genre::DungeonCrawler,
+        Genre::Stealth,
+        Genre::FarmingCrafting,
+        Genre::Collection,
+        Genre::RhythmShmup,
+        Genre::Survival,
+        Genre::TacticsRPG,
+        Genre::PuzzleAdventure,
+        Genre::StoryRPG,
+        Genre::Roguelike,
+    ];
+
+    /// Locale-Key des Anzeigenamens (de.ron/en.ron, Abschnitt Genres).
+    pub fn locale_key(&self) -> &'static str {
         match self {
-            Genre::Hub => "Hub/RPG",
-            Genre::Platformer => "Platformer",
-            Genre::TowerDefense => "Tower Defense",
-            Genre::DungeonCrawler => "Dungeon Crawler",
-            Genre::Stealth => "Stealth/Puzzle",
-            Genre::FarmingCrafting => "Farming/Crafting",
-            Genre::Collection => "Collection",
-            Genre::RhythmShmup => "Rhythm-Shmup",
-            Genre::Survival => "Survival",
-            Genre::TacticsRPG => "Tactics RPG",
-            Genre::PuzzleAdventure => "Puzzle-Adventure",
-            Genre::StoryRPG => "Story RPG",
-            Genre::Roguelike => "Roguelike",
+            Genre::Hub => "genre_hub",
+            Genre::Platformer => "genre_platformer",
+            Genre::TowerDefense => "genre_tower_defense",
+            Genre::DungeonCrawler => "genre_dungeon_crawler",
+            Genre::Stealth => "genre_stealth",
+            Genre::FarmingCrafting => "genre_farming_crafting",
+            Genre::Collection => "genre_collection",
+            Genre::RhythmShmup => "genre_rhythm_shmup",
+            Genre::Survival => "genre_survival",
+            Genre::TacticsRPG => "genre_tactics_rpg",
+            Genre::PuzzleAdventure => "genre_puzzle_adventure",
+            Genre::StoryRPG => "genre_story_rpg",
+            Genre::Roguelike => "genre_roguelike",
         }
     }
 }
@@ -114,6 +135,9 @@ pub struct WorldDefinition {
     pub connections: Vec<String>,
 }
 
+// TODO(M3): Wird geladen, aber nicht gezeichnet – Story-Fäden auf dem Loom
+// (z. B. knochenhain → archiv ab `act3_start`) kommen mit dem
+// Loom-Rendering (siehe LoomThread in systems/splines.rs).
 #[derive(Debug, Clone, Deserialize)]
 pub struct StoryThread {
     pub from: String,
@@ -179,6 +203,21 @@ impl WorldRegistry {
     pub fn ordered_ids(&self) -> &[String] {
         &self.ordered_ids
     }
+
+    /// Alle Welten außer dem Hub, in Definitionsreihenfolge. Der Hub
+    /// (Meridian) liefert nie `WorldAction::Complete` und zählt daher nicht
+    /// zum Abschluss aller Welten.
+    pub fn non_hub_ids(&self) -> Vec<String> {
+        self.ordered_ids
+            .iter()
+            .filter(|id| {
+                self.definitions
+                    .get(*id)
+                    .is_some_and(|d| d.genre != Genre::Hub)
+            })
+            .cloned()
+            .collect()
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -220,8 +259,8 @@ impl ActiveWorld {
         self.inner.update(ctx, player)
     }
 
-    pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
-        self.inner.draw(ctx, player);
+    pub fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
+        self.inner.draw(ctx, player, locale);
     }
 
     /// Wo Bessi in der aktiven Welt schweben soll (falls überhaupt).
@@ -246,14 +285,14 @@ impl ActiveWorld {
 
 pub struct StubWorld {
     name: String,
-    genre_label: String,
+    genre: Genre,
 }
 
 impl StubWorld {
     pub fn new(id: &str, genre: &Genre) -> Self {
         Self {
             name: id.to_string(),
-            genre_label: genre.label().to_string(),
+            genre: genre.clone(),
         }
     }
 }
@@ -268,18 +307,28 @@ impl World for StubWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData, locale: &GameLocale) {
         ctx.draw_rect(
             Rect::new(0.0, 0.0, 480.0, 270.0),
             Color::new(0.05, 0.05, 0.1, 1.0),
         );
         ctx.draw_text(
-            &format!("{} ({})", self.name, self.genre_label),
+            &format!("{} ({})", self.name, locale.get(self.genre.locale_key())),
             140.0,
             120.0,
             Color::WHITE,
         );
-        ctx.draw_text("In Arbeit...", 180.0, 145.0, Color::new(0.5, 0.5, 0.5, 1.0));
-        ctx.draw_text("[ESC] Zurück zum Loom", 160.0, 200.0, Color::new(0.4, 0.4, 0.4, 1.0));
+        ctx.draw_text(
+            &locale.get("stub_coming_soon"),
+            180.0,
+            145.0,
+            Color::new(0.5, 0.5, 0.5, 1.0),
+        );
+        ctx.draw_text(
+            &locale.get("stub_back"),
+            160.0,
+            200.0,
+            Color::new(0.4, 0.4, 0.4, 1.0),
+        );
     }
 }

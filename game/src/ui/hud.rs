@@ -1,10 +1,17 @@
 use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::worlds::Genre;
 
 /// Zeichnet das In-World HUD.
-pub fn draw_hud(ctx: &mut DrawContext, player: &PlayerData, world_name: &str, genre: &Genre) {
+pub fn draw_hud(
+    ctx: &mut DrawContext,
+    player: &PlayerData,
+    world_name: &str,
+    genre: &Genre,
+    locale: &GameLocale,
+) {
     // --- HP-Balken oben links ---
     let hp_bg = Rect::new(8.0, 6.0, 80.0, 8.0);
     ctx.draw_rect(hp_bg, Color::new(0.15, 0.05, 0.05, 0.8));
@@ -40,7 +47,7 @@ pub fn draw_hud(ctx: &mut DrawContext, player: &PlayerData, world_name: &str, ge
 
     // --- Genre-Label ---
     ctx.draw_text(
-        genre.label(),
+        &locale.get(genre.locale_key()),
         380.0,
         18.0,
         Color::new(0.5, 0.5, 0.5, 0.6),

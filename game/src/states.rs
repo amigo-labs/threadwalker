@@ -1,12 +1,12 @@
 use amigo_engine::prelude::*;
 
-use crate::bessi::BessiState;
 use crate::bessi::bessi_behavior::{draw_bessi, update_bessi_form, update_bessi_idle};
+use crate::bessi::BessiState;
 use crate::cross_world::items::ItemCatalog;
-use crate::loom::LoomState;
 use crate::loom::transition::WorldTransition;
-use crate::player::PlayerData;
+use crate::loom::LoomState;
 use crate::player::arm::ArmProgression;
+use crate::player::PlayerData;
 use crate::story::acts::Act;
 use crate::systems::achievements::GameAchievements;
 use crate::systems::difficulty::PerformanceTracker;
@@ -14,7 +14,7 @@ use crate::systems::localization::GameLocale;
 use crate::systems::persistence::GamePersistence;
 use crate::systems::rewind::{GameRewind, GameSnapshot};
 use crate::ui::{inventory_ui, journal_ui};
-use crate::worlds::{ActiveWorld, WorldAction};
+use crate::worlds::{ActiveWorld, WorldAction, WorldRegistry};
 
 /// Alle Top-Level Zustände des Spiels.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,6 +29,8 @@ pub enum GameState {
 
 /// Anzeigedauer eines Toast-Hinweises in Sekunden.
 const TOAST_DURATION: f32 = 4.0;
+/// Gleichzeitig sichtbare Toasts; weitere warten in der Queue.
+const TOAST_VISIBLE: usize = 3;
 /// Heilung eines Heiltranks.
 const POTION_HEAL: u32 = 25;
 
@@ -55,6 +57,11 @@ pub struct Threadwalker {
     toasts: Vec<(String, f32)>,
     /// Tick-Zähler für Rewind-Snapshots.
     tick: u64,
+    /// `player.playtime` beim Betreten der aktiven Welt – für die
+    /// Abschlusszeit pro Welt (PerformanceTracker).
+    world_entered_at: f64,
+    /// Welten, deren Abschluss Bessis Endform auslöst (alle außer dem Hub).
+    finale_worlds: Vec<String>,
 }
 
 impl Default for Threadwalker {
@@ -84,6 +91,8 @@ impl Threadwalker {
             inventory_selected: 0,
             toasts: Vec::new(),
             tick: 0,
+            world_entered_at: 0.0,
+            finale_worlds: WorldRegistry::load_embedded().non_hub_ids(),
         }
     }
 
@@ -91,8 +100,14 @@ impl Threadwalker {
     fn enter_world(&mut self, world_id: &str, ctx: &mut GameContext) {
         self.active_world = ActiveWorld::create(world_id, ctx);
         self.state = GameState::InWorld(world_id.to_string());
+        self.world_entered_at = self.player.playtime;
         // Rewind-Puffer gehört immer zur aktiven Welt.
         self.rewind.clear_buffer();
+    }
+
+    /// Spielzeit in der aktiven Welt seit dem Betreten (Sekunden).
+    fn world_elapsed(&self) -> f64 {
+        (self.player.playtime - self.world_entered_at).max(0.0)
     }
 
     /// Zurück zum Loom.
@@ -104,6 +119,16 @@ impl Threadwalker {
 
     fn push_toast(&mut self, text: String) {
         self.toasts.push((text, TOAST_DURATION));
+    }
+
+    /// Lässt nur die sichtbaren Toasts ablaufen. Vorher tickten alle
+    /// gleichzeitig, sodass Toast 4+ (z. B. mehrere Achievements nach einem
+    /// Quickload) verfiel, bevor er je gezeichnet wurde.
+    fn tick_toasts(&mut self, dt: f32) {
+        for toast in self.toasts.iter_mut().take(TOAST_VISIBLE) {
+            toast.1 -= dt;
+        }
+        self.toasts.retain(|(_, t)| *t > 0.0);
     }
 
     /// Fortschritts-Systeme synchron halten: Arm-Stufe, Akt, Bessi-Form,
@@ -132,7 +157,7 @@ impl Threadwalker {
         }
 
         // Bessi entwickelt sich entlang der Akte.
-        update_bessi_form(&mut self.bessi, &mut self.player);
+        update_bessi_form(&mut self.bessi, &mut self.player, &self.finale_worlds);
 
         // Journal-Einträge folgen den Story-Flags.
         self.player
@@ -204,7 +229,7 @@ impl Threadwalker {
 
     /// Zeichnet Toasts (Achievements, Arm-Wachstum) oben mittig.
     fn draw_toasts(&self, ctx: &mut DrawContext) {
-        for (i, (text, _)) in self.toasts.iter().enumerate().take(3) {
+        for (i, (text, _)) in self.toasts.iter().enumerate().take(TOAST_VISIBLE) {
             let y = 30.0 + i as f32 * 16.0;
             let w = (text.chars().count() as f32 * 6.0 + 12.0).min(460.0);
             let x = 240.0 - w / 2.0;
@@ -247,7 +272,8 @@ impl Game for Threadwalker {
     }
 
     fn update(&mut self, ctx: &mut GameContext) -> SceneAction {
-        let dt = ctx.time.dt;
+        // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
+        let dt = crate::TICK_DT;
 
         // Bessi idle-Animation immer updaten
         update_bessi_idle(&mut self.bessi, dt);
@@ -260,11 +286,7 @@ impl Game for Threadwalker {
             self.player.playtime += dt as f64;
         }
 
-        // Toast-Timer
-        for toast in &mut self.toasts {
-            toast.1 -= dt;
-        }
-        self.toasts.retain(|(_, t)| *t > 0.0);
+        self.tick_toasts(dt);
 
         // Fortschritts-Systeme (Arm/Akt/Bessi/Journal/Achievements) synchron halten.
         self.sync_progression();
@@ -365,15 +387,11 @@ impl Game for Threadwalker {
                                 }
                                 WorldAction::Complete { stars } => {
                                     let wid = world.world_id.clone();
-                                    // Sterne und Story-Flag nur beim Erstabschluss –
-                                    // sonst wären sie durch Wiederholen farmbar.
-                                    if self.player.worlds_completed.insert(wid.clone()) {
-                                        self.player.total_stars += stars as u32;
-                                        self.player.set_flag(&format!("{}_complete", wid));
-                                        self.performance.record_world_completion(
-                                            &wid,
-                                            self.player.playtime,
-                                        );
+                                    // Story-Flag und Abschlusszeit nur beim Erstabschluss;
+                                    // Sterne als Bestwert pro Welt (PlayerData).
+                                    if self.player.record_world_completion(&wid, stars) {
+                                        let elapsed = self.world_elapsed();
+                                        self.performance.record_world_completion(&wid, elapsed);
                                     }
                                     self.return_to_loom();
                                 }
@@ -433,15 +451,36 @@ impl Game for Threadwalker {
                     &self.bessi,
                     &self.rewind,
                     &self.performance,
+                    &self.achievements,
                 );
-                let _ = self.persistence.save(0, "Quicksave", &save);
+                // Erfolg und Fehler sichtbar machen – vorher verschwand ein
+                // gescheiterter Save (Pfad/Rechte) stumm.
+                let toast = match self.persistence.save(0, "Quicksave", &save) {
+                    Ok(()) => self.locale.get("save_success"),
+                    Err(e) => {
+                        eprintln!("Quicksave fehlgeschlagen: {}", e);
+                        self.locale.get("save_failed")
+                    }
+                };
+                self.push_toast(toast);
             }
             if ctx.input.pressed(KeyCode::F9) {
-                if let Ok(save) = self.persistence.load(0) {
+                let loaded = match self.persistence.load(0) {
+                    Ok(save) => Some(save),
+                    Err(e) => {
+                        eprintln!("Quickload fehlgeschlagen: {}", e);
+                        let toast = self.locale.get("load_failed");
+                        self.push_toast(toast);
+                        None
+                    }
+                };
+                if let Some(save) = loaded {
                     self.player = save.player;
                     self.bessi = save.bessi;
                     self.performance = save.performance;
                     self.rewind.apply_save_data(&save.rewind);
+                    self.achievements
+                        .apply_save_data(save.achievements.as_ref());
                     self.active_world = None;
                     self.show_journal = false;
                     self.show_inventory = false;
@@ -461,7 +500,10 @@ impl Game for Threadwalker {
             }
 
             GameState::TitleScreen => {
-                ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::new(0.02, 0.02, 0.06, 1.0));
+                ctx.draw_rect(
+                    Rect::new(0.0, 0.0, 480.0, 270.0),
+                    Color::new(0.02, 0.02, 0.06, 1.0),
+                );
 
                 ctx.draw_text(&self.locale.get("title_game"), 160.0, 90.0, Color::WHITE);
                 ctx.draw_text(
@@ -508,11 +550,7 @@ impl Game for Threadwalker {
 
             GameState::WorldTransition(world_id) => {
                 // Fade-Effekt
-                let alpha = self
-                    .transition
-                    .as_ref()
-                    .map(|t| t.progress)
-                    .unwrap_or(1.0);
+                let alpha = self.transition.as_ref().map(|t| t.progress).unwrap_or(1.0);
                 ctx.draw_rect(
                     Rect::new(0.0, 0.0, 480.0, 270.0),
                     Color::new(0.0, 0.0, 0.0, alpha),
@@ -522,17 +560,12 @@ impl Game for Threadwalker {
                     .as_ref()
                     .map(|t| t.display_name.as_str())
                     .unwrap_or(world_id.as_str());
-                ctx.draw_text(
-                    label,
-                    200.0,
-                    130.0,
-                    Color::new(1.0, 1.0, 1.0, 1.0 - alpha),
-                );
+                ctx.draw_text(label, 200.0, 130.0, Color::new(1.0, 1.0, 1.0, 1.0 - alpha));
             }
 
             GameState::InWorld(_) => {
                 if let Some(ref world) = self.active_world {
-                    world.draw(ctx, &self.player);
+                    world.draw(ctx, &self.player, &self.locale);
                     // Bessi schwebt ab dem Rostgarten (Welt 3) neben Amigo.
                     if self.player.story_flags.contains("bessi_found") {
                         if let Some((bx, by)) = world.companion_pos(&self.player) {
@@ -584,5 +617,43 @@ impl Game for Threadwalker {
         }
 
         self.draw_toasts(ctx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn toast_queue_only_expires_visible_toasts() {
+        let mut game = Threadwalker::new();
+        for i in 0..5 {
+            game.push_toast(format!("toast {i}"));
+        }
+        // Sichtbare Toasts laufen ab, die wartenden behalten ihre volle Dauer.
+        game.tick_toasts(TOAST_DURATION + 0.01);
+        assert_eq!(game.toasts.len(), 5 - TOAST_VISIBLE);
+        assert!(game
+            .toasts
+            .iter()
+            .all(|(_, t)| (*t - TOAST_DURATION).abs() < f32::EPSILON));
+        assert_eq!(game.toasts[0].0, "toast 3");
+    }
+
+    #[test]
+    fn world_elapsed_is_relative_to_entry() {
+        // Bug: record_world_completion bekam die kumulierte Gesamtspielzeit.
+        let mut game = Threadwalker::new();
+        game.player.playtime = 600.0;
+        game.world_entered_at = 570.0;
+        assert!((game.world_elapsed() - 30.0).abs() < f64::EPSILON);
+        // Nach Quickload auf einen älteren Stand nie negativ.
+        game.player.playtime = 100.0;
+        assert_eq!(game.world_elapsed(), 0.0);
+    }
+
+    #[test]
+    fn tick_dt_matches_engine_tick() {
+        assert!((crate::TICK_DT - 1.0 / 60.0).abs() < 1e-6);
     }
 }

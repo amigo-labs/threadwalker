@@ -2,9 +2,58 @@ use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
+use crate::systems::localization::GameLocale;
+
+/// Maximale Zeichen pro Dialogzeile (472-px-Panel, Builtin-Font ~6 px je Glyphe).
+pub const DIALOG_LINE_CHARS: usize = 74;
+/// Zeilenhöhe im Dialogtext.
+const LINE_HEIGHT: f32 = 10.0;
+
+/// Bricht Text an Wortgrenzen auf `max_chars` Zeichen um; Wörter, die länger
+/// als eine Zeile sind, werden hart getrennt. Vorher lief ein langer Knoten-
+/// text rechts aus dem Panel (z. B. `orin_arm`, 113 Zeichen).
+pub fn wrap_text(text: &str, max_chars: usize) -> Vec<String> {
+    let max = max_chars.max(1);
+    let mut lines = Vec::new();
+    let mut current = String::new();
+    let mut len = 0usize;
+    for word in text.split_whitespace() {
+        let wlen = word.chars().count();
+        if len > 0 && len + 1 + wlen > max {
+            lines.push(std::mem::take(&mut current));
+            len = 0;
+        }
+        if wlen > max {
+            for ch in word.chars() {
+                if len >= max {
+                    lines.push(std::mem::take(&mut current));
+                    len = 0;
+                }
+                current.push(ch);
+                len += 1;
+            }
+            continue;
+        }
+        if len > 0 {
+            current.push(' ');
+            len += 1;
+        }
+        current.push_str(word);
+        len += wlen;
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    lines
+}
 
 /// Zeichnet die Dialogue-Box am unteren Bildschirmrand.
-pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, player: &PlayerData) {
+pub fn draw_dialogue_box(
+    ctx: &mut DrawContext,
+    dialogue: &DialogueRunner,
+    player: &PlayerData,
+    locale: &GameLocale,
+) {
     let node = match dialogue.current_node() {
         Some(n) => n,
         None => return,
@@ -31,9 +80,20 @@ pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, playe
         Color::new(0.9, 0.8, 0.5, 1.0),
     );
 
-    // Text mit Typewriter-Effekt
+    // Text mit Typewriter-Effekt, umgebrochen auf die Panelbreite.
     let visible_text: String = node.text.chars().take(dialogue.visible_chars).collect();
-    ctx.draw_text(&visible_text, 12.0, panel_y + 16.0, Color::WHITE);
+    let lines = wrap_text(&visible_text, DIALOG_LINE_CHARS);
+    for (i, line) in lines.iter().enumerate() {
+        ctx.draw_text(
+            line,
+            12.0,
+            panel_y + 16.0 + i as f32 * LINE_HEIGHT,
+            Color::WHITE,
+        );
+    }
+    // Choices beginnen unter dem (vollständig umgebrochenen) Text.
+    let text_lines = wrap_text(&node.text, DIALOG_LINE_CHARS).len().max(1) as f32;
+    let choices_y = panel_y + 16.0 + text_lines * LINE_HEIGHT + 8.0;
 
     // Choices oder Advance-Hinweis
     let choices = dialogue.visible_choices(&player.story_flags);
@@ -41,7 +101,7 @@ pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, playe
     if !choices.is_empty() && text_complete {
         let selected = dialogue.selected_choice.min(choices.len() - 1);
         for (i, (_, choice)) in choices.iter().enumerate() {
-            let y = panel_y + 34.0 + i as f32 * 12.0;
+            let y = choices_y + i as f32 * 12.0;
             let is_selected = i == selected;
             let affordable = player.gold >= choice.cost;
             let color = if !affordable {
@@ -52,14 +112,13 @@ pub fn draw_dialogue_box(ctx: &mut DrawContext, dialogue: &DialogueRunner, playe
                 Color::new(0.6, 0.6, 0.6, 1.0)
             };
             // Unbezahlbar wird nur über die ausgegraute Farbe signalisiert –
-            // die Kosten stehen bereits im Choice-Text, ein Text-Suffix wäre
-            // hier nicht lokalisierbar (Welten haben keinen Locale-Zugriff).
+            // die Kosten stehen bereits im Choice-Text.
             let prefix = if is_selected { "> " } else { "  " };
             ctx.draw_text(&format!("{}{}", prefix, choice.text), 16.0, y, color);
         }
     } else if text_complete && choices.is_empty() {
         ctx.draw_text(
-            "[ENTER]",
+            &locale.get("dialog_continue"),
             430.0,
             panel_y + 54.0,
             Color::new(0.4, 0.4, 0.4, 1.0),
@@ -126,4 +185,53 @@ pub fn handle_dialogue_input(
     }
 
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wrap_text_respects_width_and_keeps_words() {
+        let text = "Amigo! Gut, dass du da bist. Die Fäden werden dünner, und das Loom zeigt dir jede Welt mit ihrem eigenen Rhythmus.";
+        let lines = wrap_text(text, 40);
+        assert!(
+            lines.len() >= 3,
+            "lang genug für mehrere Zeilen: {:?}",
+            lines
+        );
+        for line in &lines {
+            assert!(line.chars().count() <= 40, "Zeile zu lang: {line}");
+            assert!(!line.starts_with(' ') && !line.ends_with(' '));
+        }
+        assert_eq!(lines.join(" "), text, "kein Wort darf verloren gehen");
+    }
+
+    #[test]
+    fn wrap_text_edge_cases() {
+        assert!(wrap_text("", 10).is_empty());
+        assert_eq!(wrap_text("kurz", 10), vec!["kurz".to_string()]);
+        // Überlanges Wort wird hart getrennt statt über den Rand zu laufen.
+        let lines = wrap_text("abcdefghijklmnop", 5);
+        assert_eq!(lines, vec!["abcde", "fghij", "klmno", "p"]);
+        // max_chars 0 darf nicht endlos schleifen.
+        assert_eq!(wrap_text("a b", 0), vec!["a".to_string(), "b".to_string()]);
+    }
+
+    #[test]
+    fn longest_meridian_text_fits_in_panel() {
+        // 68 px Panelhöhe: Speaker (y+4), max. 2 Textzeilen (y+16, y+26), dann
+        // bis zu zwei Choices ab y+44 – alles unter y+68.
+        let mut runner = crate::story::dialogue::DialogueRunner::new();
+        runner.load_from_str(crate::worlds::meridian::MERIDIAN_DIALOGUES);
+        for node in runner.nodes.values() {
+            let lines = wrap_text(&node.text, DIALOG_LINE_CHARS).len();
+            assert!(
+                lines <= 2,
+                "Dialogknoten '{}' braucht {} Zeilen, Panel fasst 2",
+                node.id,
+                lines
+            );
+        }
+    }
 }

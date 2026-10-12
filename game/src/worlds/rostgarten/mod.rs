@@ -13,6 +13,7 @@
 use amigo_engine::prelude::*;
 
 use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
@@ -62,7 +63,7 @@ struct Wave {
     reward: u32,
 }
 
-#[derive(PartialEq)]
+#[derive(Debug, PartialEq)]
 enum Phase {
     Intro,
     Spawning,
@@ -114,13 +115,36 @@ impl RostgartenWorld {
         // Pixel-Wegpunkte (Zellzentren).
         let path: Vec<(f32, f32)> = path_cells
             .iter()
-            .map(|(c, r)| (OX + *c as f32 * CELL + CELL / 2.0, OY + *r as f32 * CELL + CELL / 2.0))
+            .map(|(c, r)| {
+                (
+                    OX + *c as f32 * CELL + CELL / 2.0,
+                    OY + *r as f32 * CELL + CELL / 2.0,
+                )
+            })
             .collect();
 
         let waves = vec![
-            Wave { count: 8, hp: 20.0, speed: 26.0, interval: 0.9, reward: KILL_REWARD },
-            Wave { count: 10, hp: 34.0, speed: 30.0, interval: 0.8, reward: KILL_REWARD },
-            Wave { count: 12, hp: 48.0, speed: 34.0, interval: 0.7, reward: KILL_REWARD + 2 },
+            Wave {
+                count: 8,
+                hp: 20.0,
+                speed: 26.0,
+                interval: 0.9,
+                reward: KILL_REWARD,
+            },
+            Wave {
+                count: 10,
+                hp: 34.0,
+                speed: 30.0,
+                interval: 0.8,
+                reward: KILL_REWARD,
+            },
+            Wave {
+                count: 12,
+                hp: 48.0,
+                speed: 34.0,
+                interval: 0.7,
+                reward: KILL_REWARD + 2,
+            },
         ];
 
         Self {
@@ -144,15 +168,48 @@ impl RostgartenWorld {
     }
 
     fn cell_center(col: usize, row: usize) -> (f32, f32) {
-        (OX + col as f32 * CELL + CELL / 2.0, OY + row as f32 * CELL + CELL / 2.0)
+        (
+            OX + col as f32 * CELL + CELL / 2.0,
+            OY + row as f32 * CELL + CELL / 2.0,
+        )
     }
 
     fn tower_at(&self, col: usize, row: usize) -> Option<usize> {
-        self.towers.iter().position(|t| t.col == col && t.row == row)
+        self.towers
+            .iter()
+            .position(|t| t.col == col && t.row == row)
     }
 
-    fn reset(&mut self) {
+    /// Neustart nach Game Over. Das Bessi-Intro läuft nur beim allerersten
+    /// Besuch – ist `bessi_found` schon gesetzt, geht es direkt in die erste
+    /// Welle (sonst wiederholt sich der Erstkontakt-Text bei jedem Retry).
+    fn reset(&mut self, skip_intro: bool) {
         *self = RostgartenWorld::new();
+        if skip_intro {
+            self.phase = Phase::Spawning;
+        }
+    }
+
+    /// Schließt die Welt ab, sobald die letzte Welle überstanden ist. Läuft
+    /// als Erstes im Update – vor dem ESC-Check –, damit kein Tastendruck im
+    /// Frame zwischen `Phase::Won` und `Complete` die Belohnung verschluckt.
+    fn try_finish(&mut self, player: &mut PlayerData) -> Option<WorldAction> {
+        if self.phase != Phase::Won || self.completed {
+            return None;
+        }
+        self.completed = true;
+        // Belohnung nur beim Erstabschluss (kein Item-Farming).
+        if !player.inventory.has("living_seed") {
+            player.inventory.add("living_seed", 1);
+        }
+        let stars = if self.core_hp >= CORE_HP_START {
+            3
+        } else if self.core_hp >= CORE_HP_START / 2 {
+            2
+        } else {
+            1
+        };
+        Some(WorldAction::Complete { stars })
     }
 
     fn spawn_enemy(&mut self) {
@@ -174,8 +231,13 @@ impl World for RostgartenWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
-        let dt = ctx.time.dt;
+        // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
+        let dt = crate::TICK_DT;
         player.worlds_visited.insert("rostgarten".into());
+
+        if let Some(action) = self.try_finish(player) {
+            return action;
+        }
 
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
@@ -200,26 +262,12 @@ impl World for RostgartenWorld {
                 return WorldAction::Continue;
             }
             Phase::Won => {
-                if !self.completed {
-                    self.completed = true;
-                    // Belohnung nur beim Erstabschluss (kein Item-Farming).
-                    if !player.inventory.has("living_seed") {
-                        player.inventory.add("living_seed", 1);
-                    }
-                    let stars = if self.core_hp >= CORE_HP_START {
-                        3
-                    } else if self.core_hp >= CORE_HP_START / 2 {
-                        2
-                    } else {
-                        1
-                    };
-                    return WorldAction::Complete { stars };
-                }
+                // Abschluss ist bereits über try_finish gelaufen.
                 return WorldAction::Continue;
             }
             Phase::Lost => {
                 if ctx.input.pressed(KeyCode::KeyR) {
-                    self.reset();
+                    self.reset(player.has_flag("bessi_found"));
                 }
                 return WorldAction::Continue;
             }
@@ -393,9 +441,12 @@ impl World for RostgartenWorld {
         WorldAction::Continue
     }
 
-    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData) {
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Hintergrund: warmes Kupfer über kaltem Stahl.
-        ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::new(0.10, 0.08, 0.07, 1.0));
+        ctx.draw_rect(
+            Rect::new(0.0, 0.0, 480.0, 270.0),
+            Color::new(0.10, 0.08, 0.07, 1.0),
+        );
 
         // Gitter
         for r in 0..GH {
@@ -448,7 +499,10 @@ impl World for RostgartenWorld {
                 Color::new(0.85, 0.6, 0.3, 1.0) // verbunden = Kupferglühen
             };
             ctx.draw_rect(Rect::new(cx - 5.0, cy - 5.0, 10.0, 10.0), body);
-            ctx.draw_rect(Rect::new(cx - 2.0, cy - 2.0, 4.0, 4.0), Color::new(0.2, 0.2, 0.25, 1.0));
+            ctx.draw_rect(
+                Rect::new(cx - 2.0, cy - 2.0, 4.0, 4.0),
+                Color::new(0.2, 0.2, 0.25, 1.0),
+            );
             // Feuer-Strahl
             if let Some((bx, by)) = t.beam {
                 let steps = ((bx - cx).abs().max((by - cy).abs())).max(1.0) as i32;
@@ -467,11 +521,20 @@ impl World for RostgartenWorld {
             if !e.alive {
                 continue;
             }
-            ctx.draw_rect(Rect::new(e.x - 4.0, e.y - 4.0, 8.0, 8.0), Color::new(0.7, 0.3, 0.25, 1.0));
+            ctx.draw_rect(
+                Rect::new(e.x - 4.0, e.y - 4.0, 8.0, 8.0),
+                Color::new(0.7, 0.3, 0.25, 1.0),
+            );
             // HP-Balken
             let frac = (e.hp / e.max_hp).clamp(0.0, 1.0);
-            ctx.draw_rect(Rect::new(e.x - 5.0, e.y - 8.0, 10.0, 1.5), Color::new(0.2, 0.05, 0.05, 0.9));
-            ctx.draw_rect(Rect::new(e.x - 5.0, e.y - 8.0, 10.0 * frac, 1.5), Color::new(0.4, 0.9, 0.3, 0.9));
+            ctx.draw_rect(
+                Rect::new(e.x - 5.0, e.y - 8.0, 10.0, 1.5),
+                Color::new(0.2, 0.05, 0.05, 0.9),
+            );
+            ctx.draw_rect(
+                Rect::new(e.x - 5.0, e.y - 8.0, 10.0 * frac, 1.5),
+                Color::new(0.4, 0.9, 0.3, 0.9),
+            );
         }
 
         // Bau-Cursor
@@ -492,32 +555,74 @@ impl World for RostgartenWorld {
         ctx.draw_rect(Rect::new(cx + CELL - 2.0, cy, 1.0, CELL - 1.0), cur_col);
 
         // Amigo am Kern (er verteidigt den Garten)
-        ctx.draw_rect(Rect::new(ccx + 9.0, ccy - 5.0, 8.0, 10.0), Color::new(0.9, 0.85, 0.7, 1.0));
+        ctx.draw_rect(
+            Rect::new(ccx + 9.0, ccy - 5.0, 8.0, 10.0),
+            Color::new(0.9, 0.85, 0.7, 1.0),
+        );
 
         // HUD
-        draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense);
-        ctx.draw_text(&format!("Energie: {}", self.energy), 100.0, 6.0, Color::new(0.9, 0.8, 0.4, 1.0));
-        ctx.draw_text(&format!("Kern: {}", self.core_hp), 180.0, 6.0, Color::new(0.4, 0.9, 0.4, 1.0));
+        draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense, locale);
+        ctx.draw_text(
+            &locale.get_fmt("rostgarten_energy", &[("count", &self.energy.to_string())]),
+            100.0,
+            18.0,
+            Color::new(0.9, 0.8, 0.4, 1.0),
+        );
+        ctx.draw_text(
+            &locale.get_fmt("rostgarten_core", &[("count", &self.core_hp.to_string())]),
+            180.0,
+            18.0,
+            Color::new(0.4, 0.9, 0.4, 1.0),
+        );
         let wave_label = match self.phase {
-            Phase::Won => "Garten gerettet!".to_string(),
-            Phase::Lost => "Garten verloren".to_string(),
-            _ => format!("Welle {}/{}", self.wave_index + 1, self.waves.len()),
+            Phase::Won => locale.get("rostgarten_won"),
+            Phase::Lost => locale.get("rostgarten_lost"),
+            _ => locale.get_fmt(
+                "rostgarten_wave",
+                &[
+                    ("current", &(self.wave_index + 1).to_string()),
+                    ("total", &self.waves.len().to_string()),
+                ],
+            ),
         };
-        ctx.draw_text(&wave_label, 250.0, 6.0, Color::new(0.8, 0.8, 0.8, 0.9));
+        ctx.draw_text(&wave_label, 250.0, 18.0, Color::new(0.8, 0.8, 0.8, 0.9));
 
         match self.phase {
             Phase::Intro => {
-                ctx.draw_rect(Rect::new(40.0, 100.0, 400.0, 70.0), Color::new(0.0, 0.0, 0.0, 0.8));
-                ctx.draw_text("Etwas Kleines, Leuchtendes löst sich aus dem Rost...", 60.0, 116.0, Color::new(0.9, 0.7, 1.0, 1.0));
-                ctx.draw_text("Es hat zwei bernsteinfarbene Augen. Es bleibt bei dir.", 60.0, 132.0, Color::new(0.8, 0.8, 0.85, 1.0));
-                ctx.draw_text("- Bessi gesellt sich zu dir -   [Space] Weiter", 60.0, 152.0, Color::new(0.6, 0.6, 0.7, 1.0));
+                ctx.draw_rect(
+                    Rect::new(40.0, 100.0, 400.0, 70.0),
+                    Color::new(0.0, 0.0, 0.0, 0.8),
+                );
+                ctx.draw_text(
+                    &locale.get("rostgarten_intro_1"),
+                    60.0,
+                    116.0,
+                    Color::new(0.9, 0.7, 1.0, 1.0),
+                );
+                ctx.draw_text(
+                    &locale.get("rostgarten_intro_2"),
+                    60.0,
+                    132.0,
+                    Color::new(0.8, 0.8, 0.85, 1.0),
+                );
+                ctx.draw_text(
+                    &locale.get("rostgarten_intro_3"),
+                    60.0,
+                    152.0,
+                    Color::new(0.6, 0.6, 0.7, 1.0),
+                );
             }
             Phase::Lost => {
-                ctx.draw_text("[R] Erneut versuchen   [ESC] Loom", 150.0, 250.0, Color::new(0.9, 0.5, 0.5, 0.9));
+                ctx.draw_text(
+                    &locale.get("rostgarten_retry"),
+                    150.0,
+                    250.0,
+                    Color::new(0.9, 0.5, 0.5, 0.9),
+                );
             }
             _ => {
                 ctx.draw_text(
-                    "[Pfeile] Cursor  [Space] Turm (20)  [L] Türme verbinden  [ESC] Loom",
+                    &locale.get("rostgarten_controls"),
                     6.0,
                     258.0,
                     Color::new(0.45, 0.45, 0.5, 0.7),
@@ -527,6 +632,10 @@ impl World for RostgartenWorld {
     }
 
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
+        // Während des Erstkontakt-Intros ist Bessi noch nicht "da".
+        if self.phase == Phase::Intro {
+            return None;
+        }
         // Bessi schwebt neben Amigo am Kern.
         let (ccx, ccy) = Self::cell_center(self.core_cell.0, self.core_cell.1);
         Some((ccx + 20.0, ccy - 8.0))
@@ -564,4 +673,49 @@ fn build_path() -> Vec<(usize, usize)> {
         push(c, 9, &mut p);
     }
     p
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Der Abschluss darf nicht von einem Frame-Fenster abhängen: Sobald
+    /// Won gesetzt ist, liefert try_finish genau einmal Complete + Belohnung.
+    #[test]
+    fn won_phase_completes_exactly_once_with_reward() {
+        let mut w = RostgartenWorld::new();
+        let mut player = PlayerData::default();
+        assert!(w.try_finish(&mut player).is_none(), "vor dem Sieg nichts");
+
+        w.phase = Phase::Won;
+        match w.try_finish(&mut player) {
+            Some(WorldAction::Complete { stars }) => assert!((1..=3).contains(&stars)),
+            other => panic!("erwartet Complete, bekam {:?}", other),
+        }
+        assert!(player.inventory.has("living_seed"));
+        assert!(
+            w.try_finish(&mut player).is_none(),
+            "nur einmal abschließen"
+        );
+        assert_eq!(player.inventory.count("living_seed"), 1);
+    }
+
+    /// Retry nach Game Over wiederholt den Bessi-Erstkontakt nicht, wenn
+    /// Bessi schon gefunden wurde; Bessi wird im Intro nicht gezeichnet.
+    #[test]
+    fn reset_skips_intro_once_bessi_is_found() {
+        let mut w = RostgartenWorld::new();
+        let player = PlayerData::default();
+        assert_eq!(w.phase, Phase::Intro);
+        assert!(w.companion_pos(&player).is_none(), "im Intro keine Bessi");
+
+        w.phase = Phase::Lost;
+        w.reset(false);
+        assert_eq!(w.phase, Phase::Intro, "Erstbesuch: Intro bleibt");
+
+        w.phase = Phase::Lost;
+        w.reset(true);
+        assert_eq!(w.phase, Phase::Spawning, "Retry: direkt in die Welle");
+        assert!(w.companion_pos(&player).is_some());
+    }
 }

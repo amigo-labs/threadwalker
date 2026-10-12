@@ -2,7 +2,14 @@
 
 ## Status
 
-Vorgeschlagen
+Angenommen und umgesetzt. amigo-engine (ab Rev 6351f75) liefert
+`amigo_core::state_rewind::{RewindBuffer, RewindController}`. Das Spiel nutzt
+`RewindBuffer<GameSnapshot>` mit Delta-Kompression (Keyframe alle 30 Frames)
+in `game/src/systems/rewind.rs`; Spielsemantik (Start nur mit Vergangenheit,
+Present-Frame überspringen, Kosten/Destabilisierung) bleibt im Game-Layer.
+Welten liefern ihren Zustand über `World::snapshot()`/`restore()`, bisher nur
+Kippfels. `RewindController` wird nicht genutzt: Das Spiel spult tick-
+synchron per gehaltener Taste, nicht mit eigener Wiedergabegeschwindigkeit.
 
 ## Kontext
 

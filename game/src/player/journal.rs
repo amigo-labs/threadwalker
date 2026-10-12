@@ -1,13 +1,63 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::HashSet;
 
 /// Orins Journal – Lore-Einträge, Sammelstücke, Notizen.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+///
+/// Im Spielstand stehen nur die IDs der entdeckten Einträge; Titel und Texte
+/// kommen immer aus `with_default_entries`. Vorher lag das komplette Journal
+/// samt Texten im Save – neue oder korrigierte Einträge erreichten
+/// bestehende Spielstände nie.
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Journal {
     pub entries: Vec<JournalEntry>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// Gespeicherte Form (Save-Version 4+).
+#[derive(Serialize, Deserialize)]
+struct JournalSave {
+    discovered: Vec<String>,
+}
+
+/// Lesbare Formen: neu (nur IDs) oder alt (komplette Einträge, Version ≤ 3).
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum JournalSaveCompat {
+    Ids(JournalSave),
+    Legacy { entries: Vec<JournalEntry> },
+}
+
+impl Serialize for Journal {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut discovered: Vec<String> = self
+            .entries
+            .iter()
+            .filter(|e| e.discovered)
+            .map(|e| e.id.clone())
+            .collect();
+        discovered.sort();
+        JournalSave { discovered }.serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for Journal {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let ids: Vec<String> = match JournalSaveCompat::deserialize(deserializer)? {
+            JournalSaveCompat::Ids(save) => save.discovered,
+            JournalSaveCompat::Legacy { entries } => entries
+                .into_iter()
+                .filter(|e| e.discovered)
+                .map(|e| e.id)
+                .collect(),
+        };
+        let mut journal = Journal::with_default_entries();
+        for id in &ids {
+            journal.discover(id);
+        }
+        Ok(journal)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct JournalEntry {
     pub id: String,
     pub title: String,
@@ -20,7 +70,7 @@ pub struct JournalEntry {
     pub unlocked_by: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum JournalCategory {
     Lore,
     Character,
@@ -32,16 +82,15 @@ impl Journal {
     /// Journal mit den Einträgen des Vertical Slice (M1).
     /// TODO(M4): Journal-Pacing laut Drehbuch (7 Orin-Einträge) datengetrieben.
     pub fn with_default_entries() -> Self {
-        let entry = |id: &str, title: &str, text: &str, cat: JournalCategory, flag: &str| {
-            JournalEntry {
+        let entry =
+            |id: &str, title: &str, text: &str, cat: JournalCategory, flag: &str| JournalEntry {
                 id: id.to_string(),
                 title: title.to_string(),
                 text: text.to_string(),
                 category: cat,
                 discovered: false,
                 unlocked_by: Some(flag.to_string()),
-            }
-        };
+            };
         Self {
             entries: vec![
                 entry(

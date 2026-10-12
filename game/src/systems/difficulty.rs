@@ -1,6 +1,10 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+// TODO(M3): Nur teilweise verdrahtet – states.rs schreibt rewind_count und
+// die Weltzeiten. Tode (record_death), Ressourcen-Effizienz und die Tier-
+// Auswertung (tier_for_checkpoint, global_tier, WorldDifficultyConfig)
+// haben noch keine Aufrufer; bis dahin bleibt der Regler wirkungslos.
 /// Unsichtbarer Schwierigkeitsregler — trackt Spieler-Performance und passt
 /// pro Welt die Parameter an. Kein UI-Element zeigt den Tier an.
 #[derive(Debug, Clone, Serialize, Deserialize)]
