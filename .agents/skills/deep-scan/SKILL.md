@@ -1,5 +1,7 @@
 ---
-description: Deep-Scan – Bugfixing, Review und Optimierung für Threadwalker
+name: deep-scan
+description: Deep-Scan – Bugfixing-, Review- und Optimierungsrunde für Threadwalker (game/-Crate, assets/data, assets/locale) ohne neue Features. Verwenden, wenn der Nutzer /deep-scan aufruft oder eine Bug-/Review-/Aufräumrunde über das Spiel möchte, optional mit Fokus.
+argument-hint: '[fokus]'
 ---
 
 # Deep-Scan: Bugfixing, Review, Optimierung
@@ -9,12 +11,13 @@ auf amigo-engine). Ziel dieser Session: das Spiel stabiler, korrekter und sauber
 ohne neue Features zu bauen und ohne den Scope zu verlassen.
 
 Fokus (optional, vom Aufrufer): $ARGUMENTS
+(`$ARGUMENTS` ist, was der Nutzer mitgegeben hat; ein Agent ohne diese Ersetzung nimmt den Fokus aus der Anfrage.)
 Ohne Fokus gilt: gesamtes `game/`-Crate inklusive `assets/data/` und `assets/locale/`.
 
 ## 0. Regeln
 
-- Lies zuerst `CLAUDE.md`, `docs/specs/scope-vertical-slice-plan.md` (bindender Scope)
-  und `docs/adrs/`. Specs, die in CLAUDE.md genannt sind, aber nicht existieren, ignorierst du
+- Lies zuerst `AGENTS.md`, `docs/specs/scope-vertical-slice-plan.md` (bindender Scope)
+  und `docs/adrs/`. Specs, die in AGENTS.md genannt sind, aber nicht existieren, ignorierst du
   und meldest sie im Bericht als Doku-Drift.
 - **Kein Feature-Bau.** `TODO(M3)`/`TODO(M4)`-Stellen sind bewusst unverdrahtet. Nicht
   implementieren, nicht löschen, nur melden, wenn sie Bugs verdecken.
@@ -124,6 +127,6 @@ Am Ende eine Zusammenfassung (Markdown, Deutsch) mit:
 1. Baseline vorher/nachher (Build, Tests, Clippy, Fmt; Anzahl Tests vorher/nachher).
 2. Gefixte Bugs: Tabelle mit Schweregrad, Datei, Ursache, Test, Commit.
 3. Gefundene, nicht gefixte Probleme: Engine-Bugs, Scope-Fragen, Doku-Drift
-   (z. B. CLAUDE.md-Specs, ADR-001), jeweils mit Vorschlag.
+   (z. B. AGENTS.md-Specs, ADR-001), jeweils mit Vorschlag.
 4. Optimierungen mit Messwerten.
 5. Offene Fragen an den Projektverantwortlichen.

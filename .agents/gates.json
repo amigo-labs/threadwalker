@@ -1,0 +1,15 @@
+{
+  "$comment": "Quality gates for the qa, spec-build and spec-check skills (node .agents/skills/qa/scripts/gates.mjs fast|full) and the Claude Code hooks in .claude/hooks/. The repository has no CI workflow yet; `full` is the check every commit must pass (AGENTS.md, deep-scan). The engine build needs system libraries (.claude/hooks/session-start.sh installs them in cloud sessions). `fast` runs in the Stop hook, filtered by `paths` (prefixes of changed repository paths). `needs` lists the ids a gate waits for; gates without needs between them run in parallel. Optional per gate: `fix`, `note`.",
+  "fast": [
+    { "id": "fmt", "name": "rustfmt", "cwd": ".", "command": "cargo fmt --all -- --check", "fix": "cargo fmt --all", "paths": ["game/", "Cargo.toml"], "needs": [] },
+    { "id": "clippy", "name": "clippy", "cwd": ".", "command": "cargo clippy --workspace --all-targets -- -D warnings", "paths": ["game/", "assets/", "Cargo.toml", "Cargo.lock"], "needs": [] }
+  ],
+  "full": [
+    { "id": "fmt", "name": "rustfmt", "cwd": ".", "command": "cargo fmt --all -- --check", "fix": "cargo fmt --all", "needs": [] },
+    { "id": "clippy", "name": "clippy", "cwd": ".", "command": "cargo clippy --workspace --all-targets -- -D warnings", "needs": [] },
+    { "id": "test", "name": "cargo test", "cwd": ".", "command": "cargo test --workspace", "needs": ["clippy"] },
+    { "id": "agent-skills", "name": "agent skills in sync", "cwd": ".", "command": "node .agents/sync.mjs --check", "note": "Shared skills are edited in amigo-labs/skills and synced with `node .agents/sync.mjs`; this repository's own skills (deep-scan) are edited in .agents/skills, then `node .agents/sync.mjs --mirror`.", "needs": [] }
+  ],
+  "suppressionExtensions": [".rs"],
+  "suppressions": ["#[allow(", "#![allow(", "#[expect(", "#![expect(", "#[ignore"]
+}
