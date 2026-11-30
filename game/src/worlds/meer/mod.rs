@@ -1274,6 +1274,77 @@ mod tests {
         }
     }
 
+    // --- Spielbarkeit (stützt AC-18) ------------------------------------------
+
+    /// Zeitlich aufgefächerte Breitensuche über die echten Patrouillen: Es
+    /// gibt einen Weg vom Start bis vor die verborgenen Stege, auf dem Amigo
+    /// in keinem einzigen Tick gesehen wird (strenger als die 0,5 s der
+    /// Entdeckung). Schützt das Level gegen Änderungen, die es unschaffbar
+    /// machen.
+    #[test]
+    fn level_is_passable_without_ever_being_seen() {
+        const MOVE: usize = 16; // Ticks pro Feld bei 60 px/s
+        const HORIZON: usize = 120 * 60; // zwei Minuten
+        let goal_col = 10; // (10,3): vor den verborgenen Stegen
+        let base = MeerWorld::new();
+
+        // Wachen-Zustände je Tick vorberechnen.
+        let mut sim = MeerWorld::new();
+        let mut guards_at: Vec<Vec<Guard>> = Vec::with_capacity(HORIZON + MOVE + 1);
+        for _ in 0..=HORIZON + MOVE {
+            guards_at.push(sim.guards.clone());
+            for g in &mut sim.guards {
+                g.advance(crate::TICK_DT);
+            }
+        }
+
+        let mut probe = MeerWorld::new();
+        let mut safe = |from: (usize, usize), to: (usize, usize), t0: usize| -> bool {
+            let (fx, fy) = tile_center(from.0, from.1);
+            let (tx, ty) = tile_center(to.0, to.1);
+            (0..=MOVE).step_by(4).all(|k| {
+                let f = k as f32 / MOVE as f32;
+                probe.px = fx + (tx - fx) * f;
+                probe.py = fy + (ty - fy) * f;
+                guards_at[t0 + k].iter().all(|g| !probe.guard_sees(g))
+            })
+        };
+
+        let slots = HORIZON / MOVE;
+        let n = base.width * base.height;
+        let mut visited = vec![false; n * (slots + 1)];
+        let mut frontier = vec![base.start];
+        visited[base.start.1 * base.width + base.start.0] = true;
+        for slot in 0..slots {
+            let t0 = slot * MOVE;
+            let mut next = Vec::new();
+            for &(c, r) in &frontier {
+                if r == 3 && c <= goal_col {
+                    return;
+                }
+                for (dc, dr) in [(0i32, 0i32), (1, 0), (-1, 0), (0, 1), (0, -1)] {
+                    let (nc, nr) = (c as i32 + dc, r as i32 + dr);
+                    if !base.walkable(nc, nr) {
+                        continue;
+                    }
+                    let to = (nc as usize, nr as usize);
+                    let vi = (slot + 1) * n + to.1 * base.width + to.0;
+                    if visited[vi] || !safe((c, r), to, t0) {
+                        continue;
+                    }
+                    visited[vi] = true;
+                    next.push(to);
+                }
+            }
+            frontier = next;
+            assert!(
+                !frontier.is_empty(),
+                "kein sicherer Zustand mehr in Slot {slot}"
+            );
+        }
+        panic!("in {HORIZON} Ticks kein ungesehener Weg bis vor die verborgenen Stege");
+    }
+
     // --- AC-16 (Bessi) -------------------------------------------------------
 
     #[test]
