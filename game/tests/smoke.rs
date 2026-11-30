@@ -233,3 +233,43 @@ fn meer_runs_headless_with_look_and_escape() {
     h.press(KeyCode::Escape);
     assert_eq!(h.game.state, GameState::Loom);
 }
+
+/// Spec amboss: AC-01 (echte Welt mit Einführung statt Platzhalter, Bessi
+/// dabei), AC-13 (Escape mitten im Schmieden ohne Abschluss), AC-15
+/// (mindestens 900 Ticks Update/Draw mit Schlägen ohne Panic).
+#[test]
+fn amboss_runs_headless_with_strikes_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    // Der Amboss ist durch die Tiefenkoralle aus dem Meer verriegelt.
+    h.game.player.inventory.add("deep_coral", 1);
+    h.idle(1);
+    h.enter_world("amboss");
+
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(
+        world.companion_pos(&h.game.player).is_some(),
+        "echte Ambosswelt mit Bessi statt Coming-soon-Platzhalter"
+    );
+
+    // Einführung: drei Zeilen weiterschalten (Space, K, Space).
+    h.press(KeyCode::Space);
+    h.press(KeyCode::KeyK);
+    h.press(KeyCode::Space);
+    // Schmieden: ungefähr im Takt schlagen, abwechselnd Space und K.
+    for i in 0..60 {
+        h.idle(14);
+        h.press(if i % 2 == 0 {
+            KeyCode::Space
+        } else {
+            KeyCode::KeyK
+        });
+    }
+    assert_eq!(h.game.state, GameState::InWorld("amboss".into()));
+
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.worlds_completed.contains("amboss"));
+    assert!(!h.game.player.has_flag("amboss_complete"));
+    assert!(!h.game.player.inventory.has("iron_bloom"));
+}

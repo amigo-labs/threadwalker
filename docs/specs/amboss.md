@@ -178,24 +178,37 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
+| AC-01 | `amboss_runs_headless_with_strikes_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-02 | `ac02_intro_advances_per_strike_then_counts_in` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-03 | `ac03_bar_sequence_without_gaps` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-04 | `ac04_grist_strikes_on_pattern_steps_and_player_is_ignored_outside_window` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-05 | `ac05_judgement_by_distance`, `ac05_miss_does_not_consume_and_double_strike_is_miss` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-06 | `ac06_window_starts_eight_ticks_before_answer` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-07 | `ac07_success_moves_to_next_pattern_after_result_bar` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-08 | `ac08_failed_answer_repeats_pattern_and_counts_retry` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-09 | `ac09_ac12_perfect_player_completes_with_three_stars`, `ac09_stars_by_retries` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-10 | `ac10_iron_bloom_only_on_first_completion` (game/src/worlds/amboss/mod.rs), `amboss_completion_sets_flag_and_unlocks_sporenwolke` (game/tests/consistency.rs) | built |        |
+| AC-11 | `ac11_patterns_get_harder` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-12 | `ac09_ac12_perfect_player_completes_with_three_stars`, `ac12_silent_player_never_completes_one_retry_per_answer` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-13 | `amboss_runs_headless_with_strikes_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-14 | `ac14_bessi_has_a_position`, `ac14_indirect_locale_keys_exist_in_both_languages` (game/src/worlds/amboss/mod.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
+| AC-15 | `amboss_runs_headless_with_strikes_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-16 |      | open   |        |
 
 ## Decisions
 
 - 2026-11-30: Ohne Rückfrage spezifiziert („mach so weit du kannst“). Die Entscheidungen stehen als
   Annahmen oben.
+- 2026-11-30 (spec-build): `ac11_patterns_get_harder` war sofort grün, weil er nur die
+  Muster-Konstanten prüft. Er sichert sie gegen spätere Änderungen ab.
+- 2026-11-30 (spec-build): `amboss_completion_sets_flag_and_unlocks_sporenwolke` war sofort grün:
+  Flag und Loom-Entsperrung leistet der bestehende Spielzustand. Die weltseitige Belohnung prüft
+  `ac10_iron_bloom_only_on_first_completion` (rot vor der Implementierung).
+- 2026-11-30 (spec-build): Der Smoke-Test lief erst grün, nachdem die Welt registriert war. Den roten
+  Lauf habe ich nachgeholt, indem ich die Registrierung kurz entfernt habe (Assertion „echte
+  Ambosswelt … statt Coming-soon-Platzhalter“ schlug fehl).
+- 2026-11-30 (spec-build): Die Intro-Texte kommen aus einer Key-Konstante. Der Locale-Scanner findet
+  nur Literal-Keys, darum prüft `ac14_indirect_locale_keys_exist_in_both_languages` die indirekten
+  Keys.
+- 2026-11-30 (spec-build): Das Metronom ist zweifach sichtbar: acht Schritt-Felder mit Zeiger und ein
+  Bodenpuls auf jedem Viertel.

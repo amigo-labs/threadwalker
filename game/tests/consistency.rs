@@ -1078,3 +1078,26 @@ fn meer_completion_sets_flag_and_unlocks_amboss() {
     loom.sync_with_player(&player);
     assert!(!amboss(&loom), "Tiefenkoralle entsperrt den Amboss");
 }
+
+/// Spec amboss AC-10: Der Erstabschluss des Ambosses (Eisenblüte im Inventar,
+/// Abschluss verbucht) setzt `amboss_complete` und entsperrt die Sporenwolke.
+#[test]
+fn amboss_completion_sets_flag_and_unlocks_sporenwolke() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let sporen = |l: &LoomState| {
+        l.nodes
+            .iter()
+            .find(|n| n.id == "sporenwolke")
+            .unwrap()
+            .locked
+    };
+    assert!(sporen(&loom), "Sporenwolke ohne Eisenblüte gesperrt");
+
+    player.inventory.add("iron_bloom", 1);
+    assert!(player.record_world_completion("amboss", 2));
+    assert!(player.has_flag("amboss_complete"));
+    loom.sync_with_player(&player);
+    assert!(!sporen(&loom), "Eisenblüte entsperrt die Sporenwolke");
+}

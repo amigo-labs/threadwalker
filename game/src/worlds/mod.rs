@@ -244,6 +244,7 @@ impl ActiveWorld {
             "rostgarten" => Box::new(rostgarten::RostgartenWorld::new()),
             "kabinett" => Box::new(kabinett::KabinettWorld::new()),
             "meer" => Box::new(meer::MeerWorld::new()),
+            "amboss" => Box::new(amboss::AmbossWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 
