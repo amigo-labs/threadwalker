@@ -201,6 +201,8 @@ fn meer_runs_headless_with_look_and_escape() {
     h.press(KeyCode::Enter);
     // Das Meer ist durch den Schattenschlüssel aus dem Kabinett verriegelt.
     h.game.player.inventory.add("shadow_key", 1);
+    // Bessi wurde im Rostgarten gefunden – nur dann zeichnet das Spiel sie.
+    h.game.player.set_flag("bessi_found");
     h.idle(1);
     h.enter_world("meer");
 
@@ -215,7 +217,8 @@ fn meer_runs_headless_with_look_and_escape() {
     h.hold(&[KeyCode::Space], 90);
     h.hold(&[KeyCode::KeyE, KeyCode::KeyW], 90);
     h.hold(&[KeyCode::KeyW, KeyCode::KeyA], 120);
-    // Lange genug schauen, dass die Erinnerung leerläuft (sanfter Reset).
+    // Am Wasser lange schauen: die Erinnerung kann dabei leerlaufen
+    // (sanfter Reset); geprüft wird hier nur, dass nichts panickt.
     h.hold(&[KeyCode::KeyA], 30);
     h.hold(&[KeyCode::Space], 300);
     assert_eq!(h.game.state, GameState::InWorld("meer".into()));
@@ -243,6 +246,8 @@ fn amboss_runs_headless_with_strikes_and_escape() {
     h.press(KeyCode::Enter);
     // Der Amboss ist durch die Tiefenkoralle aus dem Meer verriegelt.
     h.game.player.inventory.add("deep_coral", 1);
+    // Bessi wurde im Rostgarten gefunden – nur dann zeichnet das Spiel sie.
+    h.game.player.set_flag("bessi_found");
     h.idle(1);
     h.enter_world("amboss");
 
