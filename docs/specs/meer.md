@@ -1,0 +1,204 @@
+---
+status: todo
+created: 2026-11-30
+size: M
+design: [threadwalker-spec.md Welt 5, scope-vertical-slice-plan.md §2 §4 §5 §6]
+worlds: [meer]
+---
+
+# Welt 5: Das Meer das Erinnert (Stealth + Rätsel)
+
+## Context
+
+Der Vertical Slice (M1: Meridian, Kippfels, Rostgarten, Kabinett) ist fertig. Der M2-Playtest
+steht noch aus. Die Nutzerin bzw. der Nutzer hat am 2026-11-30 entschieden, trotzdem weiterzubauen:
+Welt 5 ist die nächste echte Welt. Das Meer ist schon in `worlds.ron` verdrahtet. Es wird durch den
+Schattenschlüssel aus dem Kabinett frei und gibt die Tiefenkoralle, die den Amboss freischaltet.
+Bisher fängt der „Coming soon“-Platzhalter die Welt ab, damit endet die Item-Kette nach dem Kabinett.
+
+Nach dem Scope-Plan (§2, breadth-first) bekommt die Welt **eine** prägnante Mechanik und kein
+volles Stealth-Genre:
+
+- Amigo schleicht durch eine Kanalstadt, an Wachen vorbei (die „Vergesslichen“).
+- Mit dem Arm schaut er ins Wasser (der **Faden-Blick**). Das Wasser zeigt, was früher war, und
+  deckt so verborgene Stege auf.
+- Jeder Blick kostet Erinnerung.
+
+Die Welt nutzt denselben orthogonalen Bewegungskern wie das Kabinett (Scope-Plan §4).
+
+Begriffe:
+
+- **Feld**: ein 16×16-Tile der Karte.
+- **Amigos Feld**: das Feld, in dem sein Mittelpunkt liegt.
+- **Begehbar** sind Stege (auch die statischen Flöße, die nur anders aussehen), aufgedeckte
+  verborgene Stege, Laternen, der Start und das Korallen-Feld.
+- **Sperrend** sind Wasser, noch nicht aufgedeckte verborgene Stege und Wände (Häuser).
+- **Besuch**: vom Betreten vom Loom aus bis zum Verlassen zum Loom (Escape oder Abschluss).
+  Pause, Overlays und Rücksetzer beenden keinen Besuch.
+- **Rücksetzer**: Rückkehr an den letzten Checkpoint nach Entdeckung oder bei Erinnerung 0.
+
+## Scope
+
+### In scope
+
+- Eine spielbare Kanalstadt in einem Level mit Start, Laternen-Checkpoints und dem Fundort der
+  Tiefenkoralle als Ziel.
+- Wachen mit fest vorgegebenen Patrouillen und Sichtkegel.
+- Die Erinnerungs-Ressource mit Anzeige.
+- Der Faden-Blick, der verborgene Stege aufdeckt.
+- Sterne nach Rücksetzern, die Tiefenkoralle beim Erstabschluss.
+- Bessi ist sichtbar dabei.
+- Alle neuen Texte stehen in `de.ron` und `en.ron`.
+
+### Out of scope
+
+- Weitere Vergangenheits-Hinweise wie Codes oder geheime Türen — because nach breadth-first reicht
+  eine Rätsel-Idee.
+- Gedächtnis-Essenz als Schutz gegen Erinnerungsverlust (GDD) — because die Daten sehen den
+  Schattenschlüssel als Schloss vor und es gibt kein solches Item. Eine zweite Abhängigkeit änderte
+  Daten über diese Welt hinaus.
+- Kristallglas für Grist (GDD) — because der Amboss ist noch Platzhalter, es gäbe keinen Abnehmer.
+- Rewind-Unterstützung im Meer — because Checkpoints übernehmen hier das Zurücksetzen. Rewind folgt
+  mit dem Engine-Feature (ADR-001).
+- Licht-, Audio- und Post-Processing-Profil des Meeres (`TODO(M3)`-Systeme) — because diese
+  Systeme sind in keiner Welt verdrahtet, das ist ein eigener Auftrag.
+- Wachen, die verfolgen oder suchen — because breadth-first: geskriptete Patrouillen reichen für
+  die eine Mechanik.
+- Level aus einer RON-Datei — because alle M1-Welten bauen ihr Level im Code. Ein Level-Format
+  wäre eine eigene Formatentscheidung.
+- Änderungen am Spielstandformat — because Inventar, Flags und Sterne liegen schon generisch im
+  Spielstand. Der Fortschritt innerhalb eines Besuchs wird wie bei allen M1-Welten nicht gespeichert.
+
+## Acceptance criteria
+
+- [ ] AC-01 (event): Wenn der Spieler das Meer vom Loom aus betritt, dann startet das Spiel die echte
+  Meer-Welt statt des „Coming soon“-Platzhalters. Amigo steht auf dem Start-Feld, die Erinnerung ist
+  voll (100).
+- [ ] AC-02 (always): Das Spiel lässt Amigos Kollisionsbox nie in ein sperrendes Feld eintreten.
+- [ ] AC-03 (always): Das Spiel bewegt jede Wache mit fester Geschwindigkeit auf einer geschlossenen
+  Route aus Wegpunkten. Vom letzten Wegpunkt geht sie geradlinig zum ersten und läuft ohne Halt
+  weiter. Ihre Blickrichtung ist ihre aktuelle Laufrichtung.
+- [ ] AC-04 (state): Solange Amigo im Sichtkegel einer Wache steht, steigt ihr Alarm. Im Sichtkegel
+  heißt: höchstens 5 Felder (80 px) Abstand, höchstens 35° Abweichung von ihrer Blickrichtung und
+  kein Wand-Feld auf der Sichtlinie. Wasser und Stege verdecken nicht. Bei Abstand unter einem halben
+  Feld zählt Amigo unabhängig vom Winkel als gesehen.
+- [ ] AC-05 (event): Wenn Amigo 0,5 s ununterbrochen im Sichtkegel derselben Wache steht, dann gilt
+  er als entdeckt. Außerhalb des Kegels sinkt der Alarm mit derselben Rate, sodass kurzes Streifen
+  allein nicht entdeckt.
+- [ ] AC-06 (event): Wenn ein Rücksetzer passiert, dann steht Amigo auf dem zuletzt berührten
+  Laternen-Feld (ohne Laterne: auf dem Start-Feld). Außerdem gilt:
+  - Die Erinnerung ist wieder 100, und der Rücksetz-Zähler steigt um genau 1.
+  - Alle Wachen stehen wieder am Anfang ihrer Route, mit Alarm 0.
+  - Aufgedeckte Stege bleiben aufgedeckt, die HP bleiben unverändert.
+- [ ] AC-07 (event): Wenn Amigos Feld ein Laternen-Feld ist, dann wird diese Laterne der letzte
+  Checkpoint. Bei mehreren gilt die zuletzt berührte.
+- [ ] AC-08 (state): Solange der Spieler die Blick-Taste (Leertaste oder E) hält und eins der vier
+  orthogonal angrenzenden Felder von Amigos Feld Wasser oder ein verborgener Steg ist, gilt:
+  - Amigo bleibt stehen und verliert 25 Erinnerung pro Sekunde.
+  - Jeder verborgene Steg mit höchstens 3 Feldern Mittelpunktabstand zu Amigos Feld wird aufgedeckt
+    und bleibt für den Rest des Besuchs begehbar.
+- [ ] AC-09 (state): Solange die Blick-Taste nicht gehalten wird oder kein Wasser angrenzt, verliert
+  Amigo keine Erinnerung, es wird nichts aufgedeckt und er bewegt sich normal. Erinnerung regeneriert
+  sich nur durch einen Rücksetzer.
+- [ ] AC-10 (event): Wenn die Erinnerung auf 0 fällt, dann passiert ein Rücksetzer (AC-06). Die Welt
+  bricht nicht ab.
+- [ ] AC-11 (event): Wenn in einem Tick sowohl Entdeckung als auch Erinnerung 0 eintreten, dann
+  zählt das Spiel genau einen Rücksetzer.
+- [ ] AC-12 (event): Wenn Amigos Feld das Korallen-Feld ist, dann schließt das Spiel die Welt im
+  selben Tick ab, auch wenn in diesem Tick eine Entdeckung fällig wäre. Die Sterne:
+  0 Rücksetzer = 3, 1–2 = 2, mehr als 2 = 1.
+- [ ] AC-13 (event): Wenn das Meer abgeschlossen wird und es vorher noch nicht als abgeschlossen
+  galt, dann gilt danach:
+  - Eine Tiefenkoralle liegt im Inventar.
+  - Das Flag `meer_complete` ist gesetzt.
+  - Der Amboss ist auf dem Loom nicht mehr gesperrt.
+
+  Ein Abschluss einer bereits abgeschlossenen Welt legt keine Tiefenkoralle dazu.
+- [ ] AC-14 (always): Für das Level gilt:
+  - Das Korallen-Feld ist vom Start-Feld aus über begehbare Felder nicht erreichbar, solange alle
+    verborgenen Stege verdeckt sind. Sind alle aufgedeckt, ist es erreichbar.
+  - Jeder verborgene Steg grenzt an ein Feld, von dem aus der Faden-Blick ihn aufdecken kann.
+  - Start und Laternen liegen außerhalb jedes Sichtkegels einer Wache am Anfang ihrer Route.
+  - Es gibt mindestens zwei Laternen.
+- [ ] AC-15 (event): Wenn der Spieler Escape drückt und kein Overlay offen ist, dann kehrt das Spiel
+  ohne Abschluss, Belohnung oder Flag zum Loom zurück.
+- [ ] AC-16 (always): Das Spiel zeichnet Bessi im Meer neben Amigo. Alle Texte der Welt (HUD,
+  Erinnerungsanzeige, Steuerungshinweis, Rücksetz-Meldung) gibt es in Deutsch und Englisch, ohne
+  fest eingebaute Strings.
+- [ ] AC-17 (event): Wenn das Spiel headless ins Meer geht und Update und Draw einige Sekunden lang
+  läuft, während Blick- und Bewegungstasten gehalten werden, dann tritt keine Panic auf. Escape führt
+  zurück zum Loom.
+- [ ] AC-18 (state, manual: Spielgefühl): Solange jemand, der die Spec nicht kennt, das Meer spielt,
+  kommt er ohne Erklärung in höchstens 10 Minuten zur Tiefenkoralle. Sichtkegel, Erinnerungsanzeige
+  und aufgedeckte Stege sind dabei klar erkennbar.
+
+## Technical notes
+
+- Bewegung, Kollision, Kamera und Companion-Position wie in `KabinettWorld`.
+- Erinnerung und Alarm sind weltlokal. Sie liegen nicht in `PlayerData` und werden nicht gespeichert.
+- „Vorher noch nicht abgeschlossen“ (AC-13) heißt: `meer` fehlt in `worlds_completed`. Das
+  Inventar entscheidet es nicht, weil die Koralle später am Amboss verbraucht werden soll.
+- Q ist global das Rewind und bleibt frei. Space/E für den Faden-Blick kollidieren mit keinen
+  globalen Tasten (J, I, P, Q, F5, F9, F10, Escape).
+- Reihenfolge innerhalb eines Ticks: Escape → Blick/Bewegung → Laterne → Koralle → Erinnerung 0 /
+  Entdeckung (höchstens ein Rücksetzer).
+
+## Edge cases
+
+| Scenario | Expected behavior |
+| -------- | ----------------- |
+| Erinnerung 0 und Entdeckung im selben Tick | Genau ein Rücksetzer (AC-11) |
+| Blick-Taste gehalten, aber kein Wasser angrenzend | Keine Wirkung, Amigo bewegt sich normal (AC-09) |
+| Bewegung und Blick-Taste gleichzeitig am Wasser | Amigo bleibt stehen und schaut. Der Blick hat Vorrang, damit Schauen eine bewusste Entscheidung mit Risiko ist |
+| Rücksetzer, bevor eine Laterne berührt wurde | Zurück auf das Start-Feld |
+| Amigo berührt eine frühere Laterne nach einer späteren | Die zuletzt berührte gilt (AC-07) |
+| Koralle erreicht im Tick einer Entdeckung | Abschluss gewinnt (AC-12) |
+| Wiederholung nach Erstabschluss | Bessere Sterne zählen als Bestwert, keine zweite Koralle (AC-13) |
+| Wache läuft direkt über Amigo | Gilt als gesehen, unabhängig vom Winkel (AC-04) |
+| Escape bei offenem Journal-Overlay | Schließt nur das Overlay (bestehendes Verhalten), die Welt bleibt |
+
+## Assumptions
+
+| Assumption | Reason | Risk |
+| ---------- | ------ | ---- |
+| Schlossitem bleibt `shadow_key` statt GDD-„Gedächtnis-Essenz“ | Daten und Kabinett-Belohnung sind schon so verdrahtet | GDD und Daten weichen voneinander ab, bis eine Doku-Bereinigung kommt |
+| Sternschwellen 0 / 1–2 / >2 wie im Kabinett | Einheitliche Wertung über die Welten | Keine |
+| Rücksetzer füllen die Erinnerung auf 100 | Sonst stünde Amigo mit leerer Erinnerung am Checkpoint und das Rätsel wäre unlösbar. Ein Rücksetzer kostet ohnehin Weg und Sterne | Erinnerung ist ein Budget pro Versuch, kein Budget für den ganzen Besuch |
+| Mindestens zwei Laternen | Ein Checkpoint vor dem ersten Wachen-Abschnitt und einer vor dem Rätsel halten die Rückwege kurz (Scope-Plan §6: Frustrations-Spikes) | Keine |
+| Wasser verdeckt keine Sicht | Offene Kanäle sind freie Sichtachsen. Deckung geben nur Häuser, das macht Schleichwege lesbar | Keine |
+| Werte (80 px, 35°, 0,5 s, 25/s, 3 Felder) | Startwerte für den Playtest, als Konstanten leicht anzupassen | Balancing kann nach dem Playtest abweichen |
+
+## Open questions
+
+## Evidence
+
+| AC    | Test | Status | Commit |
+| ----- | ---- | ------ | ------ |
+| AC-01 |      | open   |        |
+| AC-02 |      | open   |        |
+| AC-03 |      | open   |        |
+| AC-04 |      | open   |        |
+| AC-05 |      | open   |        |
+| AC-06 |      | open   |        |
+| AC-07 |      | open   |        |
+| AC-08 |      | open   |        |
+| AC-09 |      | open   |        |
+| AC-10 |      | open   |        |
+| AC-11 |      | open   |        |
+| AC-12 |      | open   |        |
+| AC-13 |      | open   |        |
+| AC-14 |      | open   |        |
+| AC-15 |      | open   |        |
+| AC-16 |      | open   |        |
+| AC-17 |      | open   |        |
+| AC-18 |      | open   |        |
+
+## Decisions
+
+- 2026-11-30: M2-Playtest vorerst übersprungen, das Meer wird als nächste Welt gebaut (Wunsch der
+  Nutzerin bzw. des Nutzers).
+- 2026-11-30: Erinnerung 0 führt zu einem sanften Reset an den Checkpoint und nicht zu einem Game
+  Over, weil der Scope-Plan §6 das als Frustrations-Risiko benennt.
+- 2026-11-30: Entdeckung setzt an den Checkpoint zurück, ohne HP-Schaden (klassischer Stealth).
+- 2026-11-30: Der Blick ins Wasser heißt „Faden-Blick“ und liegt auf Leertaste/E, weil
+  „Thread-Sense“ auf Q im Code schon das globale Rewind ist.
