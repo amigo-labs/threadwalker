@@ -1,1 +1,1216 @@
-// Welt 5: Meer – (Stealth)
+// Welt 5: Das Meer das Erinnert (Stealth + Rätsel)
+//
+// Kern-Mechanik: Amigo schleicht durch eine überflutete Kanalstadt an den
+// Vergesslichen vorbei (feste Patrouillen mit Sichtkegel). Entdeckung setzt
+// an die zuletzt berührte Laterne zurück.
+//
+// Arm-Mechanik (Faden-Blick): Am Wasser hält Amigo den Arm hinein und sieht,
+// was früher war – verborgene Stege tauchen auf und bleiben begehbar. Jede
+// Sekunde des Schauens kostet Erinnerung; bei 0 vergisst Amigo und steht
+// wieder an der Laterne (kein Game Over, Scope-Plan §6).
+//
+// Cross-World: verriegelt durch den Schattenschlüssel aus dem Kabinett.
+// Belohnung: Tiefenkoralle (schaltet den Amboss frei).
+//
+// Spec: docs/specs/meer.md
+
+use amigo_engine::prelude::*;
+
+use crate::player::PlayerData;
+use crate::systems::localization::GameLocale;
+use crate::ui::hud::draw_hud;
+use crate::worlds::{Genre, World, WorldAction};
+
+const TILE: f32 = 16.0;
+
+const PLAYER_SPEED: f32 = 60.0;
+const PLAYER_HALF: f32 = 5.0;
+
+/// Volle Erinnerung (AC-01, AC-06).
+pub const MEMORY_MAX: f32 = 100.0;
+/// Erinnerungsverlust pro Sekunde Faden-Blick (AC-08).
+pub const MEMORY_DRAIN: f32 = 25.0;
+/// Radius des Faden-Blicks in Feldern, Mittelpunktabstand (AC-08).
+pub const LOOK_RADIUS_TILES: f32 = 3.0;
+
+const GUARD_SPEED: f32 = 30.0;
+/// Sichtweite einer Wache: 5 Felder (AC-04).
+pub const SIGHT_RANGE: f32 = 5.0 * TILE;
+/// Halber Öffnungswinkel des Sichtkegels in Grad (AC-04).
+pub const SIGHT_HALF_ANGLE_DEG: f32 = 35.0;
+/// Unter diesem Abstand sieht eine Wache Amigo unabhängig vom Winkel.
+const SIGHT_TOUCH: f32 = TILE / 2.0;
+/// Sekunden ununterbrochener Sicht bis zur Entdeckung (AC-05).
+pub const DETECT_SECONDS: f32 = 0.5;
+
+/// Anzeigedauer der Rücksetz-Meldung.
+const NOTICE_TIME: f32 = 2.0;
+
+// Legende der Karte
+const C_WALL: char = '#';
+const C_WATER: char = '~';
+const C_WALK: char = '=';
+const C_HIDDEN: char = 'h';
+const C_LANTERN: char = 'L';
+const C_START: char = 'S';
+const C_CORAL: char = 'C';
+
+/// Die Kanalstadt. Unten links der Start, über die Brücke in den Platz mit
+/// den Patrouillen, oben rechts die zweite Laterne, links über verborgene
+/// Stege die Tiefenkoralle.
+const MAP: [&str; 18] = [
+    "################################",
+    "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "#~C~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "#~=hhhhhhh==============L===~~~#",
+    "#~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~#",
+    "#~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~#",
+    "#~~~~========================~~#",
+    "#~~~~========================~~#",
+    "#~~~~=##==###==##===###==##==~~#",
+    "#~~~~=##==###==##===###==##==~~#",
+    "#~~~~========================~~#",
+    "#~~~~========================~~#",
+    "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "#~S==L~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+    "################################",
+];
+
+/// Patrouillen in Feld-Koordinaten (geschlossene Routen, AC-03).
+const GUARD_ROUTES: [&[(usize, usize)]; 3] = [
+    &[(6, 7), (27, 7)],
+    &[(27, 10), (6, 10)],
+    &[(18, 6), (18, 11)],
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Tile {
+    Wall,
+    Water,
+    Walk,
+    Hidden,
+    Lantern,
+    Coral,
+}
+
+/// Eingabe eines Ticks, losgelöst von der Tastatur (testbar).
+#[derive(Debug, Clone, Copy, Default)]
+struct MeerInput {
+    dx: f32,
+    dy: f32,
+    look: bool,
+}
+
+#[derive(Debug, Clone)]
+struct Guard {
+    route: Vec<(f32, f32)>,
+    x: f32,
+    y: f32,
+    /// Index des Wegpunkts, auf den die Wache gerade zuläuft.
+    target: usize,
+    face_x: f32,
+    face_y: f32,
+    /// Sekunden ununterbrochener Sicht (sinkt außerhalb mit gleicher Rate).
+    alarm: f32,
+}
+
+impl Guard {
+    fn new(route: &[(usize, usize)]) -> Self {
+        let route: Vec<(f32, f32)> = route.iter().map(|&(c, r)| tile_center(c, r)).collect();
+        let mut g = Self {
+            x: route[0].0,
+            y: route[0].1,
+            route,
+            target: 0,
+            face_x: 1.0,
+            face_y: 0.0,
+            alarm: 0.0,
+        };
+        g.reset();
+        g
+    }
+
+    /// Zurück an den Routenanfang (AC-06).
+    fn reset(&mut self) {
+        self.x = self.route[0].0;
+        self.y = self.route[0].1;
+        self.target = 1 % self.route.len();
+        self.alarm = 0.0;
+        self.update_facing();
+    }
+
+    fn update_facing(&mut self) {
+        let (tx, ty) = self.route[self.target];
+        let (dx, dy) = (tx - self.x, ty - self.y);
+        let d = (dx * dx + dy * dy).sqrt();
+        if d > 0.001 {
+            self.face_x = dx / d;
+            self.face_y = dy / d;
+        }
+    }
+
+    /// Läuft `GUARD_SPEED * dt` Pixel die Route entlang. Restweg über einen
+    /// Wegpunkt hinaus wird zum nächsten mitgenommen – kein Halt (AC-03).
+    fn advance(&mut self, dt: f32) {
+        let mut budget = GUARD_SPEED * dt;
+        // Begrenzt: eine Route aus identischen Punkten hat Länge 0.
+        for _ in 0..=self.route.len() {
+            let (tx, ty) = self.route[self.target];
+            let (dx, dy) = (tx - self.x, ty - self.y);
+            let d = (dx * dx + dy * dy).sqrt();
+            if d > budget {
+                self.x += dx / d * budget;
+                self.y += dy / d * budget;
+                self.update_facing();
+                return;
+            }
+            self.x = tx;
+            self.y = ty;
+            budget -= d;
+            self.target = (self.target + 1) % self.route.len();
+            self.update_facing();
+            if budget <= 0.0 {
+                return;
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Notice {
+    Caught,
+    Forgot,
+}
+
+pub struct MeerWorld {
+    width: usize,
+    height: usize,
+    tiles: Vec<Tile>,
+    /// Pro Feld: verborgener Steg ist aufgedeckt.
+    revealed: Vec<bool>,
+    guards: Vec<Guard>,
+
+    start: (usize, usize),
+    coral: (usize, usize),
+    /// Zuletzt berührte Laterne (Checkpoint).
+    checkpoint: Option<(usize, usize)>,
+
+    px: f32,
+    py: f32,
+    camera_x: f32,
+    camera_y: f32,
+
+    memory: f32,
+    resets: u32,
+    looking: bool,
+    notice: Option<(Notice, f32)>,
+}
+
+impl Default for MeerWorld {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Mittelpunkt eines Feldes in Weltpixeln.
+fn tile_center(c: usize, r: usize) -> (f32, f32) {
+    (c as f32 * TILE + TILE / 2.0, r as f32 * TILE + TILE / 2.0)
+}
+
+impl MeerWorld {
+    pub fn new() -> Self {
+        let height = MAP.len();
+        let width = MAP[0].len();
+        let mut tiles = Vec::with_capacity(width * height);
+        let mut start = (1, 1);
+        let mut coral = (1, 1);
+        for (r, row) in MAP.iter().enumerate() {
+            for (c, ch) in row.chars().enumerate() {
+                let t = match ch {
+                    C_WALL => Tile::Wall,
+                    C_WATER => Tile::Water,
+                    C_HIDDEN => Tile::Hidden,
+                    C_LANTERN => Tile::Lantern,
+                    C_CORAL => {
+                        coral = (c, r);
+                        Tile::Coral
+                    }
+                    C_START => {
+                        start = (c, r);
+                        Tile::Walk
+                    }
+                    C_WALK => Tile::Walk,
+                    _ => Tile::Wall,
+                };
+                tiles.push(t);
+            }
+        }
+        let (px, py) = tile_center(start.0, start.1);
+        Self {
+            width,
+            height,
+            revealed: vec![false; tiles.len()],
+            tiles,
+            guards: GUARD_ROUTES.iter().map(|r| Guard::new(r)).collect(),
+            start,
+            coral,
+            checkpoint: None,
+            px,
+            py,
+            camera_x: px,
+            camera_y: py,
+            memory: MEMORY_MAX,
+            resets: 0,
+            looking: false,
+            notice: None,
+        }
+    }
+
+    fn tile(&self, c: i32, r: i32) -> Tile {
+        if c < 0 || r < 0 || c >= self.width as i32 || r >= self.height as i32 {
+            return Tile::Wall;
+        }
+        self.tiles[r as usize * self.width + c as usize]
+    }
+
+    /// Feld, in dem der Punkt liegt.
+    fn cell_of(x: f32, y: f32) -> (i32, i32) {
+        ((x / TILE).floor() as i32, (y / TILE).floor() as i32)
+    }
+
+    /// Amigos Feld (sein Mittelpunkt).
+    fn player_cell(&self) -> (usize, usize) {
+        let (c, r) = Self::cell_of(self.px, self.py);
+        (c.max(0) as usize, r.max(0) as usize)
+    }
+
+    /// Begehbar: Stege, Laternen, Koralle, aufgedeckte verborgene Stege.
+    fn walkable(&self, c: i32, r: i32) -> bool {
+        match self.tile(c, r) {
+            Tile::Walk | Tile::Lantern | Tile::Coral => true,
+            Tile::Hidden => self.revealed[r as usize * self.width + c as usize],
+            Tile::Wall | Tile::Water => false,
+        }
+    }
+
+    fn walkable_at(&self, x: f32, y: f32) -> bool {
+        let (c, r) = Self::cell_of(x, y);
+        self.walkable(c, r)
+    }
+
+    fn try_move(&self, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
+        let h = PLAYER_HALF;
+        let fits = |x: f32, y: f32| {
+            self.walkable_at(x - h, y - h)
+                && self.walkable_at(x + h, y - h)
+                && self.walkable_at(x - h, y + h)
+                && self.walkable_at(x + h, y + h)
+        };
+        let nx = x + dx;
+        let rx = if fits(nx, y) { nx } else { x };
+        let ny = y + dy;
+        (rx, if fits(rx, ny) { ny } else { y })
+    }
+
+    /// Grenzt Amigos Feld orthogonal an Wasser oder einen verborgenen Steg?
+    fn water_adjacent(&self) -> bool {
+        let (c, r) = self.player_cell();
+        let (c, r) = (c as i32, r as i32);
+        [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .iter()
+            .any(|(dc, dr)| matches!(self.tile(c + dc, r + dr), Tile::Water | Tile::Hidden))
+    }
+
+    /// Sieht die Wache Amigo (AC-04)?
+    fn guard_sees(&self, g: &Guard) -> bool {
+        let (dx, dy) = (self.px - g.x, self.py - g.y);
+        let dist = (dx * dx + dy * dy).sqrt();
+        if dist < SIGHT_TOUCH {
+            return true;
+        }
+        if dist > SIGHT_RANGE {
+            return false;
+        }
+        let cos = (dx * g.face_x + dy * g.face_y) / dist;
+        if cos < SIGHT_HALF_ANGLE_DEG.to_radians().cos() {
+            return false;
+        }
+        // Sichtlinie in Viertel-Feld-Schritten: nur Wände (Häuser) verdecken.
+        let steps = (dist / (TILE / 4.0)).ceil() as i32;
+        (1..steps).all(|i| {
+            let t = i as f32 / steps as f32;
+            let (c, r) = Self::cell_of(g.x + dx * t, g.y + dy * t);
+            self.tile(c, r) != Tile::Wall
+        })
+    }
+
+    /// Faden-Blick: deckt verborgene Stege im Radius um Amigos Feld auf.
+    fn reveal_around(&mut self) {
+        let (pc, pr) = self.player_cell();
+        let rad = LOOK_RADIUS_TILES.ceil() as i32;
+        for dr in -rad..=rad {
+            for dc in -rad..=rad {
+                let (c, r) = (pc as i32 + dc, pr as i32 + dr);
+                if ((dc * dc + dr * dr) as f32).sqrt() > LOOK_RADIUS_TILES {
+                    continue;
+                }
+                if self.tile(c, r) == Tile::Hidden {
+                    self.revealed[r as usize * self.width + c as usize] = true;
+                }
+            }
+        }
+    }
+
+    fn respawn_point(&self) -> (usize, usize) {
+        self.checkpoint.unwrap_or(self.start)
+    }
+
+    /// Rücksetzer (AC-06): an die Laterne bzw. den Start, Erinnerung voll,
+    /// Wachen an den Routenanfang. Aufgedecktes und HP bleiben.
+    fn reset_to_checkpoint(&mut self, why: Notice) {
+        let (c, r) = self.respawn_point();
+        let (x, y) = tile_center(c, r);
+        self.px = x;
+        self.py = y;
+        self.memory = MEMORY_MAX;
+        self.resets += 1;
+        for g in &mut self.guards {
+            g.reset();
+        }
+        self.looking = false;
+        self.notice = Some((why, NOTICE_TIME));
+    }
+
+    /// Ein Simulationsschritt ohne Tastatur. Reihenfolge laut Spec:
+    /// Blick/Bewegung → Laterne → Koralle → höchstens ein Rücksetzer.
+    fn step(&mut self, input: MeerInput, player: &mut PlayerData) -> WorldAction {
+        let dt = crate::TICK_DT;
+        if let Some((_, t)) = &mut self.notice {
+            *t -= dt;
+            if *t <= 0.0 {
+                self.notice = None;
+            }
+        }
+
+        // --- Faden-Blick hat Vorrang vor Bewegung (AC-08, AC-09) ---
+        self.looking = input.look && self.water_adjacent();
+        let len = (input.dx * input.dx + input.dy * input.dy).sqrt();
+        if self.looking {
+            self.memory = (self.memory - MEMORY_DRAIN * dt).max(0.0);
+            self.reveal_around();
+        } else if len > 0.0 {
+            let (nx, ny) = self.try_move(
+                self.px,
+                self.py,
+                input.dx / len * PLAYER_SPEED * dt,
+                input.dy / len * PLAYER_SPEED * dt,
+            );
+            self.px = nx;
+            self.py = ny;
+        }
+
+        // --- Laterne (AC-07) ---
+        let cell = self.player_cell();
+        if self.tile(cell.0 as i32, cell.1 as i32) == Tile::Lantern {
+            self.checkpoint = Some(cell);
+        }
+
+        // --- Koralle: Abschluss gewinnt (AC-12, AC-13) ---
+        if cell == self.coral {
+            if !player.worlds_completed.contains("meer") {
+                player.inventory.add("deep_coral", 1);
+            }
+            return WorldAction::Complete {
+                stars: self.stars(),
+            };
+        }
+
+        // --- Wachen und Entdeckung (AC-03..AC-05) ---
+        for i in 0..self.guards.len() {
+            self.guards[i].advance(dt);
+            let sees = self.guard_sees(&self.guards[i]);
+            let g = &mut self.guards[i];
+            g.alarm = if sees {
+                g.alarm + dt
+            } else {
+                (g.alarm - dt).max(0.0)
+            };
+        }
+        // Halber Tick Toleranz gegen Rundungsfehler beim Aufsummieren.
+        let caught = self
+            .guards
+            .iter()
+            .any(|g| g.alarm >= DETECT_SECONDS - dt * 0.5);
+
+        // --- Höchstens ein Rücksetzer pro Tick (AC-10, AC-11) ---
+        if caught {
+            self.reset_to_checkpoint(Notice::Caught);
+        } else if self.memory <= 0.0 {
+            self.reset_to_checkpoint(Notice::Forgot);
+        }
+
+        // Kamera folgt, auf die Karte begrenzt.
+        let lerp = 6.0 * dt;
+        self.camera_x += (self.px - self.camera_x) * lerp;
+        self.camera_y += (self.py - self.camera_y) * lerp;
+        let (mw, mh) = (self.width as f32 * TILE, self.height as f32 * TILE);
+        self.camera_x = self.camera_x.clamp(240.0, (mw - 240.0).max(240.0));
+        self.camera_y = self.camera_y.clamp(135.0, (mh - 135.0).max(135.0));
+
+        WorldAction::Continue
+    }
+
+    /// Linke obere Ecke des Bildausschnitts in Weltpixeln.
+    fn camera_origin(&self) -> (f32, f32) {
+        let (mw, mh) = (self.width as f32 * TILE, self.height as f32 * TILE);
+        let cx = self.camera_x.clamp(240.0, (mw - 240.0).max(240.0));
+        let cy = self.camera_y.clamp(135.0, (mh - 135.0).max(135.0));
+        (cx - 240.0, cy - 135.0)
+    }
+
+    /// Sterne nach Rücksetzern: 0 → 3, 1–2 → 2, mehr → 1 (wie Kabinett).
+    fn stars(&self) -> u8 {
+        match self.resets {
+            0 => 3,
+            1 | 2 => 2,
+            _ => 1,
+        }
+    }
+}
+
+impl World for MeerWorld {
+    fn init(&mut self, _ctx: &mut GameContext) {}
+
+    fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        player.worlds_visited.insert("meer".into());
+        if ctx.input.pressed(KeyCode::Escape) {
+            return WorldAction::ExitToLoom;
+        }
+        let mut input = MeerInput::default();
+        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+            input.dx -= 1.0;
+        }
+        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+            input.dx += 1.0;
+        }
+        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+            input.dy -= 1.0;
+        }
+        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+            input.dy += 1.0;
+        }
+        input.look = ctx.input.held(KeyCode::Space) || ctx.input.held(KeyCode::KeyE);
+        self.step(input, player)
+    }
+
+    fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
+        let (cam_x, cam_y) = self.camera_origin();
+        ctx.draw_rect(
+            Rect::new(0.0, 0.0, 480.0, 270.0),
+            Color::new(0.02, 0.04, 0.08, 1.0),
+        );
+
+        // --- Karte ---
+        for r in 0..self.height {
+            for c in 0..self.width {
+                let x = c as f32 * TILE - cam_x;
+                let y = r as f32 * TILE - cam_y;
+                if !(-TILE..=480.0).contains(&x) || !(-TILE..=270.0).contains(&y) {
+                    continue;
+                }
+                let i = r * self.width + c;
+                let rect = Rect::new(x, y, TILE, TILE);
+                match self.tiles[i] {
+                    Tile::Wall => ctx.draw_rect(rect, Color::new(0.14, 0.13, 0.17, 1.0)),
+                    Tile::Water => {
+                        // Beim Faden-Blick zeigt das Wasser die Vergangenheit:
+                        // ein wärmerer, hellerer Schimmer.
+                        let past = if self.looking { 0.08 } else { 0.0 };
+                        ctx.draw_rect(
+                            rect,
+                            Color::new(0.04 + past, 0.10 + past, 0.22 + past * 0.5, 1.0),
+                        );
+                        if (c + r) % 3 == 0 {
+                            ctx.draw_rect(
+                                Rect::new(x + 3.0, y + 7.0, 6.0, 1.0),
+                                Color::new(0.20, 0.30, 0.45, 0.6),
+                            );
+                        }
+                    }
+                    Tile::Hidden => {
+                        if self.revealed[i] {
+                            // Aufgedeckter Steg: geisterhaft-türkis.
+                            ctx.draw_rect(rect, Color::new(0.25, 0.55, 0.60, 1.0));
+                            ctx.draw_rect(
+                                Rect::new(x, y + 7.0, TILE, 2.0),
+                                Color::new(0.45, 0.80, 0.80, 0.8),
+                            );
+                        } else {
+                            ctx.draw_rect(rect, Color::new(0.04, 0.10, 0.22, 1.0));
+                        }
+                    }
+                    Tile::Walk | Tile::Lantern | Tile::Coral => {
+                        ctx.draw_rect(rect, Color::new(0.36, 0.27, 0.18, 1.0));
+                        ctx.draw_rect(
+                            Rect::new(x, y + 15.0, TILE, 1.0),
+                            Color::new(0.22, 0.16, 0.10, 1.0),
+                        );
+                    }
+                }
+                match self.tiles[i] {
+                    Tile::Lantern => {
+                        let lit = self.checkpoint == Some((c, r));
+                        let glow = if lit { 0.95 } else { 0.55 };
+                        ctx.draw_rect(
+                            Rect::new(x + 2.0, y + 2.0, 12.0, 12.0),
+                            Color::new(glow, glow * 0.8, 0.3, 0.25),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x + 6.0, y + 5.0, 4.0, 6.0),
+                            Color::new(glow, glow * 0.85, 0.35, 1.0),
+                        );
+                    }
+                    Tile::Coral => {
+                        ctx.draw_rect(
+                            Rect::new(x + 4.0, y + 4.0, 8.0, 8.0),
+                            Color::new(0.95, 0.45, 0.6, 1.0),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x + 6.0, y + 1.0, 2.0, 4.0),
+                            Color::new(0.95, 0.55, 0.7, 1.0),
+                        );
+                    }
+                    _ => {}
+                }
+            }
+        }
+
+        // --- Wachen mit Sichtkegel ---
+        let half = SIGHT_HALF_ANGLE_DEG.to_radians();
+        for g in &self.guards {
+            let base = g.face_y.atan2(g.face_x);
+            let alarm = (g.alarm / DETECT_SECONDS).clamp(0.0, 1.0);
+            let cone = Color::new(
+                0.8 + 0.2 * alarm,
+                0.8 - 0.6 * alarm,
+                0.6 - 0.5 * alarm,
+                0.18,
+            );
+            for k in -3..=3 {
+                let a = base + half * k as f32 / 3.0;
+                for step in 1..=5 {
+                    let d = step as f32 * TILE;
+                    let (wx, wy) = (g.x + a.cos() * d, g.y + a.sin() * d);
+                    let (c, r) = Self::cell_of(wx, wy);
+                    if self.tile(c, r) == Tile::Wall {
+                        break;
+                    }
+                    ctx.draw_rect(
+                        Rect::new(wx - cam_x - 2.0, wy - cam_y - 2.0, 4.0, 4.0),
+                        cone,
+                    );
+                }
+            }
+            let (x, y) = (g.x - cam_x, g.y - cam_y);
+            ctx.draw_rect(
+                Rect::new(x - 5.0, y - 6.0, 10.0, 12.0),
+                Color::new(0.65, 0.68, 0.75, 0.85),
+            );
+            // Leere Augen – sie schauen nur noch nach unten in die Erinnerung.
+            ctx.draw_rect(
+                Rect::new(x - 3.0 + g.face_x * 2.0, y - 3.0, 6.0, 1.5),
+                Color::new(0.3, 0.35, 0.45, 1.0),
+            );
+        }
+
+        // --- Amigo ---
+        let (sx, sy) = (self.px - cam_x, self.py - cam_y);
+        ctx.draw_rect(
+            Rect::new(
+                sx - PLAYER_HALF,
+                sy - PLAYER_HALF,
+                PLAYER_HALF * 2.0,
+                PLAYER_HALF * 2.0,
+            ),
+            Color::new(0.9, 0.85, 0.7, 1.0),
+        );
+        if self.looking {
+            // Der Kupferarm taucht ins Wasser.
+            ctx.draw_rect(
+                Rect::new(sx + 3.0, sy + 2.0, 3.0, 9.0),
+                Color::new(0.85, 0.5, 0.25, 1.0),
+            );
+        }
+
+        // --- HUD ---
+        draw_hud(ctx, player, "Meer", &Genre::Stealth, locale);
+        let frac = (self.memory / MEMORY_MAX).clamp(0.0, 1.0);
+        ctx.draw_text(
+            &locale.get("meer_memory"),
+            150.0,
+            6.0,
+            Color::new(0.6, 0.75, 0.95, 0.9),
+        );
+        ctx.draw_rect(
+            Rect::new(150.0, 18.0, 100.0, 5.0),
+            Color::new(0.08, 0.10, 0.2, 0.9),
+        );
+        ctx.draw_rect(
+            Rect::new(150.0, 18.0, 100.0 * frac, 5.0),
+            Color::new(0.45, 0.65, 1.0, 1.0),
+        );
+        ctx.draw_text(
+            &locale.get_fmt("meer_resets", &[("count", &self.resets.to_string())]),
+            260.0,
+            6.0,
+            Color::new(0.6, 0.6, 0.7, 0.8),
+        );
+        if let Some((n, _)) = self.notice {
+            let text = match n {
+                Notice::Caught => locale.get("meer_caught"),
+                Notice::Forgot => locale.get("meer_forgot"),
+            };
+            ctx.draw_text(&text, 130.0, 120.0, Color::new(0.85, 0.85, 1.0, 1.0));
+        }
+        ctx.draw_text(
+            &locale.get("meer_controls"),
+            6.0,
+            258.0,
+            Color::new(0.45, 0.45, 0.5, 0.7),
+        );
+    }
+
+    fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
+        let (cx, cy) = self.camera_origin();
+        Some((self.px - cx + 10.0, self.py - cy - 8.0))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ticks(seconds: f32) -> usize {
+        (seconds / crate::TICK_DT).round() as usize
+    }
+
+    fn idle() -> MeerInput {
+        MeerInput::default()
+    }
+
+    fn look() -> MeerInput {
+        MeerInput {
+            look: true,
+            ..MeerInput::default()
+        }
+    }
+
+    /// Stellt Amigo auf die Mitte eines Feldes.
+    fn place(w: &mut MeerWorld, c: usize, r: usize) {
+        let (x, y) = tile_center(c, r);
+        w.px = x;
+        w.py = y;
+    }
+
+    /// Schiebt alle Wachen weit weg, damit Tests ohne Entdeckung laufen.
+    fn park_guards(w: &mut MeerWorld) {
+        for g in &mut w.guards {
+            let far = tile_center(30, 16);
+            g.route = vec![far, far];
+            g.reset();
+        }
+    }
+
+    fn find(ch: char) -> Vec<(usize, usize)> {
+        let mut v = Vec::new();
+        for (r, row) in MAP.iter().enumerate() {
+            for (c, x) in row.chars().enumerate() {
+                if x == ch {
+                    v.push((c, r));
+                }
+            }
+        }
+        v
+    }
+
+    fn idx(w: &MeerWorld, c: usize, r: usize) -> usize {
+        r * w.width + c
+    }
+
+    // --- AC-02 ---------------------------------------------------------------
+
+    #[test]
+    fn ac02_water_and_unrevealed_hidden_block_like_walls() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        // Vom Start nach unten liegt nur Wasser.
+        let (start_c, start_r) = w.start;
+        for _ in 0..ticks(1.0) {
+            w.step(MeerInput { dy: 1.0, ..idle() }, &mut p);
+        }
+        assert_eq!(w.player_cell(), (start_c, start_r));
+        assert!(
+            w.py + PLAYER_HALF < (start_r + 1) as f32 * TILE,
+            "Kollisionsbox tritt nicht ins Wasser"
+        );
+
+        // Vor einem verdeckten Steg (11,3) → links (10,3)=Steg, (9,3)=verborgen.
+        place(&mut w, 11, 3);
+        for _ in 0..ticks(2.0) {
+            w.step(MeerInput { dx: -1.0, ..idle() }, &mut p);
+        }
+        let (c, _) = w.player_cell();
+        assert_eq!(c, 10, "verdeckter Steg sperrt");
+        let left_edge = w.px - PLAYER_HALF;
+        assert!(left_edge >= 10.0 * TILE, "Kollisionsbox bleibt draußen");
+
+        // Aufgedeckt wird er begehbar.
+        let i = idx(&w, 9, 3);
+        w.revealed[i] = true;
+        for _ in 0..ticks(1.0) {
+            w.step(MeerInput { dx: -1.0, ..idle() }, &mut p);
+        }
+        assert!(w.player_cell().0 <= 9, "aufgedeckter Steg ist begehbar");
+    }
+
+    // --- AC-03 ---------------------------------------------------------------
+
+    #[test]
+    fn ac03_guards_loop_their_route_without_stopping() {
+        let mut w = MeerWorld::new();
+        let start: Vec<(f32, f32)> = w.guards.iter().map(|g| (g.x, g.y)).collect();
+        let mut back_at_start = vec![false; w.guards.len()];
+        let mut prev = start.clone();
+        for t in 0..ticks(60.0) {
+            for g in &mut w.guards {
+                g.advance(crate::TICK_DT);
+            }
+            for (i, g) in w.guards.iter().enumerate() {
+                let moved = ((g.x - prev[i].0).powi(2) + (g.y - prev[i].1).powi(2)).sqrt();
+                assert!(moved > 0.0, "Wache {i} steht in Tick {t} still");
+                if t > 10 && moved > 0.0 {
+                    let d = ((g.x - start[i].0).powi(2) + (g.y - start[i].1).powi(2)).sqrt();
+                    if d < 1.0 {
+                        back_at_start[i] = true;
+                    }
+                }
+                // Blickrichtung = Laufrichtung (außer im Wende-Tick genau
+                // auf einem Wegpunkt, dort blickt sie schon zum nächsten).
+                let on_waypoint = g
+                    .route
+                    .iter()
+                    .any(|&(x, y)| (g.x - x).abs() < 0.01 && (g.y - y).abs() < 0.01);
+                let (mx, my) = ((g.x - prev[i].0) / moved, (g.y - prev[i].1) / moved);
+                let dot = mx * g.face_x + my * g.face_y;
+                assert!(
+                    on_waypoint || dot > 0.99,
+                    "Wache {i} blickt nicht in Laufrichtung"
+                );
+                prev[i] = (g.x, g.y);
+            }
+        }
+        assert!(
+            back_at_start.iter().all(|b| *b),
+            "jede Wache kehrt zum Routenanfang zurück: {back_at_start:?}"
+        );
+    }
+
+    // --- AC-04 / AC-05 -------------------------------------------------------
+
+    /// Eine Wache bei (10,7) mit Blick nach Osten, Amigo frei platzierbar.
+    fn single_guard_world() -> MeerWorld {
+        let mut w = MeerWorld::new();
+        w.guards = vec![Guard::new(&[(10, 7), (27, 7)])];
+        w
+    }
+
+    #[test]
+    fn ac04_sight_cone_range_angle_and_walls() {
+        let mut w = single_guard_world();
+        let g = w.guards[0].clone();
+        // 4 Felder geradeaus: gesehen.
+        place(&mut w, 14, 7);
+        assert!(w.guard_sees(&g));
+        // 6 Felder: zu weit.
+        place(&mut w, 16, 7);
+        assert!(!w.guard_sees(&g));
+        // Hinter der Wache: nicht gesehen.
+        place(&mut w, 7, 7);
+        assert!(!w.guard_sees(&g));
+        // 3 rechts, 3 runter = 45°: außerhalb des Kegels.
+        place(&mut w, 13, 10);
+        assert!(!w.guard_sees(&g));
+        // 4 rechts, 1 hoch ≈ 14°: im Kegel, freie Linie → gesehen.
+        place(&mut w, 14, 6);
+        assert!(w.guard_sees(&g));
+        // Wand auf der Sichtlinie: Wache (11,7) blickt nach Süden, (11,8)
+        // und (11,9) sind Haus.
+        w.guards = vec![Guard::new(&[(11, 7), (11, 11)])];
+        let g = w.guards[0].clone();
+        place(&mut w, 11, 10);
+        assert!(!w.guard_sees(&g), "Haus verdeckt die Sicht");
+        // Direkt auf der Wache: unabhängig vom Winkel gesehen.
+        let (gx, gy) = (g.x, g.y);
+        w.px = gx;
+        w.py = gy - 3.0;
+        assert!(w.guard_sees(&g));
+    }
+
+    #[test]
+    fn ac04_water_does_not_block_sight() {
+        let mut w = MeerWorld::new();
+        // Wache (13,6) blickt nach Norden über Wasser auf den Steg (13,3).
+        w.guards = vec![Guard::new(&[(13, 6), (13, 11)])];
+        w.guards[0].face_x = 0.0;
+        w.guards[0].face_y = -1.0;
+        let g = w.guards[0].clone();
+        place(&mut w, 13, 3);
+        // (13,4) und (13,5) sind Wasser.
+        assert!(w.guard_sees(&g), "Wasser verdeckt die Sicht nicht");
+    }
+
+    #[test]
+    fn ac05_detection_after_half_a_second_and_decay() {
+        let mut w = single_guard_world();
+        // Wache steht still (Route aus einem Punkt doppelt), Blick nach Osten.
+        w.guards[0].route = vec![tile_center(10, 7), tile_center(10, 7)];
+        w.guards[0].face_x = 1.0;
+        w.guards[0].face_y = 0.0;
+        let mut p = PlayerData::default();
+        let before = w.resets;
+        // Kurzes Streifen (0,3 s) rein, dann 0,3 s raus, dann 0,3 s rein:
+        for _ in 0..3 {
+            place(&mut w, 13, 7);
+            for _ in 0..ticks(0.3) {
+                w.step(idle(), &mut p);
+            }
+            place(&mut w, 13, 11);
+            for _ in 0..ticks(0.3) {
+                w.step(idle(), &mut p);
+            }
+        }
+        assert_eq!(w.resets, before, "kurzes Streifen entdeckt nicht");
+
+        place(&mut w, 13, 7);
+        let mut caught_at = None;
+        for t in 0..ticks(1.0) {
+            w.step(idle(), &mut p);
+            if w.resets > before {
+                caught_at = Some(t + 1);
+                break;
+            }
+        }
+        let t = caught_at.expect("nach 0,5 s entdeckt");
+        assert_eq!(t, ticks(DETECT_SECONDS), "genau nach 0,5 s");
+    }
+
+    // --- AC-06 / AC-07 -------------------------------------------------------
+
+    #[test]
+    fn ac06_reset_goes_to_start_without_lantern() {
+        let mut w = MeerWorld::new();
+        let p = PlayerData {
+            hp: 42,
+            ..PlayerData::default()
+        };
+        place(&mut w, 10, 6);
+        w.memory = 10.0;
+        let i = idx(&w, 9, 3);
+        w.revealed[i] = true;
+        for g in &mut w.guards {
+            g.alarm = 0.3;
+            g.x += 20.0;
+        }
+        w.reset_to_checkpoint(Notice::Caught);
+        assert_eq!(w.player_cell(), w.start);
+        assert_eq!(w.memory, MEMORY_MAX);
+        assert_eq!(w.resets, 1);
+        assert!(w.revealed[i], "Aufgedecktes bleibt");
+        assert_eq!(p.hp, 42);
+        for (g, route) in w.guards.iter().zip(GUARD_ROUTES.iter()) {
+            assert_eq!((g.x, g.y), tile_center(route[0].0, route[0].1));
+            assert_eq!(g.alarm, 0.0);
+        }
+    }
+
+    #[test]
+    fn ac07_last_touched_lantern_is_the_checkpoint() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        let lanterns = find(C_LANTERN);
+        assert!(lanterns.len() >= 2);
+        let (a, b) = (lanterns[0], lanterns[1]);
+        place(&mut w, a.0, a.1);
+        w.step(idle(), &mut p);
+        place(&mut w, b.0, b.1);
+        w.step(idle(), &mut p);
+        place(&mut w, a.0, a.1);
+        w.step(idle(), &mut p);
+        assert_eq!(w.checkpoint, Some(a), "die zuletzt berührte gilt");
+        place(&mut w, 10, 6);
+        w.reset_to_checkpoint(Notice::Caught);
+        assert_eq!(w.player_cell(), a);
+    }
+
+    // --- AC-08 / AC-09 / AC-10 / AC-11 ---------------------------------------
+
+    #[test]
+    fn ac08_look_drains_memory_reveals_radius_and_holds_still() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        place(&mut w, 10, 3);
+        let (x0, y0) = (w.px, w.py);
+        for _ in 0..ticks(1.0) {
+            w.step(
+                MeerInput {
+                    dx: 1.0,
+                    look: true,
+                    ..idle()
+                },
+                &mut p,
+            );
+        }
+        assert_eq!((w.px, w.py), (x0, y0), "Blick hat Vorrang vor Bewegung");
+        assert!(
+            (w.memory - (MEMORY_MAX - MEMORY_DRAIN)).abs() < 0.5,
+            "25 pro Sekunde, Ist {}",
+            w.memory
+        );
+        // Radius 3: (7..=9,3) aufgedeckt, (6,3) nicht.
+        for c in 7..=9 {
+            assert!(w.revealed[idx(&w, c, 3)], "({c},3) aufgedeckt");
+        }
+        assert!(!w.revealed[idx(&w, 6, 3)], "(6,3) liegt außerhalb");
+        // Bleibt nach dem Loslassen aufgedeckt.
+        w.step(idle(), &mut p);
+        assert!(w.revealed[idx(&w, 9, 3)]);
+    }
+
+    #[test]
+    fn ac09_no_effect_without_look_or_without_water() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        // Am Wasser, aber ohne Blick-Taste.
+        place(&mut w, 10, 3);
+        for _ in 0..ticks(1.0) {
+            w.step(idle(), &mut p);
+        }
+        assert_eq!(w.memory, MEMORY_MAX);
+        assert!(!w.revealed[idx(&w, 9, 3)]);
+
+        // Mitten auf dem Platz (kein Wasser angrenzend): Blick ohne Wirkung,
+        // Bewegung normal.
+        place(&mut w, 12, 7);
+        assert!(!w.water_adjacent());
+        let x0 = w.px;
+        for _ in 0..ticks(0.5) {
+            w.step(
+                MeerInput {
+                    dx: 1.0,
+                    look: true,
+                    ..idle()
+                },
+                &mut p,
+            );
+        }
+        assert_eq!(w.memory, MEMORY_MAX);
+        assert!(w.px > x0, "Amigo bewegt sich normal");
+    }
+
+    #[test]
+    fn ac10_memory_zero_resets_without_ending_world() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        place(&mut w, 10, 3);
+        let mut ended = false;
+        for _ in 0..ticks(MEMORY_MAX / MEMORY_DRAIN + 0.5) {
+            if w.step(look(), &mut p) != WorldAction::Continue {
+                ended = true;
+            }
+            if w.resets > 0 {
+                break;
+            }
+        }
+        assert!(!ended, "Welt bricht nicht ab");
+        assert_eq!(w.resets, 1);
+        assert_eq!(w.player_cell(), w.start);
+        assert_eq!(w.memory, MEMORY_MAX);
+        assert!(w.revealed[idx(&w, 9, 3)], "Aufgedecktes bleibt");
+    }
+
+    #[test]
+    fn ac11_memory_zero_and_detection_in_same_tick_is_one_reset() {
+        let mut w = single_guard_world();
+        w.guards[0].route = vec![tile_center(10, 7), tile_center(10, 7)];
+        w.guards[0].face_x = 1.0;
+        w.guards[0].face_y = 0.0;
+        let mut p = PlayerData::default();
+        // (13,6) liegt im Kegel und grenzt an Wasser? (13,5) ist Wasser.
+        place(&mut w, 13, 6);
+        assert!(w.water_adjacent());
+        assert!(w.guard_sees(&w.guards[0].clone()));
+        w.guards[0].alarm = DETECT_SECONDS - crate::TICK_DT * 0.5;
+        w.memory = MEMORY_DRAIN * crate::TICK_DT * 0.5;
+        w.step(look(), &mut p);
+        assert_eq!(w.resets, 1, "genau ein Rücksetzer");
+    }
+
+    // --- AC-12 ---------------------------------------------------------------
+
+    #[test]
+    fn ac12_coral_completes_with_stars_and_wins_over_detection() {
+        for (resets, stars) in [(0, 3), (1, 2), (2, 2), (3, 1), (7, 1)] {
+            let mut w = MeerWorld::new();
+            park_guards(&mut w);
+            let mut p = PlayerData::default();
+            w.resets = resets;
+            let (c, r) = w.coral;
+            place(&mut w, c, r);
+            assert_eq!(
+                w.step(idle(), &mut p),
+                WorldAction::Complete { stars },
+                "{resets} Rücksetzer"
+            );
+        }
+        // Abschluss gewinnt gegen eine fällige Entdeckung im selben Tick.
+        let mut w = MeerWorld::new();
+        let (c, r) = w.coral;
+        // Wache steht auf der Koralle: sieht Amigo unabhängig vom Winkel.
+        w.guards = vec![Guard::new(&[(c, r), (c, r)])];
+        w.guards[0].alarm = DETECT_SECONDS;
+        let mut p = PlayerData::default();
+        place(&mut w, c, r);
+        assert_eq!(w.step(idle(), &mut p), WorldAction::Complete { stars: 3 });
+        assert_eq!(w.resets, 0);
+    }
+
+    // --- AC-13 (Belohnung in der Welt; Flag/Loom im Integrationstest) --------
+
+    #[test]
+    fn ac13_coral_only_on_first_completion() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        let (c, r) = w.coral;
+        place(&mut w, c, r);
+        w.step(idle(), &mut p);
+        assert_eq!(p.inventory.count("deep_coral"), 1);
+
+        // Bereits abgeschlossen (Koralle schon verbraucht): keine neue.
+        p.worlds_completed.insert("meer".into());
+        p.inventory.remove("deep_coral", 1);
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        place(&mut w, c, r);
+        w.step(idle(), &mut p);
+        assert_eq!(p.inventory.count("deep_coral"), 0);
+    }
+
+    // --- AC-14 ---------------------------------------------------------------
+
+    /// Erreichbare Felder vom Start, optional mit fortschreitendem Faden-Blick.
+    fn reachable(w: &MeerWorld, with_look: bool) -> Vec<bool> {
+        let mut w = MeerWorld {
+            revealed: w.revealed.clone(),
+            ..MeerWorld::new()
+        };
+        loop {
+            let mut seen = vec![false; w.tiles.len()];
+            let mut stack = vec![w.start];
+            seen[idx(&w, w.start.0, w.start.1)] = true;
+            while let Some((c, r)) = stack.pop() {
+                for (dc, dr) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] {
+                    let (nc, nr) = (c as i32 + dc, r as i32 + dr);
+                    if w.walkable(nc, nr) {
+                        let i = nr as usize * w.width + nc as usize;
+                        if !seen[i] {
+                            seen[i] = true;
+                            stack.push((nc as usize, nr as usize));
+                        }
+                    }
+                }
+            }
+            if !with_look {
+                return seen;
+            }
+            let mut changed = false;
+            for (i, _) in seen.iter().enumerate().filter(|(_, s)| **s) {
+                let (c, r) = (i % w.width, i / w.width);
+                place(&mut w, c, r);
+                if !w.water_adjacent() {
+                    continue;
+                }
+                let before = w.revealed.clone();
+                w.reveal_around();
+                if w.revealed != before {
+                    changed = true;
+                }
+            }
+            if !changed {
+                return seen;
+            }
+        }
+    }
+
+    #[test]
+    fn ac14_level_requires_and_allows_the_look() {
+        for row in MAP {
+            assert_eq!(row.len(), MAP[0].len(), "alle Zeilen gleich breit");
+        }
+        let w = MeerWorld::new();
+        assert_eq!(find(C_START).len(), 1);
+        assert_eq!(find(C_CORAL).len(), 1);
+        assert!(find(C_LANTERN).len() >= 2, "mindestens zwei Laternen");
+        assert!(!find(C_HIDDEN).is_empty());
+
+        let coral = idx(&w, w.coral.0, w.coral.1);
+        assert!(!reachable(&w, false)[coral], "ohne Blick unerreichbar");
+        assert!(reachable(&w, true)[coral], "mit Blick erreichbar");
+
+        // Jeder verborgene Steg ist von einem begehbaren Feld aus aufdeckbar.
+        let mut all = MeerWorld::new();
+        for i in 0..all.revealed.len() {
+            all.revealed[i] = true;
+        }
+        let reach_all = reachable(&all, false);
+        for (hc, hr) in find(C_HIDDEN) {
+            let ok = (0..reach_all.len()).any(|i| {
+                let (c, r) = (i % w.width, i / w.width);
+                let d = ((c as f32 - hc as f32).powi(2) + (r as f32 - hr as f32).powi(2)).sqrt();
+                reach_all[i] && d <= LOOK_RADIUS_TILES && {
+                    let mut t = MeerWorld::new();
+                    place(&mut t, c, r);
+                    t.water_adjacent()
+                }
+            });
+            assert!(ok, "verborgener Steg ({hc},{hr}) nicht aufdeckbar");
+        }
+
+        // Start und Laternen liegen außerhalb jedes Anfangs-Sichtkegels.
+        let mut t = MeerWorld::new();
+        let mut spots = find(C_LANTERN);
+        spots.push(t.start);
+        for (c, r) in spots {
+            place(&mut t, c, r);
+            for g in t.guards.clone() {
+                assert!(!t.guard_sees(&g), "({c},{r}) liegt im Anfangskegel");
+            }
+        }
+    }
+
+    // --- AC-16 (Bessi) -------------------------------------------------------
+
+    #[test]
+    fn ac16_bessi_is_drawn_next_to_amigo() {
+        let w = MeerWorld::new();
+        assert!(w.companion_pos(&PlayerData::default()).is_some());
+    }
+}
