@@ -406,6 +406,13 @@ impl World for AmbossWorld {
         } else {
             (gx - 20.0, GROUND_Y - 68.0)
         };
+        // Arm und Stiel bis zum Hammerkopf.
+        let grist_arm = if g_down {
+            Rect::new(hx + 6.0, GROUND_Y - 34.0, gx - 12.0 - (hx + 6.0), 4.0)
+        } else {
+            Rect::new(gx - 16.0, hy + 4.0, 4.0, GROUND_Y - 34.0 - (hy + 4.0))
+        };
+        ctx.draw_rect(grist_arm, Color::new(0.55, 0.45, 0.38, 1.0));
         ctx.draw_rect(
             Rect::new(hx, hy, 12.0, 8.0),
             Color::new(0.25, 0.25, 0.28, 1.0),
