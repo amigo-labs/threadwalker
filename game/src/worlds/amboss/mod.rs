@@ -89,6 +89,10 @@ pub struct AmbossWorld {
     retries: u32,
     /// Ergebnis des letzten Versuchs (für den Ergebnis-Takt).
     last_success: Option<bool>,
+    /// Muster und Treffer des zuletzt ausgewerteten Versuchs: Die Anzeige
+    /// zeigt sie bis zum nächsten Ruf, statt schon den nächsten Versuch.
+    prev_pattern: usize,
+    prev_hit: Vec<bool>,
     /// Letztes Urteil mit Rest-Anzeigedauer.
     judge: Option<(Judgement, u32)>,
     /// Rest-Animation von Grists bzw. Amigos Hammerschlag.
@@ -113,6 +117,8 @@ impl AmbossWorld {
             missed: false,
             retries: 0,
             last_success: None,
+            prev_pattern: 0,
+            prev_hit: Vec::new(),
             judge: None,
             grist_swing: 0,
             amigo_swing: 0,
@@ -185,11 +191,24 @@ impl AmbossWorld {
         }
     }
 
+    /// Muster und Treffer, die die Anzeige gerade zeigt.
+    fn shown(&self) -> (usize, &[bool]) {
+        // Nach der Auswertung zeigt `attempt_start` schon auf den nächsten
+        // Versuch; bis zu dessen Ruf bleibt der ausgewertete sichtbar.
+        if self.t >= BAR_TICKS && self.t < self.attempt_start {
+            (self.prev_pattern, &self.prev_hit)
+        } else {
+            (self.pattern.min(PATTERNS.len() - 1), &self.hit)
+        }
+    }
+
     /// Ende der Antwort: geschmiedet oder Wiederholung (AC-07, AC-08).
     /// Gibt `true` zurück, wenn das letzte Muster geschmiedet ist.
     fn evaluate(&mut self) -> bool {
         let success = !self.missed && self.hit.iter().all(|h| *h);
         self.last_success = Some(success);
+        self.prev_pattern = self.pattern;
+        self.prev_hit = self.hit.clone();
         if success {
             self.pattern += 1;
             if self.pattern >= PATTERNS.len() {
@@ -257,7 +276,8 @@ impl AmbossWorld {
     fn draw_metronome(&self, ctx: &mut DrawContext, locale: &GameLocale) {
         let bar = self.current_bar();
         let step = (self.t % BAR_TICKS) / STEP_TICKS;
-        let pattern = PATTERNS[self.pattern.min(PATTERNS.len() - 1)];
+        let (shown_pattern, shown_hit) = self.shown();
+        let pattern = PATTERNS[shown_pattern];
         let (label, label_color) = match bar {
             Bar::CountIn => ("amboss_count_in", Color::new(0.7, 0.7, 0.7, 1.0)),
             Bar::Call => ("amboss_call", Color::new(0.95, 0.6, 0.3, 1.0)),
@@ -290,10 +310,19 @@ impl AmbossWorld {
                 Bar::Call if in_pattern => Color::new(0.85, 0.45, 0.2, 1.0),
                 Bar::Answer if in_pattern => {
                     let idx = pattern.1.iter().position(|s| *s == i).unwrap_or(0);
-                    if self.hit.get(idx).copied().unwrap_or(false) {
+                    if shown_hit.get(idx).copied().unwrap_or(false) {
                         Color::new(0.5, 0.9, 0.5, 1.0)
                     } else {
                         Color::new(0.25, 0.35, 0.45, 1.0)
+                    }
+                }
+                // Ergebnis: getroffene Schläge grün, verpasste rot.
+                Bar::Result if in_pattern => {
+                    let idx = pattern.1.iter().position(|s| *s == i).unwrap_or(0);
+                    if shown_hit.get(idx).copied().unwrap_or(false) {
+                        Color::new(0.5, 0.9, 0.5, 1.0)
+                    } else {
+                        Color::new(0.85, 0.3, 0.25, 1.0)
                     }
                 }
                 _ => Color::new(0.18, 0.14, 0.12, 1.0),
@@ -775,6 +804,37 @@ mod tests {
         p.inventory.remove("iron_bloom", 1);
         assert!(complete(&mut p).is_some());
         assert_eq!(p.inventory.count("iron_bloom"), 0);
+    }
+
+    // --- Anzeige nach der Auswertung ------------------------------------------
+
+    /// Zwischen Auswertung (letzter Fenster-Tick) und nächstem Ruf zeigt die
+    /// Anzeige das ausgewertete Muster mit seinen Treffern – nicht schon den
+    /// nächsten Versuch.
+    #[test]
+    fn display_keeps_evaluated_attempt_until_next_call() {
+        // Misslungen: Treffer bleiben sichtbar.
+        let mut w = forging();
+        let mut p = PlayerData::default();
+        let start = w.attempt_start;
+        let mut strikes = perfect_strikes(0, start);
+        strikes.pop();
+        let after_eval = start + 2 * BAR_TICKS - GOOD_TICKS + 1;
+        run_until(&mut w, &mut p, after_eval, &strikes);
+        assert_eq!(w.current_bar(), Bar::Answer);
+        assert_eq!(w.shown(), (0, &[true, true, true, false][..]));
+        run_until(&mut w, &mut p, start + 2 * BAR_TICKS + 10, &[]);
+        assert_eq!(w.current_bar(), Bar::Result);
+        assert_eq!(w.shown(), (0, &[true, true, true, false][..]));
+
+        // Geschmiedet: im Ergebnis-Takt noch das alte Muster, im Ruf das neue.
+        let mut w = forging();
+        let strikes = perfect_strikes(0, start);
+        run_until(&mut w, &mut p, start + 2 * BAR_TICKS + 10, &strikes);
+        assert_eq!(w.shown().0, 0);
+        run_until(&mut w, &mut p, start + 3 * BAR_TICKS, &[]);
+        assert_eq!(w.current_bar(), Bar::Call);
+        assert_eq!(w.shown(), (1, &[false; 5][..]));
     }
 
     // --- AC-11 ---------------------------------------------------------------

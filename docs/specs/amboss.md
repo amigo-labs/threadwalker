@@ -212,3 +212,7 @@ Begriffe:
   Keys.
 - 2026-11-30 (spec-build): Das Metronom ist zweifach sichtbar: acht Schritt-Felder mit Zeiger und ein
   Bodenpuls auf jedem Viertel.
+- 2026-11-30 (Review): Zwischen Auswertung und nächstem Ruf zeigt die Anzeige den ausgewerteten
+  Versuch: im restlichen Antwort-Takt und im Ergebnis-Takt dasselbe Muster mit seinen Treffern,
+  im Ergebnis-Takt grün (getroffen) und rot (verpasst). Vorher erschien 8 Ticks zu früh der nächste
+  Versuch. Test: `display_keeps_evaluated_attempt_until_next_call`.
