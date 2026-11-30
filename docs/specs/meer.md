@@ -155,6 +155,7 @@ Begriffe:
 | Koralle erreicht im Tick einer Entdeckung | Abschluss gewinnt (AC-12) |
 | Wiederholung nach Erstabschluss | Bessere Sterne zählen als Bestwert, keine zweite Koralle (AC-13) |
 | Wache läuft direkt über Amigo | Gilt als gesehen, unabhängig vom Winkel (AC-04) |
+| Blick-Taste ist beim Betreten (Space aus dem Loom) oder über einen Rücksetzer hinweg gedrückt | Kein Blick, bis die Taste einmal losgelassen wurde |
 | Escape bei offenem Journal-Overlay | Schließt nur das Overlay (bestehendes Verhalten), die Welt bleibt |
 
 ## Assumptions
@@ -212,3 +213,10 @@ Begriffe:
   und für 16-px-Felder genau genug.
 - 2026-11-30 (spec-build): Der Rücksetz-Zähler steht im HUD als „Laterne: Nx“, weil er die
   Sternwertung lesbar macht.
+- 2026-11-30 (Review): Der Faden-Blick wirkt erst, wenn die Blick-Taste nach dem Betreten oder einem
+  Rücksetzer einmal losgelassen wurde. Ohne das würde eine aus dem Loom gehaltene Leertaste (Space
+  betritt die Welt) sofort Erinnerung kosten, und eine gehaltene Taste würde Rücksetzer stapeln.
+  Regressionstest: `held_look_key_needs_a_release_after_entry_and_reset`.
+- 2026-11-30 (Sichtprüfung): Beim Faden-Blick schimmern verdeckte Stege als Umriss durch. Das zeigt,
+  wo es sich lohnt, näher heranzugehen, und hilft AC-18. Aufgedeckt (begehbar) werden sie weiter nur
+  im Radius aus AC-08.

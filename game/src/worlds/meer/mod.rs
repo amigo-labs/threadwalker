@@ -206,6 +206,11 @@ pub struct MeerWorld {
     memory: f32,
     resets: u32,
     looking: bool,
+    /// Die Blick-Taste wurde seit dem Betreten bzw. dem letzten Rücksetzer
+    /// einmal losgelassen. Sonst würde eine aus dem Loom (Space betritt die
+    /// Welt) oder über einen Rücksetzer hinweg gehaltene Taste sofort wieder
+    /// Erinnerung kosten.
+    look_armed: bool,
     notice: Option<(Notice, f32)>,
 }
 
@@ -265,6 +270,7 @@ impl MeerWorld {
             memory: MEMORY_MAX,
             resets: 0,
             looking: false,
+            look_armed: false,
             notice: None,
         }
     }
@@ -381,6 +387,7 @@ impl MeerWorld {
             g.reset();
         }
         self.looking = false;
+        self.look_armed = false;
         self.notice = Some((why, NOTICE_TIME));
     }
 
@@ -396,7 +403,10 @@ impl MeerWorld {
         }
 
         // --- Faden-Blick hat Vorrang vor Bewegung (AC-08, AC-09) ---
-        self.looking = input.look && self.water_adjacent();
+        if !input.look {
+            self.look_armed = true;
+        }
+        self.looking = input.look && self.look_armed && self.water_adjacent();
         let len = (input.dx * input.dx + input.dy * input.dy).sqrt();
         if self.looking {
             self.memory = (self.memory - MEMORY_DRAIN * dt).max(0.0);
@@ -920,6 +930,24 @@ mod tests {
     // --- AC-06 / AC-07 -------------------------------------------------------
 
     #[test]
+    fn ac06_detection_through_step_keeps_hp() {
+        let mut w = MeerWorld::new();
+        w.guards = vec![Guard::new(&[(10, 7), (10, 7)])];
+        w.guards[0].face_x = 1.0;
+        w.guards[0].face_y = 0.0;
+        let mut p = PlayerData {
+            hp: 42,
+            ..PlayerData::default()
+        };
+        place(&mut w, 13, 7);
+        for _ in 0..ticks(1.0) {
+            w.step(idle(), &mut p);
+        }
+        assert!(w.resets >= 1, "entdeckt");
+        assert_eq!(p.hp, 42, "Rücksetzer ändert die HP nicht");
+    }
+
+    #[test]
     fn ac06_reset_goes_to_start_without_lantern() {
         let mut w = MeerWorld::new();
         let p = PlayerData {
@@ -973,6 +1001,7 @@ mod tests {
         let mut w = MeerWorld::new();
         park_guards(&mut w);
         let mut p = PlayerData::default();
+        w.look_armed = true;
         place(&mut w, 10, 3);
         let (x0, y0) = (w.px, w.py);
         for _ in 0..ticks(1.0) {
@@ -1038,6 +1067,7 @@ mod tests {
         let mut w = MeerWorld::new();
         park_guards(&mut w);
         let mut p = PlayerData::default();
+        w.look_armed = true;
         place(&mut w, 10, 3);
         let mut ended = false;
         for _ in 0..ticks(MEMORY_MAX / MEMORY_DRAIN + 0.5) {
@@ -1062,6 +1092,7 @@ mod tests {
         w.guards[0].face_x = 1.0;
         w.guards[0].face_y = 0.0;
         let mut p = PlayerData::default();
+        w.look_armed = true;
         // (13,6) liegt im Kegel und grenzt an Wasser? (13,5) ist Wasser.
         place(&mut w, 13, 6);
         assert!(w.water_adjacent());
@@ -1070,6 +1101,34 @@ mod tests {
         w.memory = MEMORY_DRAIN * crate::TICK_DT * 0.5;
         w.step(look(), &mut p);
         assert_eq!(w.resets, 1, "genau ein Rücksetzer");
+    }
+
+    // --- Regression: gehaltene Blick-Taste ------------------------------------
+
+    /// Wer die Leertaste aus dem Loom (Welt betreten) oder über einen
+    /// Rücksetzer hinweg gedrückt hält, darf nicht sofort wieder Erinnerung
+    /// verlieren – sonst stapeln sich Rücksetzer ohne bewusste Entscheidung.
+    #[test]
+    fn held_look_key_needs_a_release_after_entry_and_reset() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        assert!(w.water_adjacent(), "Start grenzt an Wasser");
+        for _ in 0..ticks(0.5) {
+            w.step(look(), &mut p);
+        }
+        assert_eq!(w.memory, MEMORY_MAX, "Taste noch vom Loom gehalten");
+        w.step(idle(), &mut p);
+        w.step(look(), &mut p);
+        assert!(w.memory < MEMORY_MAX, "nach Loslassen wirkt der Blick");
+
+        // Über einen Rücksetzer hinweg gehalten: kein zweiter Rücksetzer.
+        place(&mut w, 10, 3);
+        for _ in 0..ticks(MEMORY_MAX / MEMORY_DRAIN + 6.0) {
+            w.step(look(), &mut p);
+        }
+        assert_eq!(w.resets, 1, "Rücksetzer stapeln sich nicht");
+        assert_eq!(w.memory, MEMORY_MAX);
     }
 
     // --- AC-12 ---------------------------------------------------------------
