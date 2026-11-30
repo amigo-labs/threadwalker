@@ -243,6 +243,7 @@ impl ActiveWorld {
             "kippfels" => Box::new(kippfels::KippfelsWorld::new()),
             "rostgarten" => Box::new(rostgarten::RostgartenWorld::new()),
             "kabinett" => Box::new(kabinett::KabinettWorld::new()),
+            "meer" => Box::new(meer::MeerWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 

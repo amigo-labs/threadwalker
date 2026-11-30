@@ -1059,3 +1059,22 @@ fn first_completion_gate_via_hashset_insert() {
     }
     assert_eq!(player.inventory.count("gravitit_crystal"), 1);
 }
+
+/// Spec meer AC-13: Der Erstabschluss des Meeres (Tiefenkoralle im Inventar,
+/// Abschluss verbucht) setzt `meer_complete` und entsperrt den Amboss.
+#[test]
+fn meer_completion_sets_flag_and_unlocks_amboss() {
+    let mut player = PlayerData::default();
+    player.inventory.add("shadow_key", 1);
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let amboss = |l: &LoomState| l.nodes.iter().find(|n| n.id == "amboss").unwrap().locked;
+    assert!(amboss(&loom), "Amboss ohne Tiefenkoralle gesperrt");
+
+    // Was die Meer-Welt beim Erstabschluss gibt und der Spielzustand verbucht.
+    player.inventory.add("deep_coral", 1);
+    assert!(player.record_world_completion("meer", 3));
+    assert!(player.has_flag("meer_complete"));
+    loom.sync_with_player(&player);
+    assert!(!amboss(&loom), "Tiefenkoralle entsperrt den Amboss");
+}

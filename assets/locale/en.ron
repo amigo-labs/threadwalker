@@ -81,6 +81,11 @@
     "kabinett_memories": Simple("Memories: {count}"),
     "kabinett_exit_open": Simple("The exit lights up..."),
     "kabinett_controls": Simple("[WASD] Move  [Space/K] Arm Cut  [ESC] Loom"),
+    "meer_memory": Simple("Memory"),
+    "meer_resets": Simple("Lantern: {count}x"),
+    "meer_caught": Simple("One of the Forgotten saw you..."),
+    "meer_forgot": Simple("You looked too long. Who were you again?"),
+    "meer_controls": Simple("[WASD] Sneak  [hold Space/E] Look into the water  [ESC] Loom"),
     // --- Arm Progression ---
     "arm_grew": Simple("The arm keeps growing..."),
     // --- Items (IDs from assets/data/items.ron, with plurals) ---

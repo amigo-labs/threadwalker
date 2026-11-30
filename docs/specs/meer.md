@@ -174,23 +174,23 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
-| AC-16 |      | open   |        |
-| AC-17 |      | open   |        |
+| AC-01 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-02 | `ac02_water_and_unrevealed_hidden_block_like_walls` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-03 | `ac03_guards_loop_their_route_without_stopping` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-04 | `ac04_sight_cone_range_angle_and_walls`, `ac04_water_does_not_block_sight` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-05 | `ac05_detection_after_half_a_second_and_decay` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-06 | `ac06_reset_goes_to_start_without_lantern` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-07 | `ac07_last_touched_lantern_is_the_checkpoint` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-08 | `ac08_look_drains_memory_reveals_radius_and_holds_still` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-09 | `ac09_no_effect_without_look_or_without_water` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-10 | `ac10_memory_zero_resets_without_ending_world` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-11 | `ac11_memory_zero_and_detection_in_same_tick_is_one_reset` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-12 | `ac12_coral_completes_with_stars_and_wins_over_detection` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-13 | `ac13_coral_only_on_first_completion` (game/src/worlds/meer/mod.rs), `meer_completion_sets_flag_and_unlocks_amboss` (game/tests/consistency.rs) | built |        |
+| AC-14 | `ac14_level_requires_and_allows_the_look` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-15 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-16 | `ac16_bessi_is_drawn_next_to_amigo` (game/src/worlds/meer/mod.rs), `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
+| AC-17 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
 
 ## Decisions
@@ -202,3 +202,13 @@ Begriffe:
 - 2026-11-30: Entdeckung setzt an den Checkpoint zurück, ohne HP-Schaden (klassischer Stealth).
 - 2026-11-30: Der Blick ins Wasser heißt „Faden-Blick“ und liegt auf Leertaste/E, weil
   „Thread-Sense“ auf Q im Code schon das globale Rewind ist.
+- 2026-11-30 (spec-build): AC-09 war im roten Lauf sofort grün, weil die Rumpf-Logik nichts tat
+  (Negativ-Eigenschaft). Nach der Implementierung prüft derselbe Test echtes Verhalten
+  (Bewegung bei Blick ohne Wasser).
+- 2026-11-30 (spec-build): `meer_completion_sets_flag_and_unlocks_amboss` war sofort grün: Flag und
+  Loom-Entsperrung leisten der bestehende Spielzustand und `worlds.ron`. Die weltseitige Belohnung
+  prüft `ac13_coral_only_on_first_completion` (rot vor der Implementierung).
+- 2026-11-30 (spec-build): Die Sichtlinie wird in Viertel-Feld-Schritten abgetastet. Das ist einfach
+  und für 16-px-Felder genau genug.
+- 2026-11-30 (spec-build): Der Rücksetz-Zähler steht im HUD als „Laterne: Nx“, weil er die
+  Sternwertung lesbar macht.

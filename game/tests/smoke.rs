@@ -191,3 +191,45 @@ fn locked_world_cannot_be_entered_headless() {
     h.press(KeyCode::Escape);
     assert_eq!(h.game.state, GameState::Loom);
 }
+
+/// Spec meer: AC-01 (echte Welt statt Platzhalter, Bessi dabei), AC-15
+/// (Escape ohne Abschluss), AC-17 (Update/Draw mit Blick- und
+/// Bewegungstasten ohne Panic).
+#[test]
+fn meer_runs_headless_with_look_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    // Das Meer ist durch den Schattenschlüssel aus dem Kabinett verriegelt.
+    h.game.player.inventory.add("shadow_key", 1);
+    h.idle(1);
+    h.enter_world("meer");
+
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(
+        world.companion_pos(&h.game.player).is_some(),
+        "echte Meer-Welt mit Bessi statt Coming-soon-Platzhalter"
+    );
+
+    // Laufen, ins Wasser schauen (Space und E), laufen und schauen zugleich.
+    h.hold(&[KeyCode::KeyD], 60);
+    h.hold(&[KeyCode::Space], 90);
+    h.hold(&[KeyCode::KeyE, KeyCode::KeyW], 90);
+    h.hold(&[KeyCode::KeyW, KeyCode::KeyA], 120);
+    // Lange genug schauen, dass die Erinnerung leerläuft (sanfter Reset).
+    h.hold(&[KeyCode::KeyA], 30);
+    h.hold(&[KeyCode::Space], 300);
+    assert_eq!(h.game.state, GameState::InWorld("meer".into()));
+
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.worlds_completed.contains("meer"));
+    assert!(!h.game.player.has_flag("meer_complete"));
+    assert!(!h.game.player.inventory.has("deep_coral"));
+
+    // Noch einmal in EN zeichnen.
+    h.game.locale.toggle_language();
+    h.enter_world("meer");
+    h.idle(30);
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+}

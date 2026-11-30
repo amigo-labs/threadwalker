@@ -81,6 +81,11 @@
     "kabinett_memories": Simple("Erinnerungen: {count}"),
     "kabinett_exit_open": Simple("Der Ausgang leuchtet auf..."),
     "kabinett_controls": Simple("[WASD] Bewegen  [Space/K] Arm-Schnitt  [ESC] Loom"),
+    "meer_memory": Simple("Erinnerung"),
+    "meer_resets": Simple("Laterne: {count}x"),
+    "meer_caught": Simple("Ein Vergesslicher hat dich gesehen..."),
+    "meer_forgot": Simple("Du hast zu lange geschaut. Wer warst du noch?"),
+    "meer_controls": Simple("[WASD] Schleichen  [Space/E halten] Ins Wasser schauen  [ESC] Loom"),
     // --- Arm-Progression ---
     "arm_grew": Simple("Der Arm wächst weiter..."),
     // --- Items (IDs aus assets/data/items.ron, mit Plural) ---
