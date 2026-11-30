@@ -31,8 +31,22 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 
 ## Current Phase
 M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
-Nächster Schritt: M2 Decision Gate (Playtest, Scope-Entscheidung) – siehe Scope-Plan §5.
+Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5) und
+Amboss (Welt 6) sind gebaut (Feature-Specs `docs/specs/meer.md`, `docs/specs/amboss.md`, je eine
+manuelle Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zur Sporenwolke.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
+
+## Gotchas
+
+- **Der Locale-Scanner in `game/tests/consistency.rs` findet nur String-Literale** in
+  `locale.get("…")`-Aufrufen; ein Key aus einer Konstante oder `format!` fällt durch. Solche Keys
+  braucht ein eigener Test (Vorbild: `ac14_indirect_locale_keys_exist_in_both_languages` im Amboss).
+  Umgekehrt löst schon ein Doc-Kommentar mit einem Locale-Aufruf samt Platzhalter-Key den Scanner aus.
+- **Space betritt eine Welt aus dem Loom.** Eine Welt, die auf gehaltenes Space reagiert, muss erst
+  ein Loslassen abwarten (Vorbild: `look_armed` im Meer).
+- **Ohne Fenster sichtbar machen:** `DrawContext` sammelt Rechtecke als `SpriteInstance` (Position,
+  Größe, `tint`); headless ist kein Font geladen, Text fehlt also. Ein Wegwerf-Rasterizer über diese
+  Liste (z. B. als PPM) reicht für eine Sichtprüfung von Layout und Farben.
 
 ## Conventions
 - All game data in RON (assets/data/)
