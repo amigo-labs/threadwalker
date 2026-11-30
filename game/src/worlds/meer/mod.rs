@@ -548,6 +548,15 @@ impl World for MeerWorld {
                                 Rect::new(x, y + 7.0, TILE, 2.0),
                                 Color::new(0.45, 0.80, 0.80, 0.8),
                             );
+                        } else if self.looking {
+                            // Beim Faden-Blick schimmert ein verdeckter Steg
+                            // als Umriss durch – ein Hinweis, wo es sich
+                            // lohnt, näher heranzugehen und weiterzuschauen.
+                            ctx.draw_rect(rect, Color::new(0.12, 0.18, 0.30, 1.0));
+                            ctx.draw_rect(
+                                Rect::new(x + 1.0, y + 7.0, TILE - 2.0, 1.0),
+                                Color::new(0.35, 0.60, 0.65, 0.5),
+                            );
                         } else {
                             ctx.draw_rect(rect, Color::new(0.04, 0.10, 0.22, 1.0));
                         }
