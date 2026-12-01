@@ -401,8 +401,8 @@ impl World for MeridianWorld {
         if !self.in_dialogue {
             ctx.draw_text(
                 &locale.get("meridian_controls"),
-                8.0,
-                258.0,
+                crate::HINT_X,
+                crate::HINT_Y,
                 Color::new(0.4, 0.4, 0.4, 0.6),
             );
         }

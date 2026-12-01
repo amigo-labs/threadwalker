@@ -37,6 +37,15 @@ const SWING_TICKS: u32 = 10;
 const INTRO_KEYS: [&str; 3] = ["amboss_intro_1", "amboss_intro_2", "amboss_intro_3"];
 const INTRO_LINES: usize = INTRO_KEYS.len();
 
+/// Zeichen pro Zeile im Einführungskasten (6 Pixel je Zeichen, Kasten 360).
+const INTRO_LINE_CHARS: usize = 56;
+const INTRO_MAX_LINES: usize = 2;
+
+/// Bricht eine Einführungszeile für den Kasten um.
+fn intro_lines(text: &str) -> Vec<String> {
+    crate::ui::dialogue_ui::wrap_text(text, INTRO_LINE_CHARS)
+}
+
 /// Die drei Muster (Locale-Key des Namens, Schritte mit Schlag).
 // Szenen-Layout (Bildschirmpixel)
 const GROUND_Y: f32 = 200.0;
@@ -297,7 +306,7 @@ impl AmbossWorld {
         ctx.draw_text(
             &locale.get_fmt("amboss_retries", &[("count", &self.retries.to_string())]),
             150.0,
-            6.0,
+            crate::HUD_ROW1,
             Color::new(0.7, 0.6, 0.55, 0.9),
         );
 
@@ -490,19 +499,22 @@ impl World for AmbossWorld {
         match self.phase {
             Phase::Intro(line) => {
                 ctx.draw_rect(
-                    Rect::new(60.0, 80.0, 360.0, 50.0),
+                    Rect::new(60.0, 76.0, 360.0, 58.0),
                     Color::new(0.05, 0.03, 0.02, 0.85),
                 );
-                ctx.draw_text(
-                    &locale.get(INTRO_KEYS[line.min(INTRO_LINES - 1)]),
-                    70.0,
-                    92.0,
-                    Color::new(0.95, 0.85, 0.7, 1.0),
-                );
+                let text = locale.get(INTRO_KEYS[line.min(INTRO_LINES - 1)]);
+                for (i, row) in intro_lines(&text).iter().take(INTRO_MAX_LINES).enumerate() {
+                    ctx.draw_text(
+                        row,
+                        70.0,
+                        86.0 + i as f32 * 12.0,
+                        Color::new(0.95, 0.85, 0.7, 1.0),
+                    );
+                }
                 ctx.draw_text(
                     &locale.get("amboss_continue"),
                     70.0,
-                    112.0,
+                    116.0,
                     Color::new(0.6, 0.55, 0.5, 1.0),
                 );
             }
@@ -520,8 +532,8 @@ impl World for AmbossWorld {
 
         ctx.draw_text(
             &locale.get("amboss_controls"),
-            6.0,
-            258.0,
+            crate::HINT_X,
+            crate::HINT_Y,
             Color::new(0.55, 0.5, 0.45, 0.8),
         );
     }
@@ -843,6 +855,21 @@ mod tests {
         run_until(&mut w, &mut p, start + 3 * BAR_TICKS, &[]);
         assert_eq!(w.current_bar(), Bar::Call);
         assert_eq!(w.shown(), (1, &[false; 5][..]));
+    }
+
+    /// Regression aus der Fenster-Prüfung: Grists erste Zeile lief rechts aus
+    /// dem Kasten. Jede Einführungszeile passt umbrochen in zwei Zeilen.
+    #[test]
+    fn intro_lines_fit_the_panel_in_both_languages() {
+        let mut locale = GameLocale::load_embedded();
+        for _ in 0..2 {
+            for key in INTRO_KEYS {
+                let lines = intro_lines(&locale.get(key));
+                assert!(lines.len() <= INTRO_MAX_LINES, "{key}: {lines:?}");
+                assert!(lines.iter().all(|l| l.chars().count() <= INTRO_LINE_CHARS));
+            }
+            locale.toggle_language();
+        }
     }
 
     // --- AC-11 ---------------------------------------------------------------

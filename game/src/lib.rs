@@ -45,3 +45,10 @@ pub const VIEW_BOTTOM: f32 = DESIGN_CY + SCREEN_H / 2.0;
 pub fn view_rect() -> amigo_engine::prelude::Rect {
     amigo_engine::prelude::Rect::new(VIEW_LEFT, VIEW_TOP, SCREEN_W, SCREEN_H)
 }
+
+/// Zeilen für welt-eigene HUD-Angaben im oberen Rand, über der Karte.
+pub const HUD_ROW1: f32 = VIEW_TOP + 6.0;
+pub const HUD_ROW2: f32 = VIEW_TOP + 18.0;
+/// Steuerungshinweis im unteren Rand, unter der Karte.
+pub const HINT_X: f32 = VIEW_LEFT + 8.0;
+pub const HINT_Y: f32 = VIEW_BOTTOM - 14.0;

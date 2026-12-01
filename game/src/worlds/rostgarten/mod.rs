@@ -562,13 +562,13 @@ impl World for RostgartenWorld {
         ctx.draw_text(
             &locale.get_fmt("rostgarten_energy", &[("count", &self.energy.to_string())]),
             100.0,
-            18.0,
+            crate::HUD_ROW2,
             Color::new(0.9, 0.8, 0.4, 1.0),
         );
         ctx.draw_text(
             &locale.get_fmt("rostgarten_core", &[("count", &self.core_hp.to_string())]),
             180.0,
-            18.0,
+            crate::HUD_ROW2,
             Color::new(0.4, 0.9, 0.4, 1.0),
         );
         let wave_label = match self.phase {
@@ -620,8 +620,8 @@ impl World for RostgartenWorld {
             _ => {
                 ctx.draw_text(
                     &locale.get("rostgarten_controls"),
-                    6.0,
-                    258.0,
+                    crate::HINT_X,
+                    crate::HINT_Y,
                     Color::new(0.45, 0.45, 0.5, 0.7),
                 );
             }

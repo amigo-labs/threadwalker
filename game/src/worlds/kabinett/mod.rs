@@ -424,21 +424,21 @@ impl World for KabinettWorld {
             ctx.draw_text(
                 &locale.get_fmt("kabinett_memories", &[("count", &remaining.to_string())]),
                 150.0,
-                6.0,
+                crate::HUD_ROW1,
                 Color::new(0.7, 0.5, 0.7, 0.9),
             );
         } else {
             ctx.draw_text(
                 &locale.get("kabinett_exit_open"),
                 150.0,
-                6.0,
+                crate::HUD_ROW1,
                 Color::new(0.4, 0.9, 0.5, 0.9),
             );
         }
         ctx.draw_text(
             &locale.get("kabinett_controls"),
-            6.0,
-            258.0,
+            crate::HINT_X,
+            crate::HINT_Y,
             Color::new(0.45, 0.45, 0.5, 0.7),
         );
     }

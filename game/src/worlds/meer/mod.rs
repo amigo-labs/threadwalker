@@ -669,21 +669,21 @@ impl World for MeerWorld {
         ctx.draw_text(
             &locale.get("meer_memory"),
             150.0,
-            6.0,
+            crate::HUD_ROW1,
             Color::new(0.6, 0.75, 0.95, 0.9),
         );
         ctx.draw_rect(
-            Rect::new(150.0, 18.0, 100.0, 5.0),
+            Rect::new(150.0, crate::HUD_ROW2, 100.0, 5.0),
             Color::new(0.08, 0.10, 0.2, 0.9),
         );
         ctx.draw_rect(
-            Rect::new(150.0, 18.0, 100.0 * frac, 5.0),
+            Rect::new(150.0, crate::HUD_ROW2, 100.0 * frac, 5.0),
             Color::new(0.45, 0.65, 1.0, 1.0),
         );
         ctx.draw_text(
             &locale.get_fmt("meer_resets", &[("count", &self.resets.to_string())]),
             260.0,
-            6.0,
+            crate::HUD_ROW1,
             Color::new(0.6, 0.6, 0.7, 0.8),
         );
         if let Some((n, _)) = self.notice {
@@ -695,8 +695,8 @@ impl World for MeerWorld {
         }
         ctx.draw_text(
             &locale.get("meer_controls"),
-            6.0,
-            258.0,
+            crate::HINT_X,
+            crate::HINT_Y,
             Color::new(0.45, 0.45, 0.5, 0.7),
         );
     }

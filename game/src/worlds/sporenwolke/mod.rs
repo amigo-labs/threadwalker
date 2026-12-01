@@ -665,20 +665,23 @@ impl World for SporenwolkeWorld {
         // --- HUD ---
         draw_hud(ctx, player, "Sporenwolke", &Genre::Collection, locale);
         let (cr, cg, cb) = BAIT_COLORS[self.selected];
-        ctx.draw_rect(Rect::new(150.0, 7.0, 6.0, 6.0), Color::new(cr, cg, cb, 1.0));
+        ctx.draw_rect(
+            Rect::new(150.0, crate::HUD_ROW1 + 1.0, 6.0, 6.0),
+            Color::new(cr, cg, cb, 1.0),
+        );
         ctx.draw_text(
             &locale.get_fmt(
                 "sporen_selected",
                 &[("name", &locale.get(BAIT_KEYS[self.selected]))],
             ),
             160.0,
-            6.0,
+            crate::HUD_ROW1,
             Color::new(0.8, 0.9, 0.8, 0.9),
         );
         ctx.draw_text(
             &locale.get_fmt("sporen_scared", &[("count", &self.scared.to_string())]),
             160.0,
-            18.0,
+            crate::HUD_ROW2,
             Color::new(0.6, 0.7, 0.6, 0.8),
         );
         if let Some((n, _)) = self.notice {
@@ -691,8 +694,8 @@ impl World for SporenwolkeWorld {
         }
         ctx.draw_text(
             &locale.get("sporen_controls"),
-            6.0,
-            258.0,
+            crate::HINT_X,
+            crate::HINT_Y,
             Color::new(0.5, 0.6, 0.5, 0.8),
         );
     }

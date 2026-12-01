@@ -16,7 +16,8 @@ pub fn draw_hud(
     // mittigen Entwurfsbereich.
     let left = crate::VIEW_LEFT + 8.0;
     let top = crate::VIEW_TOP + 6.0;
-    let right = crate::VIEW_RIGHT - 100.0;
+    // Breit genug für das längste Genre („Farming/Handwerk“, 16 Zeichen).
+    let right = crate::VIEW_RIGHT - 112.0;
 
     // --- HP-Balken oben links ---
     let hp_bg = Rect::new(left, top, 80.0, 8.0);

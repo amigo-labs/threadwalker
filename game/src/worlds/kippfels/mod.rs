@@ -457,8 +457,8 @@ impl World for KippfelsWorld {
         );
         ctx.draw_text(
             &locale.get("kippfels_controls"),
-            6.0,
-            258.0,
+            crate::HINT_X,
+            crate::HINT_Y,
             Color::new(0.45, 0.45, 0.5, 0.7),
         );
     }

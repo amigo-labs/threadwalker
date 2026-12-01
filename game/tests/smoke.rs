@@ -512,3 +512,38 @@ fn hud_health_bar_sits_in_the_top_left_corner_of_the_view() {
     assert!((bar.x - VIEW_LEFT).abs() <= 16.0, "x = {}", bar.x);
     assert!((bar.y - VIEW_TOP).abs() <= 16.0, "y = {}", bar.y);
 }
+
+/// Regression aus der Fenster-Prüfung: Steuerungshinweise lagen auf der Karte
+/// (unlesbar in Sporenwolke, Kippfels, Frequenz). Sie gehören in den unteren
+/// Rand unter dem Entwurfsbereich.
+#[test]
+fn control_hints_sit_in_the_bottom_margin() {
+    let mut h = loom_with_all_keys();
+    for world in [
+        "meridian",
+        "kippfels",
+        "rostgarten",
+        "kabinett",
+        "meer",
+        "amboss",
+        "sporenwolke",
+        "frequenz",
+    ] {
+        h.enter_world(world);
+        h.idle(20);
+        if world == "rostgarten" {
+            // Bessis Einführung abwarten und weiterschalten.
+            h.idle(200);
+            h.press(KeyCode::Space);
+            h.idle(5);
+        }
+        let sprites = h.drawn();
+        // Schrift-Glyphen sind kleine Quads; Hintergründe und Karten sind größer.
+        let glyphs_below = sprites
+            .iter()
+            .filter(|s| s.height <= 8.0 && s.width <= 8.0 && s.y >= threadwalker::DESIGN_H)
+            .count();
+        assert!(glyphs_below >= 10, "{world}: Hinweis nicht im unteren Rand");
+        h.press(KeyCode::Escape);
+    }
+}
