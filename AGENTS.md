@@ -64,6 +64,12 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   echte Spiel in der Cloud-Session laufen, mit Schrift; `xdotool` sendet Tasten, `import` macht
   Aufnahmen. Anleitung in `docs/art/fenster-1080p/README.md`. So fielen der Kamera-Fehler und die
   fehlenden Umlaute auf, die headless unsichtbar waren.
+- **Die Engine-Schrift kennt nur ASCII.** Das Spiel lädt deshalb `assets/fonts/threadwalker_pixel.ttf`
+  (Engine-Schrift plus Umlaute, ß, Gedankenstriche). Ein neues Sonderzeichen in Texten oder Daten
+  braucht eine Glyphe dort (`assets/fonts/erweitern.py`), sonst bleibt es im Bild leer; ein Test
+  prüft das.
+- **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
+  `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 
 ## Conventions
 - All game data in RON (assets/data/)

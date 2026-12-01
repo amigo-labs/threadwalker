@@ -4,15 +4,29 @@ Aufnahmen des echten Spiels (Debug-Build) in einem virtuellen Bildschirm: Xvfb m
 dem Software-Vulkan-Treiber lavapipe. Das ist kein echter Monitor und keine echte Grafikkarte, zeigt
 aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
 
-- `titel.png`, `meridian.png`, `kippfels.png`: Stand nach der Umstellung auf 640×360
+- `titel.png`, `loom.png`, `meridian.png`, `kippfels.png`: Stand nach der Umstellung auf 640×360
   (Spec `aufloesung-640x360`). Das Bild füllt 1920×1080 mit Faktor 3: Der Lebensbalken (80×8
-  virtuelle Pixel) misst genau 240×24. Das HUD sitzt in den Bildecken.
-- `vorher_kamera_fehler.png`: Stand davor (Commit 4a9748b, Fenster 960×540). Das Spiel erscheint nur
-  im rechten unteren Viertel des Fensters, der Rest zeigt die Löschfarbe. Die Engine-Kamera war nie
-  gesetzt.
+  virtuelle Pixel) misst genau 240×24. Das HUD sitzt in den Bildecken. `meridian.png` und
+  `kippfels.png` stammen von vor der Schrift-Korrektur.
+- `meer.png`, `amboss.png`, `sporenwolke.png`, `frequenz.png`: die vier neuen Welten nach den
+  Korrekturen aus dieser Prüfung (eigene Schrift mit Umlauten, HUD-Zeilen und Hinweise im Rand,
+  Grists Text umbrochen). `meer.png` ist vor dem Verlegen der HUD-Zeilen aufgenommen.
+- `vorher_kamera_fehler.png`: Stand vor der Umstellung (Commit 4a9748b, Fenster 960×540). Das
+  Spiel erscheint nur im rechten unteren Viertel des Fensters, der Rest zeigt die Löschfarbe. Die
+  Engine-Kamera war nie gesetzt.
 
-Aufgefallen und noch offen: Umlaute fehlen in allen Texten („Die F den aller Welten“, „H ndlerin“,
-„Zur ckspulen“).
+In dieser Prüfung gefunden und behoben:
+
+- Umlaute fehlten in allen Texten: Die eingebaute Engine-Schrift kennt nur ASCII.
+- HUD-Zeilen und Steuerungshinweise lagen auf der Karte.
+- Grists Einführungstext lief aus dem Kasten, das Genre stieß an den Bildrand.
+
+Aufgefallen und offen: Farben aus `Color::new` erscheinen heller als gesetzt (die Engine behandelt
+sie als linear und gibt sRGB aus). Für geladene Sprites ist das voraussichtlich kein Thema.
+
+Spielstand mit allen Schlüssel-Items: im Loom F5 drücken, in
+`~/.local/share/threadwalker/saves/slot_0/data.json` die Items ergänzen, die CRC32 der Datei in
+`meta.json` eintragen (`zlib.crc32`), dann F9.
 
 So wiederholbar:
 
