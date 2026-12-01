@@ -13,6 +13,8 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   umbrochen).
 - `sporenwolke_sprites_koeder.png`, `sporenwolke_sprites_leuchter.png`: die Sporenwolke nach dem
   Umbau (ADR-002 Schritt 3): Köder mit rotem Abstandsring; Leuchter gebunden, Durchgang hell.
+- `frequenz_sprites.png`: die Frequenz nach dem Umbau, Phase 1 mit einem starken und einem
+  schwachen Schuss.
 - `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
   erste Muster.
 - `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem
