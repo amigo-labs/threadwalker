@@ -138,7 +138,7 @@ Begriffe:
 | AC-06 | `no_fullscreen_rect_with_the_old_fixed_size` (game/tests/consistency.rs) | built |        |
 | AC-07 | alle bestehenden Welt-Tests unverändert grün (`cargo test -p threadwalker --lib`, 84 Tests) | built |        |
 | AC-08 | `every_screen_fills_the_whole_view` und die Smoke-Tests je Welt (game/tests/smoke.rs) | built |        |
-| AC-09 |      | open   |        |
+| AC-09 | manual: Claude checked Bildlage, Faktor 3 und HUD-Ecken im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-01; Aufnahmen in `docs/art/fenster-1080p/`. Auf echtem Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -162,3 +162,10 @@ Begriffe:
   verschoben. Im Fenster gesehen hat das niemand (AC-09).
 - 2026-12-01 (spec-build): Sichtprüfung mit dem Behelfs-Renderer in 640×360 für Kippfels, Meer,
   Amboss und Frequenz: HUD in der Ecke, Layouts mittig, Rand gefüllt.
+- 2026-12-01 (Fenster-Prüfung): Das Spiel lief im virtuellen 1080p-Fenster (Xvfb mit lavapipe). Die
+  neue Fassung füllt das Bild mit Faktor 3, der Lebensbalken misst genau 240×24 Pixel, das HUD sitzt
+  in den Ecken. Der Stand vor der Korrektur zeigt das Spiel nur im rechten unteren Viertel: Der
+  Kamera-Fehler ist damit auch sichtbar belegt. Die Annahme „nicht im Fenster geprüft“ gilt nur noch
+  für einen echten Monitor.
+- 2026-12-01 (Fenster-Prüfung): Neu gefunden und nicht Teil dieser Spec: In allen Texten fehlen die
+  Umlaute. Ursache noch nicht untersucht.

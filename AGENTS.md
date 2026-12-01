@@ -60,6 +60,10 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   Ecke oben links zeichnet, muss die Kamera auf die Bildmitte setzen (`Threadwalker::init`), sonst
   ist das Bild um einen halben Bildschirm verschoben. Headless fällt das nicht auf; der Test
   `camera_shows_the_view_with_the_design_area_centred` prüft es.
+- **Ein Fenster gibt es auch ohne GPU.** Xvfb plus der Software-Vulkan-Treiber lavapipe lassen das
+  echte Spiel in der Cloud-Session laufen, mit Schrift; `xdotool` sendet Tasten, `import` macht
+  Aufnahmen. Anleitung in `docs/art/fenster-1080p/README.md`. So fielen der Kamera-Fehler und die
+  fehlenden Umlaute auf, die headless unsichtbar waren.
 
 ## Conventions
 - All game data in RON (assets/data/)
