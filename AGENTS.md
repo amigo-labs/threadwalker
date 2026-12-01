@@ -36,6 +36,8 @@ Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer 
 Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
 Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
+ADR-002 läuft: Das Spiel rendert in 640×360, das Meer ist als erste Welt auf 32-Pixel-Felder und
+geladene Sprites umgebaut; die übrigen Welten zeichnen noch Rechtecke im mittigen Entwurfsbereich.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -68,6 +70,10 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   (Engine-Schrift plus Umlaute, ß, Gedankenstriche). Ein neues Sonderzeichen in Texten oder Daten
   braucht eine Glyphe dort (`assets/fonts/erweitern.py`), sonst bleibt es im Bild leer; ein Test
   prüft das.
+- **`assets/sprites/` lädt die Engine komplett**, jede PNG- und `.aseprite`-Datei, als Sprite mit dem
+  Pfad als Namen (`meer/dach`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
+  `.aseprite`-Datei werden Animationen (`amigo/lauf`). Farben geladener Sprites stimmen; Farben
+  aus `Color::new` erscheinen heller (linear nach sRGB).
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 

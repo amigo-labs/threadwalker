@@ -8,9 +8,12 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   (Spec `aufloesung-640x360`). Das Bild füllt 1920×1080 mit Faktor 3: Der Lebensbalken (80×8
   virtuelle Pixel) misst genau 240×24. Das HUD sitzt in den Bildecken. `meridian.png` und
   `kippfels.png` stammen von vor der Schrift-Korrektur.
-- `meer.png`, `amboss.png`, `sporenwolke.png`, `frequenz.png`: die vier neuen Welten nach den
-  Korrekturen aus dieser Prüfung (eigene Schrift mit Umlauten, HUD-Zeilen und Hinweise im Rand,
-  Grists Text umbrochen). `meer.png` ist vor dem Verlegen der HUD-Zeilen aufgenommen.
+- `amboss.png`, `sporenwolke.png`, `frequenz.png`: drei der neuen Welten nach den Korrekturen aus
+  dieser Prüfung (eigene Schrift mit Umlauten, HUD-Zeilen und Hinweise im Rand, Grists Text
+  umbrochen).
+- `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem
+  Umbau auf 32-Pixel-Felder und geladene Sprites (ADR-002 Schritt 2): Start, Amigo im Lauf, der
+  Blick ins Wasser mit aufgedecktem Steg.
 - `vorher_kamera_fehler.png`: Stand vor der Umstellung (Commit 4a9748b, Fenster 960×540). Das
   Spiel erscheint nur im rechten unteren Viertel des Fensters, der Rest zeigt die Löschfarbe. Die
   Engine-Kamera war nie gesetzt.
