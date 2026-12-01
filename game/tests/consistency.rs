@@ -1261,3 +1261,14 @@ fn meer_sprites_exist_as_aseprite_files() {
         }
     }
 }
+
+/// Spec amboss AC-20: Für jeden Sprite-Namen des Ambosses liegt eine
+/// `.aseprite`-Datei vor.
+#[test]
+fn amboss_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::amboss::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}

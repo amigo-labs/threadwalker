@@ -17,7 +17,7 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction};
 
 /// Ticks pro Schritt (Achtel bei 100 BPM, AC-03).
 pub const STEP_TICKS: u32 = 18;
@@ -45,6 +45,29 @@ const INTRO_MAX_LINES: usize = 2;
 fn intro_lines(text: &str) -> Vec<String> {
     crate::ui::dialogue_ui::wrap_text(text, INTRO_LINE_CHARS)
 }
+
+/// Sprites der Schmiede mit ihrer Größe (Name unter `assets/sprites/`).
+pub const SPRITES: [(&str, u32, u32); 9] = [
+    ("amigo", 64, 64),
+    ("amboss/grist", 64, 64),
+    ("amboss/hintergrund", 640, 360),
+    ("amboss/schlot_an", 20, 96),
+    ("amboss/schlot_aus", 20, 96),
+    ("amboss/amboss", 56, 46),
+    ("amboss/werkstueck_0", 22, 5),
+    ("amboss/werkstueck_1", 22, 5),
+    ("amboss/werkstueck_2", 22, 5),
+];
+/// Werkstück je Glut-Stufe.
+const WORKPIECE: [&str; 3] = [
+    "amboss/werkstueck_0",
+    "amboss/werkstueck_1",
+    "amboss/werkstueck_2",
+];
+/// Höhe und Breite der Figuren-Sprites.
+const FIGURE: f32 = 64.0;
+/// So weit sinkt eine Figur beim Hammerschlag.
+const STRIKE_DIP: f32 = 2.0;
 
 /// Die drei Muster (Locale-Key des Namens, Schritte mit Schlag).
 // Szenen-Layout (Bildschirmpixel)
@@ -376,107 +399,167 @@ impl World for AmbossWorld {
     }
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
-        // --- Kulisse: Unterseite des Himmels-Ambosses, Schlote, Metallboden ---
-        ctx.draw_rect(crate::view_rect(), Color::new(0.10, 0.06, 0.04, 1.0));
-        ctx.draw_rect(
-            // Decke und Boden reichen über den ganzen Sichtbereich.
-            Rect::new(
-                crate::VIEW_LEFT,
-                crate::VIEW_TOP,
-                crate::SCREEN_W,
-                28.0 - crate::VIEW_TOP,
-            ),
-            Color::new(0.18, 0.17, 0.19, 1.0),
-        );
-        for i in 0..12 {
-            ctx.draw_rect(
-                Rect::new(12.0 + i as f32 * 40.0, 22.0, 3.0, 3.0),
-                Color::new(0.35, 0.33, 0.36, 1.0),
-            );
-        }
         // Der Boden vibriert im Takt (sichtbares Metronom auch im Bild).
-        let pulse = if matches!(self.phase, Phase::Forging) && self.t % (2 * STEP_TICKS) < 4 {
-            0.06
-        } else {
-            0.0
-        };
-        for (vx, h) in [(40.0, 70.0), (420.0, 90.0), (380.0, 50.0)] {
-            ctx.draw_rect(
-                Rect::new(vx, GROUND_Y - h, 14.0, h),
-                Color::new(0.22, 0.12, 0.08, 1.0),
-            );
-            ctx.draw_rect(
-                Rect::new(vx + 3.0, GROUND_Y - h - 4.0, 8.0, 4.0),
-                Color::new(0.95, 0.45 + pulse * 3.0, 0.15, 0.9),
-            );
-        }
-        ctx.draw_rect(
-            Rect::new(
-                crate::VIEW_LEFT,
-                GROUND_Y,
-                crate::SCREEN_W,
-                crate::VIEW_BOTTOM - GROUND_Y,
-            ),
-            Color::new(0.30 + pulse, 0.27 + pulse, 0.26 + pulse, 1.0),
-        );
-
-        // --- Amboss ---
-        ctx.draw_rect(
-            Rect::new(ANVIL_X - 30.0, GROUND_Y - 26.0, 60.0, 10.0),
-            Color::new(0.45, 0.45, 0.5, 1.0),
-        );
-        ctx.draw_rect(
-            Rect::new(ANVIL_X - 12.0, GROUND_Y - 16.0, 24.0, 16.0),
-            Color::new(0.35, 0.35, 0.4, 1.0),
-        );
-        // Glühendes Werkstück, heller je weiter das Schmieden ist.
-        let heat = 0.4 + 0.2 * self.pattern as f32;
-        ctx.draw_rect(
-            Rect::new(ANVIL_X - 10.0, GROUND_Y - 30.0, 20.0, 4.0),
-            Color::new(1.0, heat, 0.2, 1.0),
-        );
-
-        // --- Grist: breit, grau, Hammer in der rechten Hand ---
-        let gx = GRIST_X;
-        ctx.draw_rect(
-            Rect::new(gx - 12.0, GROUND_Y - 44.0, 24.0, 44.0),
-            Color::new(0.45, 0.38, 0.34, 1.0),
-        );
-        ctx.draw_rect(
-            Rect::new(gx - 8.0, GROUND_Y - 56.0, 16.0, 12.0),
-            Color::new(0.62, 0.50, 0.42, 1.0),
-        );
+        let beat = matches!(self.phase, Phase::Forging) && self.t % (2 * STEP_TICKS) < 4;
+        let pulse = if beat { 0.06 } else { 0.0 };
         let g_down = self.grist_swing > SWING_TICKS / 2;
-        let (hx, hy) = if g_down {
-            (ANVIL_X + 14.0, GROUND_Y - 36.0)
-        } else {
-            (gx - 20.0, GROUND_Y - 68.0)
-        };
-        // Arm und Stiel bis zum Hammerkopf.
-        let grist_arm = if g_down {
-            Rect::new(hx + 6.0, GROUND_Y - 34.0, gx - 12.0 - (hx + 6.0), 4.0)
-        } else {
-            Rect::new(gx - 16.0, hy + 4.0, 4.0, GROUND_Y - 34.0 - (hy + 4.0))
-        };
-        ctx.draw_rect(grist_arm, Color::new(0.55, 0.45, 0.38, 1.0));
-        ctx.draw_rect(
-            Rect::new(hx, hy, 12.0, 8.0),
-            Color::new(0.25, 0.25, 0.28, 1.0),
+        let a_down = self.amigo_swing > SWING_TICKS / 2;
+
+        // --- Kulisse: Unterseite des Himmels-Ambosses und Metallboden ---
+        sprite_or(
+            ctx,
+            "amboss/hintergrund",
+            crate::VIEW_LEFT,
+            crate::VIEW_TOP,
+            false,
+            |ctx| {
+                ctx.draw_rect(crate::view_rect(), Color::new(0.10, 0.06, 0.04, 1.0));
+                ctx.draw_rect(
+                    Rect::new(
+                        crate::VIEW_LEFT,
+                        crate::VIEW_TOP,
+                        crate::SCREEN_W,
+                        28.0 - crate::VIEW_TOP,
+                    ),
+                    Color::new(0.18, 0.17, 0.19, 1.0),
+                );
+                for i in 0..12 {
+                    ctx.draw_rect(
+                        Rect::new(12.0 + i as f32 * 40.0, 22.0, 3.0, 3.0),
+                        Color::new(0.35, 0.33, 0.36, 1.0),
+                    );
+                }
+                ctx.draw_rect(
+                    Rect::new(
+                        crate::VIEW_LEFT,
+                        GROUND_Y,
+                        crate::SCREEN_W,
+                        crate::VIEW_BOTTOM - GROUND_Y,
+                    ),
+                    Color::new(0.30 + pulse, 0.27 + pulse, 0.26 + pulse, 1.0),
+                );
+            },
+        );
+
+        // --- Schlote: glühen im Takt auf ---
+        for (vx, h) in [(40.0, 70.0), (420.0, 90.0), (380.0, 50.0)] {
+            let name = if beat {
+                "amboss/schlot_an"
+            } else {
+                "amboss/schlot_aus"
+            };
+            sprite_or(ctx, name, vx - 3.0, GROUND_Y - 96.0, false, |ctx| {
+                ctx.draw_rect(
+                    Rect::new(vx, GROUND_Y - h, 14.0, h),
+                    Color::new(0.22, 0.12, 0.08, 1.0),
+                );
+                ctx.draw_rect(
+                    Rect::new(vx + 3.0, GROUND_Y - h - 4.0, 8.0, 4.0),
+                    Color::new(0.95, 0.45 + pulse * 3.0, 0.15, 0.9),
+                );
+            });
+        }
+
+        // --- Grist: steht Amigo gegenüber und sinkt beim Schlag kurz ab ---
+        let gx = GRIST_X;
+        let g_dip = if g_down { STRIKE_DIP } else { 0.0 };
+        sprite_or(
+            ctx,
+            "amboss/grist",
+            gx - FIGURE / 2.0,
+            GROUND_Y - FIGURE + g_dip,
+            true,
+            |ctx| {
+                ctx.draw_rect(
+                    Rect::new(gx - 12.0, GROUND_Y - 44.0, 24.0, 44.0),
+                    Color::new(0.45, 0.38, 0.34, 1.0),
+                );
+                ctx.draw_rect(
+                    Rect::new(gx - 8.0, GROUND_Y - 56.0, 16.0, 12.0),
+                    Color::new(0.62, 0.50, 0.42, 1.0),
+                );
+                let (hx, hy) = if g_down {
+                    (ANVIL_X + 14.0, GROUND_Y - 36.0)
+                } else {
+                    (gx - 20.0, GROUND_Y - 68.0)
+                };
+                // Arm und Stiel bis zum Hammerkopf.
+                let grist_arm = if g_down {
+                    Rect::new(hx + 6.0, GROUND_Y - 34.0, gx - 12.0 - (hx + 6.0), 4.0)
+                } else {
+                    Rect::new(gx - 16.0, hy + 4.0, 4.0, GROUND_Y - 34.0 - (hy + 4.0))
+                };
+                ctx.draw_rect(grist_arm, Color::new(0.55, 0.45, 0.38, 1.0));
+                ctx.draw_rect(
+                    Rect::new(hx, hy, 12.0, 8.0),
+                    Color::new(0.25, 0.25, 0.28, 1.0),
+                );
+            },
+        );
+
+        // --- Amboss mit glühendem Werkstück, heller je weiter das Schmieden ist ---
+        sprite_or(
+            ctx,
+            "amboss/amboss",
+            ANVIL_X - 28.0,
+            GROUND_Y - 46.0,
+            false,
+            |ctx| {
+                ctx.draw_rect(
+                    Rect::new(ANVIL_X - 30.0, GROUND_Y - 26.0, 60.0, 10.0),
+                    Color::new(0.45, 0.45, 0.5, 1.0),
+                );
+                ctx.draw_rect(
+                    Rect::new(ANVIL_X - 12.0, GROUND_Y - 16.0, 24.0, 16.0),
+                    Color::new(0.35, 0.35, 0.4, 1.0),
+                );
+            },
+        );
+        let stage = self.pattern.min(WORKPIECE.len() - 1);
+        sprite_or(
+            ctx,
+            WORKPIECE[stage],
+            ANVIL_X - 11.0,
+            GROUND_Y - 46.0,
+            false,
+            |ctx| {
+                let heat = 0.4 + 0.2 * stage as f32;
+                ctx.draw_rect(
+                    Rect::new(ANVIL_X - 10.0, GROUND_Y - 30.0, 20.0, 4.0),
+                    Color::new(1.0, heat, 0.2, 1.0),
+                );
+            },
         );
 
         // --- Amigo mit Kupferarm ---
         let ax = AMIGO_X;
-        ctx.draw_rect(
-            Rect::new(ax - 6.0, GROUND_Y - 22.0, 12.0, 22.0),
-            Color::new(0.9, 0.85, 0.7, 1.0),
+        let a_dip = if a_down { STRIKE_DIP } else { 0.0 };
+        let before = ctx.sprites.len();
+        ctx.draw_frame(
+            "amigo",
+            0,
+            RenderVec2::new(ax - FIGURE / 2.0, GROUND_Y - FIGURE + a_dip),
         );
-        let a_down = self.amigo_swing > SWING_TICKS / 2;
-        let arm = if a_down {
-            Rect::new(ax + 6.0, GROUND_Y - 30.0, 46.0, 5.0)
-        } else {
-            Rect::new(ax + 6.0, GROUND_Y - 44.0, 5.0, 26.0)
-        };
-        ctx.draw_rect(arm, Color::new(0.85, 0.5, 0.25, 1.0));
+        let amigo_sprite = ctx.sprites.len() > before;
+        if !amigo_sprite {
+            ctx.draw_rect(
+                Rect::new(ax - 6.0, GROUND_Y - 22.0, 12.0, 22.0),
+                Color::new(0.9, 0.85, 0.7, 1.0),
+            );
+        }
+        // Der Arm schlägt: waagerecht zum Amboss, sonst erhoben. Mit Sprite
+        // nur der Schlag selbst, der Arm in Ruhe ist Teil der Figur.
+        if a_down {
+            ctx.draw_rect(
+                Rect::new(ax + 8.0, GROUND_Y - 38.0, ANVIL_X - 26.0 - (ax + 8.0), 4.0),
+                Color::new(0.55, 0.20, 0.07, 1.0),
+            );
+        } else if !amigo_sprite {
+            ctx.draw_rect(
+                Rect::new(ax + 6.0, GROUND_Y - 44.0, 5.0, 26.0),
+                Color::new(0.85, 0.5, 0.25, 1.0),
+            );
+        }
 
         // Funken beim Aufschlag
         if g_down || a_down {
@@ -485,7 +568,7 @@ impl World for AmbossWorld {
                 ctx.draw_rect(
                     Rect::new(
                         ANVIL_X - 14.0 + f * 5.0,
-                        GROUND_Y - 38.0 - (f % 3.0) * 6.0,
+                        GROUND_Y - 52.0 - (f % 3.0) * 6.0,
                         2.0,
                         2.0,
                     ),
@@ -527,7 +610,7 @@ impl World for AmbossWorld {
                 Judgement::Good => ("amboss_good", Color::new(0.6, 0.9, 0.5, 1.0)),
                 Judgement::Miss => ("amboss_miss", Color::new(0.9, 0.35, 0.3, 1.0)),
             };
-            ctx.draw_text(&locale.get(key), AMIGO_X - 20.0, GROUND_Y - 62.0, c);
+            ctx.draw_text(&locale.get(key), AMIGO_X - 20.0, GROUND_Y - 80.0, c);
         }
 
         ctx.draw_text(
@@ -539,7 +622,7 @@ impl World for AmbossWorld {
     }
 
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
-        Some((AMIGO_X - 22.0, GROUND_Y - 34.0))
+        Some((AMIGO_X - 26.0, GROUND_Y - 48.0))
     }
 }
 
@@ -869,6 +952,118 @@ mod tests {
                 assert!(lines.iter().all(|l| l.chars().count() <= INTRO_LINE_CHARS));
             }
             locale.toggle_language();
+        }
+    }
+
+    // --- ADR-002 Schritt 3: Sprites ------------------------------------------
+
+    use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
+    use amigo_engine::amigo_render::texture::TextureId;
+
+    fn tex(name: &str) -> TextureId {
+        let i = SPRITES.iter().position(|s| s.0 == name).unwrap_or(99);
+        TextureId(200 + i as u32)
+    }
+
+    fn ctx_with_sprites() -> GameContext {
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        for (name, w, h) in SPRITES {
+            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+        }
+        ctx
+    }
+
+    fn draw_list(w: &AmbossWorld, ctx: &GameContext) -> Vec<SpriteInstance> {
+        let mut sprites = Vec::new();
+        {
+            let mut d = DrawContext::new(
+                &mut sprites,
+                ctx,
+                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                crate::SCREEN_W,
+                crate::SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
+        }
+        sprites
+    }
+
+    fn one<'a>(list: &'a [SpriteInstance], name: &str) -> &'a SpriteInstance {
+        let hits: Vec<_> = list.iter().filter(|s| s.texture_id == tex(name)).collect();
+        assert_eq!(hits.len(), 1, "{name}: {} mal gezeichnet", hits.len());
+        hits[0]
+    }
+
+    #[test]
+    fn ac17_sprites_when_loaded_rectangles_otherwise() {
+        let w = forging();
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let bg = one(&list, "amboss/hintergrund");
+        assert_eq!((bg.x, bg.y), (crate::VIEW_LEFT, crate::VIEW_TOP));
+        assert_eq!((bg.width, bg.height), (crate::SCREEN_W, crate::SCREEN_H));
+        one(&list, "amboss/amboss");
+        one(&list, "amboss/grist");
+        one(&list, "amigo");
+        let vents = list
+            .iter()
+            .filter(|s| {
+                s.texture_id == tex("amboss/schlot_an") || s.texture_id == tex("amboss/schlot_aus")
+            })
+            .count();
+        assert_eq!(vents, 3);
+
+        // Ohne geladene Sprites: die Szene aus Rechtecken.
+        let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let rects = draw_list(&w, &bare);
+        assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
+        assert!(rects.len() >= 20, "nur {} Rechtecke", rects.len());
+    }
+
+    #[test]
+    fn ac18_figures_are_64_high_stand_on_the_ground_and_face_each_other() {
+        let w = forging();
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let amigo = one(&list, "amigo");
+        let grist = one(&list, "amboss/grist");
+        let anvil = one(&list, "amboss/amboss");
+        for f in [amigo, grist] {
+            assert_eq!((f.width, f.height), (64.0, 64.0));
+            assert_eq!(f.y + f.height, GROUND_Y, "Füße auf der Bodenlinie");
+        }
+        assert_eq!(anvil.y + anvil.height, GROUND_Y);
+        assert!(grist.flip_x && !amigo.flip_x, "Grist ist gespiegelt");
+        let mid = |s: &SpriteInstance| s.x + s.width / 2.0;
+        assert!(mid(amigo) < mid(anvil) && mid(anvil) < mid(grist));
+    }
+
+    #[test]
+    fn ac19_striking_figure_dips_and_workpiece_follows_the_pattern() {
+        let ctx = ctx_with_sprites();
+        let mut w = forging();
+        let rest = draw_list(&w, &ctx);
+        let (amigo_y, grist_y) = (one(&rest, "amigo").y, one(&rest, "amboss/grist").y);
+        one(&rest, "amboss/werkstueck_0");
+
+        w.grist_swing = SWING_TICKS;
+        let list = draw_list(&w, &ctx);
+        assert_eq!(one(&list, "amboss/grist").y, grist_y + STRIKE_DIP);
+        assert_eq!(one(&list, "amigo").y, amigo_y);
+
+        w.grist_swing = 0;
+        w.amigo_swing = SWING_TICKS;
+        let list = draw_list(&w, &ctx);
+        assert_eq!(one(&list, "amigo").y, amigo_y + STRIKE_DIP);
+        assert_eq!(one(&list, "amboss/grist").y, grist_y);
+
+        for (pattern, (_, steps)) in PATTERNS.iter().enumerate() {
+            w.pattern = pattern;
+            w.hit = vec![false; steps.len()];
+            let list = draw_list(&w, &ctx);
+            one(&list, &format!("amboss/werkstueck_{pattern}"));
         }
     }
 

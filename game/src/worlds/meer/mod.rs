@@ -19,7 +19,7 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction};
 
 /// Feldgröße in Pixeln (ADR-002).
 const TILE: f32 = 32.0;
@@ -269,23 +269,6 @@ enum Object {
     Coral { x: f32, y: f32 },
     Guard(usize),
     Amigo,
-}
-
-/// Zeichnet den Sprite `name`; ist er nicht geladen, stattdessen `fallback`
-/// (AC-21: nie nichts zeichnen).
-fn sprite_or(
-    ctx: &mut DrawContext,
-    name: &str,
-    x: f32,
-    y: f32,
-    flip: bool,
-    fallback: impl FnOnce(&mut DrawContext),
-) {
-    let before = ctx.sprites.len();
-    ctx.draw_sprite_ex(name, RenderVec2::new(x, y), |s| s.flip_x = flip);
-    if ctx.sprites.len() == before {
-        fallback(ctx);
-    }
 }
 
 /// Mittelpunkt eines Feldes in Weltpixeln.

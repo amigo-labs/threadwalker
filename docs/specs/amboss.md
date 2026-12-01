@@ -207,11 +207,11 @@ Begriffe:
 | AC-14 | `ac14_bessi_has_a_position`, `ac14_indirect_locale_keys_exist_in_both_languages` (game/src/worlds/amboss/mod.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
 | AC-15 | `amboss_runs_headless_with_strikes_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-16 |      | open   |        |
-| AC-17 |      | open   |        |
-| AC-18 |      | open   |        |
-| AC-19 |      | open   |        |
-| AC-20 |      | open   |        |
-| AC-21 |      | open   |        |
+| AC-17 | `ac17_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-18 | `ac18_figures_are_64_high_stand_on_the_ground_and_face_each_other` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-19 | `ac19_striking_figure_dips_and_workpiece_follows_the_pattern` (game/src/worlds/amboss/mod.rs) | built |        |
+| AC-20 | `amboss_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-21 | manual: Claude checked Schmiede, Figuren, Metronom und Texte im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-01; Aufnahme `docs/art/fenster-1080p/amboss_sprites.png`. Echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -243,3 +243,10 @@ Begriffe:
   Kupferarm bleibt ein gezeichnetes Rechteck.
 - 2026-12-01 (Revision): Hintergrund, Schlote, Amboss und Werkstück sind von mir erzeugt, nicht aus
   einer Vorlage.
+- 2026-12-01 (spec-build): `sprite_or` (Sprite oder Rückfall-Rechteck) liegt jetzt in
+  `worlds/mod.rs` und wird von Meer und Amboss geteilt.
+- 2026-12-01 (spec-build): Mit geladenem Amigo-Sprite ist der ruhende Arm Teil der Figur. Nur der
+  Schlag selbst wird als kupferner Balken zum Amboss gezeichnet.
+- 2026-12-01 (Fenster-Prüfung): Im Grist-Sprite steckt ein Rest des Ambosses aus dem Figurenblatt.
+  Er liegt gespiegelt an Grists Fuß und wirkt wie ein dunkler Klotz. Das gehört beim Nacharbeiten
+  in Pincel entfernt.
