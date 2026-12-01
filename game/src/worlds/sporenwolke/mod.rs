@@ -389,6 +389,9 @@ impl SporenwolkeWorld {
                             && kind == i
                             && dist(pos, nest) <= LURE_RANGE
                             && dist(amigo, pos) >= SHY_RANGE
+                            // Steht Amigo am Nest, würde der Symbiont sofort
+                            // wieder verscheucht – er wartet lieber.
+                            && dist(amigo, nest) >= SCARE_RANGE
                         {
                             s.state = SymState::Approaching;
                         }
@@ -431,6 +434,13 @@ impl SporenwolkeWorld {
         if eaten {
             self.bait = None;
         }
+    }
+
+    /// Gibt es einen ungebundenen Symbionten, den dieser Köder locken kann?
+    fn bait_has_taker(&self, kind: usize, pos: (f32, f32)) -> bool {
+        self.symbionts.get(kind).is_some_and(|s| {
+            s.state != SymState::Bound && dist(pos, tile_center(s.nest.0, s.nest.1)) <= LURE_RANGE
+        })
     }
 
     /// Linke obere Ecke des Bildausschnitts in Weltpixeln.
@@ -567,7 +577,12 @@ impl World for SporenwolkeWorld {
             let (bx, by) = tile_center(c, r);
             let (cr, cg, cb) = BAIT_COLORS[kind];
             let far = dist((self.px, self.py), (bx, by)) >= SHY_RANGE;
-            let ring = if far {
+            // Grau: kein Symbiont reagiert auf diesen Köder (falsche Sorte
+            // für die Gegend oder zu weit vom Nest). Rot: Amigo steht zu nah.
+            // Grün: jetzt kann einer kommen.
+            let ring = if !self.bait_has_taker(kind, (bx, by)) {
+                Color::new(0.6, 0.6, 0.6, 0.25)
+            } else if far {
                 Color::new(0.5, 0.9, 0.5, 0.35)
             } else {
                 Color::new(0.95, 0.35, 0.3, 0.45)
@@ -814,6 +829,28 @@ mod tests {
         }
         assert!(w.player_cell().0 >= 23, "mit Gräber begehbar");
 
+        // Diagonal an einer Pilz-Ecke vorbei: (7,7) ist ein Riesenpilz. Von
+        // links unten kommend darf keine Ecke der Kollisionsbox hinein.
+        let mut c = SporenwolkeWorld::new();
+        place(&mut c, 6, 9);
+        c.px += 6.0;
+        for _ in 0..ticks(2.0) {
+            c.step(
+                SporenInput {
+                    dx: 1.0,
+                    dy: -1.0,
+                    ..idle()
+                },
+                &mut p,
+            );
+            for (ox, oy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                assert!(
+                    c.walkable_at(c.px + ox * PLAYER_HALF, c.py + oy * PLAYER_HALF),
+                    "Ecke der Kollisionsbox im Pilz"
+                );
+            }
+        }
+
         // Riesenpilz (Wand) sperrt immer.
         place(&mut w, 1, 1);
         for _ in 0..ticks(1.0) {
@@ -838,10 +875,10 @@ mod tests {
         bait_at(&mut w, &mut p, LEUCHTER, NEST0_BAIT, NEST0_WAIT);
         run(&mut w, &mut p, 0.5);
         assert_eq!(state(&w, LEUCHTER), SymState::Approaching);
-        // Neuer Köder (andere Sorte) am Warteplatz.
-        w.step(select(GRAEBER), &mut p);
+        // Neuer Köder derselben Sorte am Warteplatz: Der Symbiont schwenkt
+        // nicht im Flug um, sondern kehrt heim.
         w.step(action(), &mut p);
-        assert_eq!(w.bait, Some((GRAEBER, NEST0_WAIT)), "alter Köder ist weg");
+        assert_eq!(w.bait, Some((LEUCHTER, NEST0_WAIT)), "alter Köder ist weg");
         assert_eq!(state(&w, LEUCHTER), SymState::Returning);
         assert_eq!(w.scared, 0, "zählt nicht als verscheucht");
     }
@@ -923,6 +960,61 @@ mod tests {
             SymState::Approaching,
             "danach bricht er auf"
         );
+    }
+
+    #[test]
+    fn ac05_ac06_exact_boundaries_of_lure_and_shy_range() {
+        let mut p = PlayerData::default();
+        // Genau 6 Felder vom Nest, Amigo genau 4 Felder vom Köder: bricht auf.
+        let mut w = SporenwolkeWorld::new();
+        bait_at(&mut w, &mut p, LEUCHTER, (4, 9), (8, 9));
+        w.step(idle(), &mut p);
+        assert_eq!(
+            state(&w, LEUCHTER),
+            SymState::Approaching,
+            "6 und 4 genügen"
+        );
+        // Ein Pixel näher am Köder: bleibt im Nest.
+        let mut w = SporenwolkeWorld::new();
+        bait_at(&mut w, &mut p, LEUCHTER, (4, 9), (8, 9));
+        w.px -= 1.0;
+        run(&mut w, &mut p, 1.0);
+        assert!(matches!(state(&w, LEUCHTER), SymState::Home { .. }));
+    }
+
+    /// Regression: Wer geduldig neben dem Nest wartet (weit vom Köder, aber
+    /// näher als die Scheu-Distanz am Nest), darf den Symbionten nicht im
+    /// Zwei-Sekunden-Takt verscheuchen. Er bricht dann gar nicht erst auf.
+    #[test]
+    fn waiting_next_to_the_nest_does_not_scare_in_a_loop() {
+        let mut w = SporenwolkeWorld::new();
+        let mut p = PlayerData::default();
+        // Köder 6 Felder unter dem Nest (4,3), Amigo 2 Felder über dem Nest.
+        bait_at(&mut w, &mut p, LEUCHTER, (4, 9), (4, 1));
+        run(&mut w, &mut p, 10.0);
+        assert_eq!(w.scared, 0, "kein Verscheuchen ohne Zutun");
+        assert!(matches!(state(&w, LEUCHTER), SymState::Home { .. }));
+        // Geht Amigo vom Nest weg, bricht der Symbiont auf.
+        place(&mut w, 9, 1);
+        run(&mut w, &mut p, 0.5);
+        assert_eq!(state(&w, LEUCHTER), SymState::Approaching);
+    }
+
+    #[test]
+    fn bait_ring_hint_knows_whether_anyone_can_come() {
+        let mut w = SporenwolkeWorld::new();
+        let near = tile_center(4, 8);
+        assert!(w.bait_has_taker(LEUCHTER, near));
+        assert!(
+            !w.bait_has_taker(GRAEBER, near),
+            "falsche Sorte für diese Lichtung"
+        );
+        assert!(
+            !w.bait_has_taker(LEUCHTER, tile_center(4, 10)),
+            "zu weit vom Nest"
+        );
+        w.symbionts[LEUCHTER].state = SymState::Bound;
+        assert!(!w.bait_has_taker(LEUCHTER, near), "schon gebunden");
     }
 
     // --- AC-07 ---------------------------------------------------------------

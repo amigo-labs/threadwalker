@@ -92,11 +92,12 @@ Begriffe:
   Bindereichweite bleibt sie ohne Wirkung auf Köder und Symbiont, und das Spiel zeigt den Hinweis,
   näher heranzugehen.
 - [ ] AC-05 (event): Wenn ein Symbiont im Nest ist, seine Ruhezeit vorbei ist, ein Köder seiner Sorte
-  höchstens 6 Felder von seinem Nest liegt und Amigo mindestens 4 Felder vom Köder entfernt steht,
-  dann bricht der Symbiont auf. Einmal unterwegs, fliegt er mit 40 px/s geradlinig zum Köder,
+  höchstens 6 Felder von seinem Nest liegt, Amigo mindestens 4 Felder vom Köder und mindestens
+  3 Felder vom Nest entfernt steht, dann bricht der Symbiont auf. Einmal unterwegs, fliegt er mit 40 px/s geradlinig zum Köder,
   auch wenn Amigo danach näher an den Köder herangeht.
 - [ ] AC-06 (state): Solange der Köder nicht zur Sorte passt, weiter als 6 Felder vom Nest liegt, Amigo
-  näher als 4 Felder am Köder steht oder die Ruhezeit läuft, bricht ein Symbiont im Nest nicht auf.
+  näher als 4 Felder am Köder oder näher als 3 Felder am Nest steht oder die Ruhezeit läuft, bricht
+  ein Symbiont im Nest nicht auf.
 - [ ] AC-07 (event): Wenn Amigo einem Symbionten, der unterwegs zum Köder ist, näher als 3 Felder
   kommt, dann tritt der Symbiont den Heimweg an (80 px/s). Der Verscheucht-Zähler steigt um 1, der
   Köder bleibt liegen. Nach Ankunft und Ruhezeit kann er erneut angelockt werden.
@@ -165,6 +166,7 @@ Begriffe:
 | Aktions-Taste neben fressendem Symbionten | Binden, kein neuer Köder (AC-09) |
 | Neuer Köder, während ein Symbiont zum alten unterwegs ist | Er kehrt um, zählt nicht als verscheucht (AC-04) |
 | Aktions-Taste knapp außerhalb der Bindereichweite, während ein Symbiont frisst | Kein neuer Köder, der Symbiont frisst weiter, Hinweis „näher heran“ (AC-20) |
+| Amigo wartet direkt am Nest, weit weg vom Köder | Der Symbiont bricht nicht auf und wird nicht verscheucht, bis Amigo 3 Felder Abstand zum Nest hat |
 | Köder passt zu einem schon gebundenen Symbionten | Nichts passiert, der Köder bleibt liegen |
 | Köder liegt auf dem Nest-Feld | Der Symbiont bricht auf und frisst sofort (Abstand 0), sofern Amigo 4 Felder entfernt ist |
 | Amigo steht still nahe der Flugbahn, der Symbiont wurde verscheucht | Nach Heimweg und Ruhezeit bricht er erneut auf und wird erneut verscheucht. Der Zähler steigt dann höchstens alle paar Sekunden, die Meldung zeigt dem Spieler den Grund |
@@ -229,3 +231,14 @@ Begriffe:
 - 2026-12-01 (spec-build): Gebundene Symbionten schweben Amigo hinterher. Das ist nur Darstellung.
 - 2026-12-01 (spec-build): Die Aktions-Taste wirkt pro Tastendruck. Ein aus dem Loom gehaltenes
   Space löst deshalb nichts aus, ein eigenes Entsperren wie im Meer ist nicht nötig.
+- 2026-12-01 (Review): AC-05 und AC-06 ergänzt: Der Symbiont bricht nur auf, wenn Amigo auch
+  mindestens 3 Felder vom Nest entfernt steht. Vorher verscheuchte ein geduldig am Nest wartender
+  Spieler ihn alle zwei Sekunden und verlor Sterne, fast ohne es zu sehen. Regressionstest:
+  `waiting_next_to_the_nest_does_not_scare_in_a_loop`.
+- 2026-12-01 (Review): Der Köder-Ring ist grau, wenn kein ungebundener Symbiont auf diesen Köder
+  reagieren kann (falsche Sorte für die Lichtung oder zu weit vom Nest). Vorher war er auch dann
+  grün. Test: `bait_ring_hint_knows_whether_anyone_can_come`.
+- 2026-12-01 (Review): Grenzwerte (genau 6 und 4 Felder), Köder-Ersatz derselben Sorte und die
+  Kollision an einer Pilz-Ecke sind jetzt eigene Testfälle. Offen bleibt: Kein Test prüft die
+  Tastenbelegung selbst (1/2/3, E). Die Unit-Tests treiben die Logik ohne Tastatur, und der
+  Smoke-Test kann den Welt-Zustand nicht einsehen.
