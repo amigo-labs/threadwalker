@@ -103,6 +103,17 @@
     "amboss_pattern_3": Simple("Iron Bloom"),
     "amboss_retries": Simple("Retries: {count}"),
     "amboss_controls": Simple("[Space/K] Hammer strike  [ESC] Loom"),
+    "sporen_bait_1": Simple("Embercap"),
+    "sporen_bait_2": Simple("Bluecap"),
+    "sporen_bait_3": Simple("Golden Bolete"),
+    "sporen_selected": Simple("Bait: {name}"),
+    "sporen_scared": Simple("Scared off: {count}"),
+    "sporen_notice_scared": Simple("Too close! It flees back to its nest."),
+    "sporen_notice_too_far": Simple("It is feeding. Step closer, then bind it."),
+    "sporen_bound_1": Simple("The Glowling stays with you. The dark recedes."),
+    "sporen_bound_2": Simple("The Digger stays with you. The rubble gives way."),
+    "sporen_bound_3": Simple("The Echo stays with you."),
+    "sporen_controls": Simple("[WASD] Move  [1/2/3] Bait  [Space/E] Place / Bind  [ESC] Loom"),
     // --- Arm Progression ---
     "arm_grew": Simple("The arm keeps growing..."),
     // --- Items (IDs from assets/data/items.ron, with plurals) ---

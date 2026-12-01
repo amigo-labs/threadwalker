@@ -103,6 +103,17 @@
     "amboss_pattern_3": Simple("Eisenblüte"),
     "amboss_retries": Simple("Wiederholungen: {count}"),
     "amboss_controls": Simple("[Space/K] Hammerschlag  [ESC] Loom"),
+    "sporen_bait_1": Simple("Glutkappe"),
+    "sporen_bait_2": Simple("Blauling"),
+    "sporen_bait_3": Simple("Goldröhrling"),
+    "sporen_selected": Simple("Köder: {name}"),
+    "sporen_scared": Simple("Verscheucht: {count}"),
+    "sporen_notice_scared": Simple("Zu nah! Es flieht ins Nest zurück."),
+    "sporen_notice_too_far": Simple("Es frisst. Geh näher heran, dann binde es."),
+    "sporen_bound_1": Simple("Der Leuchter bleibt bei dir. Das Dunkel weicht."),
+    "sporen_bound_2": Simple("Der Gräber bleibt bei dir. Das Geröll gibt nach."),
+    "sporen_bound_3": Simple("Das Echo bleibt bei dir."),
+    "sporen_controls": Simple("[WASD] Bewegen  [1/2/3] Köder  [Space/E] Legen / Binden  [ESC] Loom"),
     // --- Arm-Progression ---
     "arm_grew": Simple("Der Arm wächst weiter..."),
     // --- Items (IDs aus assets/data/items.ron, mit Plural) ---

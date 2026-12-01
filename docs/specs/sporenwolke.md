@@ -84,10 +84,13 @@ Begriffe:
 - [ ] AC-02 (always): Das Spiel lässt Amigos Kollisionsbox nie in ein sperrendes Feld eintreten.
 - [ ] AC-03 (event): Wenn der Spieler 1, 2 oder 3 drückt, dann ist Glutkappe, Blauling bzw.
   Goldröhrling als Köder gewählt. Ein schon liegender Köder ändert sich dadurch nicht.
-- [ ] AC-04 (event): Wenn der Spieler die Aktions-Taste (Leertaste oder E) drückt und kein fressender
-  Symbiont in Bindereichweite ist, dann liegt der gewählte Köder auf Amigos Feld. Ein vorher
-  gelegter Köder verschwindet. Ein Symbiont, der zu ihm unterwegs war oder an ihm fraß, tritt den
-  Heimweg an, ohne als verscheucht zu zählen.
+- [ ] AC-04 (event): Wenn der Spieler die Aktions-Taste (Leertaste oder E) drückt und gerade kein
+  Symbiont frisst, dann liegt der gewählte Köder auf Amigos Feld. Ein vorher gelegter Köder
+  verschwindet. Ein Symbiont, der zu ihm unterwegs war, tritt den Heimweg an, ohne als verscheucht
+  zu zählen.
+- [ ] AC-20 (state): Solange ein Symbiont frisst, legt die Aktions-Taste keinen Köder. Außerhalb der
+  Bindereichweite bleibt sie ohne Wirkung auf Köder und Symbiont, und das Spiel zeigt den Hinweis,
+  näher heranzugehen.
 - [ ] AC-05 (event): Wenn ein Symbiont im Nest ist, seine Ruhezeit vorbei ist, ein Köder seiner Sorte
   höchstens 6 Felder von seinem Nest liegt und Amigo mindestens 4 Felder vom Köder entfernt steht,
   dann bricht der Symbiont auf. Einmal unterwegs, fliegt er mit 40 px/s geradlinig zum Köder,
@@ -102,7 +105,7 @@ Begriffe:
   Kern der Mechanik.
 - [ ] AC-09 (event): Wenn der Spieler die Aktions-Taste drückt, während ein fressender Symbiont
   in Bindereichweite ist, dann ist dieser Symbiont gebunden und der Köder verbraucht. Derselbe
-  Tastendruck legt keinen neuen Köder.
+  Tastendruck legt keinen neuen Köder (AC-20).
 - [ ] AC-10 (event): Wenn ein Symbiont 5 Sekunden gefressen hat, ohne gebunden zu werden, dann ist der
   Köder verbraucht und der Symbiont tritt den Heimweg an. Das zählt nicht als verscheucht.
 - [ ] AC-11 (state): Solange der Leuchter gebunden ist, sind dunkle Felder begehbar. Solange der Gräber
@@ -161,7 +164,7 @@ Begriffe:
 | Amigo nähert sich einem fressenden Symbionten | Er flieht nicht (AC-08), Binden ist möglich (AC-09) |
 | Aktions-Taste neben fressendem Symbionten | Binden, kein neuer Köder (AC-09) |
 | Neuer Köder, während ein Symbiont zum alten unterwegs ist | Er kehrt um, zählt nicht als verscheucht (AC-04) |
-| Neuer Köder, während ein Symbiont am alten frisst | Der alte Köder verschwindet, der Symbiont kehrt ins Nest zurück, zählt nicht als verscheucht |
+| Aktions-Taste knapp außerhalb der Bindereichweite, während ein Symbiont frisst | Kein neuer Köder, der Symbiont frisst weiter, Hinweis „näher heran“ (AC-20) |
 | Köder passt zu einem schon gebundenen Symbionten | Nichts passiert, der Köder bleibt liegen |
 | Köder liegt auf dem Nest-Feld | Der Symbiont bricht auf und frisst sofort (Abstand 0), sofern Amigo 4 Felder entfernt ist |
 | Amigo steht still nahe der Flugbahn, der Symbiont wurde verscheucht | Nach Heimweg und Ruhezeit bricht er erneut auf und wird erneut verscheucht. Der Zähler steigt dann höchstens alle paar Sekunden, die Meldung zeigt dem Spieler den Grund |
@@ -185,26 +188,44 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
-| AC-16 |      | open   |        |
-| AC-17 |      | open   |        |
+| AC-01 | `ac01_initial_state` (game/src/worlds/sporenwolke/mod.rs), `sporenwolke_runs_headless_with_bait_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-02 | `ac02_ac11_dark_and_rubble_block_until_symbiont_is_bound` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-03 | `ac03_number_keys_select_bait_without_changing_lying_bait` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-04 | `ac04_new_bait_replaces_old_and_sends_symbiont_home_unscared` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-05 | `ac05_matching_bait_in_range_lures_at_fixed_speed_in_a_straight_line` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-06 | `ac06_wrong_bait_far_bait_near_amigo_or_rest_keeps_symbiont_home` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-07 | `ac07_approaching_symbiont_is_scared_by_amigo_and_can_return_later` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-08 | `ac08_eating_symbiont_ignores_amigo_for_five_seconds` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-09 | `ac09_action_in_range_binds_and_does_not_place_bait` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-10 | `ac10_unbound_symbiont_finishes_eating_and_goes_home_unscared` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-11 | `ac02_ac11_dark_and_rubble_block_until_symbiont_is_bound` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-12 | `ac12_nests_open_up_one_after_another` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-13 | `ac13_binding_the_echo_completes_with_stars_by_scared_count` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-14 | `ac14_spore_echo_only_on_first_completion` (game/src/worlds/sporenwolke/mod.rs), `sporenwolke_completion_sets_flag_and_unlocks_frequenz` (game/tests/consistency.rs) | built |        |
+| AC-15 | `sporenwolke_runs_headless_with_bait_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-16 | `ac16_bessi_has_a_position`, `ac16_indirect_locale_keys_exist_in_both_languages` (game/src/worlds/sporenwolke/mod.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
+| AC-17 | `sporenwolke_runs_headless_with_bait_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
-| AC-19 |      | open   |        |
+| AC-19 | `ac19_scripted_playthrough_binds_all_three_with_three_stars` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-20 | `ac20_action_places_no_bait_while_a_symbiont_eats` (game/src/worlds/sporenwolke/mod.rs) | built |        |
 
 ## Decisions
 
 - 2026-12-01: Ohne Rückfrage spezifiziert („weiter“). Die Entscheidungen stehen als Annahmen oben.
+- 2026-12-01 (Sichtprüfung beim Bau): AC-04 geändert und AC-20 ergänzt. Ursprünglich legte die
+  Aktions-Taste außerhalb der Bindereichweite einen neuen Köder und schickte den fressenden
+  Symbionten heim. In der Sichtprüfung ist genau das passiert: ein Tastendruck knapp zu früh
+  zerstörte den Moment, auf den die Mechanik hinarbeitet. Jetzt legt die Taste während des Fressens
+  keinen Köder.
+- 2026-12-01 (spec-build): Im roten Lauf sofort grün waren `ac01_initial_state` (Startzustand aus
+  dem Konstruktor), `ac02_ac11_…` (Kollision und Begehbarkeit standen schon im Rumpf) und
+  `ac12_…` (prüft die Karten-Daten). `sporenwolke_completion_sets_flag_and_unlocks_frequenz` war
+  sofort grün, weil Flag und Loom-Entsperrung bestehendes Verhalten sind.
+- 2026-12-01 (spec-build): Der Smoke-Test lief erst grün, nachdem die Welt registriert war. Den roten
+  Lauf habe ich nachgeholt, indem ich die Registrierung kurz entfernt habe.
+- 2026-12-01 (spec-build): Um den Köder liegt ein Punktring im Abstand von 4 Feldern. Er ist rot,
+  solange Amigo zu nah steht, und grün, sobald ein Symbiont aufbrechen kann. Über einem fressenden
+  Symbionten schrumpft ein Balken mit der Fresszeit. Beides hilft AC-18.
+- 2026-12-01 (spec-build): Gebundene Symbionten schweben Amigo hinterher. Das ist nur Darstellung.
+- 2026-12-01 (spec-build): Die Aktions-Taste wirkt pro Tastendruck. Ein aus dem Loom gehaltenes
+  Space löst deshalb nichts aus, ein eigenes Entsperren wie im Meer ist nicht nötig.

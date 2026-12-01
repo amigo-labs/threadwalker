@@ -1101,3 +1101,21 @@ fn amboss_completion_sets_flag_and_unlocks_sporenwolke() {
     loom.sync_with_player(&player);
     assert!(!sporen(&loom), "Eisenblüte entsperrt die Sporenwolke");
 }
+
+/// Spec sporenwolke AC-14: Der Erstabschluss der Sporenwolke (Sporenecho im
+/// Inventar, Abschluss verbucht) setzt `sporenwolke_complete` und entsperrt
+/// die Frequenz.
+#[test]
+fn sporenwolke_completion_sets_flag_and_unlocks_frequenz() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let frequenz = |l: &LoomState| l.nodes.iter().find(|n| n.id == "frequenz").unwrap().locked;
+    assert!(frequenz(&loom), "Frequenz ohne Sporenecho gesperrt");
+
+    player.inventory.add("spore_echo", 1);
+    assert!(player.record_world_completion("sporenwolke", 3));
+    assert!(player.has_flag("sporenwolke_complete"));
+    loom.sync_with_player(&player);
+    assert!(!frequenz(&loom), "Sporenecho entsperrt die Frequenz");
+}
