@@ -4,13 +4,19 @@ Aus dem Figurenblatt „AMIGO“ (braune Jacke, grüne Hose, Kupferarm) ausgesch
 64 Pixel Höhe reduziert. Gedacht als Grundlage zum Nacharbeiten in Pincel, nicht als fertiges
 Asset.
 
-- `amigo.aseprite`: 64×64, vier Frames, Tags `stand` (Frame 0), `lauf` (1–2), `sprung` (3).
-  Die Füße stehen unten mittig. Palette mit 32 Farben plus Transparenz.
-- `amigo_sheet.png` und `amigo_sheet.json`: Sprite-Sheet (256×64) mit Frame-Rechtecken im
+- `amigo.aseprite`: 64×64, zehn Frames, Palette mit 32 Farben plus Transparenz. Die Füße stehen
+  unten mittig. Tags:
+  - `stand` (Frames 0–1): Standbild und Atmen (Oberkörper einen Pixel tiefer).
+  - `gehen` (2–3): die zwei Gehbilder aus dem Blatt mit brauner Jacke.
+  - `lauf` (4–8): Laufzyklus aus dem Blatt mit grüner Jacke, auf braune Jacke und grüne Hose
+    umgefärbt.
+  - `sprung` (9).
+- `amigo_sheet.png` und `amigo_sheet.json`: Sprite-Sheet (640×64) mit Frame-Rechtecken im
   Aseprite-Format.
-- `vorschau/amigo_sheet_x6.png`: das Sheet sechsfach vergrößert.
-- `vorschau/amigo_im_bild.png`: die vier Posen im Bildformat des Spiels (480×270, doppelt
-  vergrößert). Links daneben zum Vergleich der 16-Pixel-Amigo aus der Meer-Stilprobe.
+- `vorschau/amigo_lauf.gif`, `vorschau/amigo_stand.gif`: die Animationen vierfach vergrößert.
+- `vorschau/amigo_sheet_x4.png`: das Sheet vierfach vergrößert.
+- `vorschau/lauf_vorschau.png`: Standbild und Laufzyklus nebeneinander.
+- `vorschau/amigo_im_bild.png`: vier Posen im alten Bildformat 480×270.
 
 So entstanden: Hintergrund vom Rand her gefüllt und entfernt, das Original auf die Palette
 reduziert, dann je Zielpixel die häufigste Farbe genommen (hält Outlines und Akzente schärfer als
@@ -20,6 +26,7 @@ Bekannte Schwächen:
 
 - Gesichter sind nur angedeutet (Augen ein bis zwei Pixel), in den Laufbildern unruhig.
 - Der Kupferarm ist dunkel und geht in der Jacke fast unter.
-- Die Vorlage hat nur zwei Laufbilder mit fast gleicher Beinstellung. Ein Laufzyklus braucht
-  mindestens vier.
+- Der Laufzyklus stammt aus einem anderen Blatt mit kleineren Figuren. Er ist etwas weicher
+  gezeichnet als das Standbild, und die Stiefel sind beim Umfärben teils grün geworden.
+- Die zwei Gehbilder haben fast dieselbe Beinstellung und taugen nicht als Zyklus.
 - Es gibt nur die Seitenansicht nach rechts. Für Welten in Draufsicht fehlen Ansichten.
