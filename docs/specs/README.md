@@ -10,8 +10,12 @@ nicht in dieser Tabelle.
 | 2 | [amboss](amboss.md) – Welt 6, Rhythmus-Schmieden | todo | Meer (Tiefenkoralle) |
 | 3 | [sporenwolke](sporenwolke.md) – Welt 7, Sammeln mit Ködern | todo | Amboss (Eisenblüte) |
 | 4 | [frequenz](frequenz.md) – Welt 8, Rhythmus-Shmup | todo | Sporenwolke (Sporenecho) |
+| 5 | [aufloesung-640x360](aufloesung-640x360.md) – ADR-002 Schritt 1 | todo | – |
 
 ## Backlog
+
+- ADR-002 Schritt 2: Meer mit 32-Pixel-Tiles und geladenen Sprites
+- ADR-002 Schritt 3: die übrigen Welten einzeln umbauen
 
 Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
 
