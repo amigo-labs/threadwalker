@@ -230,13 +230,13 @@ Begriffe:
 | AC-18 |      | open   |        |
 | AC-19 | `ac19_scripted_playthrough_binds_all_three_with_three_stars` (game/src/worlds/sporenwolke/mod.rs) | built |        |
 | AC-20 | `ac20_action_places_no_bait_while_a_symbiont_eats` (game/src/worlds/sporenwolke/mod.rs) | built |        |
-| AC-21 |      | open   |        |
-| AC-22 |      | open   |        |
-| AC-23 |      | open   |        |
-| AC-24 |      | open   |        |
-| AC-25 |      | open   |        |
-| AC-26 |      | open   |        |
-| AC-27 |      | open   |        |
+| AC-21 | `ac21_fields_are_32_pixels_and_speeds_keep_their_field_values` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-22 | `ac22_camera_never_shows_anything_outside_the_map` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-23 | `ac23_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-24 | `ac24_animation_and_mirroring_follow_the_movement` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-25 | `ac25_figures_stand_on_their_field_and_lower_ones_cover_higher_ones` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-26 | `sporenwolke_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-27 | manual: Claude checked Wald, Nest, Köder mit Ring, Symbiont (Anflug, Fressen, gebunden), hellen Durchgang, Geröll und Texte im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-01; Aufnahmen `docs/art/fenster-1080p/sporenwolke_sprites_*.png`. Bewegung nur in Standbildern, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -275,3 +275,10 @@ Begriffe:
   sind 48 Pixel hoch und ragen ins Feld darüber; unter Pilzen liegt dunkles Dickicht, damit die
   Wand als Wand lesbar bleibt; die Symbionten hüpfen in zwei Bildern. Die Grafiken sind erzeugt
   (`.aseprite` über Pincel) und Platzhalter für eine Überarbeitung von Hand.
+- 2026-12-01 (spec-build): Roter Lauf der neuen Tests war ein Übersetzungsfehler (Konstanten und
+  Felder fehlten noch), kein fehlgeschlagener Assert.
+- 2026-12-01 (Fenster-Prüfung): Die Karte füllt jetzt das ganze Bild, darum liegen wie im Meer
+  dunkle Streifen hinter HUD und Steuerungshinweis. Der Köder-Ring war auf dem gemusterten Boden
+  kaum zu sehen und ist deckender geworden.
+- 2026-12-01 (spec-build): Gebundene Symbionten schweben jetzt links hinter Amigos Schulter statt an
+  seinen Füßen, damit die 64-Pixel-Figur sie nicht verdeckt.

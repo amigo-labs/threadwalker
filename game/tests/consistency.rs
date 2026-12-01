@@ -1272,3 +1272,21 @@ fn amboss_sprites_exist_as_aseprite_files() {
         assert!(path.is_file(), "{} fehlt", path.display());
     }
 }
+
+/// AC-26 (Sporenwolke): Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor;
+/// die Symbionten tragen den Tag `huepf`.
+#[test]
+fn sporenwolke_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::sporenwolke::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+        if name.contains("symbiont") {
+            let bytes = std::fs::read(&path).unwrap_or_default();
+            assert!(
+                bytes.windows(5).any(|w| w == b"huepf"),
+                "{name}: Tag huepf fehlt"
+            );
+        }
+    }
+}

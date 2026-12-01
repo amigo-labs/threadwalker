@@ -17,12 +17,21 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction};
 
-const TILE: f32 = 16.0;
+/// Feldgröße in Pixeln (AC-21, ADR-002).
+const TILE: f32 = 32.0;
 
-const PLAYER_SPEED: f32 = 60.0;
-const PLAYER_HALF: f32 = 5.0;
+const PLAYER_SPEED: f32 = 3.75 * TILE;
+const PLAYER_HALF: f32 = 10.0;
+/// Höhe und Breite von Amigos Sprite.
+const FIGURE: f32 = 64.0;
+/// Höhe eines Riesenpilzes; er ragt ins Feld darüber.
+const CAP_HEIGHT: f32 = 48.0;
+/// Kantenlänge eines Symbionten-Sprites.
+const SYM_SIZE: f32 = 24.0;
+/// Kantenlänge eines Köder-Sprites.
+const BAIT_SIZE: f32 = 16.0;
 
 /// Ein Köder lockt bis zu dieser Entfernung vom Nest (AC-05).
 pub const LURE_RANGE: f32 = 6.0 * TILE;
@@ -36,8 +45,8 @@ pub const BIND_RANGE: f32 = 1.5 * TILE;
 pub const EAT_SECONDS: f32 = 5.0;
 /// Ruhezeit im Nest nach der Heimkehr.
 pub const REST_SECONDS: f32 = 2.0;
-const APPROACH_SPEED: f32 = 40.0;
-const RETURN_SPEED: f32 = 80.0;
+const APPROACH_SPEED: f32 = 2.5 * TILE;
+const RETURN_SPEED: f32 = 5.0 * TILE;
 
 const NOTICE_TIME: f32 = 2.5;
 
@@ -54,6 +63,73 @@ const BOUND_KEYS: [&str; SPECIES] = ["sporen_bound_1", "sporen_bound_2", "sporen
 /// Farbe je Ködersorte; das Nest des passenden Symbionten trägt dieselbe.
 const BAIT_COLORS: [(f32, f32, f32); SPECIES] =
     [(0.95, 0.35, 0.25), (0.35, 0.55, 1.0), (0.95, 0.8, 0.25)];
+
+/// Sprites der Sporenwolke mit ihrer Größe (Name unter `assets/sprites/`).
+pub const SPRITES: [(&str, u32, u32); 21] = [
+    ("amigo", 64, 64),
+    ("sporenwolke/boden_0", 32, 32),
+    ("sporenwolke/boden_1", 32, 32),
+    ("sporenwolke/boden_2", 32, 32),
+    ("sporenwolke/boden_3", 32, 32),
+    ("sporenwolke/dickicht", 32, 32),
+    ("sporenwolke/pilz_0", 32, 48),
+    ("sporenwolke/pilz_1", 32, 48),
+    ("sporenwolke/pilz_2", 32, 48),
+    ("sporenwolke/dunkel", 32, 32),
+    ("sporenwolke/dunkel_hell", 32, 32),
+    ("sporenwolke/geroell", 32, 32),
+    ("sporenwolke/nest_0", 32, 32),
+    ("sporenwolke/nest_1", 32, 32),
+    ("sporenwolke/nest_2", 32, 32),
+    ("sporenwolke/koeder_0", 16, 16),
+    ("sporenwolke/koeder_1", 16, 16),
+    ("sporenwolke/koeder_2", 16, 16),
+    ("sporenwolke/symbiont_0", 24, 24),
+    ("sporenwolke/symbiont_1", 24, 24),
+    ("sporenwolke/symbiont_2", 24, 24),
+];
+const FLOOR: [&str; 4] = [
+    "sporenwolke/boden_0",
+    "sporenwolke/boden_1",
+    "sporenwolke/boden_2",
+    "sporenwolke/boden_3",
+];
+const PILZ: [&str; 3] = [
+    "sporenwolke/pilz_0",
+    "sporenwolke/pilz_1",
+    "sporenwolke/pilz_2",
+];
+const NEST: [&str; SPECIES] = [
+    "sporenwolke/nest_0",
+    "sporenwolke/nest_1",
+    "sporenwolke/nest_2",
+];
+const KOEDER: [&str; SPECIES] = [
+    "sporenwolke/koeder_0",
+    "sporenwolke/koeder_1",
+    "sporenwolke/koeder_2",
+];
+const SYMBIONT: [&str; SPECIES] = [
+    "sporenwolke/symbiont_0",
+    "sporenwolke/symbiont_1",
+    "sporenwolke/symbiont_2",
+];
+const SYMBIONT_ANIM: [&str; SPECIES] = [
+    "sporenwolke/symbiont_0/huepf",
+    "sporenwolke/symbiont_1/huepf",
+    "sporenwolke/symbiont_2/huepf",
+];
+const ANIM_STAND: &str = "amigo/stand";
+const ANIM_LAUF: &str = "amigo/lauf";
+
+/// Was nach der Fußlinie sortiert über dem Boden gezeichnet wird (AC-25).
+enum Object {
+    Cap { x: f32, y: f32, variant: usize },
+    Rubble { x: f32, y: f32 },
+    Bait,
+    Symbiont(usize),
+    Amigo,
+}
 
 // Legende der Karte
 const C_WALL: char = '#';
@@ -150,6 +226,10 @@ pub struct SporenwolkeWorld {
     camera_x: f32,
     camera_y: f32,
     notice: Option<(Notice, f32)>,
+    /// Amigos Animation und Blickrichtung (AC-24).
+    anim: AnimPlayer,
+    facing_left: bool,
+    sym_anims: [AnimPlayer; SPECIES],
 }
 
 impl Default for SporenwolkeWorld {
@@ -241,6 +321,9 @@ impl SporenwolkeWorld {
             camera_x: px,
             camera_y: py,
             notice: None,
+            anim: AnimPlayer::new(ANIM_STAND),
+            facing_left: false,
+            sym_anims: SYMBIONT_ANIM.map(AnimPlayer::new),
         }
     }
 
@@ -314,6 +397,13 @@ impl SporenwolkeWorld {
 
         // --- Bewegung ---
         let len = (input.dx * input.dx + input.dy * input.dy).sqrt();
+        if input.dx != 0.0 {
+            self.facing_left = input.dx < 0.0;
+        }
+        let want = if len > 0.0 { ANIM_LAUF } else { ANIM_STAND };
+        if self.anim.current_animation != want {
+            self.anim.play(want, PlayMode::Loop);
+        }
         if len > 0.0 {
             let (nx, ny) = self.try_move(
                 self.px,
@@ -425,7 +515,7 @@ impl SporenwolkeWorld {
                 }
                 SymState::Bound => {
                     // Gebundene schweben Amigo hinterher (nur Darstellung).
-                    let slot = (amigo.0 - 12.0 - 8.0 * i as f32, amigo.1 + 8.0);
+                    let slot = (amigo.0 - 26.0 - 18.0 * i as f32, amigo.1 - 14.0);
                     s.x += (slot.0 - s.x) * (4.0 * dt).min(1.0);
                     s.y += (slot.1 - s.y) * (4.0 * dt).min(1.0);
                 }
@@ -446,9 +536,12 @@ impl SporenwolkeWorld {
     /// Linke obere Ecke des Bildausschnitts in Weltpixeln.
     fn camera_origin(&self) -> (f32, f32) {
         let (mw, mh) = (self.width as f32 * TILE, self.height as f32 * TILE);
-        let cx = self.camera_x.clamp(240.0, (mw - 240.0).max(240.0));
-        let cy = self.camera_y.clamp(135.0, (mh - 135.0).max(135.0));
-        (cx - 240.0, cy - 135.0)
+        // Der Bildrand bleibt in der Karte (AC-22). Der Kamerapunkt wird an
+        // der Bildmitte gezeichnet, also bei (DESIGN_CX, DESIGN_CY).
+        let (hw, hh) = (crate::SCREEN_W / 2.0, crate::SCREEN_H / 2.0);
+        let cx = self.camera_x.clamp(hw, (mw - hw).max(hw));
+        let cy = self.camera_y.clamp(hh, (mh - hh).max(hh));
+        (cx - crate::DESIGN_CX, cy - crate::DESIGN_CY)
     }
 
     /// Sterne nach Verscheucht-Zähler: 0 → 3, 1–2 → 2, mehr → 1.
@@ -491,6 +584,10 @@ impl World for SporenwolkeWorld {
             }
         }
         input.action = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyE);
+        self.anim.advance(ctx.assets.animations());
+        for a in &mut self.sym_anims {
+            a.advance(ctx.assets.animations());
+        }
         self.step(input, player)
     }
 
@@ -499,56 +596,51 @@ impl World for SporenwolkeWorld {
         ctx.draw_rect(crate::view_rect(), Color::new(0.03, 0.07, 0.05, 1.0));
         let lit = self.is_bound(LEUCHTER);
         let dug = self.is_bound(GRAEBER);
+        let mut objects: Vec<(f32, Object)> = Vec::new();
 
-        // --- Karte ---
+        // --- Boden ---
         for r in 0..self.height {
             for c in 0..self.width {
                 let x = c as f32 * TILE - cam_x;
                 let y = r as f32 * TILE - cam_y;
+                // Pilzkappen ragen 16 Pixel nach oben, also unten etwas mehr.
                 if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x)
-                    || !(crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM).contains(&y)
+                    || !(crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM + TILE / 2.0).contains(&y)
                 {
                     continue;
                 }
                 let rect = Rect::new(x, y, TILE, TILE);
-                let moss = if (c * 7 + r * 3) % 5 == 0 { 0.02 } else { 0.0 };
-                let floor = Color::new(0.10, 0.20 + moss, 0.14, 1.0);
+                let variant = (c * 7 + r * 13) % FLOOR.len();
+                let floor_color = Color::new(0.10, 0.20, 0.14, 1.0);
+                let floor = |ctx: &mut DrawContext| {
+                    sprite_or(ctx, FLOOR[variant], x, y, false, |ctx| {
+                        ctx.draw_rect(rect, floor_color);
+                    });
+                };
                 match self.tiles[r * self.width + c] {
-                    Tile::Floor => ctx.draw_rect(rect, floor),
+                    Tile::Floor => floor(ctx),
                     Tile::Wall => {
-                        // Riesenpilz: Stiel und leuchtende Kappe.
-                        ctx.draw_rect(rect, Color::new(0.06, 0.10, 0.09, 1.0));
-                        let hue = (c * 5 + r * 11) % 3;
-                        let cap = match hue {
-                            0 => Color::new(0.45, 0.20, 0.55, 1.0),
-                            1 => Color::new(0.20, 0.45, 0.50, 1.0),
-                            _ => Color::new(0.50, 0.30, 0.40, 1.0),
-                        };
-                        ctx.draw_rect(Rect::new(x + 1.0, y + 2.0, 14.0, 7.0), cap);
-                        ctx.draw_rect(
-                            Rect::new(x + 6.0, y + 9.0, 4.0, 7.0),
-                            Color::new(0.75, 0.75, 0.65, 1.0),
-                        );
+                        sprite_or(ctx, "sporenwolke/dickicht", x, y, false, |ctx| {
+                            ctx.draw_rect(rect, Color::new(0.06, 0.10, 0.09, 1.0));
+                        });
+                        let variant = (c * 5 + r * 11) % PILZ.len();
+                        objects.push((y + TILE, Object::Cap { x, y, variant }));
+                    }
+                    Tile::Dark if lit => {
+                        sprite_or(ctx, "sporenwolke/dunkel_hell", x, y, false, |ctx| {
+                            ctx.draw_rect(rect, floor_color);
+                            ctx.draw_rect(rect, Color::new(1.0, 0.6, 0.3, 0.15));
+                        });
                     }
                     Tile::Dark => {
-                        if lit {
-                            ctx.draw_rect(rect, floor);
-                            ctx.draw_rect(rect, Color::new(1.0, 0.6, 0.3, 0.15));
-                        } else {
+                        sprite_or(ctx, "sporenwolke/dunkel", x, y, false, |ctx| {
                             ctx.draw_rect(rect, Color::new(0.0, 0.0, 0.0, 1.0));
-                        }
+                        });
                     }
                     Tile::Rubble => {
-                        ctx.draw_rect(rect, floor);
+                        floor(ctx);
                         if !dug {
-                            ctx.draw_rect(
-                                Rect::new(x + 1.0, y + 5.0, 8.0, 10.0),
-                                Color::new(0.42, 0.40, 0.38, 1.0),
-                            );
-                            ctx.draw_rect(
-                                Rect::new(x + 7.0, y + 1.0, 8.0, 9.0),
-                                Color::new(0.52, 0.50, 0.46, 1.0),
-                            );
+                            objects.push((y + TILE, Object::Rubble { x, y }));
                         }
                     }
                 }
@@ -560,34 +652,35 @@ impl World for SporenwolkeWorld {
             let (r, g, b) = BAIT_COLORS[i];
             let x = s.nest.0 as f32 * TILE - cam_x;
             let y = s.nest.1 as f32 * TILE - cam_y;
-            ctx.draw_rect(Rect::new(x, y, TILE, TILE), Color::new(r, g, b, 0.25));
-            ctx.draw_rect(
-                Rect::new(x + 3.0, y + 3.0, 10.0, 10.0),
-                Color::new(r * 0.5, g * 0.5, b * 0.5, 1.0),
-            );
-            ctx.draw_rect(
-                Rect::new(x + 5.0, y + 5.0, 6.0, 6.0),
-                Color::new(0.03, 0.05, 0.04, 1.0),
-            );
+            sprite_or(ctx, NEST[i], x, y, false, |ctx| {
+                ctx.draw_rect(Rect::new(x, y, TILE, TILE), Color::new(r, g, b, 0.25));
+                ctx.draw_rect(
+                    Rect::new(x + 6.0, y + 6.0, 20.0, 20.0),
+                    Color::new(r * 0.5, g * 0.5, b * 0.5, 1.0),
+                );
+                ctx.draw_rect(
+                    Rect::new(x + 10.0, y + 10.0, 12.0, 12.0),
+                    Color::new(0.03, 0.05, 0.04, 1.0),
+                );
+            });
         }
 
-        // --- Köder mit Abstandsring: rot, solange Amigo zu nah ist ---
+        // --- Abstandsring um den Köder: rot, solange Amigo zu nah ist ---
         if let Some((kind, (c, r))) = self.bait {
             let (bx, by) = tile_center(c, r);
-            let (cr, cg, cb) = BAIT_COLORS[kind];
             let far = dist((self.px, self.py), (bx, by)) >= SHY_RANGE;
             // Grau: kein Symbiont reagiert auf diesen Köder (falsche Sorte
             // für die Gegend oder zu weit vom Nest). Rot: Amigo steht zu nah.
             // Grün: jetzt kann einer kommen.
             let ring = if !self.bait_has_taker(kind, (bx, by)) {
-                Color::new(0.6, 0.6, 0.6, 0.25)
+                Color::new(0.6, 0.6, 0.6, 0.45)
             } else if far {
-                Color::new(0.5, 0.9, 0.5, 0.35)
+                Color::new(0.5, 0.9, 0.5, 0.7)
             } else {
-                Color::new(0.95, 0.35, 0.3, 0.45)
+                Color::new(0.95, 0.35, 0.3, 0.8)
             };
-            for k in 0..32 {
-                let a = k as f32 / 32.0 * std::f32::consts::TAU;
+            for k in 0..48 {
+                let a = k as f32 / 48.0 * std::f32::consts::TAU;
                 ctx.draw_rect(
                     Rect::new(
                         bx + a.cos() * SHY_RANGE - cam_x - 1.0,
@@ -598,71 +691,154 @@ impl World for SporenwolkeWorld {
                     ring,
                 );
             }
-            ctx.draw_rect(
-                Rect::new(bx - cam_x - 4.0, by - cam_y - 5.0, 8.0, 4.0),
-                Color::new(cr, cg, cb, 1.0),
-            );
-            ctx.draw_rect(
-                Rect::new(bx - cam_x - 1.0, by - cam_y - 1.0, 2.0, 5.0),
-                Color::new(0.85, 0.85, 0.75, 1.0),
-            );
+            objects.push((by - cam_y + BAIT_SIZE / 2.0, Object::Bait));
         }
 
-        // --- Symbionten (im Nest unsichtbar) ---
+        // Im Nest sind Symbionten unsichtbar.
         for (i, s) in self.symbionts.iter().enumerate() {
-            if matches!(s.state, SymState::Home { .. }) {
-                continue;
-            }
-            let (r, g, b) = BAIT_COLORS[i];
-            let (x, y) = (s.x - cam_x, s.y - cam_y);
-            let bob = if matches!(s.state, SymState::Eating(_)) {
-                0.0
-            } else {
-                ((s.x + s.y) * 0.3).sin() * 1.5
-            };
-            ctx.draw_rect(
-                Rect::new(x - 5.0, y - 5.0 + bob, 10.0, 10.0),
-                Color::new(r, g, b, 0.25),
-            );
-            ctx.draw_rect(
-                Rect::new(x - 3.0, y - 3.0 + bob, 6.0, 6.0),
-                Color::new(r, g, b, 1.0),
-            );
-            ctx.draw_rect(
-                Rect::new(x - 2.0, y - 2.0 + bob, 1.5, 1.5),
-                Color::new(0.05, 0.05, 0.05, 1.0),
-            );
-            ctx.draw_rect(
-                Rect::new(x + 0.5, y - 2.0 + bob, 1.5, 1.5),
-                Color::new(0.05, 0.05, 0.05, 1.0),
-            );
-            // Fresszeit als schrumpfender Balken über dem Symbionten.
-            if let SymState::Eating(left) = s.state {
-                let w = 12.0 * (left / EAT_SECONDS).clamp(0.0, 1.0);
-                ctx.draw_rect(
-                    Rect::new(x - 6.0, y - 9.0, w, 2.0),
-                    Color::new(0.9, 0.9, 0.9, 0.9),
-                );
+            if !matches!(s.state, SymState::Home { .. }) {
+                objects.push((s.y - cam_y + SYM_SIZE / 2.0, Object::Symbiont(i)));
             }
         }
+        objects.push((self.py - cam_y + PLAYER_HALF, Object::Amigo));
+        objects.sort_by(|a, b| a.0.total_cmp(&b.0));
 
-        // --- Amigo ---
-        let (sx, sy) = (self.px - cam_x, self.py - cam_y);
-        ctx.draw_rect(
-            Rect::new(
-                sx - PLAYER_HALF,
-                sy - PLAYER_HALF,
-                PLAYER_HALF * 2.0,
-                PLAYER_HALF * 2.0,
-            ),
-            Color::new(0.9, 0.85, 0.7, 1.0),
-        );
-        ctx.draw_rect(
-            Rect::new(sx + 4.0, sy - 2.0, 3.0, 6.0),
-            Color::new(0.85, 0.5, 0.25, 1.0),
-        );
+        for (feet, object) in objects {
+            match object {
+                Object::Cap { x, y, variant } => {
+                    sprite_or(ctx, PILZ[variant], x, y + TILE - CAP_HEIGHT, false, |ctx| {
+                        let cap = match variant {
+                            0 => Color::new(0.45, 0.20, 0.55, 1.0),
+                            1 => Color::new(0.20, 0.45, 0.50, 1.0),
+                            _ => Color::new(0.50, 0.30, 0.40, 1.0),
+                        };
+                        ctx.draw_rect(Rect::new(x + 2.0, y - 12.0, 28.0, 18.0), cap);
+                        ctx.draw_rect(
+                            Rect::new(x + 12.0, y + 6.0, 8.0, 26.0),
+                            Color::new(0.75, 0.75, 0.65, 1.0),
+                        );
+                    });
+                }
+                Object::Rubble { x, y } => {
+                    sprite_or(ctx, "sporenwolke/geroell", x, y, false, |ctx| {
+                        ctx.draw_rect(
+                            Rect::new(x + 2.0, y + 10.0, 16.0, 20.0),
+                            Color::new(0.42, 0.40, 0.38, 1.0),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x + 14.0, y + 2.0, 16.0, 18.0),
+                            Color::new(0.52, 0.50, 0.46, 1.0),
+                        );
+                    });
+                }
+                Object::Bait => {
+                    let Some((kind, (c, r))) = self.bait else {
+                        continue;
+                    };
+                    let (bx, by) = tile_center(c, r);
+                    let (x, y) = (bx - cam_x, by - cam_y);
+                    let (cr, cg, cb) = BAIT_COLORS[kind];
+                    let half = BAIT_SIZE / 2.0;
+                    sprite_or(ctx, KOEDER[kind], x - half, y - half, false, |ctx| {
+                        ctx.draw_rect(
+                            Rect::new(x - 7.0, y - 8.0, 14.0, 7.0),
+                            Color::new(cr, cg, cb, 1.0),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x - 2.0, y - 1.0, 4.0, 8.0),
+                            Color::new(0.85, 0.85, 0.75, 1.0),
+                        );
+                    });
+                }
+                Object::Symbiont(i) => {
+                    let s = &self.symbionts[i];
+                    let (r, g, b) = BAIT_COLORS[i];
+                    let (x, y) = (s.x - cam_x, s.y - cam_y);
+                    let eating = matches!(s.state, SymState::Eating(_));
+                    let pos = RenderVec2::new(x - SYM_SIZE / 2.0, y - SYM_SIZE / 2.0);
+                    // Hüpfend, beim Fressen still; sonst das erste Bild, sonst Rechtecke.
+                    let before = ctx.sprites.len();
+                    if !eating {
+                        ctx.draw_animated_ex(SYMBIONT[i], &self.sym_anims[i], pos, |_| {});
+                    }
+                    if ctx.sprites.len() == before {
+                        ctx.draw_frame_ex(SYMBIONT[i], 0, pos, |_| {});
+                    }
+                    if ctx.sprites.len() == before {
+                        let bob = if eating {
+                            0.0
+                        } else {
+                            ((s.x + s.y) * 0.15).sin() * 2.0
+                        };
+                        ctx.draw_rect(
+                            Rect::new(x - 10.0, y - 10.0 + bob, 20.0, 20.0),
+                            Color::new(r, g, b, 0.25),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x - 6.0, y - 6.0 + bob, 12.0, 12.0),
+                            Color::new(r, g, b, 1.0),
+                        );
+                        for ex in [-4.0, 1.0] {
+                            ctx.draw_rect(
+                                Rect::new(x + ex, y - 4.0 + bob, 3.0, 3.0),
+                                Color::new(0.05, 0.05, 0.05, 1.0),
+                            );
+                        }
+                    }
+                    // Fresszeit als schrumpfender Balken über dem Symbionten.
+                    if let SymState::Eating(left) = s.state {
+                        let w = 24.0 * (left / EAT_SECONDS).clamp(0.0, 1.0);
+                        ctx.draw_rect(
+                            Rect::new(x - 12.0, y - 18.0, w, 3.0),
+                            Color::new(0.9, 0.9, 0.9, 0.9),
+                        );
+                    }
+                }
+                Object::Amigo => {
+                    let (x, y) = (self.px - cam_x, feet);
+                    let pos = RenderVec2::new(x - FIGURE / 2.0, y - FIGURE);
+                    let flip = self.facing_left;
+                    let before = ctx.sprites.len();
+                    ctx.draw_animated_ex("amigo", &self.anim, pos, |s| s.flip_x = flip);
+                    if ctx.sprites.len() == before {
+                        ctx.draw_frame_ex("amigo", 0, pos, |s| s.flip_x = flip);
+                    }
+                    if ctx.sprites.len() == before {
+                        ctx.draw_rect(
+                            Rect::new(
+                                x - PLAYER_HALF,
+                                y - PLAYER_HALF * 2.0,
+                                PLAYER_HALF * 2.0,
+                                PLAYER_HALF * 2.0,
+                            ),
+                            Color::new(0.9, 0.85, 0.7, 1.0),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x + 8.0, y - 14.0, 6.0, 12.0),
+                            Color::new(0.85, 0.5, 0.25, 1.0),
+                        );
+                    }
+                }
+            }
+        }
 
         // --- HUD ---
+        // Die Karte füllt das ganze Bild: dunkle Streifen halten die Schrift
+        // oben und unten lesbar.
+        let strip = Color::new(0.01, 0.03, 0.02, 0.6);
+        ctx.draw_rect(
+            Rect::new(crate::VIEW_LEFT, crate::VIEW_TOP, crate::SCREEN_W, 32.0),
+            strip,
+        );
+        ctx.draw_rect(
+            Rect::new(
+                crate::VIEW_LEFT,
+                crate::VIEW_BOTTOM - 20.0,
+                crate::SCREEN_W,
+                20.0,
+            ),
+            strip,
+        );
         draw_hud(ctx, player, "Sporenwolke", &Genre::Collection, locale);
         let (cr, cg, cb) = BAIT_COLORS[self.selected];
         ctx.draw_rect(
@@ -702,7 +878,7 @@ impl World for SporenwolkeWorld {
 
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         let (cx, cy) = self.camera_origin();
-        Some((self.px - cx + 10.0, self.py - cy - 8.0))
+        Some((self.px - cx + 24.0, self.py - cy - 34.0))
     }
 }
 
@@ -1329,5 +1505,177 @@ mod tests {
         assert_eq!(w.scared, 0);
         assert_eq!(result, WorldAction::Complete { stars: 3 });
         assert_eq!(p.inventory.count("spore_echo"), 1);
+    }
+
+    // --- ADR-002 Schritt 3: 32-Pixel-Felder und Sprites (AC-21 bis AC-25) ---
+
+    use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
+    use amigo_engine::amigo_render::texture::TextureId;
+
+    const TEX0: u32 = 300;
+
+    fn tex(name: &str) -> TextureId {
+        let i = SPRITES
+            .iter()
+            .position(|s| s.0 == name)
+            .unwrap_or(SPRITES.len());
+        TextureId(TEX0 + i as u32)
+    }
+
+    fn ctx_with_sprites() -> GameContext {
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        for (name, w, h) in SPRITES {
+            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+        }
+        ctx
+    }
+
+    fn draw_list(w: &SporenwolkeWorld, ctx: &GameContext) -> Vec<SpriteInstance> {
+        let mut sprites = Vec::new();
+        {
+            let mut d = DrawContext::new(
+                &mut sprites,
+                ctx,
+                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                crate::SCREEN_W,
+                crate::SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
+        }
+        sprites
+    }
+
+    fn count(list: &[SpriteInstance], name: &str) -> usize {
+        list.iter().filter(|s| s.texture_id == tex(name)).count()
+    }
+
+    /// Stellt Amigo auf ein Feld und die Kamera direkt dazu.
+    fn stand(w: &mut SporenwolkeWorld, c: usize, r: usize) {
+        place(w, c, r);
+        w.camera_x = w.px;
+        w.camera_y = w.py;
+    }
+
+    #[test]
+    fn ac21_fields_are_32_pixels_and_speeds_keep_their_field_values() {
+        assert_eq!(TILE, 32.0);
+        assert_eq!(PLAYER_SPEED / TILE, 3.75);
+        assert_eq!(APPROACH_SPEED / TILE, 2.5);
+        assert_eq!(RETURN_SPEED / TILE, 5.0);
+        assert_eq!(PLAYER_HALF / TILE, 5.0 / 16.0);
+        assert_eq!(LURE_RANGE, 192.0);
+    }
+
+    #[test]
+    fn ac22_camera_never_shows_anything_outside_the_map() {
+        let mut p = PlayerData::default();
+        for (c, r) in [(2, 16), (2, 1), (30, 1), (29, 16), (16, 8), (5, 5)] {
+            let mut w = SporenwolkeWorld::new();
+            place(&mut w, c, r);
+            run(&mut w, &mut p, 3.0);
+            let (ox, oy) = w.camera_origin();
+            let (mw, mh) = (w.width as f32 * TILE, w.height as f32 * TILE);
+            assert!(
+                ox + crate::VIEW_LEFT >= 0.0 && ox + crate::VIEW_RIGHT <= mw,
+                "({c},{r}) x"
+            );
+            assert!(
+                oy + crate::VIEW_TOP >= 0.0 && oy + crate::VIEW_BOTTOM <= mh,
+                "({c},{r}) y"
+            );
+            let (sx, sy) = (w.px - ox, w.py - oy);
+            assert!((crate::VIEW_LEFT..=crate::VIEW_RIGHT).contains(&sx));
+            assert!((crate::VIEW_TOP..=crate::VIEW_BOTTOM).contains(&sy));
+        }
+    }
+
+    #[test]
+    fn ac23_sprites_when_loaded_rectangles_otherwise() {
+        let mut w = SporenwolkeWorld::new();
+        // Von (16, 8) aus sind der dunkle Durchgang, das Geröll und Nest 2 im Bild.
+        stand(&mut w, 16, 8);
+        w.bait = Some((1, (15, 6)));
+        w.symbionts[1].state = SymState::Approaching;
+        (w.symbionts[1].x, w.symbionts[1].y) = tile_center(16, 5);
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let floors: usize = FLOOR.iter().map(|n| count(&list, n)).sum();
+        let caps: usize = PILZ.iter().map(|n| count(&list, n)).sum();
+        assert!(floors > 100, "{floors} Bodenfelder");
+        assert!(caps > 10, "{caps} Pilze");
+        assert_eq!(count(&list, "sporenwolke/dickicht"), caps);
+        assert_eq!(count(&list, "sporenwolke/dunkel"), 2);
+        assert_eq!(count(&list, "sporenwolke/dunkel_hell"), 0);
+        assert_eq!(count(&list, "sporenwolke/geroell"), 2);
+        assert_eq!(count(&list, "sporenwolke/nest_1"), 1);
+        assert_eq!(count(&list, "sporenwolke/koeder_1"), 1);
+        assert_eq!(count(&list, "sporenwolke/symbiont_1"), 1);
+        assert_eq!(count(&list, "amigo"), 1);
+
+        // Leuchter und Gräber gebunden: Durchgang hell, Geröll weg.
+        w.symbionts[LEUCHTER].state = SymState::Bound;
+        w.symbionts[GRAEBER].state = SymState::Bound;
+        let list = draw_list(&w, &ctx);
+        assert_eq!(count(&list, "sporenwolke/dunkel"), 0);
+        assert_eq!(count(&list, "sporenwolke/dunkel_hell"), 2);
+        assert_eq!(count(&list, "sporenwolke/geroell"), 0);
+
+        // Ohne geladene Sprites: alles aus Rechtecken.
+        let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let rects = draw_list(&w, &bare);
+        assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
+        assert!(rects.len() > 200, "nur {} Rechtecke", rects.len());
+    }
+
+    #[test]
+    fn ac24_animation_and_mirroring_follow_the_movement() {
+        let mut w = SporenwolkeWorld::new();
+        let mut p = PlayerData::default();
+        stand(&mut w, 5, 5);
+        w.step(idle(), &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
+        w.step(SporenInput { dx: 1.0, ..idle() }, &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_LAUF);
+        assert!(!w.facing_left);
+        w.step(SporenInput { dx: -1.0, ..idle() }, &mut p);
+        assert!(w.facing_left);
+        w.step(idle(), &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
+        assert!(w.facing_left, "die Blickrichtung bleibt");
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let amigo = list.iter().find(|s| s.texture_id == tex("amigo")).unwrap();
+        assert!(amigo.flip_x);
+    }
+
+    #[test]
+    fn ac25_figures_stand_on_their_field_and_lower_ones_cover_higher_ones() {
+        let ctx = ctx_with_sprites();
+        let index = |list: &[SpriteInstance], pred: &dyn Fn(&SpriteInstance) -> bool| {
+            list.iter().position(pred).unwrap()
+        };
+        let is_cap = |s: &SpriteInstance| PILZ.iter().any(|n| s.texture_id == tex(n));
+        // Pilze stehen auf (7, 7) und (7, 8). Amigo einmal darüber, einmal darunter.
+        for (row, amigo_in_front) in [(6, false), (9, true)] {
+            let mut w = SporenwolkeWorld::new();
+            stand(&mut w, 7, row);
+            let (ox, oy) = w.camera_origin();
+            let list = draw_list(&w, &ctx);
+            let a = index(&list, &|s| s.texture_id == tex("amigo"));
+            let amigo = &list[a];
+            assert_eq!((amigo.width, amigo.height), (64.0, 64.0));
+            assert!((amigo.y + amigo.height - (w.py + PLAYER_HALF - oy)).abs() < 0.01);
+            assert!((amigo.x + amigo.width / 2.0 - (w.px - ox)).abs() < 0.01);
+            let near_row = if amigo_in_front { 8.0 } else { 7.0 };
+            let cap = index(&list, &|s| {
+                is_cap(s)
+                    && (s.x - (7.0 * TILE - ox)).abs() < 0.01
+                    && (s.y + s.height - ((near_row + 1.0) * TILE - oy)).abs() < 0.01
+            });
+            assert_eq!((list[cap].width, list[cap].height), (32.0, 48.0));
+            assert_eq!(a > cap, amigo_in_front, "Reihe {row}");
+        }
     }
 }
