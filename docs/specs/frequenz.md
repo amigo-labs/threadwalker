@@ -88,7 +88,7 @@ Begriffe:
   dann entsteht ein starker Schuss mit 2 Schaden, die Resonanz steigt um 5 (höchstens bis 100) und
   der Beat ist verbraucht.
 - [ ] AC-04 (event): Wenn der Spieler neben dem Beat schießt oder der Beat schon verbraucht ist, dann
-  entsteht ein schwacher Schuss mit 1 Schaden und die Resonanz fällt um 10.
+  entsteht ein schwacher Schuss mit 1 Schaden und die Resonanz fällt um 5.
 - [ ] AC-05 (always): Jeder Schuss fliegt von Amigos Position senkrecht nach oben. Trifft er eine
   Dissonanz oder den Boss, verliert das Ziel Leben in Höhe des Schadens und der Schuss
   verschwindet. Ein Ziel mit 0 Leben verschwindet. Ein Schuss, der das Spielfeld oben verlässt,
@@ -103,9 +103,12 @@ Begriffe:
   x = 240 mit Richtung rechts, und der Neustart-Zähler steigt um genau 1. Amigo bleibt, wo er ist.
   Frühere Phasen bleiben geschafft. Die Welt bricht nicht ab. Eine Meldung erscheint 2 Sekunden
   lang, das Spiel läuft dabei weiter.
-- [ ] AC-09 (event): Wenn in Phase 1 oder 2 alle Dissonanzen des Plans erschienen sind und keine mehr
-  im Feld ist, dann beginnt die nächste Phase mit ihrem eigenen Tempo bei Phasen-Tick 0. Die
-  Resonanz bleibt, wie sie ist.
+- [ ] AC-09 (event): Wenn in Phase 1 oder 2 alle Dissonanzen des Plans abgeschossen sind und keine
+  mehr im Feld ist, dann beginnt die nächste Phase mit ihrem eigenen Tempo bei Phasen-Tick 0. Die
+  Resonanz bleibt, wie sie ist. Schüsse der alten Phase verschwinden.
+- [ ] AC-19 (event): Wenn eine Dissonanz des Plans durchbricht oder Amigo berührt, dann gilt sie nicht
+  als erledigt: Sie erscheint am Ende des Plans erneut an derselben Stelle. Ohne Treffer kommt man
+  also durch keine Phase.
 - [ ] AC-10 (state): Solange Phase 3 läuft, ist der Boss „Static“ im Feld. Er pendelt waagerecht am
   oberen Rand. Ab Beat 4 der Phase wirft er alle 2 Beats eine Dissonanz an seiner Position ab.
 - [ ] AC-11 (event): Wenn der Boss 0 Leben hat, dann schließt das Spiel die Welt im selben Tick ab,
@@ -146,7 +149,9 @@ Begriffe:
     - Phase 1: 2 Leben, 30 px/s, 8 Stück bei x = 120, 360, 240, 80, 400, 200, 280, 160.
       Die erste erscheint auf Beat 4, danach alle 2 Beats eine.
     - Phase 2: 4 Leben, 36 px/s, 8 Stück bei x = 240, 100, 380, 160, 320, 60, 420, 240.
-      Die erste erscheint auf Beat 4, danach alle 3 Beats eine.
+      Die erste erscheint auf Beat 4, danach alle 4 Beats eine.
+    - Eine entkommene Dissonanz hängt sich hinten an den Plan und erscheint im nächsten freien
+      Raster-Platz, frühestens im folgenden Tick.
   - Boss: 24 Leben, pendelt mit 30 px/s zwischen x = 80 und x = 400 auf y = 40, Trefferradius
     18 px. Seine Dissonanzen: 2 Leben, 60 px/s. Bei 480 px/s Schussgeschwindigkeit wandert der Boss
     während des Schussflugs von unten höchstens 12 px, ein gerader Schuss von unten trifft also.
@@ -166,11 +171,13 @@ Begriffe:
 | Schuss genau 4 Ticks neben einem Beat | Auf dem Beat (AC-03) |
 | Schuss 5 Ticks neben einem Beat | Daneben (AC-04) |
 | Schuss in den ersten 4 Ticks einer Phase | Auf dem Beat (Beat 0). Ticks davor gehören zur alten Phase und zählen nach deren Raster |
-| Zweiter Schuss im selben Beat-Fenster (z. B. Leertaste, dann K) | Daneben: schwacher Schuss, Resonanz −10 (AC-04) |
+| Zweiter Schuss im selben Beat-Fenster (z. B. Leertaste, dann K) | Daneben: schwacher Schuss, Resonanz −5 (AC-04) |
 | Dissonanz wird direkt über Amigo abgeworfen | Sie fällt normal und berührt ihn, wenn er nicht ausweicht oder sie abschießt (AC-07) |
 | Zwei Dissonanzen treffen im selben Tick und die Resonanz fällt unter 0 | Genau ein Neustart (AC-08) |
 | Resonanz 100 und Schuss auf dem Beat | Resonanz bleibt 100 |
-| Schuss daneben bei Resonanz 10 | Resonanz 0, die Phase startet neu |
+| Schuss daneben bei Resonanz 5 | Resonanz 0, die Phase startet neu |
+| Im Takt ins Leere schießen und alle Dissonanzen durchlassen | Die Dissonanzen kommen wieder, die Resonanz sinkt, irgendwann startet die Phase neu (AC-19) |
+| Zwei Schüsse erreichen im selben Tick ein Ziel mit 1 Leben | Der erste erledigt es, der zweite fliegt weiter |
 | Der Boss stirbt im selben Tick, in dem die Resonanz 0 erreicht | Der Abschluss gewinnt, weil Treffer vor der Resonanz-Prüfung ausgewertet werden |
 | Journal oder Inventar mitten im Flug geöffnet | Die Welt bekommt kein Update, alles hält an (bestehendes Overlay-Verhalten) |
 | Wiederholung nach Erstabschluss | Kein zweiter Rhythmus-Splitter (AC-12) |
@@ -183,7 +190,7 @@ Begriffe:
 | Rein visueller Beat | Audio ist in keiner Welt verdrahtet | Rhythmus ohne Ton ist schwerer; das prüft AC-18 |
 | Fenster ±4 Ticks in allen Phasen | Wie „Perfekt“ im Amboss. Bei 24 Ticks pro Beat sind das 9 von 24 Ticks, das ist anspruchsvoll, aber nicht zufällig | Phase 3 kann zu leicht oder zu schwer sein |
 | Drei Phasen, die dritte nur mit Boss | „Der Beat ändert sich mit jeder Phase“ und der Boss aus dem GDD in rund 3 Minuten | Wenig Abwechslung bei den Feinden |
-| Schüsse haben keine Abklingzeit, aber ein Beat zählt nur einmal | Die Resonanz bestraft Dauerfeuer selbst (−10 je Schuss daneben oder auf verbrauchtem Beat) | Ein Schuss pro Beat ist das Maximum an starkem Schaden, das ist gewollt |
+| Schüsse haben keine Abklingzeit, aber ein Beat zählt nur einmal | Die Resonanz bestraft Dauerfeuer selbst (−5 je Schuss daneben oder auf verbrauchtem Beat) | Ein Schuss pro Beat ist das Maximum an starkem Schaden, das ist gewollt |
 | Amigo bleibt bei Neustart und Phasenwechsel an seinem Ort | Kein Ruck, der den Spieler aus dem Takt bringt | Er kann beim Neustart ungünstig stehen |
 
 ## Open questions
@@ -210,6 +217,7 @@ Begriffe:
 | AC-16 | `ac16_bessi_has_a_position` (game/src/worlds/frequenz/mod.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
 | AC-17 | `frequenz_runs_headless_with_shots_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
+| AC-19 | `missed_dissonances_come_back_and_block_the_phase` (game/src/worlds/frequenz/mod.rs) | built |        |
 
 ## Decisions
 
@@ -220,12 +228,25 @@ Begriffe:
   war sofort grün, weil Flag und Loom-Entsperrung bestehendes Verhalten sind.
 - 2026-12-01 (spec-build): Der Smoke-Test lief erst grün, nachdem die Welt registriert war. Den roten
   Lauf habe ich nachgeholt, indem ich die Registrierung kurz entfernt habe.
-- 2026-12-01 (spec-build): Alle Locale-Keys der Welt stehen als Literal im Code. Der Scanner in
-  `tests/consistency.rs` deckt sie ab, ein eigener Test für indirekte Keys ist nicht nötig.
+- 2026-12-01 (spec-build, korrigiert nach Review): Alle Locale-Keys der Welt stehen als Literal im
+  Code. Der Scanner in `tests/consistency.rs` übersah aber Aufrufe, die rustfmt auf zwei Zeilen
+  umbricht (`frequenz_phase`, `frequenz_restarts`). Der Scanner ist jetzt repariert und findet sie.
 - 2026-12-01 (spec-build): Der Beat ist dreifach sichtbar: ein Ring, der sich bis zum Beat auf Amigo
   zusammenzieht und im Fenster hell wird, eine Leiste unten mit zwei Marken, die zur Mitte laufen,
   und die Wellen-Landschaft, die im Takt pulsiert. Starke Schüsse sind breit und hell, schwache
   dünn und fahl.
-- 2026-12-01 (spec-build): Offene Balancing-Frage für den Playtest: Mit +5 auf dem Beat und −10
-  daneben muss man etwa zwei von drei Schüssen treffen, um die Resonanz zu halten. Ohne Ton kann
-  das zu streng sein.
+- 2026-12-01 (Review): AC-04 geändert: Ein Schuss daneben kostet 5 statt 10 Resonanz. Eine
+  Simulation mit ±6 Ticks (±100 ms) Timing-Fehler brauchte mit −10 im Mittel 3 Neustarts und lag
+  bei ±8 Ticks praktisch unlösbar. Mit −5 hält die Resonanz, wer jeden zweiten Schuss trifft. Ob das
+  ohne Ton passt, entscheidet AC-18.
+- 2026-12-01 (Review): AC-09 geändert und AC-19 ergänzt. Vorher zählte eine durchgebrochene
+  Dissonanz als erledigt. Wer in Phase 2 im Takt ins Leere schoss, kam ohne einen Treffer in Phase
+  3. Jetzt kommt eine entkommene Dissonanz wieder.
+- 2026-12-01 (Review): Phase 2 bringt alle 4 statt alle 3 Beats eine Dissonanz. Mit 3 Beats schaffte
+  selbst der fehlerfreie Referenzspieler die Welle nur mit drei Treffern Schaden. Der Test zu AC-13
+  verlangt jetzt, dass die Resonanz nie unter 100 fällt.
+- 2026-12-01 (Review): Schüsse verschwinden beim Phasenwechsel (wie beim Neustart). Ein Ziel mit
+  0 Leben schluckt im selben Tick keinen zweiten Schuss. Bessi bleibt auch in den Ecken im Bild.
+- 2026-12-01 (Review, bewusst offen): Wer 12 bis 14 px neben der Boss-Mitte steht, trifft den Boss an
+  seinen abgeworfenen Dissonanzen vorbei. Das ist ein legitimer Kniff und bleibt so. Kein Test prüft
+  die Tastenbelegung selbst (K, Leertaste), siehe Sporenwolke.

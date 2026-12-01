@@ -32,7 +32,7 @@ pub const LEAD_BEATS: u32 = 4;
 
 pub const RESONANCE_MAX: i32 = 100;
 const RESONANCE_ON_BEAT: i32 = 5;
-const RESONANCE_OFF_BEAT: i32 = 10;
+const RESONANCE_OFF_BEAT: i32 = 5;
 const RESONANCE_HIT: i32 = 25;
 
 const STRONG_DAMAGE: i32 = 2;
@@ -83,7 +83,7 @@ const WAVES: [Wave; 2] = [
     },
     Wave {
         xs: [240.0, 100.0, 380.0, 160.0, 320.0, 60.0, 420.0, 240.0],
-        every: 3,
+        every: 4,
         hp: 4,
         speed: 36.0,
     },
@@ -98,6 +98,9 @@ struct Enemy {
     y: f32,
     hp: i32,
     speed: f32,
+    /// Stammt aus dem Wellenplan (nicht vom Boss abgeworfen): Entkommt sie,
+    /// kommt sie am Ende des Plans wieder.
+    planned: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -145,6 +148,10 @@ pub struct FrequenzWorld {
     boss: Option<Boss>,
     /// Wie viele Dissonanzen des Plans schon erschienen sind.
     spawned: usize,
+    /// x-Positionen des Plans dieser Phase; entkommene hängen sich hinten an.
+    queue: Vec<f32>,
+    /// Wie viele Plan-Dissonanzen abgeschossen wurden.
+    cleared: usize,
     /// Beat, auf dem schon ein starker Schuss fiel (AC-03: verbraucht).
     beat_used: Option<u32>,
     px: f32,
@@ -176,6 +183,8 @@ impl FrequenzWorld {
             shots: Vec::new(),
             boss: None,
             spawned: 0,
+            queue: WAVES[0].xs.to_vec(),
+            cleared: 0,
             beat_used: None,
             px: START.0,
             py: START.1,
@@ -244,7 +253,7 @@ impl FrequenzWorld {
             if let Some(e) = self
                 .enemies
                 .iter_mut()
-                .find(|e| dist(pos, (e.x, e.y)) <= ENEMY_RADIUS)
+                .find(|e| e.hp > 0 && dist(pos, (e.x, e.y)) <= ENEMY_RADIUS)
             {
                 e.hp -= damage;
                 gone = true;
@@ -260,6 +269,12 @@ impl FrequenzWorld {
                 i += 1;
             }
         }
+        // Abgeschossene Plan-Dissonanzen zählen für den Phasenwechsel.
+        self.cleared += self
+            .enemies
+            .iter()
+            .filter(|e| e.hp <= 0 && e.planned)
+            .count();
         self.enemies.retain(|e| e.hp > 0);
 
         // --- Boss besiegt: Abschluss gewinnt im selben Tick (AC-11) ---
@@ -276,12 +291,15 @@ impl FrequenzWorld {
         let len = self.beat_len();
         if let Some(wave) = WAVES.get(self.phase) {
             let due = (LEAD_BEATS + self.spawned as u32 * wave.every) * len;
-            if self.spawned < wave.xs.len() && self.t == due {
+            // `>=`: Eine entkommene Dissonanz kann sich anhängen, nachdem ihr
+            // Platz im Raster schon vorbei ist.
+            if self.spawned < self.queue.len() && self.t >= due {
                 self.enemies.push(Enemy {
-                    x: wave.xs[self.spawned],
+                    x: self.queue[self.spawned],
                     y: 0.0,
                     hp: wave.hp,
                     speed: wave.speed,
+                    planned: true,
                 });
                 self.spawned += 1;
             }
@@ -302,6 +320,7 @@ impl FrequenzWorld {
                     y: BOSS_Y,
                     hp: DROP_HP,
                     speed: DROP_SPEED,
+                    planned: false,
                 });
             }
         }
@@ -309,11 +328,16 @@ impl FrequenzWorld {
         // --- Dissonanzen sinken; Berührung und Durchbruch (AC-07) ---
         let amigo = (self.px, self.py);
         let mut hits = 0;
+        let queue = &mut self.queue;
         self.enemies.retain_mut(|e| {
             e.y += e.speed * dt;
             let hit = e.y >= FIELD_H || dist(amigo, (e.x, e.y)) <= ENEMY_RADIUS + PLAYER_RADIUS;
             if hit {
                 hits += 1;
+                // Entkommen heißt nicht erledigt: Sie kommt wieder.
+                if e.planned {
+                    queue.push(e.x);
+                }
             }
             !hit
         });
@@ -325,16 +349,13 @@ impl FrequenzWorld {
             self.notice = NOTICE_TICKS;
             self.start_phase(self.phase);
             self.resonance = RESONANCE_MAX;
-            self.shots.clear();
             return WorldAction::Continue;
         }
 
         // --- Welle geschafft: nächste Phase (AC-09) ---
-        if let Some(wave) = WAVES.get(self.phase) {
-            if self.spawned == wave.xs.len() && self.enemies.is_empty() {
-                self.start_phase(self.phase + 1);
-                return WorldAction::Continue;
-            }
+        if self.phase < BOSS_PHASE && self.cleared == self.queue.len() && self.enemies.is_empty() {
+            self.start_phase(self.phase + 1);
+            return WorldAction::Continue;
         }
 
         self.t += 1;
@@ -347,8 +368,14 @@ impl FrequenzWorld {
         self.phase = phase.min(BOSS_PHASE);
         self.t = 0;
         self.spawned = 0;
+        self.cleared = 0;
+        self.queue = WAVES
+            .get(self.phase)
+            .map(|w| w.xs.to_vec())
+            .unwrap_or_default();
         self.beat_used = None;
         self.enemies.clear();
+        self.shots.clear();
         self.boss = (self.phase == BOSS_PHASE).then(Boss::new);
     }
 
@@ -577,7 +604,10 @@ impl World for FrequenzWorld {
     }
 
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
-        Some((self.px - 12.0, self.py + 10.0))
+        Some((
+            (self.px - 12.0).clamp(4.0, FIELD_W - 4.0),
+            (self.py + 10.0).clamp(4.0, FIELD_H - 4.0),
+        ))
     }
 }
 
@@ -653,7 +683,7 @@ mod tests {
             w.resonance = 50;
             w.step(fire(), &mut p);
             assert_eq!(w.shots.len(), 1, "Tick {t}");
-            let expect = if strong { (2, 55) } else { (1, 40) };
+            let expect = if strong { (2, 55) } else { (1, 45) };
             assert_eq!((w.shots[0].damage, w.resonance), expect, "Tick {t}");
         }
         // Resonanz steigt nicht über 100.
@@ -671,7 +701,7 @@ mod tests {
         w.step(fire(), &mut p); // Tick 0: stark
         w.step(fire(), &mut p); // Tick 1: selber Beat → schwach
         assert_eq!(w.shots.iter().map(|s| s.damage).collect::<Vec<_>>(), [2, 1]);
-        assert_eq!(w.resonance, 45);
+        assert_eq!(w.resonance, 50);
         // Der nächste Beat zählt wieder.
         run_to(&mut w, &mut p, BEAT_TICKS[0]);
         w.step(fire(), &mut p);
@@ -689,6 +719,7 @@ mod tests {
             y: 150.0,
             hp: 3,
             speed: 0.0,
+            planned: false,
         });
         w.step(fire(), &mut p); // stark, 2 Schaden
         let x0 = w.shots[0].x;
@@ -721,22 +752,20 @@ mod tests {
 
     // --- AC-06 ---------------------------------------------------------------
 
-    /// Zeichnet auf, in welchem Phasen-Tick wo eine Dissonanz erscheint.
-    fn record_spawns(ticks: u32) -> Vec<(u32, f32)> {
+    /// Zeichnet für `phase` auf, in welchem Phasen-Tick wo eine Dissonanz
+    /// erscheint. Jede wird sofort entfernt, damit nichts durchbricht.
+    fn record_spawns(phase: usize) -> Vec<(u32, f32)> {
         let mut w = FrequenzWorld::new();
         let mut p = PlayerData::default();
-        w.px = 6.0; // aus dem Weg
+        w.start_phase(phase);
         let mut out = Vec::new();
-        let mut known = 0;
-        for _ in 0..ticks {
+        while w.phase == phase {
             let t = w.t;
             w.step(idle(), &mut p);
-            if w.restarts > 0 {
-                break;
-            }
-            if w.spawned > known {
-                known = w.spawned;
-                out.push((t, w.enemies.last().map(|e| e.x).unwrap_or(-1.0)));
+            if let Some(e) = w.enemies.pop() {
+                out.push((t, e.x));
+                // Als abgeschossen verbuchen.
+                w.cleared += 1;
             }
         }
         out
@@ -744,19 +773,115 @@ mod tests {
 
     #[test]
     fn ac06_wave_plan_is_fixed() {
-        let a = record_spawns(700);
-        let b = record_spawns(700);
-        assert_eq!(a, b, "jeder Durchlauf gleich");
-        let len = BEAT_TICKS[0];
-        // Erste Dissonanz auf Beat 4, danach alle 2 Beats, an den Plan-Stellen.
-        assert_eq!(a[0], (LEAD_BEATS * len, 120.0));
-        assert_eq!(a[1], ((LEAD_BEATS + 2) * len, 360.0));
-        assert_eq!(a[2], ((LEAD_BEATS + 4) * len, 240.0));
-        // Sie erscheinen am oberen Rand.
+        for (phase, wave) in WAVES.iter().enumerate() {
+            let len = BEAT_TICKS[phase];
+            let expect: Vec<(u32, f32)> = wave
+                .xs
+                .iter()
+                .enumerate()
+                .map(|(i, x)| ((LEAD_BEATS + i as u32 * wave.every) * len, *x))
+                .collect();
+            assert_eq!(record_spawns(phase), expect, "Phase {}", phase + 1);
+        }
+        // Spec-Werte des Plans.
+        assert_eq!(
+            WAVES[0].xs,
+            [120.0, 360.0, 240.0, 80.0, 400.0, 200.0, 280.0, 160.0]
+        );
+        assert_eq!((WAVES[0].every, WAVES[0].hp, WAVES[0].speed), (2, 2, 30.0));
+        assert_eq!((WAVES[1].every, WAVES[1].hp, WAVES[1].speed), (4, 4, 36.0));
+        assert_eq!(
+            (BOSS_HP, DROP_HP, DROP_SPEED, BOSS_SPEED),
+            (24, 2, 60.0, 30.0)
+        );
+
+        // Sie erscheinen am oberen Rand, und nach einem Neustart beginnt der
+        // Plan wieder von vorn.
         let mut w = FrequenzWorld::new();
         let mut p = PlayerData::default();
+        let len = BEAT_TICKS[0];
         run_to(&mut w, &mut p, LEAD_BEATS * len + 1);
         assert!(w.enemies[0].y < 1.0);
+        while w.restarts == 0 {
+            w.step(idle(), &mut p);
+        }
+        run_to(&mut w, &mut p, LEAD_BEATS * len + 1);
+        assert_eq!(w.enemies.iter().map(|e| e.x).collect::<Vec<_>>(), [120.0]);
+    }
+
+    /// Regression: Eine Dissonanz, die durchbricht oder Amigo berührt, gilt
+    /// nicht als erledigt. Sie kommt am Ende des Plans wieder – sonst käme
+    /// man durch eine Phase, ohne je zu treffen.
+    #[test]
+    fn missed_dissonances_come_back_and_block_the_phase() {
+        let mut w = FrequenzWorld::new();
+        let mut p = PlayerData::default();
+        w.start_phase(1);
+        w.px = 6.0;
+        // Im Takt ins Leere schießen: hält die Resonanz, trifft aber nichts.
+        for _ in 0..6000 {
+            let input = FrequenzInput {
+                fire: w.t.is_multiple_of(w.beat_len()),
+                ..idle()
+            };
+            assert_eq!(w.step(input, &mut p), WorldAction::Continue);
+            if w.restarts > 0 {
+                break;
+            }
+            assert_eq!(w.phase, 1, "ohne Treffer kein Phasenwechsel");
+        }
+        assert_eq!(w.restarts, 1, "irgendwann leert sich die Resonanz");
+
+        // Eine durchgebrochene Dissonanz erscheint erneut an derselben Stelle.
+        let mut w = FrequenzWorld::new();
+        w.px = 6.0;
+        let len = BEAT_TICKS[0];
+        run_to(&mut w, &mut p, LEAD_BEATS * len + 1);
+        w.enemies[0].y = 269.9;
+        w.step(idle(), &mut p);
+        assert!(w.enemies.is_empty());
+        assert_eq!(
+            w.queue.last(),
+            Some(&120.0),
+            "kommt am Ende des Plans wieder"
+        );
+        assert_eq!(w.queue.len(), WAVES[0].xs.len() + 1);
+    }
+
+    /// Ein Ziel mit 0 Leben schluckt im selben Tick keinen zweiten Schuss.
+    #[test]
+    fn dead_target_does_not_absorb_a_second_shot_in_the_same_tick() {
+        let mut w = FrequenzWorld::new();
+        let mut p = PlayerData::default();
+        w.enemies.push(Enemy {
+            x: 100.0,
+            y: 150.0,
+            hp: 1,
+            speed: 0.0,
+            planned: false,
+        });
+        for _ in 0..2 {
+            w.shots.push(Shot {
+                x: 100.0,
+                y: 150.0 + SHOT_STEP,
+                damage: 2,
+            });
+        }
+        w.px = 400.0;
+        w.step(idle(), &mut p);
+        assert!(w.enemies.is_empty());
+        assert_eq!(w.shots.len(), 1, "der zweite Schuss fliegt weiter");
+    }
+
+    #[test]
+    fn bessi_stays_on_screen_in_the_corners() {
+        let mut w = FrequenzWorld::new();
+        for (x, y) in [(6.0, 264.0), (474.0, 264.0), (6.0, 100.0)] {
+            w.px = x;
+            w.py = y;
+            let (bx, by) = w.companion_pos(&PlayerData::default()).unwrap();
+            assert!((4.0..=476.0).contains(&bx) && (4.0..=266.0).contains(&by));
+        }
     }
 
     // --- AC-07 / AC-08 -------------------------------------------------------
@@ -771,6 +896,7 @@ mod tests {
             y: w.py - 16.0,
             hp: 2,
             speed: 60.0,
+            planned: false,
         });
         for _ in 0..5 {
             w.step(idle(), &mut p);
@@ -784,6 +910,7 @@ mod tests {
             y: 268.0,
             hp: 2,
             speed: 60.0,
+            planned: false,
         });
         for _ in 0..5 {
             w.step(idle(), &mut p);
@@ -808,6 +935,7 @@ mod tests {
                 y: 269.9,
                 hp: 4,
                 speed: 36.0,
+                planned: false,
             });
         }
         w.shots.push(Shot {
@@ -822,12 +950,18 @@ mod tests {
         assert_eq!(w.px, 300.0, "Amigo bleibt, wo er ist");
         assert!(w.notice > 0, "Meldung erscheint");
 
-        // Schuss daneben bei Resonanz 10 → Neustart.
+        // Schuss daneben bei Resonanz 5 → Neustart. Vorher fiel auf Beat 0
+        // ein starker Schuss: Nach dem Neustart ist Beat 0 wieder frei.
         let mut w = FrequenzWorld::new();
+        w.step(fire(), &mut p);
         run_to(&mut w, &mut p, 18);
-        w.resonance = 10;
+        w.resonance = 5;
         w.step(fire(), &mut p);
         assert_eq!((w.restarts, w.resonance, w.t), (1, 100, 0));
+        assert_eq!(w.notice, NOTICE_TICKS, "Meldung 2 Sekunden");
+        w.resonance = 50;
+        w.step(fire(), &mut p);
+        assert_eq!(w.shots[0].damage, 2, "Beat 0 ist nach dem Neustart frei");
 
         // Boss-Phase: Der Boss kommt mit vollem Leben in die Mitte zurück.
         let mut w = FrequenzWorld::new();
@@ -838,7 +972,7 @@ mod tests {
             hp: 3,
         });
         run_to(&mut w, &mut p, 18);
-        w.resonance = 10;
+        w.resonance = 5;
         w.step(fire(), &mut p);
         assert_eq!(w.boss, Some(Boss::new()));
         assert_eq!(w.restarts, 1);
@@ -851,6 +985,7 @@ mod tests {
         let mut w = FrequenzWorld::new();
         let mut p = PlayerData::default();
         w.spawned = WAVES[0].xs.len();
+        w.cleared = WAVES[0].xs.len();
         w.t = 500;
         w.resonance = 60;
         w.enemies.push(Enemy {
@@ -858,18 +993,26 @@ mod tests {
             y: 100.0,
             hp: 1,
             speed: 0.0,
+            planned: false,
         });
         w.step(idle(), &mut p);
         assert_eq!(w.phase, 0, "noch eine Dissonanz im Feld");
         w.enemies.clear();
+        w.shots.push(Shot {
+            x: 240.0,
+            y: 200.0,
+            damage: 2,
+        });
         w.step(idle(), &mut p);
         assert_eq!((w.phase, w.t, w.spawned), (1, 0, 0));
         assert_eq!(w.resonance, 60, "Resonanz bleibt");
+        assert!(w.shots.is_empty(), "Schüsse der alten Phase sind weg");
         assert_eq!(w.beat_len(), BEAT_TICKS[1], "eigenes Tempo");
         assert!(w.boss.is_none());
 
         // Phase 2 → 3: Der Boss erscheint.
         w.spawned = WAVES[1].xs.len();
+        w.cleared = WAVES[1].xs.len();
         w.step(idle(), &mut p);
         assert_eq!((w.phase, w.t), (BOSS_PHASE, 0));
         assert_eq!(w.boss, Some(Boss::new()));
@@ -970,6 +1113,7 @@ mod tests {
             y: 269.9,
             hp: 2,
             speed: 60.0,
+            planned: false,
         });
         assert_eq!(w.step(idle(), &mut p), WorldAction::Complete { stars: 3 });
         assert_eq!(w.restarts, 0);
@@ -1013,6 +1157,13 @@ mod tests {
                 input.fire = w.t.is_multiple_of(w.beat_len()) && dx.abs() <= 4.0;
             }
             result = w.step(input, &mut p);
+            assert_eq!(
+                w.resonance,
+                RESONANCE_MAX,
+                "kein Treffer, kein Durchbruch (Phase {}, Tick {})",
+                w.phase + 1,
+                w.t
+            );
             if result != WorldAction::Continue {
                 break;
             }
