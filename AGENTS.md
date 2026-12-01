@@ -40,7 +40,8 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 ## Gotchas
 
 - **Der Locale-Scanner in `game/tests/consistency.rs` findet nur String-Literale** in
-  `locale.get("…")`-Aufrufen; ein Key aus einer Konstante oder `format!` fällt durch. Solche Keys
+  `locale.get("…")`-Aufrufen (auch von rustfmt umbrochene); ein Key aus einer Konstante oder
+  `format!` fällt durch. Solche Keys
   braucht ein eigener Test (Vorbild: `ac14_indirect_locale_keys_exist_in_both_languages` im Amboss).
   Umgekehrt löst schon ein Doc-Kommentar mit einem Locale-Aufruf samt Platzhalter-Key den Scanner aus.
 - **Space betritt eine Welt aus dem Loom.** Eine Welt, die auf gehaltenes Space reagiert, muss erst
@@ -51,6 +52,9 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 - **Eine Taste mit zwei Bedeutungen je nach Abstand bestraft knappes Verfehlen.** In der Sporenwolke
   legte „Aktion“ außerhalb der Bindereichweite einen neuen Köder und vertrieb den fressenden
   Symbionten. Solche Doppelbelegungen brauchen einen Zustand, in dem die zweite Bedeutung ruht.
+- **Ein Lösbarkeits-Bot beweist wenig, solange er auf einem Polster lebt.** Der Referenzspieler der
+  Frequenz bestand, obwohl ihn Phase 2 dreimal traf. Der Test muss die Ressource mitprüfen (dort:
+  Resonanz fällt nie unter 100), und „Feind entkommen“ darf nie als „Feind erledigt“ zählen.
 
 ## Conventions
 - All game data in RON (assets/data/)
