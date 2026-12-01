@@ -289,10 +289,7 @@ impl World for MeridianWorld {
         let cam_y = self.camera_y - 135.0;
 
         // Hintergrund
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.12, 0.10, 0.08, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.12, 0.10, 0.08, 1.0));
 
         // Tilemap zeichnen
         for ty in 0..MAP_H {
@@ -301,7 +298,9 @@ impl World for MeridianWorld {
                 let py = ty as f32 * TILE_SIZE - cam_y;
 
                 // Nur sichtbare Tiles zeichnen
-                if !(-TILE_SIZE..=480.0).contains(&px) || !(-TILE_SIZE..=270.0).contains(&py) {
+                if !(crate::VIEW_LEFT - TILE_SIZE..=crate::VIEW_RIGHT).contains(&px)
+                    || !(crate::VIEW_TOP - TILE_SIZE..=crate::VIEW_BOTTOM).contains(&py)
+                {
                     continue;
                 }
 
@@ -402,8 +401,8 @@ impl World for MeridianWorld {
         if !self.in_dialogue {
             ctx.draw_text(
                 &locale.get("meridian_controls"),
-                8.0,
-                258.0,
+                crate::HINT_X,
+                crate::HINT_Y,
                 Color::new(0.4, 0.4, 0.4, 0.6),
             );
         }

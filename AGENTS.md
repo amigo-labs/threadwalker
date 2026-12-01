@@ -27,17 +27,62 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 - `docs/specs/drehbuch-umsetzung.md` – Umsetzung des Drehbuchs (Flags, Arm, Vela)
 - `docs/specs/amigo-engine-access-spec.md` – Engine-Zugriff
 - `docs/adrs/001-rewind-system.md` – Rewind (Engine-Feature geplant, Game-Layer-Übergang implementiert)
+- `docs/adrs/002-aufloesung-und-sprites.md` – 640×360, 32-Pixel-Tiles, 64-Pixel-Figuren, Sprites als `.aseprite`
 - TD-, Artgen- und Audiogen-Specs liegen im amigo-engine-Repo, nicht hier.
 
 ## Current Phase
 M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
-Nächster Schritt: M2 Decision Gate (Playtest, Scope-Entscheidung) – siehe Scope-Plan §5.
+Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5),
+Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
+`docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
+Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
+ADR-002 läuft: Das Spiel rendert in 640×360. Meer und Sporenwolke (32-Pixel-Felder, scrollende
+Kamera) und der Amboss sind auf geladene Sprites umgebaut; die übrigen Welten zeichnen noch
+Rechtecke im mittigen Entwurfsbereich. Vorbild für den Umbau: `sprite_or` in `worlds/mod.rs` und
+die Sprite-Tests in `worlds/meer`, `worlds/amboss` und `worlds/sporenwolke`.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
+
+## Gotchas
+
+- **Der Locale-Scanner in `game/tests/consistency.rs` findet nur String-Literale** in
+  `locale.get("…")`-Aufrufen (auch von rustfmt umbrochene); ein Key aus einer Konstante oder
+  `format!` fällt durch. Solche Keys
+  braucht ein eigener Test (Vorbild: `ac14_indirect_locale_keys_exist_in_both_languages` im Amboss).
+  Umgekehrt löst schon ein Doc-Kommentar mit einem Locale-Aufruf samt Platzhalter-Key den Scanner aus.
+- **Space betritt eine Welt aus dem Loom.** Eine Welt, die auf gehaltenes Space reagiert, muss erst
+  ein Loslassen abwarten (Vorbild: `look_armed` im Meer).
+- **Ohne Fenster sichtbar machen:** `DrawContext` sammelt Rechtecke als `SpriteInstance` (Position,
+  Größe, `tint`); headless ist kein Font geladen, Text fehlt also. Ein Wegwerf-Rasterizer über diese
+  Liste (z. B. als PPM) reicht für eine Sichtprüfung von Layout und Farben.
+- **Eine Taste mit zwei Bedeutungen je nach Abstand bestraft knappes Verfehlen.** In der Sporenwolke
+  legte „Aktion“ außerhalb der Bindereichweite einen neuen Köder und vertrieb den fressenden
+  Symbionten. Solche Doppelbelegungen brauchen einen Zustand, in dem die zweite Bedeutung ruht.
+- **Ein Lösbarkeits-Bot beweist wenig, solange er auf einem Polster lebt.** Der Referenzspieler der
+  Frequenz bestand, obwohl ihn Phase 2 dreimal traf. Der Test muss die Ressource mitprüfen (dort:
+  Resonanz fällt nie unter 100), und „Feind entkommen“ darf nie als „Feind erledigt“ zählen.
+- **Die Engine-Kamera ist mittig verankert und startet bei (0, 0).** Wer in Welt-Koordinaten ab der
+  Ecke oben links zeichnet, muss die Kamera auf die Bildmitte setzen (`Threadwalker::init`), sonst
+  ist das Bild um einen halben Bildschirm verschoben. Headless fällt das nicht auf; der Test
+  `camera_shows_the_view_with_the_design_area_centred` prüft es.
+- **Ein Fenster gibt es auch ohne GPU.** Xvfb plus der Software-Vulkan-Treiber lavapipe lassen das
+  echte Spiel in der Cloud-Session laufen, mit Schrift; `xdotool` sendet Tasten, `import` macht
+  Aufnahmen. Anleitung in `docs/art/fenster-1080p/README.md`. So fielen der Kamera-Fehler und die
+  fehlenden Umlaute auf, die headless unsichtbar waren.
+- **Die Engine-Schrift kennt nur ASCII.** Das Spiel lädt deshalb `assets/fonts/threadwalker_pixel.ttf`
+  (Engine-Schrift plus Umlaute, ß, Gedankenstriche). Ein neues Sonderzeichen in Texten oder Daten
+  braucht eine Glyphe dort (`assets/fonts/erweitern.py`), sonst bleibt es im Bild leer; ein Test
+  prüft das.
+- **`assets/sprites/` lädt die Engine komplett**, jede PNG- und `.aseprite`-Datei, als Sprite mit dem
+  Pfad als Namen (`meer/dach`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
+  `.aseprite`-Datei werden Animationen (`amigo/lauf`). Farben geladener Sprites stimmen; Farben
+  aus `Color::new` erscheinen heller (linear nach sRGB).
+- **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
+  `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 
 ## Conventions
 - All game data in RON (assets/data/)
 - Hot-reloadable assets in dev mode
-- Pixel art at 480x270 virtual resolution
+- Pixel art at 640×360 virtual resolution (ADR-002). Noch nicht umgebaute Layouts zeichnen in den Entwurfsbereich (0,0)–(480,270), der mittig im Bild sitzt; Konstanten `SCREEN_*`, `DESIGN_*`, `VIEW_*` und `view_rect()` in `game/src/lib.rs`. 32-Pixel-Tiles und 64-Pixel-Figuren folgen je Welt.
 - All game state serializable (save/load)
 - Game uses `amigo_engine::scene::SceneAction` for state transitions
 - Skill `deep-scan [fokus]` startet eine Bugfix-/Review-/Optimierungs-Runde (`.agents/skills/deep-scan/SKILL.md`)
@@ -57,7 +102,7 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 - **Tests** — Logik-Tests als `#[cfg(test)]`-Modul neben dem Code, Daten- und API-Konsistenz in `game/tests/consistency.rs`, Headless-Smoke-Test ohne Fenster (Update und Draw). Roter Lauf: `cargo test -p threadwalker <test_name>`. Manuell nur, was ein Fenster, Grafik- oder Spielgefühl braucht.
 - **CI-only checks** — keine; das Repo hat noch keinen CI-Workflow.
 - **Build check** — `cargo check --workspace` (System-Libs zuerst, siehe `.claude/hooks/session-start.sh`).
-- **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 480×270, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; die Engine ist tabu.
+- **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; die Engine ist tabu.
 - **Stopping points** — eine neue Dependency, ein Engine-Rev-Bump, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.
 - **Sizing** — eine Session baut etwa eine M-Aufgabe (~400 geänderte Zeilen); Größeres wird in mehrere Specs geteilt.
 - **Commits** — Conventional Commits, Beschreibung auf Deutsch, Scope nach Welt oder System (`kippfels`, `kabinett`, `bessi`, `journal`, `rewind`, `ui`, `i18n`, `engine`, …). Beispiel: `feat(kippfels): Dornen fallen nach dem zweiten Treffer (AC-02, AC-03)`.

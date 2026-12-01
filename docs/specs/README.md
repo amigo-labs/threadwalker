@@ -1,0 +1,27 @@
+# Spec-Index
+
+Feature-Specs mit Akzeptanzkriterien. Die Design-Specs (`threadwalker-spec.md`,
+`scope-vertical-slice-plan.md`, `drehbuch-umsetzung.md`, `amigo-engine-access-spec.md`) stehen
+nicht in dieser Tabelle.
+
+| Reihenfolge | Spec | Status | Abhängig von |
+| ----------- | ---- | ------ | ------------ |
+| 1 | [meer](meer.md) – Welt 5, Stealth + Rätsel | todo | Kabinett (Schattenschlüssel) |
+| 2 | [amboss](amboss.md) – Welt 6, Rhythmus-Schmieden | todo | Meer (Tiefenkoralle) |
+| 3 | [sporenwolke](sporenwolke.md) – Welt 7, Sammeln mit Ködern | todo | Amboss (Eisenblüte) |
+| 4 | [frequenz](frequenz.md) – Welt 8, Rhythmus-Shmup | todo | Sporenwolke (Sporenecho) |
+| 5 | [aufloesung-640x360](aufloesung-640x360.md) – ADR-002 Schritt 1 | todo | – |
+
+## Backlog
+
+- ADR-002 Schritt 2: Meer mit 32-Pixel-Tiles und geladenen Sprites
+- ADR-002 Schritt 3: die übrigen Welten einzeln umbauen
+
+Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
+
+- Grists Rezept-Crafting über alle Welten (`cross_world/crafting.rs`, Rezeptdaten)
+- Knochenhain (Welt 9, Survival): braucht den Rhythmus-Splitter aus der Frequenz
+- Symbionten-Fähigkeiten über Welten hinweg (Spielstandformat)
+- Inverser Meridian (Welt 12): Dark Mirror des Hubs, nutzt den Iso-Kern wieder
+- Archiv (Welt 13): Procgen-Kern aus dem Kabinett
+- Verdrahtung der `TODO(M3)`-Systeme (Licht, Spatial Audio, Post-Processing je Welt)

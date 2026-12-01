@@ -60,6 +60,28 @@ pub enum WorldAction {
 }
 
 // ---------------------------------------------------------------------------
+// Sprites mit Rückfall
+// ---------------------------------------------------------------------------
+
+/// Zeichnet den Sprite `name` mit der linken oberen Ecke bei (x, y); ist er
+/// nicht geladen, stattdessen `fallback`. So zeichnet eine Welt nie nichts,
+/// und Tests ohne geladene Assets sehen weiter die Szene aus Rechtecken.
+pub(crate) fn sprite_or(
+    ctx: &mut DrawContext,
+    name: &str,
+    x: f32,
+    y: f32,
+    flip: bool,
+    fallback: impl FnOnce(&mut DrawContext),
+) {
+    let before = ctx.sprites.len();
+    ctx.draw_sprite_ex(name, RenderVec2::new(x, y), |s| s.flip_x = flip);
+    if ctx.sprites.len() == before {
+        fallback(ctx);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Genre-Typen
 // ---------------------------------------------------------------------------
 
@@ -243,6 +265,10 @@ impl ActiveWorld {
             "kippfels" => Box::new(kippfels::KippfelsWorld::new()),
             "rostgarten" => Box::new(rostgarten::RostgartenWorld::new()),
             "kabinett" => Box::new(kabinett::KabinettWorld::new()),
+            "meer" => Box::new(meer::MeerWorld::new()),
+            "amboss" => Box::new(amboss::AmbossWorld::new()),
+            "sporenwolke" => Box::new(sporenwolke::SporenwolkeWorld::new()),
+            "frequenz" => Box::new(frequenz::FrequenzWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 
@@ -308,10 +334,7 @@ impl World for StubWorld {
     }
 
     fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData, locale: &GameLocale) {
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.05, 0.05, 0.1, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.05, 0.05, 0.1, 1.0));
         ctx.draw_text(
             &format!("{} ({})", self.name, locale.get(self.genre.locale_key())),
             140.0,

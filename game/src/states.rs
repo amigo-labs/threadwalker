@@ -256,16 +256,32 @@ impl Threadwalker {
         }
         if self.rewind.is_rewinding() {
             ctx.draw_text("<< <<", 220.0, 14.0, Color::new(0.8, 0.6, 1.0, 0.9));
-            ctx.draw_rect(
-                Rect::new(0.0, 0.0, 480.0, 270.0),
-                Color::new(0.4, 0.2, 0.6, 0.08),
-            );
+            ctx.draw_rect(crate::view_rect(), Color::new(0.4, 0.2, 0.6, 0.08));
         }
     }
 }
 
+/// Die Spielschrift: AmigoPixel der Engine, erweitert um Umlaute, ß und
+/// Gedankenstriche (`assets/fonts/erweitern.py`).
+const GAME_FONT: &[u8] = include_bytes!("../../assets/fonts/threadwalker_pixel.ttf");
+/// Native Größe der 5×7-Schrift, wie die eingebaute Schrift der Engine.
+const GAME_FONT_PX: f32 = 7.0;
+
 impl Game for Threadwalker {
-    fn init(&mut self, _ctx: &mut GameContext) {
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Die Engine-Kamera ist mittig verankert und startet bei (0, 0).
+        // Alle Layouts zeichnen in den Entwurfsbereich (0,0)–(480,270):
+        // Die Kamera schaut auf dessen Mitte, er sitzt damit mittig im Bild.
+        let centre = RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY);
+        ctx.camera.position = centre;
+        ctx.camera.target = centre;
+
+        // Eigene Pixelschrift: die Engine-Schrift kennt nur ASCII, deutsche
+        // Texte brauchen Umlaute. Schlägt das Laden fehl, bleibt die
+        // eingebaute Schrift der Engine aktiv.
+        if let Ok(id) = ctx.fonts.load_font(GAME_FONT, GAME_FONT_PX) {
+            let _ = ctx.fonts.set_default_font(id);
+        }
         self.loom = LoomState::from_registry();
         self.player.set_flag("act1_start");
         self.state = GameState::TitleScreen;
@@ -495,15 +511,12 @@ impl Game for Threadwalker {
     fn draw(&self, ctx: &mut DrawContext) {
         match &self.state {
             GameState::Loading => {
-                ctx.draw_rect(Rect::new(0.0, 0.0, 480.0, 270.0), Color::BLACK);
+                ctx.draw_rect(crate::view_rect(), Color::BLACK);
                 ctx.draw_text(&self.locale.get("loading"), 210.0, 130.0, Color::WHITE);
             }
 
             GameState::TitleScreen => {
-                ctx.draw_rect(
-                    Rect::new(0.0, 0.0, 480.0, 270.0),
-                    Color::new(0.02, 0.02, 0.06, 1.0),
-                );
+                ctx.draw_rect(crate::view_rect(), Color::new(0.02, 0.02, 0.06, 1.0));
 
                 ctx.draw_text(&self.locale.get("title_game"), 160.0, 90.0, Color::WHITE);
                 ctx.draw_text(
@@ -551,10 +564,7 @@ impl Game for Threadwalker {
             GameState::WorldTransition(world_id) => {
                 // Fade-Effekt
                 let alpha = self.transition.as_ref().map(|t| t.progress).unwrap_or(1.0);
-                ctx.draw_rect(
-                    Rect::new(0.0, 0.0, 480.0, 270.0),
-                    Color::new(0.0, 0.0, 0.0, alpha),
-                );
+                ctx.draw_rect(crate::view_rect(), Color::new(0.0, 0.0, 0.0, alpha));
                 let label = self
                     .transition
                     .as_ref()
@@ -578,10 +588,7 @@ impl Game for Threadwalker {
 
             GameState::Pause => {
                 // Darunterliegende Szene zeichnen (vereinfacht: schwarzer Hintergrund)
-                ctx.draw_rect(
-                    Rect::new(0.0, 0.0, 480.0, 270.0),
-                    Color::new(0.0, 0.0, 0.0, 0.7),
-                );
+                ctx.draw_rect(crate::view_rect(), Color::new(0.0, 0.0, 0.0, 0.7));
 
                 ctx.draw_text(&self.locale.get("pause_title"), 210.0, 100.0, Color::WHITE);
                 ctx.draw_text(

@@ -15,7 +15,8 @@ Cargo.lock
 Thumbs.db
 
 # Assets (generated, not tracked)
-assets/sprites/**/*.aseprite
+# Sprites sind seit ADR-002 handbearbeitete Quellen (.aseprite, in Pincel
+# gepflegt) und werden versioniert.
 assets/audio/**/*.wav
 
 # Secrets

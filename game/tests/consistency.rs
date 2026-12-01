@@ -209,8 +209,9 @@ fn locale_item_keys_match_item_catalog() {
 #[test]
 fn locale_keys_used_in_code_exist() {
     // Scannt game/src nach `locale.get("…")`, `locale.get_fmt("…")` und
-    // `locale.get_plural("…")`. Ein Tippfehler im Code würde sonst zur
-    // Laufzeit nur als Key-Echo auffallen.
+    // `locale.get_plural("…")`, auch wenn das Literal erst auf der nächsten
+    // Zeile steht. Ein Tippfehler im Code würde sonst zur Laufzeit nur als
+    // Key-Echo auffallen.
     fn collect(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
         for entry in std::fs::read_dir(dir).expect("src lesbar") {
             let path = entry.expect("Eintrag lesbar").path();
@@ -218,9 +219,14 @@ fn locale_keys_used_in_code_exist() {
                 collect(&path, out);
             } else if path.extension().is_some_and(|e| e == "rs") {
                 let src = std::fs::read_to_string(&path).expect("Quelle lesbar");
-                for needle in ["locale.get(\"", "locale.get_fmt(\"", "locale.get_plural(\""] {
+                for needle in ["locale.get(", "locale.get_fmt(", "locale.get_plural("] {
                     for (idx, _) in src.match_indices(needle) {
-                        let rest = &src[idx + needle.len()..];
+                        // rustfmt bricht lange Aufrufe um: Das Literal darf
+                        // nach Leerraum auf der nächsten Zeile stehen.
+                        let rest = src[idx + needle.len()..].trim_start();
+                        let Some(rest) = rest.strip_prefix('"') else {
+                            continue;
+                        };
                         if let Some(end) = rest.find('"') {
                             out.push((path.display().to_string(), rest[..end].to_string()));
                         }
@@ -1058,4 +1064,229 @@ fn first_completion_gate_via_hashset_insert() {
         }
     }
     assert_eq!(player.inventory.count("gravitit_crystal"), 1);
+}
+
+/// Spec meer AC-13: Der Erstabschluss des Meeres (Tiefenkoralle im Inventar,
+/// Abschluss verbucht) setzt `meer_complete` und entsperrt den Amboss.
+#[test]
+fn meer_completion_sets_flag_and_unlocks_amboss() {
+    let mut player = PlayerData::default();
+    player.inventory.add("shadow_key", 1);
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let amboss = |l: &LoomState| l.nodes.iter().find(|n| n.id == "amboss").unwrap().locked;
+    assert!(amboss(&loom), "Amboss ohne Tiefenkoralle gesperrt");
+
+    // Was die Meer-Welt beim Erstabschluss gibt und der Spielzustand verbucht.
+    player.inventory.add("deep_coral", 1);
+    assert!(player.record_world_completion("meer", 3));
+    assert!(player.has_flag("meer_complete"));
+    loom.sync_with_player(&player);
+    assert!(!amboss(&loom), "Tiefenkoralle entsperrt den Amboss");
+}
+
+/// Spec amboss AC-10: Der Erstabschluss des Ambosses (Eisenblüte im Inventar,
+/// Abschluss verbucht) setzt `amboss_complete` und entsperrt die Sporenwolke.
+#[test]
+fn amboss_completion_sets_flag_and_unlocks_sporenwolke() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let sporen = |l: &LoomState| {
+        l.nodes
+            .iter()
+            .find(|n| n.id == "sporenwolke")
+            .unwrap()
+            .locked
+    };
+    assert!(sporen(&loom), "Sporenwolke ohne Eisenblüte gesperrt");
+
+    player.inventory.add("iron_bloom", 1);
+    assert!(player.record_world_completion("amboss", 2));
+    assert!(player.has_flag("amboss_complete"));
+    loom.sync_with_player(&player);
+    assert!(!sporen(&loom), "Eisenblüte entsperrt die Sporenwolke");
+}
+
+/// Spec sporenwolke AC-14: Der Erstabschluss der Sporenwolke (Sporenecho im
+/// Inventar, Abschluss verbucht) setzt `sporenwolke_complete` und entsperrt
+/// die Frequenz.
+#[test]
+fn sporenwolke_completion_sets_flag_and_unlocks_frequenz() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let frequenz = |l: &LoomState| l.nodes.iter().find(|n| n.id == "frequenz").unwrap().locked;
+    assert!(frequenz(&loom), "Frequenz ohne Sporenecho gesperrt");
+
+    player.inventory.add("spore_echo", 1);
+    assert!(player.record_world_completion("sporenwolke", 3));
+    assert!(player.has_flag("sporenwolke_complete"));
+    loom.sync_with_player(&player);
+    assert!(!frequenz(&loom), "Sporenecho entsperrt die Frequenz");
+}
+
+/// Spec frequenz AC-12: Der Erstabschluss der Frequenz (Rhythmus-Splitter im
+/// Inventar, Abschluss verbucht) setzt `frequenz_complete` und entsperrt den
+/// Knochenhain.
+#[test]
+fn frequenz_completion_sets_flag_and_unlocks_knochenhain() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let hain = |l: &LoomState| {
+        l.nodes
+            .iter()
+            .find(|n| n.id == "knochenhain")
+            .unwrap()
+            .locked
+    };
+    assert!(hain(&loom), "Knochenhain ohne Rhythmus-Splitter gesperrt");
+
+    player.inventory.add("rhythm_shard", 1);
+    assert!(player.record_world_completion("frequenz", 3));
+    assert!(player.has_flag("frequenz_complete"));
+    loom.sync_with_player(&player);
+    assert!(!hain(&loom), "Rhythmus-Splitter entsperrt den Knochenhain");
+}
+
+// ---------------------------------------------------------------------------
+// Spec aufloesung-640x360
+// ---------------------------------------------------------------------------
+
+/// AC-01: gemeinsame Konstanten, der Programmstart nennt keine eigenen Zahlen.
+#[test]
+fn resolution_comes_from_shared_constants() {
+    use threadwalker::{DESIGN_H, DESIGN_W, SCREEN_H, SCREEN_W};
+    assert_eq!((SCREEN_W, SCREEN_H), (640.0, 360.0));
+    assert_eq!((DESIGN_W, DESIGN_H), (480.0, 270.0));
+    let main = include_str!("../src/main.rs");
+    assert!(main.contains("SCREEN_W") && main.contains("SCREEN_H"));
+    for number in ["480", "270", "640", "360", "960", "540", "1280", "720"] {
+        assert!(!main.contains(number), "main.rs nennt {number} direkt");
+    }
+}
+
+/// AC-06: keine Fläche mehr mit den festen Maßen des alten Bildes.
+#[test]
+fn no_fullscreen_rect_with_the_old_fixed_size() {
+    fn scan(dir: &std::path::Path, hits: &mut Vec<String>) {
+        for entry in std::fs::read_dir(dir).expect("src lesbar") {
+            let path = entry.expect("Eintrag lesbar").path();
+            if path.is_dir() {
+                scan(&path, hits);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let src = std::fs::read_to_string(&path).expect("Quelle lesbar");
+                let flat: String = src.split_whitespace().collect();
+                if flat.contains("0.0,0.0,480.0,270.0") {
+                    hits.push(path.display().to_string());
+                }
+            }
+        }
+    }
+    let mut hits = Vec::new();
+    scan(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut hits,
+    );
+    assert!(hits.is_empty(), "alte Bildmaße in: {hits:?}");
+}
+
+// ---------------------------------------------------------------------------
+// Schrift
+// ---------------------------------------------------------------------------
+
+/// Regression: Die eingebaute Engine-Schrift kennt nur ASCII, im Fenster
+/// fehlten alle Umlaute („Die F den aller Welten“). Nach `init` muss die
+/// Standardschrift für jedes Zeichen der Spieltexte und Spieldaten eine
+/// sichtbare Glyphe haben.
+#[test]
+fn default_font_has_a_glyph_for_every_character_in_texts_and_data() {
+    use amigo_engine::prelude::{Game, GameContext};
+    use threadwalker::states::Threadwalker;
+
+    let mut ctx = GameContext::new(threadwalker::SCREEN_W, threadwalker::SCREEN_H, "assets");
+    let mut game = Threadwalker::new();
+    game.init(&mut ctx);
+    let font = ctx.fonts.default_font().expect("Standardschrift geladen");
+
+    let sources = [
+        include_str!("../../assets/locale/de.ron"),
+        include_str!("../../assets/locale/en.ron"),
+        include_str!("../../assets/data/worlds.ron"),
+        include_str!("../../assets/data/items.ron"),
+        include_str!("../../assets/data/achievements.ron"),
+        include_str!("../../assets/data/arm_progression.ron"),
+        include_str!("../../assets/data/story_flags.ron"),
+    ];
+    let mut missing: Vec<char> = sources
+        .iter()
+        .flat_map(|s| s.chars())
+        .filter(|c| !c.is_whitespace() && !c.is_control())
+        .filter(|c| font.glyph(*c).is_none_or(|g| g.width <= 0.0))
+        .collect();
+    missing.sort_unstable();
+    missing.dedup();
+    assert!(missing.is_empty(), "Zeichen ohne Glyphe: {missing:?}");
+    // Die Zeichen, die im Fenster gefehlt haben.
+    for c in "äöüÄÖÜß–—".chars() {
+        assert!(font.glyph(c).is_some_and(|g| g.width > 0.0), "{c}");
+    }
+}
+
+/// Spec meer AC-24: Für jeden Sprite-Namen des Meeres liegt eine
+/// `.aseprite`-Datei vor, und Amigos Datei hat die Tags `stand` und `lauf`.
+#[test]
+fn meer_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    let mut names: Vec<&str> = threadwalker::worlds::meer::SPRITES
+        .iter()
+        .map(|s| s.0)
+        .collect();
+    names.push("meer/koralle");
+    for name in names {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+    for (file, tags) in [
+        ("amigo.aseprite", vec!["stand", "lauf"]),
+        ("meer/wache.aseprite", vec!["lauf"]),
+    ] {
+        let bytes = std::fs::read(dir.join(file)).expect("Sprite-Datei lesbar");
+        for tag in tags {
+            assert!(
+                bytes.windows(tag.len()).any(|w| w == tag.as_bytes()),
+                "Tag {tag} fehlt in {file}"
+            );
+        }
+    }
+}
+
+/// Spec amboss AC-20: Für jeden Sprite-Namen des Ambosses liegt eine
+/// `.aseprite`-Datei vor.
+#[test]
+fn amboss_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::amboss::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
+/// AC-26 (Sporenwolke): Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor;
+/// die Symbionten tragen den Tag `huepf`.
+#[test]
+fn sporenwolke_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::sporenwolke::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+        if name.contains("symbiont") {
+            let bytes = std::fs::read(&path).unwrap_or_default();
+            assert!(
+                bytes.windows(5).any(|w| w == b"huepf"),
+                "{name}: Tag huepf fehlt"
+            );
+        }
+    }
 }

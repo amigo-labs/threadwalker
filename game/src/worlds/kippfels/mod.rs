@@ -334,14 +334,11 @@ impl World for KippfelsWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Kamera folgt horizontal, vertikal fixiert (Level passt in die Höhe).
-        let cam_x = (self.px - 240.0).clamp(0.0, MAP_W as f32 * TILE - 480.0);
+        let cam_x = (self.px - crate::DESIGN_CX).clamp(0.0, MAP_W as f32 * TILE - crate::DESIGN_W);
         let cam_y = 0.0;
 
         // Hintergrund (schwindelerregender Abgrund)
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.06, 0.07, 0.12, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.06, 0.07, 0.12, 1.0));
 
         // Tiles
         for ty in 0..MAP_H {
@@ -352,7 +349,7 @@ impl World for KippfelsWorld {
                 }
                 let x = tx as f32 * TILE - cam_x;
                 let y = ty as f32 * TILE - cam_y;
-                if !(-TILE..=480.0).contains(&x) {
+                if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x) {
                     continue;
                 }
                 match t {
@@ -395,7 +392,7 @@ impl World for KippfelsWorld {
         for (ax, ay) in &self.anchors {
             let x = ax - cam_x;
             let y = ay - cam_y;
-            if !(-TILE..=480.0).contains(&x) {
+            if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x) {
                 continue;
             }
             let d = ((ax - self.px).powi(2) + (ay - self.py).powi(2)).sqrt();
@@ -445,10 +442,7 @@ impl World for KippfelsWorld {
 
         // Tod-Flash
         if self.flash > 0.0 {
-            ctx.draw_rect(
-                Rect::new(0.0, 0.0, 480.0, 270.0),
-                Color::new(0.7, 0.2, 0.2, self.flash),
-            );
+            ctx.draw_rect(crate::view_rect(), Color::new(0.7, 0.2, 0.2, self.flash));
         }
 
         draw_hud(ctx, player, "Kippfels", &Genre::Platformer, locale);
@@ -463,8 +457,8 @@ impl World for KippfelsWorld {
         );
         ctx.draw_text(
             &locale.get("kippfels_controls"),
-            6.0,
-            258.0,
+            crate::HINT_X,
+            crate::HINT_Y,
             Color::new(0.45, 0.45, 0.5, 0.7),
         );
     }
