@@ -36,10 +36,11 @@ Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer 
 Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
 Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
-ADR-002 läuft: Das Spiel rendert in 640×360. Meer und Sporenwolke (32-Pixel-Felder, scrollende
-Kamera), Amboss und Frequenz (festes Bild) sind auf geladene Sprites umgebaut; die vier M1-Welten
-zeichnen noch Rechtecke im mittigen Entwurfsbereich. Vorbild für den Umbau: `sprite_or` in `worlds/mod.rs` und
-die Sprite-Tests in `worlds/meer`, `worlds/amboss`, `worlds/sporenwolke` und `worlds/frequenz`.
+ADR-002 läuft: Das Spiel rendert in 640×360. Kabinett, Meer und Sporenwolke (32-Pixel-Felder,
+scrollende Kamera), Amboss und Frequenz (festes Bild) sind auf geladene Sprites umgebaut; Meridian,
+Kippfels und Rostgarten zeichnen noch Rechtecke im mittigen Entwurfsbereich. Vorbild für den
+Umbau: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/sporenwolke` und
+`worlds/kabinett`.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
