@@ -142,6 +142,26 @@ Begriffe:
 - [ ] AC-17 (event): Wenn das Spiel headless in die Sporenwolke geht und mindestens 600 Ticks lang
   Update und Draw läuft, mit Köderwahl, Köderlegen und Bewegung, dann tritt keine Panic auf. Escape
   führt zurück zum Loom.
+- [ ] AC-21 (always): Das Spiel zeichnet die Sporenwolke mit Feldern von 32×32 Pixeln.
+  Geschwindigkeiten und Reichweiten bleiben in Feldern gemessen gleich: Amigo läuft 3,75 Felder pro
+  Sekunde, ein Symbiont fliegt mit 2,5 an und mit 5 heim, und alle Kriterien oben, die in Feldern
+  rechnen, gelten unverändert.
+- [ ] AC-22 (always): Die Kamera folgt Amigo und zeigt nie etwas außerhalb der Karte: Der Bildrand
+  liegt immer innerhalb der Karte (1024×576 Pixel bei 640×360 Bildgröße).
+- [ ] AC-23 (always): Sind die Sprites der Sporenwolke geladen, zeichnet das Spiel damit Waldboden,
+  Riesenpilze, dunkle Durchgänge, Geröll, Nester, Köder, Symbionten und Amigo. Fehlt ein Sprite,
+  zeichnet es an derselben Stelle farbige Rechtecke wie bisher, statt nichts zu zeichnen.
+- [ ] AC-24 (state): Solange Amigo läuft, spielt seine Lauf-Animation; steht er, die
+  Stand-Animation. Läuft er nach links, ist er gespiegelt.
+- [ ] AC-25 (always): Amigo ist 64 Pixel hoch, der untere Rand seines Sprites liegt am unteren Rand
+  der Kollisionsbox. Ein Riesenpilz ist 48 Pixel hoch und steht auf seinem Feld. Was weiter unten
+  steht, verdeckt, was weiter oben steht: Amigo vor einem Pilz verdeckt ihn, hinter einem Pilz
+  wird er verdeckt.
+- [ ] AC-26 (always): Für jeden Sprite-Namen, den die Sporenwolke verwendet, liegt eine
+  `.aseprite`-Datei unter `assets/sprites/`. Die Dateien der Symbionten enthalten den Tag `huepf`.
+- [ ] AC-27 (state, manual: braucht ein Fenster): Solange die Sporenwolke in einem Fenster läuft,
+  sind Wald, Nester, Köder, Symbionten und Amigo als Pixel-Art zu sehen (keine Rechtecke), der
+  Köder-Ring und die Texte bleiben lesbar.
 - [ ] AC-18 (state, manual: Spielgefühl): Solange jemand, der die Spec nicht kennt, die Sporenwolke
   spielt, findet er ohne Erklärung heraus, welcher Köder zu welchem Nest gehört und dass er
   zurückweichen muss. Er bindet den ersten Symbionten in höchstens 5 Minuten.
@@ -210,6 +230,13 @@ Begriffe:
 | AC-18 |      | open   |        |
 | AC-19 | `ac19_scripted_playthrough_binds_all_three_with_three_stars` (game/src/worlds/sporenwolke/mod.rs) | built |        |
 | AC-20 | `ac20_action_places_no_bait_while_a_symbiont_eats` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-21 |      | open   |        |
+| AC-22 |      | open   |        |
+| AC-23 |      | open   |        |
+| AC-24 |      | open   |        |
+| AC-25 |      | open   |        |
+| AC-26 |      | open   |        |
+| AC-27 |      | open   |        |
 
 ## Decisions
 
@@ -242,3 +269,9 @@ Begriffe:
   Kollision an einer Pilz-Ecke sind jetzt eigene Testfälle. Offen bleibt: Kein Test prüft die
   Tastenbelegung selbst (1/2/3, E). Die Unit-Tests treiben die Logik ohne Tastatur, und der
   Smoke-Test kann den Welt-Zustand nicht einsehen.
+- 2026-12-01 (Revision, ADR-002 Schritt 3): Die Sporenwolke bekommt 32-Pixel-Felder und geladene
+  Sprites (AC-21 bis AC-27), nach dem Vorbild des Meeres. Annahmen ohne Rückfrage („Weiter ja“):
+  Die Karte bleibt gleich (32×18 Felder), also sieht man 20×11 statt 30×17 Felder; Riesenpilze
+  sind 48 Pixel hoch und ragen ins Feld darüber; unter Pilzen liegt dunkles Dickicht, damit die
+  Wand als Wand lesbar bleibt; die Symbionten hüpfen in zwei Bildern. Die Grafiken sind erzeugt
+  (`.aseprite` über Pincel) und Platzhalter für eine Überarbeitung von Hand.
