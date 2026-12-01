@@ -21,10 +21,14 @@ use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{Genre, World, WorldAction};
 
-const TILE: f32 = 16.0;
+/// Feldgröße in Pixeln (ADR-002).
+const TILE: f32 = 32.0;
 
-const PLAYER_SPEED: f32 = 60.0;
-const PLAYER_HALF: f32 = 5.0;
+/// 3,75 Felder pro Sekunde.
+const PLAYER_SPEED: f32 = 120.0;
+const PLAYER_HALF: f32 = 10.0;
+/// Höhe und Breite der Figuren-Sprites.
+const FIGURE: f32 = 64.0;
 
 /// Volle Erinnerung (AC-01, AC-06).
 pub const MEMORY_MAX: f32 = 100.0;
@@ -33,7 +37,8 @@ pub const MEMORY_DRAIN: f32 = 25.0;
 /// Radius des Faden-Blicks in Feldern, Mittelpunktabstand (AC-08).
 pub const LOOK_RADIUS_TILES: f32 = 3.0;
 
-const GUARD_SPEED: f32 = 30.0;
+/// 1,875 Felder pro Sekunde.
+const GUARD_SPEED: f32 = 60.0;
 /// Sichtweite einer Wache: 5 Felder (AC-04).
 pub const SIGHT_RANGE: f32 = 5.0 * TILE;
 /// Halber Öffnungswinkel des Sichtkegels in Grad (AC-04).
@@ -45,6 +50,28 @@ pub const DETECT_SECONDS: f32 = 0.5;
 
 /// Anzeigedauer der Rücksetz-Meldung.
 const NOTICE_TIME: f32 = 2.0;
+
+/// Sprites des Meeres mit ihrer Größe (Name unter `assets/sprites/`).
+pub const SPRITES: [(&str, u32, u32); 15] = [
+    ("amigo", 64, 64),
+    ("meer/wache", 64, 64),
+    ("meer/wasser_0", 32, 32),
+    ("meer/wasser_1", 32, 32),
+    ("meer/wasser_2", 32, 32),
+    ("meer/wasser_3", 32, 32),
+    ("meer/steg_0", 32, 32),
+    ("meer/steg_1", 32, 32),
+    ("meer/steg_2", 32, 32),
+    ("meer/steg_3", 32, 32),
+    ("meer/steg_geist", 32, 32),
+    ("meer/steg_schatten", 32, 7),
+    ("meer/dach", 32, 32),
+    ("meer/laterne_aus", 32, 48),
+    ("meer/laterne_an", 32, 48),
+];
+const SPRITE_KORALLE: &str = "meer/koralle";
+const ANIM_STAND: &str = "amigo/stand";
+const ANIM_LAUF: &str = "amigo/lauf";
 
 // Legende der Karte
 const C_WALL: char = '#';
@@ -206,6 +233,10 @@ pub struct MeerWorld {
     memory: f32,
     resets: u32,
     looking: bool,
+    /// Amigos Animation (Tags aus `amigo.aseprite`).
+    anim: AnimPlayer,
+    /// Amigo schaut nach links (Sprite gespiegelt).
+    facing_left: bool,
     /// Die Blick-Taste wurde seit dem Betreten bzw. dem letzten Rücksetzer
     /// einmal losgelassen. Sonst würde eine aus dem Loom (Space betritt die
     /// Welt) oder über einen Rücksetzer hinweg gehaltene Taste sofort wieder
@@ -217,6 +248,39 @@ pub struct MeerWorld {
 impl Default for MeerWorld {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+const WATER: [&str; 4] = [
+    "meer/wasser_0",
+    "meer/wasser_1",
+    "meer/wasser_2",
+    "meer/wasser_3",
+];
+const PLANK: [&str; 4] = ["meer/steg_0", "meer/steg_1", "meer/steg_2", "meer/steg_3"];
+
+/// Was nach der Fußlinie sortiert über dem Boden gezeichnet wird.
+enum Object {
+    Lantern { x: f32, y: f32, lit: bool },
+    Coral { x: f32, y: f32 },
+    Guard(usize),
+    Amigo,
+}
+
+/// Zeichnet den Sprite `name`; ist er nicht geladen, stattdessen `fallback`
+/// (AC-21: nie nichts zeichnen).
+fn sprite_or(
+    ctx: &mut DrawContext,
+    name: &str,
+    x: f32,
+    y: f32,
+    flip: bool,
+    fallback: impl FnOnce(&mut DrawContext),
+) {
+    let before = ctx.sprites.len();
+    ctx.draw_sprite_ex(name, RenderVec2::new(x, y), |s| s.flip_x = flip);
+    if ctx.sprites.len() == before {
+        fallback(ctx);
     }
 }
 
@@ -270,6 +334,8 @@ impl MeerWorld {
             memory: MEMORY_MAX,
             resets: 0,
             looking: false,
+            anim: AnimPlayer::new(ANIM_STAND),
+            facing_left: false,
             look_armed: false,
             notice: None,
         }
@@ -408,6 +474,18 @@ impl MeerWorld {
         }
         self.looking = input.look && self.look_armed && self.water_adjacent();
         let len = (input.dx * input.dx + input.dy * input.dy).sqrt();
+        // Blickrichtung und Animation (AC-22).
+        if input.dx != 0.0 && !self.looking {
+            self.facing_left = input.dx < 0.0;
+        }
+        let want = if len > 0.0 && !self.looking {
+            ANIM_LAUF
+        } else {
+            ANIM_STAND
+        };
+        if self.anim.current_animation != want {
+            self.anim.play(want, PlayMode::Loop);
+        }
         if self.looking {
             self.memory = (self.memory - MEMORY_DRAIN * dt).max(0.0);
             self.reveal_around();
@@ -467,8 +545,9 @@ impl MeerWorld {
         self.camera_x += (self.px - self.camera_x) * lerp;
         self.camera_y += (self.py - self.camera_y) * lerp;
         let (mw, mh) = (self.width as f32 * TILE, self.height as f32 * TILE);
-        self.camera_x = self.camera_x.clamp(240.0, (mw - 240.0).max(240.0));
-        self.camera_y = self.camera_y.clamp(135.0, (mh - 135.0).max(135.0));
+        let (hw, hh) = (crate::SCREEN_W / 2.0, crate::SCREEN_H / 2.0);
+        self.camera_x = self.camera_x.clamp(hw, (mw - hw).max(hw));
+        self.camera_y = self.camera_y.clamp(hh, (mh - hh).max(hh));
 
         WorldAction::Continue
     }
@@ -476,9 +555,12 @@ impl MeerWorld {
     /// Linke obere Ecke des Bildausschnitts in Weltpixeln.
     fn camera_origin(&self) -> (f32, f32) {
         let (mw, mh) = (self.width as f32 * TILE, self.height as f32 * TILE);
-        let cx = self.camera_x.clamp(240.0, (mw - 240.0).max(240.0));
-        let cy = self.camera_y.clamp(135.0, (mh - 135.0).max(135.0));
-        (cx - 240.0, cy - 135.0)
+        // Der Bildrand bleibt in der Karte (AC-20). Der Kamerapunkt wird an
+        // der Bildmitte gezeichnet, also bei (DESIGN_CX, DESIGN_CY).
+        let (hw, hh) = (crate::SCREEN_W / 2.0, crate::SCREEN_H / 2.0);
+        let cx = self.camera_x.clamp(hw, (mw - hw).max(hw));
+        let cy = self.camera_y.clamp(hh, (mh - hh).max(hh));
+        (cx - crate::DESIGN_CX, cy - crate::DESIGN_CY)
     }
 
     /// Sterne nach Rücksetzern: 0 → 3, 1–2 → 2, mehr → 1 (wie Kabinett).
@@ -513,114 +595,137 @@ impl World for MeerWorld {
             input.dy += 1.0;
         }
         input.look = ctx.input.held(KeyCode::Space) || ctx.input.held(KeyCode::KeyE);
-        self.step(input, player)
+        let action = self.step(input, player);
+        self.anim.advance(ctx.assets.animations());
+        action
     }
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let (cam_x, cam_y) = self.camera_origin();
         ctx.draw_rect(crate::view_rect(), Color::new(0.02, 0.04, 0.08, 1.0));
 
-        // --- Karte ---
-        for r in 0..self.height {
-            for c in 0..self.width {
+        let visible = |x: f32, y: f32| {
+            (crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x)
+                && (crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM).contains(&y)
+        };
+        let (w, h) = (self.width as i32, self.height as i32);
+        // Der äußere Ring der Karte ist offenes Wasser, kein Haus.
+        let border = |c: i32, r: i32| c <= 0 || r <= 0 || c >= w - 1 || r >= h - 1;
+        let is_roof = |c: i32, r: i32| self.tile(c, r) == Tile::Wall && !border(c, r);
+
+        // Figuren und Gegenstände, nach ihrer Fußlinie sortiert (AC-23).
+        let mut objects: Vec<(f32, Object)> = Vec::new();
+
+        // --- Boden ---
+        for r in 0..h {
+            for c in 0..w {
                 let x = c as f32 * TILE - cam_x;
                 let y = r as f32 * TILE - cam_y;
-                if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x)
-                    || !(crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM).contains(&y)
-                {
+                if !visible(x, y) {
                     continue;
                 }
-                let i = r * self.width + c;
+                let i = r as usize * self.width + c as usize;
+                let variant = (c * 7 + r * 13).rem_euclid(4) as usize;
                 let rect = Rect::new(x, y, TILE, TILE);
+                let water = |ctx: &mut DrawContext| {
+                    sprite_or(ctx, WATER[variant], x, y, false, |ctx| {
+                        ctx.draw_rect(rect, Color::new(0.04, 0.10, 0.22, 1.0));
+                    });
+                    if self.looking {
+                        // Beim Faden-Blick zeigt das Wasser die Vergangenheit.
+                        // Farben aus `Color::new` erscheinen heller als gesetzt (linear →
+                        // sRGB), darum ein dunkler Ton mit wenig Deckkraft.
+                        ctx.draw_rect(rect, Color::new(0.10, 0.25, 0.40, 0.14));
+                    }
+                };
+                let plank = |ctx: &mut DrawContext| {
+                    sprite_or(ctx, PLANK[variant], x, y, false, |ctx| {
+                        ctx.draw_rect(rect, Color::new(0.36, 0.27, 0.18, 1.0));
+                    });
+                };
                 match self.tiles[i] {
-                    Tile::Wall => ctx.draw_rect(rect, Color::new(0.14, 0.13, 0.17, 1.0)),
-                    Tile::Water => {
-                        // Beim Faden-Blick zeigt das Wasser die Vergangenheit:
-                        // ein wärmerer, hellerer Schimmer.
-                        let past = if self.looking { 0.08 } else { 0.0 };
-                        ctx.draw_rect(
-                            rect,
-                            Color::new(0.04 + past, 0.10 + past, 0.22 + past * 0.5, 1.0),
-                        );
-                        if (c + r) % 3 == 0 {
-                            ctx.draw_rect(
-                                Rect::new(x + 3.0, y + 7.0, 6.0, 1.0),
-                                Color::new(0.20, 0.30, 0.45, 0.6),
-                            );
-                        }
+                    Tile::Wall if !border(c, r) => {
+                        sprite_or(ctx, "meer/dach", x, y, false, |ctx| {
+                            ctx.draw_rect(rect, Color::new(0.14, 0.13, 0.17, 1.0));
+                        });
+                    }
+                    Tile::Wall | Tile::Water => water(ctx),
+                    Tile::Hidden if self.revealed[i] => {
+                        sprite_or(ctx, "meer/steg_geist", x, y, false, |ctx| {
+                            ctx.draw_rect(rect, Color::new(0.25, 0.55, 0.60, 1.0));
+                        });
                     }
                     Tile::Hidden => {
-                        if self.revealed[i] {
-                            // Aufgedeckter Steg: geisterhaft-türkis.
-                            ctx.draw_rect(rect, Color::new(0.25, 0.55, 0.60, 1.0));
-                            ctx.draw_rect(
-                                Rect::new(x, y + 7.0, TILE, 2.0),
-                                Color::new(0.45, 0.80, 0.80, 0.8),
-                            );
-                        } else if self.looking {
-                            // Beim Faden-Blick schimmert ein verdeckter Steg
-                            // als Umriss durch – ein Hinweis, wo es sich
-                            // lohnt, näher heranzugehen und weiterzuschauen.
-                            ctx.draw_rect(rect, Color::new(0.12, 0.18, 0.30, 1.0));
-                            ctx.draw_rect(
-                                Rect::new(x + 1.0, y + 7.0, TILE - 2.0, 1.0),
-                                Color::new(0.35, 0.60, 0.65, 0.5),
-                            );
-                        } else {
-                            ctx.draw_rect(rect, Color::new(0.04, 0.10, 0.22, 1.0));
+                        water(ctx);
+                        if self.looking {
+                            // Ein verdeckter Steg schimmert als Umriss durch.
+                            for dy in [7.0, 15.0, 23.0] {
+                                ctx.draw_rect(
+                                    Rect::new(x + 2.0, y + dy, TILE - 4.0, 1.0),
+                                    Color::new(0.35, 0.60, 0.65, 0.5),
+                                );
+                            }
                         }
                     }
-                    Tile::Walk | Tile::Lantern | Tile::Coral => {
-                        ctx.draw_rect(rect, Color::new(0.36, 0.27, 0.18, 1.0));
-                        ctx.draw_rect(
-                            Rect::new(x, y + 15.0, TILE, 1.0),
-                            Color::new(0.22, 0.16, 0.10, 1.0),
-                        );
-                    }
-                }
-                match self.tiles[i] {
+                    Tile::Walk => plank(ctx),
                     Tile::Lantern => {
-                        let lit = self.checkpoint == Some((c, r));
-                        let glow = if lit { 0.95 } else { 0.55 };
-                        ctx.draw_rect(
-                            Rect::new(x + 2.0, y + 2.0, 12.0, 12.0),
-                            Color::new(glow, glow * 0.8, 0.3, 0.25),
-                        );
-                        ctx.draw_rect(
-                            Rect::new(x + 6.0, y + 5.0, 4.0, 6.0),
-                            Color::new(glow, glow * 0.85, 0.35, 1.0),
-                        );
+                        plank(ctx);
+                        let lit = self.checkpoint == Some((c as usize, r as usize));
+                        objects.push((y + TILE, Object::Lantern { x, y, lit }));
                     }
                     Tile::Coral => {
-                        ctx.draw_rect(
-                            Rect::new(x + 4.0, y + 4.0, 8.0, 8.0),
-                            Color::new(0.95, 0.45, 0.6, 1.0),
-                        );
-                        ctx.draw_rect(
-                            Rect::new(x + 6.0, y + 1.0, 2.0, 4.0),
-                            Color::new(0.95, 0.55, 0.7, 1.0),
-                        );
+                        plank(ctx);
+                        objects.push((y + TILE, Object::Coral { x, y }));
                     }
-                    _ => {}
                 }
             }
         }
 
-        // --- Wachen mit Sichtkegel ---
+        // --- Kanten: Steg-Schatten auf dem Wasser, dunkle Dachkanten ---
+        for r in 0..h {
+            for c in 0..w {
+                let x = c as f32 * TILE - cam_x;
+                let y = r as f32 * TILE - cam_y;
+                if !visible(x, y) {
+                    continue;
+                }
+                let line = Color::new(0.05, 0.06, 0.10, 1.0);
+                if is_roof(c, r) {
+                    if !is_roof(c, r - 1) {
+                        ctx.draw_rect(Rect::new(x, y, TILE, 2.0), line);
+                    }
+                    if !is_roof(c, r + 1) {
+                        ctx.draw_rect(Rect::new(x, y + TILE - 2.0, TILE, 2.0), line);
+                    }
+                    if !is_roof(c - 1, r) {
+                        ctx.draw_rect(Rect::new(x, y, 2.0, TILE), line);
+                    }
+                    if !is_roof(c + 1, r) {
+                        ctx.draw_rect(Rect::new(x + TILE - 2.0, y, 2.0, TILE), line);
+                    }
+                } else if !self.walkable(c, r) && (self.walkable(c, r - 1) || is_roof(c, r - 1)) {
+                    sprite_or(ctx, "meer/steg_schatten", x, y, false, |ctx| {
+                        ctx.draw_rect(Rect::new(x, y, TILE, 3.0), line);
+                    });
+                }
+            }
+        }
+
+        // --- Sichtkegel der Wachen (auf dem Boden, unter den Figuren) ---
         let half = SIGHT_HALF_ANGLE_DEG.to_radians();
         for g in &self.guards {
             let base = g.face_y.atan2(g.face_x);
             let alarm = (g.alarm / DETECT_SECONDS).clamp(0.0, 1.0);
             let cone = Color::new(
-                0.8 + 0.2 * alarm,
+                0.9 + 0.1 * alarm,
                 0.8 - 0.6 * alarm,
-                0.6 - 0.5 * alarm,
-                0.18,
+                0.5 - 0.4 * alarm,
+                0.28,
             );
-            for k in -3..=3 {
-                let a = base + half * k as f32 / 3.0;
-                for step in 1..=5 {
-                    let d = step as f32 * TILE;
+            for k in -4..=4 {
+                let a = base + half * k as f32 / 4.0;
+                for step in 1..=10 {
+                    let d = step as f32 * TILE / 2.0;
                     let (wx, wy) = (g.x + a.cos() * d, g.y + a.sin() * d);
                     let (c, r) = Self::cell_of(wx, wy);
                     if self.tile(c, r) == Tile::Wall {
@@ -632,38 +737,113 @@ impl World for MeerWorld {
                     );
                 }
             }
-            let (x, y) = (g.x - cam_x, g.y - cam_y);
-            ctx.draw_rect(
-                Rect::new(x - 5.0, y - 6.0, 10.0, 12.0),
-                Color::new(0.65, 0.68, 0.75, 0.85),
-            );
-            // Leere Augen – sie schauen nur noch nach unten in die Erinnerung.
-            ctx.draw_rect(
-                Rect::new(x - 3.0 + g.face_x * 2.0, y - 3.0, 6.0, 1.5),
-                Color::new(0.3, 0.35, 0.45, 1.0),
-            );
         }
 
-        // --- Amigo ---
-        let (sx, sy) = (self.px - cam_x, self.py - cam_y);
-        ctx.draw_rect(
-            Rect::new(
-                sx - PLAYER_HALF,
-                sy - PLAYER_HALF,
-                PLAYER_HALF * 2.0,
-                PLAYER_HALF * 2.0,
-            ),
-            Color::new(0.9, 0.85, 0.7, 1.0),
-        );
-        if self.looking {
-            // Der Kupferarm taucht ins Wasser.
-            ctx.draw_rect(
-                Rect::new(sx + 3.0, sy + 2.0, 3.0, 9.0),
-                Color::new(0.85, 0.5, 0.25, 1.0),
-            );
+        for (i, g) in self.guards.iter().enumerate() {
+            objects.push((g.y - cam_y + PLAYER_HALF, Object::Guard(i)));
+        }
+        objects.push((self.py - cam_y + PLAYER_HALF, Object::Amigo));
+        objects.sort_by(|a, b| a.0.total_cmp(&b.0));
+
+        for (feet, object) in objects {
+            match object {
+                Object::Lantern { x, y, lit } => {
+                    let name = if lit {
+                        "meer/laterne_an"
+                    } else {
+                        "meer/laterne_aus"
+                    };
+                    sprite_or(ctx, name, x, y + TILE - 48.0, false, |ctx| {
+                        let glow = if lit { 0.95 } else { 0.55 };
+                        ctx.draw_rect(
+                            Rect::new(x + 12.0, y + 6.0, 8.0, 14.0),
+                            Color::new(glow, glow * 0.85, 0.35, 1.0),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x + 15.0, y + 20.0, 2.0, 10.0),
+                            Color::new(0.1, 0.1, 0.12, 1.0),
+                        );
+                    });
+                }
+                Object::Coral { x, y } => {
+                    sprite_or(ctx, SPRITE_KORALLE, x, y, false, |ctx| {
+                        ctx.draw_rect(
+                            Rect::new(x + 8.0, y + 8.0, 16.0, 16.0),
+                            Color::new(0.95, 0.45, 0.6, 1.0),
+                        );
+                    });
+                }
+                Object::Guard(i) => {
+                    let g = &self.guards[i];
+                    let (x, y) = (g.x - cam_x, feet);
+                    sprite_or(
+                        ctx,
+                        "meer/wache",
+                        x - FIGURE / 2.0,
+                        y - FIGURE,
+                        g.face_x < 0.0,
+                        |ctx| {
+                            ctx.draw_rect(
+                                Rect::new(x - 10.0, y - 24.0, 20.0, 24.0),
+                                Color::new(0.65, 0.68, 0.75, 0.85),
+                            );
+                            ctx.draw_rect(
+                                Rect::new(x - 6.0 + g.face_x * 4.0, y - 18.0, 12.0, 3.0),
+                                Color::new(0.3, 0.35, 0.45, 1.0),
+                            );
+                        },
+                    );
+                }
+                Object::Amigo => {
+                    let (x, y) = (self.px - cam_x, feet);
+                    let pos = RenderVec2::new(x - FIGURE / 2.0, y - FIGURE);
+                    let flip = self.facing_left;
+                    // Animiert, sonst das erste Bild, sonst ein Rechteck.
+                    let before = ctx.sprites.len();
+                    ctx.draw_animated_ex("amigo", &self.anim, pos, |s| s.flip_x = flip);
+                    if ctx.sprites.len() == before {
+                        ctx.draw_frame_ex("amigo", 0, pos, |s| s.flip_x = flip);
+                    }
+                    if ctx.sprites.len() == before {
+                        ctx.draw_rect(
+                            Rect::new(
+                                x - PLAYER_HALF,
+                                y - PLAYER_HALF * 2.0,
+                                PLAYER_HALF * 2.0,
+                                PLAYER_HALF * 2.0,
+                            ),
+                            Color::new(0.9, 0.85, 0.7, 1.0),
+                        );
+                    }
+                    if self.looking {
+                        // Der Kupferarm taucht ins Wasser.
+                        let side = if flip { -14.0 } else { 10.0 };
+                        ctx.draw_rect(
+                            Rect::new(x + side, y - 26.0, 4.0, 22.0),
+                            Color::new(0.55, 0.20, 0.07, 1.0),
+                        );
+                    }
+                }
+            }
         }
 
         // --- HUD ---
+        // Die Karte füllt jetzt das ganze Bild: dunkle Streifen halten die
+        // Schrift oben und unten lesbar.
+        let strip = Color::new(0.02, 0.03, 0.06, 0.6);
+        ctx.draw_rect(
+            Rect::new(crate::VIEW_LEFT, crate::VIEW_TOP, crate::SCREEN_W, 32.0),
+            strip,
+        );
+        ctx.draw_rect(
+            Rect::new(
+                crate::VIEW_LEFT,
+                crate::VIEW_BOTTOM - 20.0,
+                crate::SCREEN_W,
+                20.0,
+            ),
+            strip,
+        );
         draw_hud(ctx, player, "Meer", &Genre::Stealth, locale);
         let frac = (self.memory / MEMORY_MAX).clamp(0.0, 1.0);
         ctx.draw_text(
@@ -703,7 +883,8 @@ impl World for MeerWorld {
 
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         let (cx, cy) = self.camera_origin();
-        Some((self.px - cx + 10.0, self.py - cy - 8.0))
+        let side = if self.facing_left { 22.0 } else { -22.0 };
+        Some((self.px - cx + side, self.py - cy - 40.0))
     }
 }
 
@@ -1342,6 +1523,220 @@ mod tests {
             );
         }
         panic!("in {HORIZON} Ticks kein ungesehener Weg bis vor die verborgenen Stege");
+    }
+
+    // --- ADR-002 Schritt 2: Felder, Kamera, Sprites ---------------------------
+
+    use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
+    use amigo_engine::amigo_render::texture::TextureId;
+
+    const TEX0: u32 = 100;
+
+    fn tex(name: &str) -> TextureId {
+        let i = SPRITES
+            .iter()
+            .position(|s| s.0 == name)
+            .unwrap_or(SPRITES.len());
+        TextureId(TEX0 + i as u32)
+    }
+
+    /// Kontext, in dem alle Sprites des Meeres registriert sind.
+    fn ctx_with_sprites() -> GameContext {
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        for (name, w, h) in SPRITES {
+            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+        }
+        ctx.register_sprite_texture(SPRITE_KORALLE.to_string(), tex(SPRITE_KORALLE), 32, 32);
+        ctx
+    }
+
+    fn draw_list(w: &MeerWorld, ctx: &GameContext) -> Vec<SpriteInstance> {
+        let mut sprites = Vec::new();
+        {
+            let mut d = DrawContext::new(
+                &mut sprites,
+                ctx,
+                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                crate::SCREEN_W,
+                crate::SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
+        }
+        sprites
+    }
+
+    #[test]
+    fn ac19_fields_are_32_pixels_and_speeds_keep_their_field_values() {
+        assert_eq!(TILE, 32.0);
+        assert_eq!(PLAYER_SPEED / TILE, 3.75);
+        assert_eq!(GUARD_SPEED / TILE, 1.875);
+        assert_eq!(SIGHT_RANGE, 160.0);
+        assert_eq!(PLAYER_HALF / TILE, 5.0 / 16.0);
+    }
+
+    #[test]
+    fn ac20_camera_never_shows_anything_outside_the_map() {
+        let mut p = PlayerData::default();
+        for (c, r) in [(2, 15), (2, 3), (28, 6), (27, 3), (5, 12), (16, 8)] {
+            let mut w = MeerWorld::new();
+            park_guards(&mut w);
+            place(&mut w, c, r);
+            for _ in 0..ticks(3.0) {
+                w.step(idle(), &mut p);
+            }
+            let (ox, oy) = w.camera_origin();
+            let (mw, mh) = (w.width as f32 * TILE, w.height as f32 * TILE);
+            assert!(
+                ox + crate::VIEW_LEFT >= 0.0 && ox + crate::VIEW_RIGHT <= mw,
+                "({c},{r}) x"
+            );
+            assert!(
+                oy + crate::VIEW_TOP >= 0.0 && oy + crate::VIEW_BOTTOM <= mh,
+                "({c},{r}) y"
+            );
+            // Amigo ist im Bild.
+            let (sx, sy) = (w.px - ox, w.py - oy);
+            assert!((crate::VIEW_LEFT..=crate::VIEW_RIGHT).contains(&sx));
+            assert!((crate::VIEW_TOP..=crate::VIEW_BOTTOM).contains(&sy));
+        }
+    }
+
+    #[test]
+    fn ac21_sprites_when_loaded_rectangles_otherwise() {
+        let mut w = MeerWorld::new();
+        place(&mut w, 10, 6);
+        let mut p = PlayerData::default();
+        for _ in 0..ticks(2.0) {
+            w.step(idle(), &mut p);
+        }
+        w.memory = MEMORY_MAX;
+        w.resets = 0;
+        place(&mut w, 10, 6);
+        for g in &mut w.guards {
+            g.alarm = 0.0;
+        }
+
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let count = |name: &str| list.iter().filter(|s| s.texture_id == tex(name)).count();
+        assert_eq!(count("amigo"), 1);
+        assert!(count("meer/wache") >= 1, "Wachen im Bild");
+        assert!(count("meer/dach") >= 1);
+        let water: usize = (0..4).map(|i| count(&format!("meer/wasser_{i}"))).sum();
+        let planks: usize = (0..4).map(|i| count(&format!("meer/steg_{i}"))).sum();
+        assert!(water > 20 && planks > 20, "Wasser {water}, Stege {planks}");
+        assert!(count("meer/steg_schatten") >= 1);
+
+        // Ohne geladene Sprites: dieselbe Szene aus Rechtecken, nichts fehlt.
+        let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let rects = draw_list(&w, &bare);
+        assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
+        assert!(
+            rects.len() >= list.len(),
+            "{} < {}",
+            rects.len(),
+            list.len()
+        );
+        assert!(rects
+            .iter()
+            .any(|s| s.width == PLAYER_HALF * 2.0 && s.height == PLAYER_HALF * 2.0));
+    }
+
+    #[test]
+    fn ac22_animation_and_mirroring_follow_the_movement() {
+        let mut w = MeerWorld::new();
+        park_guards(&mut w);
+        let mut p = PlayerData::default();
+        place(&mut w, 12, 7);
+        w.step(idle(), &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
+        w.step(MeerInput { dx: 1.0, ..idle() }, &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_LAUF);
+        assert!(!w.facing_left);
+        w.step(MeerInput { dx: -1.0, ..idle() }, &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_LAUF);
+        assert!(w.facing_left);
+        w.step(idle(), &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
+        assert!(w.facing_left, "die Blickrichtung bleibt");
+        // Am Wasser schauen: Stand-Animation, auch wenn eine Richtung gedrückt ist.
+        place(&mut w, 10, 3);
+        w.look_armed = true;
+        w.step(
+            MeerInput {
+                dx: 1.0,
+                look: true,
+                ..idle()
+            },
+            &mut p,
+        );
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
+
+        // Im Bild: Amigo gespiegelt, eine nach links laufende Wache auch.
+        let mut w = MeerWorld::new();
+        place(&mut w, 12, 7);
+        w.facing_left = true;
+        w.guards = vec![
+            Guard::new(&[(16, 7), (6, 7)]),
+            Guard::new(&[(8, 7), (20, 7)]),
+        ];
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let amigo = list.iter().find(|s| s.texture_id == tex("amigo")).unwrap();
+        assert!(amigo.flip_x);
+        let guards: Vec<_> = list
+            .iter()
+            .filter(|s| s.texture_id == tex("meer/wache"))
+            .collect();
+        assert_eq!(guards.len(), 2);
+        // Die Wache rechts von Amigo läuft nach links (gespiegelt), die linke nicht.
+        let right = guards.iter().max_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+        let left = guards.iter().min_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+        assert!(right.flip_x && !left.flip_x);
+    }
+
+    #[test]
+    fn ac23_figures_stand_on_their_field_and_lower_ones_cover_higher_ones() {
+        let mut w = MeerWorld::new();
+        place(&mut w, 12, 7);
+        // Eine Wache weiter oben, eine weiter unten im Bild.
+        w.guards = vec![
+            Guard::new(&[(14, 6), (14, 6)]),
+            Guard::new(&[(14, 10), (14, 10)]),
+        ];
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let (ox, oy) = w.camera_origin();
+        let pos = |t: TextureId| -> Vec<usize> {
+            list.iter()
+                .enumerate()
+                .filter(|(_, s)| s.texture_id == t)
+                .map(|(i, _)| i)
+                .collect()
+        };
+        let a = pos(tex("amigo"))[0];
+        let amigo = &list[a];
+        assert_eq!((amigo.width, amigo.height), (64.0, 64.0));
+        assert!(
+            (amigo.y + amigo.height - (w.py + PLAYER_HALF - oy)).abs() < 0.01,
+            "Füße unten"
+        );
+        assert!(
+            (amigo.x + amigo.width / 2.0 - (w.px - ox)).abs() < 0.01,
+            "mittig"
+        );
+        let g = pos(tex("meer/wache"));
+        let (upper, lower) = if list[g[0]].y < list[g[1]].y {
+            (g[0], g[1])
+        } else {
+            (g[1], g[0])
+        };
+        assert!(
+            upper < a && a < lower,
+            "Reihenfolge oben {upper}, Amigo {a}, unten {lower}"
+        );
     }
 
     // --- AC-16 (Bessi) -------------------------------------------------------

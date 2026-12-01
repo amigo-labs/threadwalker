@@ -203,7 +203,7 @@ Begriffe:
 | AC-01 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-02 | `ac02_water_and_unrevealed_hidden_block_like_walls` (game/src/worlds/meer/mod.rs) | built |        |
 | AC-03 | `ac03_guards_loop_their_route_without_stopping` (game/src/worlds/meer/mod.rs) | built |        |
-| AC-04 |      | open   |        |
+| AC-04 | `ac04_sight_cone_range_angle_and_walls`, `ac04_water_does_not_block_sight` (game/src/worlds/meer/mod.rs); 160 Pixel: `ac19_fields_are_32_pixels_and_speeds_keep_their_field_values` | built |        |
 | AC-05 | `ac05_detection_after_half_a_second_and_decay` (game/src/worlds/meer/mod.rs) | built |        |
 | AC-06 | `ac06_reset_goes_to_start_without_lantern` (game/src/worlds/meer/mod.rs) | built |        |
 | AC-07 | `ac07_last_touched_lantern_is_the_checkpoint` (game/src/worlds/meer/mod.rs) | built |        |
@@ -218,13 +218,13 @@ Begriffe:
 | AC-16 | `ac16_bessi_is_drawn_next_to_amigo` (game/src/worlds/meer/mod.rs), `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
 | AC-17 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
-| AC-19 |      | open   |        |
-| AC-20 |      | open   |        |
-| AC-21 |      | open   |        |
-| AC-22 |      | open   |        |
-| AC-23 |      | open   |        |
-| AC-24 |      | open   |        |
-| AC-25 |      | open   |        |
+| AC-19 | `ac19_fields_are_32_pixels_and_speeds_keep_their_field_values` (game/src/worlds/meer/mod.rs); alle Logik-Tests laufen mit den verdoppelten Pixelwerten unverändert | built |        |
+| AC-20 | `ac20_camera_never_shows_anything_outside_the_map` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-21 | `ac21_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-22 | `ac22_animation_and_mirroring_follow_the_movement` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-23 | `ac23_figures_stand_on_their_field_and_lower_ones_cover_higher_ones` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-24 | `meer_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-25 | manual: Claude checked Tiles, Figuren, Lauf-Animation, Laterne und Faden-Blick im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-01; Aufnahmen in `docs/art/fenster-1080p/meer_sprites_*.png`. Flackern in Bewegung und ein echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -257,3 +257,19 @@ Begriffe:
   und geht deshalb zurück auf offen. Die Spielregeln ändern sich nicht. Mit 20 × 11 sichtbaren
   Feldern statt der ganzen Karte sieht man die Wachen später; ob das Schleichen so noch trägt,
   entscheidet AC-18.
+- 2026-12-01 (spec-build, ADR-002 Schritt 2): Die Revision hat keine eigene Klärungsrunde bekommen.
+  Sie fügt nur Darstellungs-Kriterien hinzu und ändert keine Spielregel.
+- 2026-12-01 (spec-build): Die Welt zeichnet weiter relativ zum Bildmittelpunkt (240, 135) und setzt
+  die Engine-Kamera nicht selbst. So bleiben HUD und Rand-Konstanten für alle Welten gleich.
+- 2026-12-01 (spec-build): Der äußere Ring der Karte wird als Wasser gezeichnet, nicht als Dach. Er
+  bleibt unbegehbar, weil davor ohnehin Wasser liegt.
+- 2026-12-01 (spec-build): Amigo wird animiert gezeichnet; ist die Animation nicht geladen, das erste
+  Bild; ist auch der Sprite nicht geladen, ein Rechteck. Headless-Tests registrieren die Sprites
+  mit Platzhalter-Texturen und prüfen so Position, Spiegelung und Reihenfolge.
+- 2026-12-01 (Fenster-Prüfung): Über der bildfüllenden Karte war die HUD-Schrift schlecht lesbar.
+  Oben und unten liegt jetzt ein dunkler, halbtransparenter Streifen.
+- 2026-12-01 (Fenster-Prüfung): Geladene Sprites erscheinen in ihren echten Farben. Farben aus
+  `Color::new` erscheinen heller (linear nach sRGB). Der Wasser-Schimmer und der Arm sind deshalb
+  dunkler gesetzt, als sie wirken sollen.
+- 2026-12-01: Die Wachen haben keine Lauf-Animation, weil die Vorlage (Orin) nur einzelne Posen hat.
+  Amigos Lauf läuft auch beim Gehen nach oben und unten in Seitenansicht.

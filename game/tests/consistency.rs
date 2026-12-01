@@ -1233,3 +1233,26 @@ fn default_font_has_a_glyph_for_every_character_in_texts_and_data() {
         assert!(font.glyph(c).is_some_and(|g| g.width > 0.0), "{c}");
     }
 }
+
+/// Spec meer AC-24: Für jeden Sprite-Namen des Meeres liegt eine
+/// `.aseprite`-Datei vor, und Amigos Datei hat die Tags `stand` und `lauf`.
+#[test]
+fn meer_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    let mut names: Vec<&str> = threadwalker::worlds::meer::SPRITES
+        .iter()
+        .map(|s| s.0)
+        .collect();
+    names.push("meer/koralle");
+    for name in names {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+    let amigo = std::fs::read(dir.join("amigo.aseprite")).expect("amigo.aseprite lesbar");
+    for tag in ["stand", "lauf"] {
+        assert!(
+            amigo.windows(tag.len()).any(|w| w == tag.as_bytes()),
+            "Tag {tag} fehlt in amigo.aseprite"
+        );
+    }
+}
