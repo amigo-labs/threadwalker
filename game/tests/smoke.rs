@@ -547,3 +547,24 @@ fn control_hints_sit_in_the_bottom_margin() {
         h.press(KeyCode::Escape);
     }
 }
+
+/// AC-08 (kabinett-sprites): Das Kabinett läuft headless mit Bewegung und
+/// Schnitt, zeichnet etwas und führt mit Escape zurück zum Loom.
+#[test]
+fn kabinett_runs_headless_with_movement_cut_and_escape() {
+    let mut h = loom_with_all_keys();
+    h.enter_world("kabinett");
+    assert_eq!(h.game.state, GameState::InWorld("kabinett".into()));
+    h.hold(&[KeyCode::KeyW], 40);
+    h.hold(&[KeyCode::KeyD], 120);
+    for _ in 0..6 {
+        h.press(KeyCode::KeyK);
+        h.idle(30);
+    }
+    h.hold(&[KeyCode::KeyA, KeyCode::KeyS], 60);
+    assert!(h.drawn().len() > 50, "das Kabinett zeichnet Felder");
+    assert_eq!(h.game.state, GameState::InWorld("kabinett".into()));
+    h.press(KeyCode::Escape);
+    h.idle(2);
+    assert_eq!(h.game.state, GameState::Loom);
+}

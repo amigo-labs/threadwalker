@@ -62,7 +62,7 @@ Punkte stehen als begründete Annahmen unten.
 - [ ] AC-07 (always): Für jeden Sprite-Namen, den das Kabinett verwendet, liegt eine
   `.aseprite`-Datei unter `assets/sprites/`.
 - [ ] AC-08 (event): Wenn das Spiel headless ins Kabinett geht und Update und Draw läuft, mit
-  Bewegung und Schnitt, dann tritt keine Panic auf (bestehender Smoke-Test bleibt grün).
+  Bewegung und Schnitt, dann tritt keine Panic auf. Escape führt zurück zum Loom.
 - [ ] AC-09 (state, manual: braucht ein Fenster): Solange das Kabinett in einem Fenster läuft, sind
   Dielen, Möbel, Erinnerungen und Amigo als Pixel-Art zu sehen (keine Rechtecke), das Licht fällt
   sichtbar ab, und die Texte bleiben lesbar.
@@ -97,16 +97,25 @@ Punkte stehen als begründete Annahmen unten.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
+| AC-01 | `ac01_fields_are_32_pixels_and_values_keep_their_field_measure` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-02 | `ac02_camera_never_shows_anything_outside_the_map` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-03 | `ac03_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-04 | `ac04_light_tints_sprites_and_hides_what_is_out_of_reach` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-05 | `ac05_exit_shows_closed_until_all_memories_are_cut` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-06 | `ac06_amigo_animates_stands_on_his_box_and_is_sorted_with_the_memories` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-07 | `kabinett_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-08 | `kabinett_runs_headless_with_movement_cut_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-09 | manual: Claude checked Dielen, Möbel, Erinnerungen, Schnitt, Lichtabfall und Texte im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-01; Aufnahme `docs/art/fenster-1080p/kabinett_sprites.png`. Ausgang nicht erreicht, Bewegung nur im Standbild, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-01: Ohne Rückfrage spezifiziert („Weiter“). Die Entscheidungen stehen als Annahmen oben.
+- 2026-12-01 (spec-build): Tests und Umbau entstanden in einem Schritt; einen eigenen roten Lauf
+  der neuen Tests gab es nicht. Der bestehende Test und die Smoke-Tests blieben grün.
+- 2026-12-01 (spec-build): `update` liest nur noch die Tasten und ruft `step` mit einer
+  Eingabe-Struktur auf. Die Regeln in `step` sind unverändert übernommen.
+- 2026-12-01 (Fenster-Prüfung): Der Grund hinter den Feldern ist jetzt reines Schwarz. Das
+  bisherige Fast-Schwarz erschien im Fenster grau und damit heller als die dunkelsten Felder am
+  Rand des Lichts.
+- 2026-12-01 (spec-build): Erinnerungen wechseln alle 14 Ticks zwischen zwei Bildern und schauen
+  zu Amigo. Das ist nur Darstellung.
