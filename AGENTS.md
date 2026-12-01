@@ -56,11 +56,15 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 - **Ein Lösbarkeits-Bot beweist wenig, solange er auf einem Polster lebt.** Der Referenzspieler der
   Frequenz bestand, obwohl ihn Phase 2 dreimal traf. Der Test muss die Ressource mitprüfen (dort:
   Resonanz fällt nie unter 100), und „Feind entkommen“ darf nie als „Feind erledigt“ zählen.
+- **Die Engine-Kamera ist mittig verankert und startet bei (0, 0).** Wer in Welt-Koordinaten ab der
+  Ecke oben links zeichnet, muss die Kamera auf die Bildmitte setzen (`Threadwalker::init`), sonst
+  ist das Bild um einen halben Bildschirm verschoben. Headless fällt das nicht auf; der Test
+  `camera_shows_the_view_with_the_design_area_centred` prüft es.
 
 ## Conventions
 - All game data in RON (assets/data/)
 - Hot-reloadable assets in dev mode
-- Pixel art at 480x270 virtual resolution (ADR-002: Umstieg auf 640×360 mit 32-Pixel-Tiles und 64-Pixel-Figuren ist beschlossen, aber noch nicht umgesetzt)
+- Pixel art at 640×360 virtual resolution (ADR-002). Noch nicht umgebaute Layouts zeichnen in den Entwurfsbereich (0,0)–(480,270), der mittig im Bild sitzt; Konstanten `SCREEN_*`, `DESIGN_*`, `VIEW_*` und `view_rect()` in `game/src/lib.rs`. 32-Pixel-Tiles und 64-Pixel-Figuren folgen je Welt.
 - All game state serializable (save/load)
 - Game uses `amigo_engine::scene::SceneAction` for state transitions
 - Skill `deep-scan [fokus]` startet eine Bugfix-/Review-/Optimierungs-Runde (`.agents/skills/deep-scan/SKILL.md`)
@@ -80,7 +84,7 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 - **Tests** — Logik-Tests als `#[cfg(test)]`-Modul neben dem Code, Daten- und API-Konsistenz in `game/tests/consistency.rs`, Headless-Smoke-Test ohne Fenster (Update und Draw). Roter Lauf: `cargo test -p threadwalker <test_name>`. Manuell nur, was ein Fenster, Grafik- oder Spielgefühl braucht.
 - **CI-only checks** — keine; das Repo hat noch keinen CI-Workflow.
 - **Build check** — `cargo check --workspace` (System-Libs zuerst, siehe `.claude/hooks/session-start.sh`).
-- **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 480×270, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; die Engine ist tabu.
+- **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; die Engine ist tabu.
 - **Stopping points** — eine neue Dependency, ein Engine-Rev-Bump, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.
 - **Sizing** — eine Session baut etwa eine M-Aufgabe (~400 geänderte Zeilen); Größeres wird in mehrere Specs geteilt.
 - **Commits** — Conventional Commits, Beschreibung auf Deutsch, Scope nach Welt oder System (`kippfels`, `kabinett`, `bessi`, `journal`, `rewind`, `ui`, `i18n`, `engine`, …). Beispiel: `feat(kippfels): Dornen fallen nach dem zweiten Treffer (AC-02, AC-03)`.
