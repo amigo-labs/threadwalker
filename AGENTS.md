@@ -32,9 +32,9 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 ## Current Phase
 M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
 Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5),
-Amboss (Welt 6) und Sporenwolke (Welt 7) sind gebaut (Feature-Specs `docs/specs/meer.md`,
-`docs/specs/amboss.md`, `docs/specs/sporenwolke.md`, je eine manuelle Spielgefühl-Abnahme offen).
-Die Item-Kette reicht damit bis zur Frequenz.
+Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
+`docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
+Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
