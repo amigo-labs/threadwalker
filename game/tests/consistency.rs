@@ -1290,3 +1290,13 @@ fn sporenwolke_sprites_exist_as_aseprite_files() {
         }
     }
 }
+
+/// AC-22 (Frequenz): Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn frequenz_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::frequenz::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}

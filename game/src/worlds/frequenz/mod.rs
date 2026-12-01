@@ -19,7 +19,7 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction};
 
 /// Ticks pro Beat je Phase (100, 120, 150 BPM).
 pub const BEAT_TICKS: [u32; 3] = [36, 30, 24];
@@ -63,6 +63,37 @@ const DROP_SPEED: f32 = 60.0;
 
 /// Anzeigedauer der Neustart-Meldung (2 s).
 const NOTICE_TICKS: u32 = 120;
+
+/// Sprites der Frequenz mit ihrer Größe (Name unter `assets/sprites/`).
+pub const SPRITES: [(&str, u32, u32); 6] = [
+    ("frequenz/hintergrund", 640, 360),
+    ("frequenz/licht", 24, 24),
+    ("frequenz/dissonanz", 24, 24),
+    ("frequenz/static", 48, 40),
+    ("frequenz/schuss_stark", 8, 16),
+    ("frequenz/schuss_schwach", 4, 10),
+];
+
+/// Bild der Dissonanz zum Phasen-Tick: zwei Bilder, Wechsel alle 6 Ticks (AC-21).
+fn dissonance_frame(t: u32) -> usize {
+    (t / 6 % 2) as usize
+}
+
+/// Bild des Bosses zum Phasen-Tick: drei Bilder, Wechsel alle 5 Ticks (AC-21).
+fn static_frame(t: u32) -> usize {
+    (t / 5 % 3) as usize
+}
+
+/// Zeichnet ein Bild des Sprites mittig auf (x, y). `false`, wenn es fehlt.
+fn frame_centred(ctx: &mut DrawContext, name: &str, frame: usize, x: f32, y: f32) -> bool {
+    let Some(&(_, w, h)) = SPRITES.iter().find(|s| s.0 == name) else {
+        return false;
+    };
+    let before = ctx.sprites.len();
+    let pos = RenderVec2::new(x - w as f32 / 2.0, y - h as f32 / 2.0);
+    ctx.draw_frame_ex(name, frame, pos, |_| {});
+    ctx.sprites.len() > before
+}
 
 /// Wellenplan einer Phase: wo und in welchem Abstand Dissonanzen erscheinen.
 struct Wave {
@@ -425,14 +456,28 @@ impl World for FrequenzWorld {
         // --- Klang-Landschaft: der Boden ist eine Wellenform im Takt ---
         // Das Spielfeld bleibt 480×270 und sitzt mittig; der Rand darum ist
         // dunkler und durch einen Rahmen als Absicht lesbar.
-        ctx.draw_rect(crate::view_rect(), Color::new(0.01, 0.01, 0.03, 1.0));
-        ctx.draw_rect(
-            Rect::new(-2.0, -2.0, FIELD_W + 4.0, FIELD_H + 4.0),
-            Color::new(0.35, 0.30, 0.55, 1.0),
+        sprite_or(
+            ctx,
+            "frequenz/hintergrund",
+            crate::VIEW_LEFT,
+            crate::VIEW_TOP,
+            false,
+            |ctx| {
+                ctx.draw_rect(crate::view_rect(), Color::new(0.01, 0.01, 0.03, 1.0));
+                ctx.draw_rect(
+                    Rect::new(-2.0, -2.0, FIELD_W + 4.0, FIELD_H + 4.0),
+                    Color::new(0.35, 0.30, 0.55, 1.0),
+                );
+                ctx.draw_rect(
+                    Rect::new(0.0, 0.0, FIELD_W, FIELD_H),
+                    Color::new(0.03, 0.02, 0.08, 1.0),
+                );
+            },
         );
+        // Das Feld leuchtet auf dem Beat kurz auf.
         ctx.draw_rect(
             Rect::new(0.0, 0.0, FIELD_W, FIELD_H),
-            Color::new(0.03, 0.02, 0.08 + 0.05 * pulse * pulse, 1.0),
+            Color::new(0.2, 0.15, 0.5, 0.10 * pulse * pulse),
         );
         for i in 0..40 {
             let x = i as f32 * 12.0;
@@ -459,7 +504,8 @@ impl World for FrequenzWorld {
 
         // --- Boss „Static“: flackerndes Fraktal aus Rauschen ---
         if let Some(boss) = &self.boss {
-            for k in 0..24u32 {
+            let drawn = frame_centred(ctx, "frequenz/static", static_frame(self.t), boss.x, BOSS_Y);
+            for k in 0..if drawn { 0 } else { 24u32 } {
                 // Deterministisches Rauschen aus Tick und Index.
                 let n = (self
                     .t
@@ -487,6 +533,15 @@ impl World for FrequenzWorld {
 
         // --- Dissonanzen: zackig, kratzig ---
         for e in &self.enemies {
+            if frame_centred(
+                ctx,
+                "frequenz/dissonanz",
+                dissonance_frame(self.t),
+                e.x,
+                e.y,
+            ) {
+                continue;
+            }
             let jitter = if (self.t / 3).is_multiple_of(2) {
                 1.0
             } else {
@@ -504,7 +559,16 @@ impl World for FrequenzWorld {
 
         // --- Schüsse: stark breit und hell, schwach dünn und fahl ---
         for s in &self.shots {
-            if s.damage >= STRONG_DAMAGE {
+            let strong = s.damage >= STRONG_DAMAGE;
+            let name = if strong {
+                "frequenz/schuss_stark"
+            } else {
+                "frequenz/schuss_schwach"
+            };
+            if frame_centred(ctx, name, 0, s.x, s.y) {
+                continue;
+            }
+            if strong {
                 ctx.draw_rect(
                     Rect::new(s.x - 2.5, s.y - 6.0, 5.0, 12.0),
                     Color::new(0.5, 1.0, 0.95, 1.0),
@@ -542,19 +606,21 @@ impl World for FrequenzWorld {
             Some((false, _)) => Color::new(0.6, 0.5, 0.5, 1.0),
             None => Color::new(1.0, 0.95, 0.8, 1.0),
         };
-        ctx.draw_rect(
-            Rect::new(self.px - 8.0, self.py - 8.0, 16.0, 16.0),
-            Color::new(glow.r, glow.g, glow.b, 0.2),
-        );
-        ctx.draw_rect(
-            Rect::new(
-                self.px - PLAYER_RADIUS / 2.0,
-                self.py - PLAYER_RADIUS / 2.0,
-                PLAYER_RADIUS,
-                PLAYER_RADIUS,
-            ),
-            glow,
-        );
+        if !frame_centred(ctx, "frequenz/licht", 0, self.px, self.py) {
+            ctx.draw_rect(
+                Rect::new(self.px - 8.0, self.py - 8.0, 16.0, 16.0),
+                Color::new(glow.r, glow.g, glow.b, 0.2),
+            );
+            ctx.draw_rect(
+                Rect::new(
+                    self.px - PLAYER_RADIUS / 2.0,
+                    self.py - PLAYER_RADIUS / 2.0,
+                    PLAYER_RADIUS,
+                    PLAYER_RADIUS,
+                ),
+                glow,
+            );
+        }
 
         // --- HUD ---
         draw_hud(ctx, player, "Frequenz", &Genre::RhythmShmup, locale);
@@ -1197,5 +1263,131 @@ mod tests {
         assert!(FrequenzWorld::new()
             .companion_pos(&PlayerData::default())
             .is_some());
+    }
+
+    // --- ADR-002 Schritt 3: Sprites (AC-20, AC-21) ---
+
+    use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
+    use amigo_engine::amigo_render::texture::TextureId;
+
+    const TEX0: u32 = 400;
+
+    fn tex(name: &str) -> TextureId {
+        let i = SPRITES
+            .iter()
+            .position(|s| s.0 == name)
+            .unwrap_or(SPRITES.len());
+        TextureId(TEX0 + i as u32)
+    }
+
+    fn ctx_with_sprites() -> GameContext {
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        for (name, w, h) in SPRITES {
+            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+        }
+        ctx
+    }
+
+    fn draw_list(w: &FrequenzWorld, ctx: &GameContext) -> Vec<SpriteInstance> {
+        let mut sprites = Vec::new();
+        {
+            let mut d = DrawContext::new(
+                &mut sprites,
+                ctx,
+                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                crate::SCREEN_W,
+                crate::SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
+        }
+        sprites
+    }
+
+    fn all<'a>(list: &'a [SpriteInstance], name: &str) -> Vec<&'a SpriteInstance> {
+        list.iter().filter(|s| s.texture_id == tex(name)).collect()
+    }
+
+    fn centre(s: &SpriteInstance) -> (f32, f32) {
+        (s.x + s.width / 2.0, s.y + s.height / 2.0)
+    }
+
+    #[test]
+    fn ac20_sprites_when_loaded_rectangles_otherwise() {
+        let mut w = FrequenzWorld::new();
+        w.phase = BOSS_PHASE;
+        w.boss = Some(Boss::new());
+        w.enemies = vec![
+            Enemy {
+                x: 100.0,
+                y: 80.0,
+                hp: 2,
+                speed: 30.0,
+                planned: true,
+            },
+            Enemy {
+                x: 300.0,
+                y: 120.0,
+                hp: 2,
+                speed: 30.0,
+                planned: false,
+            },
+        ];
+        w.shots = vec![
+            Shot {
+                x: 200.0,
+                y: 150.0,
+                damage: STRONG_DAMAGE,
+            },
+            Shot {
+                x: 220.0,
+                y: 160.0,
+                damage: WEAK_DAMAGE,
+            },
+        ];
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+
+        let bg = all(&list, "frequenz/hintergrund");
+        assert_eq!(bg.len(), 1);
+        assert_eq!((bg[0].x, bg[0].y), (crate::VIEW_LEFT, crate::VIEW_TOP));
+        assert_eq!(
+            (bg[0].width, bg[0].height),
+            (crate::SCREEN_W, crate::SCREEN_H)
+        );
+        let light = all(&list, "frequenz/licht");
+        assert_eq!(light.len(), 1);
+        assert_eq!(centre(light[0]), (w.px, w.py));
+        let enemies = all(&list, "frequenz/dissonanz");
+        assert_eq!(enemies.len(), 2);
+        assert_eq!(centre(enemies[0]), (100.0, 80.0));
+        assert_eq!(centre(enemies[1]), (300.0, 120.0));
+        let boss = all(&list, "frequenz/static");
+        assert_eq!(boss.len(), 1);
+        assert_eq!(centre(boss[0]), (240.0, BOSS_Y));
+        let strong = all(&list, "frequenz/schuss_stark");
+        let weak = all(&list, "frequenz/schuss_schwach");
+        assert_eq!((strong.len(), weak.len()), (1, 1));
+        assert_eq!(centre(strong[0]), (200.0, 150.0));
+        assert_eq!(centre(weak[0]), (220.0, 160.0));
+
+        // Ohne geladene Sprites: alles aus Rechtecken.
+        let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let rects = draw_list(&w, &bare);
+        assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
+        assert!(rects.len() > 80, "nur {} Rechtecke", rects.len());
+    }
+
+    #[test]
+    fn ac21_frames_follow_the_phase_tick() {
+        assert_eq!(
+            (0..24).map(dissonance_frame).collect::<Vec<_>>(),
+            [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
+        );
+        assert_eq!(
+            (0..20).map(static_frame).collect::<Vec<_>>(),
+            [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0]
+        );
     }
 }

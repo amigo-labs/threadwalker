@@ -230,10 +230,10 @@ Begriffe:
 | AC-17 | `frequenz_runs_headless_with_shots_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
 | AC-19 | `missed_dissonances_come_back_and_block_the_phase` (game/src/worlds/frequenz/mod.rs) | built |        |
-| AC-20 |      | open   |        |
-| AC-21 |      | open   |        |
-| AC-22 |      | open   |        |
-| AC-23 |      | open   |        |
+| AC-20 | `ac20_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-21 | `ac21_frames_follow_the_phase_tick` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-22 | `frequenz_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-23 | manual: Claude checked Klangraum, Lichtpunkt, Dissonanzen, starke und schwache Schüsse, Beat-Ring, Leiste und Texte in Phase 1 im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-01; Aufnahme `docs/art/fenster-1080p/frequenz_sprites.png`. Der Boss wurde im Fenster nicht erreicht, Bewegung nur im Standbild, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -272,3 +272,9 @@ Begriffe:
   Lösbarkeitstest gelten. Amigo bleibt ein Lichtpunkt (24 Pixel) und wird nicht die 64-Pixel-Figur
   aus ADR-002: Laut GDD fliegt er hier als Licht durch den Klang. Wellen-Landschaft, Beat-Ring und
   Beat-Leiste bleiben gezeichnete Rechtecke, weil sie sich mit dem Takt verformen.
+- 2026-12-01 (spec-build): Roter Lauf der neuen Tests war ein Übersetzungsfehler (`SPRITES` und die
+  Bild-Funktionen fehlten noch). Die Bilder von Dissonanz und Boss wählt der Phasen-Tick direkt,
+  ohne Animations-Player; die Tags `zittern` und `rauschen` in den Dateien sind für Pincel.
+- 2026-12-01 (Fenster-Prüfung): Der Lichthof hinter Amigo war mit Sprite ein graues Quadrat und
+  wird nur noch im Rechteck-Rückfall gezeichnet. Damit zeigt der Lichtpunkt selbst nicht mehr, ob
+  der letzte Schuss stark war; das sieht man am Schuss.
