@@ -1191,3 +1191,45 @@ fn no_fullscreen_rect_with_the_old_fixed_size() {
     );
     assert!(hits.is_empty(), "alte Bildmaße in: {hits:?}");
 }
+
+// ---------------------------------------------------------------------------
+// Schrift
+// ---------------------------------------------------------------------------
+
+/// Regression: Die eingebaute Engine-Schrift kennt nur ASCII, im Fenster
+/// fehlten alle Umlaute („Die F den aller Welten“). Nach `init` muss die
+/// Standardschrift für jedes Zeichen der Spieltexte und Spieldaten eine
+/// sichtbare Glyphe haben.
+#[test]
+fn default_font_has_a_glyph_for_every_character_in_texts_and_data() {
+    use amigo_engine::prelude::{Game, GameContext};
+    use threadwalker::states::Threadwalker;
+
+    let mut ctx = GameContext::new(threadwalker::SCREEN_W, threadwalker::SCREEN_H, "assets");
+    let mut game = Threadwalker::new();
+    game.init(&mut ctx);
+    let font = ctx.fonts.default_font().expect("Standardschrift geladen");
+
+    let sources = [
+        include_str!("../../assets/locale/de.ron"),
+        include_str!("../../assets/locale/en.ron"),
+        include_str!("../../assets/data/worlds.ron"),
+        include_str!("../../assets/data/items.ron"),
+        include_str!("../../assets/data/achievements.ron"),
+        include_str!("../../assets/data/arm_progression.ron"),
+        include_str!("../../assets/data/story_flags.ron"),
+    ];
+    let mut missing: Vec<char> = sources
+        .iter()
+        .flat_map(|s| s.chars())
+        .filter(|c| !c.is_whitespace() && !c.is_control())
+        .filter(|c| font.glyph(*c).is_none_or(|g| g.width <= 0.0))
+        .collect();
+    missing.sort_unstable();
+    missing.dedup();
+    assert!(missing.is_empty(), "Zeichen ohne Glyphe: {missing:?}");
+    // Die Zeichen, die im Fenster gefehlt haben.
+    for c in "äöüÄÖÜß–—".chars() {
+        assert!(font.glyph(c).is_some_and(|g| g.width > 0.0), "{c}");
+    }
+}

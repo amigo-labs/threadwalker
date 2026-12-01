@@ -261,6 +261,12 @@ impl Threadwalker {
     }
 }
 
+/// Die Spielschrift: AmigoPixel der Engine, erweitert um Umlaute, ß und
+/// Gedankenstriche (`assets/fonts/erweitern.py`).
+const GAME_FONT: &[u8] = include_bytes!("../../assets/fonts/threadwalker_pixel.ttf");
+/// Native Größe der 5×7-Schrift, wie die eingebaute Schrift der Engine.
+const GAME_FONT_PX: f32 = 7.0;
+
 impl Game for Threadwalker {
     fn init(&mut self, ctx: &mut GameContext) {
         // Die Engine-Kamera ist mittig verankert und startet bei (0, 0).
@@ -269,6 +275,13 @@ impl Game for Threadwalker {
         let centre = RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY);
         ctx.camera.position = centre;
         ctx.camera.target = centre;
+
+        // Eigene Pixelschrift: die Engine-Schrift kennt nur ASCII, deutsche
+        // Texte brauchen Umlaute. Schlägt das Laden fehl, bleibt die
+        // eingebaute Schrift der Engine aktiv.
+        if let Ok(id) = ctx.fonts.load_font(GAME_FONT, GAME_FONT_PX) {
+            let _ = ctx.fonts.set_default_font(id);
+        }
         self.loom = LoomState::from_registry();
         self.player.set_flag("act1_start");
         self.state = GameState::TitleScreen;
