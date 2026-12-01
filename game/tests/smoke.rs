@@ -319,3 +319,47 @@ fn sporenwolke_runs_headless_with_bait_and_escape() {
     assert!(!h.game.player.has_flag("sporenwolke_complete"));
     assert!(!h.game.player.inventory.has("spore_echo"));
 }
+
+/// Spec frequenz: AC-01 (echte Welt statt Platzhalter, Bessi dabei), AC-15
+/// (Escape ohne Abschluss), AC-17 (mindestens 900 Ticks Update/Draw mit
+/// Bewegung und Schüssen ohne Panic).
+#[test]
+fn frequenz_runs_headless_with_shots_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    // Die Frequenz ist durch das Sporenecho aus der Sporenwolke verriegelt.
+    h.game.player.inventory.add("spore_echo", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("frequenz");
+
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(
+        world.companion_pos(&h.game.player).is_some(),
+        "echte Frequenz mit Bessi statt Coming-soon-Platzhalter"
+    );
+
+    // Fliegen und schießen, mal im Takt, mal daneben, über einen Neustart
+    // hinweg (Dauerfeuer daneben leert die Resonanz).
+    for i in 0..40 {
+        let dir = if i % 4 < 2 {
+            KeyCode::KeyA
+        } else {
+            KeyCode::KeyD
+        };
+        h.hold(&[dir, KeyCode::KeyW], 17);
+        h.press(if i % 2 == 0 {
+            KeyCode::Space
+        } else {
+            KeyCode::KeyK
+        });
+    }
+    h.hold(&[KeyCode::KeyS], 200);
+    assert_eq!(h.game.state, GameState::InWorld("frequenz".into()));
+
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.worlds_completed.contains("frequenz"));
+    assert!(!h.game.player.has_flag("frequenz_complete"));
+    assert!(!h.game.player.inventory.has("rhythm_shard"));
+}

@@ -114,6 +114,11 @@
     "sporen_bound_2": Simple("Der Gräber bleibt bei dir. Das Geröll gibt nach."),
     "sporen_bound_3": Simple("Das Echo bleibt bei dir."),
     "sporen_controls": Simple("[WASD] Bewegen  [1/2/3] Köder  [Space/E] Legen / Binden  [ESC] Loom"),
+    "frequenz_resonance": Simple("Resonanz"),
+    "frequenz_phase": Simple("Phase {current}/3  {bpm} BPM"),
+    "frequenz_restarts": Simple("Neustarts: {count}"),
+    "frequenz_notice_restart": Simple("Aus dem Takt. Die Phase beginnt neu."),
+    "frequenz_controls": Simple("[WASD] Fliegen  [Space/K] Schuss, auf dem Beat stark  [ESC] Loom"),
     // --- Arm-Progression ---
     "arm_grew": Simple("Der Arm wächst weiter..."),
     // --- Items (IDs aus assets/data/items.ron, mit Plural) ---

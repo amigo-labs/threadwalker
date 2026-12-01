@@ -246,6 +246,7 @@ impl ActiveWorld {
             "meer" => Box::new(meer::MeerWorld::new()),
             "amboss" => Box::new(amboss::AmbossWorld::new()),
             "sporenwolke" => Box::new(sporenwolke::SporenwolkeWorld::new()),
+            "frequenz" => Box::new(frequenz::FrequenzWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 

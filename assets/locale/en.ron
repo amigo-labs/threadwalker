@@ -114,6 +114,11 @@
     "sporen_bound_2": Simple("The Digger stays with you. The rubble gives way."),
     "sporen_bound_3": Simple("The Echo stays with you."),
     "sporen_controls": Simple("[WASD] Move  [1/2/3] Bait  [Space/E] Place / Bind  [ESC] Loom"),
+    "frequenz_resonance": Simple("Resonance"),
+    "frequenz_phase": Simple("Phase {current}/3  {bpm} BPM"),
+    "frequenz_restarts": Simple("Restarts: {count}"),
+    "frequenz_notice_restart": Simple("Off the beat. The phase starts over."),
+    "frequenz_controls": Simple("[WASD] Fly  [Space/K] Shoot, strong on the beat  [ESC] Loom"),
     // --- Arm Progression ---
     "arm_grew": Simple("The arm keeps growing..."),
     // --- Items (IDs from assets/data/items.ron, with plurals) ---

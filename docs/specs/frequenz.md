@@ -192,26 +192,40 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
-| AC-16 |      | open   |        |
-| AC-17 |      | open   |        |
+| AC-01 | `ac01_initial_state` (game/src/worlds/frequenz/mod.rs), `frequenz_runs_headless_with_shots_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-02 | `ac02_amigo_stays_inside_the_flight_area` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-03 | `ac03_ac04_on_beat_window_and_resonance`, `ac03_a_beat_counts_only_once` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-04 | `ac03_ac04_on_beat_window_and_resonance`, `ac03_a_beat_counts_only_once` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-05 | `ac05_shots_fly_up_hit_and_vanish` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-06 | `ac06_wave_plan_is_fixed` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-07 | `ac07_touch_and_breakthrough_cost_resonance` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-08 | `ac08_resonance_zero_restarts_the_phase_once` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-09 | `ac09_phase_advances_when_wave_is_cleared` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-10 | `ac10_boss_sways_and_drops_every_two_beats_from_beat_four` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-11 | `ac11_boss_death_completes_with_stars_by_restarts` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-12 | `ac12_rhythm_shard_only_on_first_completion` (game/src/worlds/frequenz/mod.rs), `frequenz_completion_sets_flag_and_unlocks_knochenhain` (game/tests/consistency.rs) | built |        |
+| AC-13 | `ac13_on_beat_player_under_lowest_target_completes_with_three_stars` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-14 | `ac14_silent_player_never_completes_and_keeps_restarting` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-15 | `frequenz_runs_headless_with_shots_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-16 | `ac16_bessi_has_a_position` (game/src/worlds/frequenz/mod.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
+| AC-17 | `frequenz_runs_headless_with_shots_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
 
 ## Decisions
 
 - 2026-12-01: Ohne Rückfrage spezifiziert („weiter mit der Frequenz“). Die Entscheidungen stehen als
   Annahmen oben.
+- 2026-12-01 (spec-build): Im roten Lauf sofort grün waren `ac01_initial_state` (Konstruktor) und
+  `ac02_…` (die Bewegung stand schon im Rumpf). `frequenz_completion_sets_flag_and_unlocks_knochenhain`
+  war sofort grün, weil Flag und Loom-Entsperrung bestehendes Verhalten sind.
+- 2026-12-01 (spec-build): Der Smoke-Test lief erst grün, nachdem die Welt registriert war. Den roten
+  Lauf habe ich nachgeholt, indem ich die Registrierung kurz entfernt habe.
+- 2026-12-01 (spec-build): Alle Locale-Keys der Welt stehen als Literal im Code. Der Scanner in
+  `tests/consistency.rs` deckt sie ab, ein eigener Test für indirekte Keys ist nicht nötig.
+- 2026-12-01 (spec-build): Der Beat ist dreifach sichtbar: ein Ring, der sich bis zum Beat auf Amigo
+  zusammenzieht und im Fenster hell wird, eine Leiste unten mit zwei Marken, die zur Mitte laufen,
+  und die Wellen-Landschaft, die im Takt pulsiert. Starke Schüsse sind breit und hell, schwache
+  dünn und fahl.
+- 2026-12-01 (spec-build): Offene Balancing-Frage für den Playtest: Mit +5 auf dem Beat und −10
+  daneben muss man etwa zwei von drei Schüssen treffen, um die Resonanz zu halten. Ohne Ton kann
+  das zu streng sein.

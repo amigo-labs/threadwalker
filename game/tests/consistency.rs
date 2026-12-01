@@ -1119,3 +1119,27 @@ fn sporenwolke_completion_sets_flag_and_unlocks_frequenz() {
     loom.sync_with_player(&player);
     assert!(!frequenz(&loom), "Sporenecho entsperrt die Frequenz");
 }
+
+/// Spec frequenz AC-12: Der Erstabschluss der Frequenz (Rhythmus-Splitter im
+/// Inventar, Abschluss verbucht) setzt `frequenz_complete` und entsperrt den
+/// Knochenhain.
+#[test]
+fn frequenz_completion_sets_flag_and_unlocks_knochenhain() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let hain = |l: &LoomState| {
+        l.nodes
+            .iter()
+            .find(|n| n.id == "knochenhain")
+            .unwrap()
+            .locked
+    };
+    assert!(hain(&loom), "Knochenhain ohne Rhythmus-Splitter gesperrt");
+
+    player.inventory.add("rhythm_shard", 1);
+    assert!(player.record_world_completion("frequenz", 3));
+    assert!(player.has_flag("frequenz_complete"));
+    loom.sync_with_player(&player);
+    assert!(!hain(&loom), "Rhythmus-Splitter entsperrt den Knochenhain");
+}
