@@ -27,6 +27,7 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 - `docs/specs/drehbuch-umsetzung.md` – Umsetzung des Drehbuchs (Flags, Arm, Vela)
 - `docs/specs/amigo-engine-access-spec.md` – Engine-Zugriff
 - `docs/adrs/001-rewind-system.md` – Rewind (Engine-Feature geplant, Game-Layer-Übergang implementiert)
+- `docs/adrs/002-aufloesung-und-sprites.md` – 640×360, 32-Pixel-Tiles, 64-Pixel-Figuren, Sprites als `.aseprite`
 - TD-, Artgen- und Audiogen-Specs liegen im amigo-engine-Repo, nicht hier.
 
 ## Current Phase
@@ -59,7 +60,7 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 ## Conventions
 - All game data in RON (assets/data/)
 - Hot-reloadable assets in dev mode
-- Pixel art at 480x270 virtual resolution
+- Pixel art at 480x270 virtual resolution (ADR-002: Umstieg auf 640×360 mit 32-Pixel-Tiles und 64-Pixel-Figuren ist beschlossen, aber noch nicht umgesetzt)
 - All game state serializable (save/load)
 - Game uses `amigo_engine::scene::SceneAction` for state transitions
 - Skill `deep-scan [fokus]` startet eine Bugfix-/Review-/Optimierungs-Runde (`.agents/skills/deep-scan/SKILL.md`)
