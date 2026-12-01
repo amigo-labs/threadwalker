@@ -137,6 +137,18 @@ Begriffe:
 - [ ] AC-17 (event): Wenn das Spiel headless in die Frequenz geht und mindestens 900 Ticks lang Update
   und Draw läuft, mit Bewegung und Schüssen, dann tritt keine Panic auf. Escape führt zurück zum
   Loom.
+- [ ] AC-20 (always): Sind die Sprites der Frequenz geladen, zeichnet das Spiel damit den
+  Hintergrund über das ganze Bild (640×360), Amigo als Lichtpunkt, die Dissonanzen, den Boss
+  „Static“ und die Schüsse (stark und schwach verschieden). Jedes Sprite sitzt mittig auf der
+  Position, mit der die Spiellogik rechnet. Fehlt ein Sprite, zeichnet das Spiel an derselben
+  Stelle farbige Rechtecke wie bisher, statt nichts zu zeichnen.
+- [ ] AC-21 (state): Solange eine Dissonanz im Feld ist, wechselt sie alle 6 Ticks zwischen zwei
+  Bildern; der Boss wechselt alle 5 Ticks durch drei Bilder. Das Bild hängt nur vom Phasen-Tick ab.
+- [ ] AC-22 (always): Für jeden Sprite-Namen, den die Frequenz verwendet, liegt eine
+  `.aseprite`-Datei unter `assets/sprites/`.
+- [ ] AC-23 (state, manual: braucht ein Fenster): Solange die Frequenz in einem Fenster läuft, sind
+  Klangraum, Lichtpunkt, Dissonanzen, Boss und Schüsse als Pixel-Art zu sehen (keine Rechtecke),
+  Beat-Ring, Beat-Leiste und Texte bleiben lesbar.
 - [ ] AC-18 (state, manual: Spielgefühl): Solange jemand, der die Spec nicht kennt, die Frequenz
   spielt, erkennt er ohne Ton und ohne Erklärung außer dem Steuerungshinweis den Beat und merkt, dass Schüsse auf dem Beat
   stärker sind. Er schafft Phase 1 in höchstens drei Anläufen.
@@ -218,6 +230,10 @@ Begriffe:
 | AC-17 | `frequenz_runs_headless_with_shots_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
 | AC-19 | `missed_dissonances_come_back_and_block_the_phase` (game/src/worlds/frequenz/mod.rs) | built |        |
+| AC-20 |      | open   |        |
+| AC-21 |      | open   |        |
+| AC-22 |      | open   |        |
+| AC-23 |      | open   |        |
 
 ## Decisions
 
@@ -250,3 +266,9 @@ Begriffe:
 - 2026-12-01 (Review, bewusst offen): Wer 12 bis 14 px neben der Boss-Mitte steht, trifft den Boss an
   seinen abgeworfenen Dissonanzen vorbei. Das ist ein legitimer Kniff und bleibt so. Kein Test prüft
   die Tastenbelegung selbst (K, Leertaste), siehe Sporenwolke.
+- 2026-12-01 (Revision, ADR-002 Schritt 3): Die Frequenz bekommt geladene Sprites (AC-20 bis
+  AC-23). Annahmen ohne Rückfrage („Mach weiter“): Das Spielfeld bleibt 480×270 und mittig, alle
+  Positionen, Trefferkreise und Geschwindigkeiten bleiben unverändert, damit der Wellenplan und der
+  Lösbarkeitstest gelten. Amigo bleibt ein Lichtpunkt (24 Pixel) und wird nicht die 64-Pixel-Figur
+  aus ADR-002: Laut GDD fliegt er hier als Licht durch den Klang. Wellen-Landschaft, Beat-Ring und
+  Beat-Leiste bleiben gezeichnete Rechtecke, weil sie sich mit dem Takt verformen.
