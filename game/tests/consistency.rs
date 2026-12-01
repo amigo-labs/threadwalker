@@ -1248,11 +1248,16 @@ fn meer_sprites_exist_as_aseprite_files() {
         let path = dir.join(format!("{name}.aseprite"));
         assert!(path.is_file(), "{} fehlt", path.display());
     }
-    let amigo = std::fs::read(dir.join("amigo.aseprite")).expect("amigo.aseprite lesbar");
-    for tag in ["stand", "lauf"] {
-        assert!(
-            amigo.windows(tag.len()).any(|w| w == tag.as_bytes()),
-            "Tag {tag} fehlt in amigo.aseprite"
-        );
+    for (file, tags) in [
+        ("amigo.aseprite", vec!["stand", "lauf"]),
+        ("meer/wache.aseprite", vec!["lauf"]),
+    ] {
+        let bytes = std::fs::read(dir.join(file)).expect("Sprite-Datei lesbar");
+        for tag in tags {
+            assert!(
+                bytes.windows(tag.len()).any(|w| w == tag.as_bytes()),
+                "Tag {tag} fehlt in {file}"
+            );
+        }
     }
 }

@@ -72,6 +72,8 @@ pub const SPRITES: [(&str, u32, u32); 15] = [
 const SPRITE_KORALLE: &str = "meer/koralle";
 const ANIM_STAND: &str = "amigo/stand";
 const ANIM_LAUF: &str = "amigo/lauf";
+/// Die Wachen schlurfen ständig ihre Route entlang.
+const ANIM_WACHE: &str = "meer/wache/lauf";
 
 // Legende der Karte
 const C_WALL: char = '#';
@@ -237,6 +239,8 @@ pub struct MeerWorld {
     anim: AnimPlayer,
     /// Amigo schaut nach links (Sprite gespiegelt).
     facing_left: bool,
+    /// Gemeinsame Lauf-Animation aller Wachen.
+    guard_anim: AnimPlayer,
     /// Die Blick-Taste wurde seit dem Betreten bzw. dem letzten Rücksetzer
     /// einmal losgelassen. Sonst würde eine aus dem Loom (Space betritt die
     /// Welt) oder über einen Rücksetzer hinweg gehaltene Taste sofort wieder
@@ -336,6 +340,7 @@ impl MeerWorld {
             looking: false,
             anim: AnimPlayer::new(ANIM_STAND),
             facing_left: false,
+            guard_anim: AnimPlayer::new(ANIM_WACHE),
             look_armed: false,
             notice: None,
         }
@@ -597,6 +602,7 @@ impl World for MeerWorld {
         input.look = ctx.input.held(KeyCode::Space) || ctx.input.held(KeyCode::KeyE);
         let action = self.step(input, player);
         self.anim.advance(ctx.assets.animations());
+        self.guard_anim.advance(ctx.assets.animations());
         action
     }
 
@@ -776,23 +782,24 @@ impl World for MeerWorld {
                 Object::Guard(i) => {
                     let g = &self.guards[i];
                     let (x, y) = (g.x - cam_x, feet);
-                    sprite_or(
-                        ctx,
-                        "meer/wache",
-                        x - FIGURE / 2.0,
-                        y - FIGURE,
-                        g.face_x < 0.0,
-                        |ctx| {
-                            ctx.draw_rect(
-                                Rect::new(x - 10.0, y - 24.0, 20.0, 24.0),
-                                Color::new(0.65, 0.68, 0.75, 0.85),
-                            );
-                            ctx.draw_rect(
-                                Rect::new(x - 6.0 + g.face_x * 4.0, y - 18.0, 12.0, 3.0),
-                                Color::new(0.3, 0.35, 0.45, 1.0),
-                            );
-                        },
-                    );
+                    let pos = RenderVec2::new(x - FIGURE / 2.0, y - FIGURE);
+                    let flip = g.face_x < 0.0;
+                    // Animiert, sonst das erste Bild, sonst ein Rechteck.
+                    let before = ctx.sprites.len();
+                    ctx.draw_animated_ex("meer/wache", &self.guard_anim, pos, |s| s.flip_x = flip);
+                    if ctx.sprites.len() == before {
+                        ctx.draw_frame_ex("meer/wache", 0, pos, |s| s.flip_x = flip);
+                    }
+                    if ctx.sprites.len() == before {
+                        ctx.draw_rect(
+                            Rect::new(x - 10.0, y - 24.0, 20.0, 24.0),
+                            Color::new(0.65, 0.68, 0.75, 0.85),
+                        );
+                        ctx.draw_rect(
+                            Rect::new(x - 6.0 + g.face_x * 4.0, y - 18.0, 12.0, 3.0),
+                            Color::new(0.3, 0.35, 0.45, 1.0),
+                        );
+                    }
                 }
                 Object::Amigo => {
                     let (x, y) = (self.px - cam_x, feet);
@@ -1652,6 +1659,7 @@ mod tests {
         place(&mut w, 12, 7);
         w.step(idle(), &mut p);
         assert_eq!(w.anim.current_animation, ANIM_STAND);
+        assert_eq!(w.guard_anim.current_animation, ANIM_WACHE);
         w.step(MeerInput { dx: 1.0, ..idle() }, &mut p);
         assert_eq!(w.anim.current_animation, ANIM_LAUF);
         assert!(!w.facing_left);

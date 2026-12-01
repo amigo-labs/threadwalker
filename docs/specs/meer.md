@@ -271,5 +271,7 @@ Begriffe:
 - 2026-12-01 (Fenster-Prüfung): Geladene Sprites erscheinen in ihren echten Farben. Farben aus
   `Color::new` erscheinen heller (linear nach sRGB). Der Wasser-Schimmer und der Arm sind deshalb
   dunkler gesetzt, als sie wirken sollen.
-- 2026-12-01: Die Wachen haben keine Lauf-Animation, weil die Vorlage (Orin) nur einzelne Posen hat.
-  Amigos Lauf läuft auch beim Gehen nach oben und unten in Seitenansicht.
+- 2026-12-01: Die Wachen schlurfen mit einer Lauf-Animation aus Orins zwei Posen (Stand und
+  Schritt). Sie bleiben ein Platzhalter: Eine Kapuzen-Variante von Hand wirkte aufgesetzt, eine
+  eigene Figur für die Vergesslichen muss gezeichnet werden. Amigos Lauf läuft auch beim Gehen nach
+  oben und unten in Seitenansicht.
