@@ -31,9 +31,10 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 
 ## Current Phase
 M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
-Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5) und
-Amboss (Welt 6) sind gebaut (Feature-Specs `docs/specs/meer.md`, `docs/specs/amboss.md`, je eine
-manuelle Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zur Sporenwolke.
+Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5),
+Amboss (Welt 6) und Sporenwolke (Welt 7) sind gebaut (Feature-Specs `docs/specs/meer.md`,
+`docs/specs/amboss.md`, `docs/specs/sporenwolke.md`, je eine manuelle Spielgefühl-Abnahme offen).
+Die Item-Kette reicht damit bis zur Frequenz.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -47,6 +48,9 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 - **Ohne Fenster sichtbar machen:** `DrawContext` sammelt Rechtecke als `SpriteInstance` (Position,
   Größe, `tint`); headless ist kein Font geladen, Text fehlt also. Ein Wegwerf-Rasterizer über diese
   Liste (z. B. als PPM) reicht für eine Sichtprüfung von Layout und Farben.
+- **Eine Taste mit zwei Bedeutungen je nach Abstand bestraft knappes Verfehlen.** In der Sporenwolke
+  legte „Aktion“ außerhalb der Bindereichweite einen neuen Köder und vertrieb den fressenden
+  Symbionten. Solche Doppelbelegungen brauchen einen Zustand, in dem die zweite Bedeutung ruht.
 
 ## Conventions
 - All game data in RON (assets/data/)
