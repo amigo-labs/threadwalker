@@ -2,7 +2,7 @@
 status: todo
 created: 2026-11-30
 size: M
-design: [threadwalker-spec.md Welt 5, scope-vertical-slice-plan.md §2 §4 §5 §6]
+design: [threadwalker-spec.md Welt 5, scope-vertical-slice-plan.md §2 §4 §5 §6, ../adrs/002-aufloesung-und-sprites.md Schritt 2]
 worlds: [meer]
 ---
 
@@ -28,7 +28,7 @@ Die Welt nutzt denselben orthogonalen Bewegungskern wie das Kabinett (Scope-Plan
 
 Begriffe:
 
-- **Feld**: ein 16×16-Tile der Karte.
+- **Feld**: ein Tile der Karte, 32×32 Pixel (ADR-002).
 - **Amigos Feld**: das Feld, in dem sein Mittelpunkt liegt.
 - **Begehbar** sind Stege (auch die statischen Flöße, die nur anders aussehen), aufgedeckte
   verborgene Stege, Laternen, der Start und das Korallen-Feld.
@@ -79,7 +79,7 @@ Begriffe:
   Route aus Wegpunkten. Vom letzten Wegpunkt geht sie geradlinig zum ersten und läuft ohne Halt
   weiter. Ihre Blickrichtung ist ihre aktuelle Laufrichtung.
 - [ ] AC-04 (state): Solange Amigo im Sichtkegel einer Wache steht, steigt ihr Alarm. Im Sichtkegel
-  heißt: höchstens 5 Felder (80 px) Abstand, höchstens 35° Abweichung von ihrer Blickrichtung und
+  heißt: höchstens 5 Felder (160 px) Abstand, höchstens 35° Abweichung von ihrer Blickrichtung und
   kein Wand-Feld auf der Sichtlinie. Wasser und Stege verdecken nicht. Bei Abstand unter einem halben
   Feld zählt Amigo unabhängig vom Winkel als gesehen.
 - [ ] AC-05 (event): Wenn Amigo 0,5 s ununterbrochen im Sichtkegel derselben Wache steht, dann gilt
@@ -128,13 +128,38 @@ Begriffe:
 - [ ] AC-17 (event): Wenn das Spiel headless ins Meer geht und Update und Draw einige Sekunden lang
   läuft, während Blick- und Bewegungstasten gehalten werden, dann tritt keine Panic auf. Escape führt
   zurück zum Loom.
+- [ ] AC-19 (always): Das Spiel zeichnet das Meer mit Feldern von 32×32 Pixeln. Geschwindigkeiten
+  und Reichweiten bleiben in Feldern gemessen gleich: Amigo läuft 3,75 Felder pro Sekunde, eine
+  Wache 1,875, und alle Kriterien oben, die in Feldern rechnen, gelten unverändert.
+- [ ] AC-20 (always): Die Kamera folgt Amigo und zeigt nie etwas außerhalb der Karte: Der Bildrand
+  liegt immer innerhalb der Karte (1024×576 Pixel bei 640×360 Bildgröße).
+- [ ] AC-21 (always): Sind die Sprites des Meeres geladen, zeichnet das Spiel damit Wasser, Stege,
+  aufgedeckte Stege, Dächer, Laternen, die Koralle, die Wachen und Amigo. Fehlt ein Sprite, zeichnet
+  es an derselben Stelle ein farbiges Rechteck wie bisher, statt nichts zu zeichnen.
+- [ ] AC-22 (state): Solange Amigo läuft, spielt seine Lauf-Animation; steht er oder schaut er ins
+  Wasser, die Stand-Animation. Läuft er nach links, ist er gespiegelt. Eine Wache, die nach links
+  läuft, ist gespiegelt.
+- [ ] AC-23 (always): Figuren stehen mit den Füßen auf ihrem Feld: Der untere Rand des 64 Pixel hohen
+  Sprites liegt am unteren Rand der Kollisionsbox, und weiter unten stehende Figuren verdecken
+  weiter oben stehende.
+- [ ] AC-24 (always): Für jeden Sprite-Namen, den das Meer verwendet, liegt eine `.aseprite`-Datei
+  unter `assets/sprites/`. Amigos Datei enthält die Tags `stand` und `lauf`.
+- [ ] AC-25 (state, manual: braucht ein Fenster): Solange das Meer in einem Fenster läuft, sind Tiles
+  und Figuren als Pixel-Art zu sehen (keine Rechtecke), Amigo läuft animiert, und nichts flackert
+  oder reißt an den Feldkanten.
 - [ ] AC-18 (state, manual: Spielgefühl): Solange jemand, der die Spec nicht kennt, das Meer spielt,
   kommt er ohne Erklärung in höchstens 10 Minuten zur Tiefenkoralle. Sichtkegel, Erinnerungsanzeige
   und aufgedeckte Stege sind dabei klar erkennbar.
 
 ## Technical notes
 
-- Bewegung, Kollision, Kamera und Companion-Position wie in `KabinettWorld`.
+- Bewegung und Kollision wie in `KabinettWorld`, alle Pixelwerte gegenüber der ersten Fassung
+  verdoppelt (Feld 32 statt 16).
+- Sprite-Namen: `amigo` (Tags `stand`, `lauf`), `meer/wache`, `meer/wasser_0` bis `_3`,
+  `meer/steg_0` bis `_3`, `meer/steg_geist`, `meer/steg_schatten`, `meer/dach`, `meer/laterne_aus`,
+  `meer/laterne_an`, `meer/koralle`. Die Engine lädt sie aus `assets/sprites/`.
+- Der Sichtkegel der Wachen und das HUD bleiben gezeichnete Rechtecke.
+- Die Wache ist vorerst Orin aus seinem Figurenblatt, grau-blau eingefärbt (Platzhalter).
 - Erinnerung und Alarm sind weltlokal. Sie liegen nicht in `PlayerData` und werden nicht gespeichert.
 - „Vorher noch nicht abgeschlossen“ (AC-13) heißt: `meer` fehlt in `worlds_completed`. Das
   Inventar entscheidet es nicht, weil die Koralle später am Amboss verbraucht werden soll.
@@ -178,7 +203,7 @@ Begriffe:
 | AC-01 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-02 | `ac02_water_and_unrevealed_hidden_block_like_walls` (game/src/worlds/meer/mod.rs) | built |        |
 | AC-03 | `ac03_guards_loop_their_route_without_stopping` (game/src/worlds/meer/mod.rs) | built |        |
-| AC-04 | `ac04_sight_cone_range_angle_and_walls`, `ac04_water_does_not_block_sight` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-04 |      | open   |        |
 | AC-05 | `ac05_detection_after_half_a_second_and_decay` (game/src/worlds/meer/mod.rs) | built |        |
 | AC-06 | `ac06_reset_goes_to_start_without_lantern` (game/src/worlds/meer/mod.rs) | built |        |
 | AC-07 | `ac07_last_touched_lantern_is_the_checkpoint` (game/src/worlds/meer/mod.rs) | built |        |
@@ -193,6 +218,13 @@ Begriffe:
 | AC-16 | `ac16_bessi_is_drawn_next_to_amigo` (game/src/worlds/meer/mod.rs), `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
 | AC-17 | `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-18 |      | open   |        |
+| AC-19 |      | open   |        |
+| AC-20 |      | open   |        |
+| AC-21 |      | open   |        |
+| AC-22 |      | open   |        |
+| AC-23 |      | open   |        |
+| AC-24 |      | open   |        |
+| AC-25 |      | open   |        |
 
 ## Decisions
 
@@ -220,3 +252,8 @@ Begriffe:
 - 2026-11-30 (Sichtprüfung): Beim Faden-Blick schimmern verdeckte Stege als Umriss durch. Das zeigt,
   wo es sich lohnt, näher heranzugehen, und hilft AC-18. Aufgedeckt (begehbar) werden sie weiter nur
   im Radius aus AC-08.
+- 2026-12-01 (Revision, ADR-002 Schritt 2): Das Meer bekommt 32-Pixel-Felder, eine scrollende
+  Kamera und geladene Sprites (AC-19 bis AC-25). AC-04 nennt 160 statt 80 Pixel für fünf Felder
+  und geht deshalb zurück auf offen. Die Spielregeln ändern sich nicht. Mit 20 × 11 sichtbaren
+  Feldern statt der ganzen Karte sieht man die Wachen später; ob das Schleichen so noch trägt,
+  entscheidet AC-18.
