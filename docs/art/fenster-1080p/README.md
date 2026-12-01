@@ -11,6 +11,8 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
 - `amboss.png`, `sporenwolke.png`, `frequenz.png`: drei der neuen Welten nach den Korrekturen aus
   dieser Prüfung (eigene Schrift mit Umlauten, HUD-Zeilen und Hinweise im Rand, Grists Text
   umbrochen).
+- `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
+  erste Muster.
 - `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem
   Umbau auf 32-Pixel-Felder und geladene Sprites (ADR-002 Schritt 2): Start, Amigo im Lauf, der
   Blick ins Wasser mit aufgedecktem Steg.
