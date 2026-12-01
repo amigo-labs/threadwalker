@@ -1,0 +1,210 @@
+---
+status: todo
+created: 2026-12-01
+size: M
+design: [threadwalker-spec.md Welt 7, scope-vertical-slice-plan.md §2 §4 §6]
+worlds: [sporenwolke]
+---
+
+# Welt 7: Die Sporenwolke (Sammeln mit Ködern)
+
+## Context
+
+Der Amboss (Welt 6) gibt die Eisenblüte, die die Sporenwolke auf dem Loom entsperrt. Die
+Sporenwolke ist noch der „Coming soon“-Platzhalter. Sie gibt das Sporenecho, das die Frequenz
+entsperrt (`worlds.ron`).
+
+Laut GDD fängt Amigo Symbionten nicht im Kampf, sondern mit einem Ködersystem: Er pflanzt die
+richtige Pilzsorte und wartet. Gebundene Symbionten haben Fähigkeiten, die in der Welt weiterhelfen.
+Nach dem Scope-Plan §2 (breadth-first) bekommt die Welt **eine** Mechanik mit drei Symbionten statt
+32:
+
+- Amigo legt einen Köder, weicht zurück und wartet.
+- Der passende Symbiont kommt aus seinem Nest und frisst.
+- Solange er frisst, schleicht Amigo heran und bindet ihn mit dem Arm.
+- Der erste gebundene Symbiont leuchtet und macht dunkle Felder begehbar. Der zweite gräbt und
+  räumt Geröll weg. Der dritte trägt das Sporenecho.
+
+Die Nutzerin bzw. der Nutzer hat am 2026-12-01 „weiter“ gesagt, ohne Rückfragen zu wollen. Offene
+Punkte stehen deshalb als begründete Annahmen unten.
+
+Begriffe:
+
+- **Feld**: ein 16×16-Tile. **Amigos Feld**: das Feld, in dem sein Mittelpunkt liegt.
+- **Abstand in Feldern**: euklidischer Abstand zweier Punkte in Pixeln geteilt durch 16. Bezugspunkte
+  sind Amigos Mittelpunkt, die Position des Symbionten und bei Köder und Nest die Feldmitte.
+- **Köder**: eine von drei Pilzsorten (Glutkappe, Blauling, Goldröhrling), die auf einem Feld liegt.
+  Es liegt höchstens ein Köder zugleich, damit immer klar ist, auf welchen Köder ein Symbiont
+  reagiert.
+- **Bindereichweite**: höchstens 1,5 Felder zwischen Amigo und einem fressenden Symbionten.
+- **Nest**: das Heimatfeld eines Symbionten. Es trägt die Farbe seines Köders.
+- **Symbiont**: Leuchter (mag Glutkappe), Gräber (mag Blauling), Echo (mag Goldröhrling).
+- **Zustände eines Symbionten**: im Nest, unterwegs zum Köder, frisst, auf dem Heimweg, gebunden.
+  Es gibt nur einen Heimweg-Zustand, egal ob der Symbiont verscheucht wurde oder ruhig heimkehrt.
+  Auf dem Heimweg reagiert er auf nichts.
+- **Verscheucht**: Ein Symbiont tritt den Heimweg an, weil Amigo ihm unterwegs zu nahe kam. Nur das
+  erhöht den Verscheucht-Zähler.
+- **Ruhezeit**: 2 Sekunden nach der Ankunft im Nest, in denen der Symbiont nicht angelockt werden
+  kann. Sie verhindert, dass er ohne Zutun des Spielers immer wieder losfliegt und verscheucht wird.
+- **Geschwindigkeiten**: Amigo 60 px/s, Symbiont zum Köder 40 px/s, auf dem Heimweg 80 px/s.
+- **Sperrend** sind Riesenpilze (Wände), dunkle Felder ohne gebundenen Leuchter und Geröll ohne
+  gebundenen Gräber.
+
+## Scope
+
+### In scope
+
+- Ein Pilzwald in einem Level mit drei Nestern, dunklen Feldern und Geröll.
+- Köder wählen und legen, Symbionten anlocken, binden.
+- Zwei Fähigkeiten gebundener Symbionten (Leuchten, Graben), die den Weg zum nächsten Nest öffnen.
+- Sterne nach Anzahl verscheuchter Symbionten. Das Sporenecho gibt es nur beim Erstabschluss.
+- Bessi ist dabei. Alle Texte stehen in `de.ron` und `en.ron`.
+
+### Out of scope
+
+- 32 Symbionten und das Geheimgebiet (GDD) — because nach breadth-first reichen drei, die die
+  Mechanik und ihre Verkettung zeigen.
+- Symbionten-Fähigkeiten in anderen Welten und im Spielstand — because das wäre eine Änderung am
+  Spielstandformat (Stopping point) und braucht eine eigene Spec. Gebundene Symbionten gelten nur
+  für den laufenden Besuch.
+- Pilzzucht mit Lebend-Samen und Tiefenwasser (GDD) — because die Daten sehen nur die Eisenblüte als
+  Schloss vor. Weitere Abhängigkeiten änderten Daten über diese Welt hinaus.
+- Achievement „Kreatur gebunden“ (`on_creature_bound`) — because Welten haben keinen Zugriff auf die
+  Achievements und es gibt dazu keine Achievement-Daten. Das bleibt `TODO(M3)`.
+- Licht-, Audio- und Post-Processing-Profil — because diese `TODO(M3)`-Systeme sind in keiner Welt
+  verdrahtet.
+- Rewind — because die Welt hat keinen Fehlschlag-Zustand, ein Symbiont kommt einfach wieder.
+- Level aus RON — because alle bisherigen Welten bauen ihr Level im Code.
+
+## Acceptance criteria
+
+- [ ] AC-01 (event): Wenn der Spieler die Sporenwolke vom Loom aus betritt, dann startet das Spiel
+  die echte Welt statt des „Coming soon“-Platzhalters. Amigo steht am Start, kein Symbiont ist
+  gebunden, es liegt kein Köder, die Glutkappe ist gewählt und der Verscheucht-Zähler steht auf 0.
+- [ ] AC-02 (always): Das Spiel lässt Amigos Kollisionsbox nie in ein sperrendes Feld eintreten.
+- [ ] AC-03 (event): Wenn der Spieler 1, 2 oder 3 drückt, dann ist Glutkappe, Blauling bzw.
+  Goldröhrling als Köder gewählt. Ein schon liegender Köder ändert sich dadurch nicht.
+- [ ] AC-04 (event): Wenn der Spieler die Aktions-Taste (Leertaste oder E) drückt und kein fressender
+  Symbiont in Bindereichweite ist, dann liegt der gewählte Köder auf Amigos Feld. Ein vorher
+  gelegter Köder verschwindet. Ein Symbiont, der zu ihm unterwegs war oder an ihm fraß, tritt den
+  Heimweg an, ohne als verscheucht zu zählen.
+- [ ] AC-05 (event): Wenn ein Symbiont im Nest ist, seine Ruhezeit vorbei ist, ein Köder seiner Sorte
+  höchstens 6 Felder von seinem Nest liegt und Amigo mindestens 4 Felder vom Köder entfernt steht,
+  dann bricht der Symbiont auf. Einmal unterwegs, fliegt er mit 40 px/s geradlinig zum Köder,
+  auch wenn Amigo danach näher an den Köder herangeht.
+- [ ] AC-06 (state): Solange der Köder nicht zur Sorte passt, weiter als 6 Felder vom Nest liegt, Amigo
+  näher als 4 Felder am Köder steht oder die Ruhezeit läuft, bricht ein Symbiont im Nest nicht auf.
+- [ ] AC-07 (event): Wenn Amigo einem Symbionten, der unterwegs zum Köder ist, näher als 3 Felder
+  kommt, dann tritt der Symbiont den Heimweg an (80 px/s). Der Verscheucht-Zähler steigt um 1, der
+  Köder bleibt liegen. Nach Ankunft und Ruhezeit kann er erneut angelockt werden.
+- [ ] AC-08 (event): Wenn ein Symbiont den Köder erreicht, dann frisst er 5 Sekunden lang. In dieser
+  Zeit lässt er sich von Amigos Nähe nicht stören. Das ist das Zeitfenster zum Binden und damit der
+  Kern der Mechanik.
+- [ ] AC-09 (event): Wenn der Spieler die Aktions-Taste drückt, während ein fressender Symbiont
+  in Bindereichweite ist, dann ist dieser Symbiont gebunden und der Köder verbraucht. Derselbe
+  Tastendruck legt keinen neuen Köder.
+- [ ] AC-10 (event): Wenn ein Symbiont 5 Sekunden gefressen hat, ohne gebunden zu werden, dann ist der
+  Köder verbraucht und der Symbiont tritt den Heimweg an. Das zählt nicht als verscheucht.
+- [ ] AC-11 (state): Solange der Leuchter gebunden ist, sind dunkle Felder begehbar. Solange der Gräber
+  gebunden ist, ist Geröll begehbar. Beides gilt bis zum Ende des Besuchs.
+- [ ] AC-12 (always): Für das Level gilt:
+  - Das Leuchter-Nest ist vom Start aus anlockbar, ohne dunkle Felder oder Geröll zu betreten.
+  - Das Gräber-Nest ist nur anlockbar, wenn dunkle Felder begehbar sind.
+  - Das Echo-Nest ist nur anlockbar, wenn zusätzlich Geröll begehbar ist.
+
+  „Anlockbar“ heißt: Es gibt ein erreichbares Köder-Feld höchstens 6 Felder vom Nest und ein
+  erreichbares Feld mindestens 4 Felder von diesem Köder-Feld entfernt.
+- [ ] AC-19 (event): Wenn ein Spieler nacheinander für Leuchter, Gräber und Echo den passenden Köder
+  legt, zurückweicht, wartet und in der Fresszeit bindet, dann schließt das Spiel die Welt mit
+  3 Sternen ab. Ein geskripteter Durchlauf über die echten Eingaben prüft so, dass das Level
+  lösbar ist, einschließlich Weg zum Binden innerhalb der 5 Sekunden.
+- [ ] AC-13 (event): Wenn das Echo gebunden wird, dann schließt das Spiel die Welt ab. Sterne nach
+  Verscheucht-Zähler: 0 = 3, 1–2 = 2, mehr als 2 = 1. Die Schwellen sind dieselben wie in Kabinett,
+  Meer und Amboss. Verscheuchen ist der einzige Fehler, den die Mechanik kennt, darum misst es die
+  Sterne.
+- [ ] AC-14 (event): Wenn die Sporenwolke abgeschlossen wird und sie vorher noch nicht als
+  abgeschlossen galt, dann gilt danach:
+  - Ein Sporenecho liegt im Inventar.
+  - Das Flag `sporenwolke_complete` ist gesetzt.
+  - Die Frequenz ist auf dem Loom nicht mehr gesperrt.
+
+  Ein Abschluss einer bereits abgeschlossenen Welt legt kein Sporenecho dazu.
+- [ ] AC-15 (event): Wenn der Spieler Escape drückt und weder Journal noch Inventar offen ist, dann
+  kehrt das Spiel ohne Abschluss, Belohnung oder Flag zum Loom zurück.
+- [ ] AC-16 (always): Das Spiel zeichnet Bessi in der Sporenwolke. Alle Texte der Welt (Name des
+  gewählten Köders, Verscheucht-Zähler, Meldungen beim Binden und Verscheuchen, Steuerungshinweis)
+  kommen aus Locale-Keys, die es in Deutsch und Englisch gibt. Keys, die nicht als Literal im Code
+  stehen, prüft ein eigener Test.
+- [ ] AC-17 (event): Wenn das Spiel headless in die Sporenwolke geht und mindestens 600 Ticks lang
+  Update und Draw läuft, mit Köderwahl, Köderlegen und Bewegung, dann tritt keine Panic auf. Escape
+  führt zurück zum Loom.
+- [ ] AC-18 (state, manual: Spielgefühl): Solange jemand, der die Spec nicht kennt, die Sporenwolke
+  spielt, findet er ohne Erklärung heraus, welcher Köder zu welchem Nest gehört und dass er
+  zurückweichen muss. Er bindet den ersten Symbionten in höchstens 5 Minuten.
+
+## Technical notes
+
+- Bewegung, Kollision, Kamera und Companion-Position wie im Meer.
+- Symbionten bewegen sich geradlinig und ignorieren das Gelände (sie schweben als Sporenwesen).
+- „Vorher noch nicht abgeschlossen“ heißt: `sporenwolke` fehlt in `worlds_completed`.
+- Die Aktions-Taste wirkt erst, nachdem sie seit dem Betreten einmal losgelassen wurde (Gotcha in
+  `AGENTS.md`: Space betritt die Welt aus dem Loom). Sie wirkt pro Tastendruck, nicht beim Halten.
+- Reihenfolge in einem Tick: Escape → Köderwahl → Bewegung → Aktion (Binden vor Legen) →
+  Symbionten.
+
+## Edge cases
+
+| Scenario | Expected behavior |
+| -------- | ----------------- |
+| Falscher Köder direkt neben einem Nest | Der Symbiont bleibt im Nest (AC-06) |
+| Amigo bleibt neben dem Köder stehen | Kein Symbiont kommt, bis Amigo 4 Felder Abstand hat (AC-06) |
+| Amigo nähert sich einem fressenden Symbionten | Er flieht nicht (AC-08), Binden ist möglich (AC-09) |
+| Aktions-Taste neben fressendem Symbionten | Binden, kein neuer Köder (AC-09) |
+| Neuer Köder, während ein Symbiont zum alten unterwegs ist | Er kehrt um, zählt nicht als verscheucht (AC-04) |
+| Neuer Köder, während ein Symbiont am alten frisst | Der alte Köder verschwindet, der Symbiont kehrt ins Nest zurück, zählt nicht als verscheucht |
+| Köder passt zu einem schon gebundenen Symbionten | Nichts passiert, der Köder bleibt liegen |
+| Köder liegt auf dem Nest-Feld | Der Symbiont bricht auf und frisst sofort (Abstand 0), sofern Amigo 4 Felder entfernt ist |
+| Amigo steht still nahe der Flugbahn, der Symbiont wurde verscheucht | Nach Heimweg und Ruhezeit bricht er erneut auf und wird erneut verscheucht. Der Zähler steigt dann höchstens alle paar Sekunden, die Meldung zeigt dem Spieler den Grund |
+| Passender Köder wird gelegt, während der Symbiont auf dem Heimweg ist | Er fliegt erst heim und bricht nach der Ruhezeit auf |
+| Wiederholung nach Erstabschluss | Kein zweites Sporenecho (AC-14) |
+
+## Assumptions
+
+| Assumption | Reason | Risk |
+| ---------- | ------ | ---- |
+| Drei Symbionten in fester Reihenfolge | Zeigt Mechanik und Verkettung in 10–15 Minuten | Wenig Sammel-Gefühl gegenüber dem GDD |
+| Köder sind unbegrenzt | Ohne Ressourcen-Druck bleibt die Welt ein Ton-Kontrast (Scope-Plan §6: Levity). Probieren ist frei, nur Ungeduld (Verscheuchen) kostet Sterne | Keine |
+| Tasten 1/2/3 und Leertaste/E | Direkte Wahl ohne Durchschalten. Leertaste/E ist die Aktions-Taste wie im Meer | Leertaste betritt auch die Welt, siehe Technical notes |
+| Nest in Köderfarbe als einziger Hinweis | Lesbar ohne Text, prüft AC-18 | Farbsehschwäche: Formen wären besser |
+| Werte (6 / 4 / 3 / 1,5 Felder, 5 s) | Startwerte für den Playtest, als Konstanten anpassbar | Balancing |
+| Gebundene Symbionten gelten nur im laufenden Besuch | Kein neues Spielstandformat | Fähigkeiten in anderen Welten fehlen noch |
+
+## Open questions
+
+## Evidence
+
+| AC    | Test | Status | Commit |
+| ----- | ---- | ------ | ------ |
+| AC-01 |      | open   |        |
+| AC-02 |      | open   |        |
+| AC-03 |      | open   |        |
+| AC-04 |      | open   |        |
+| AC-05 |      | open   |        |
+| AC-06 |      | open   |        |
+| AC-07 |      | open   |        |
+| AC-08 |      | open   |        |
+| AC-09 |      | open   |        |
+| AC-10 |      | open   |        |
+| AC-11 |      | open   |        |
+| AC-12 |      | open   |        |
+| AC-13 |      | open   |        |
+| AC-14 |      | open   |        |
+| AC-15 |      | open   |        |
+| AC-16 |      | open   |        |
+| AC-17 |      | open   |        |
+| AC-18 |      | open   |        |
+| AC-19 |      | open   |        |
+
+## Decisions
+
+- 2026-12-01: Ohne Rückfrage spezifiziert („weiter“). Die Entscheidungen stehen als Annahmen oben.
