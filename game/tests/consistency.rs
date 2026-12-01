@@ -209,8 +209,9 @@ fn locale_item_keys_match_item_catalog() {
 #[test]
 fn locale_keys_used_in_code_exist() {
     // Scannt game/src nach `locale.get("…")`, `locale.get_fmt("…")` und
-    // `locale.get_plural("…")`. Ein Tippfehler im Code würde sonst zur
-    // Laufzeit nur als Key-Echo auffallen.
+    // `locale.get_plural("…")`, auch wenn das Literal erst auf der nächsten
+    // Zeile steht. Ein Tippfehler im Code würde sonst zur Laufzeit nur als
+    // Key-Echo auffallen.
     fn collect(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
         for entry in std::fs::read_dir(dir).expect("src lesbar") {
             let path = entry.expect("Eintrag lesbar").path();
@@ -218,9 +219,14 @@ fn locale_keys_used_in_code_exist() {
                 collect(&path, out);
             } else if path.extension().is_some_and(|e| e == "rs") {
                 let src = std::fs::read_to_string(&path).expect("Quelle lesbar");
-                for needle in ["locale.get(\"", "locale.get_fmt(\"", "locale.get_plural(\""] {
+                for needle in ["locale.get(", "locale.get_fmt(", "locale.get_plural("] {
                     for (idx, _) in src.match_indices(needle) {
-                        let rest = &src[idx + needle.len()..];
+                        // rustfmt bricht lange Aufrufe um: Das Literal darf
+                        // nach Leerraum auf der nächsten Zeile stehen.
+                        let rest = src[idx + needle.len()..].trim_start();
+                        let Some(rest) = rest.strip_prefix('"') else {
+                            continue;
+                        };
                         if let Some(end) = rest.find('"') {
                             out.push((path.display().to_string(), rest[..end].to_string()));
                         }
