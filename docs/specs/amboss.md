@@ -2,7 +2,7 @@
 status: todo
 created: 2026-11-30
 size: M
-design: [threadwalker-spec.md Welt 6, threadwalker-spec.md Grist, scope-vertical-slice-plan.md §2 §4 §6]
+design: [threadwalker-spec.md Welt 6, threadwalker-spec.md Grist, scope-vertical-slice-plan.md §2 §4 §6, ../adrs/002-aufloesung-und-sprites.md Schritt 3]
 worlds: [amboss]
 ---
 
@@ -135,6 +135,19 @@ Begriffe:
 - [ ] AC-15 (event): Wenn das Spiel headless in den Amboss geht und mindestens 900 Ticks lang Update
   und Draw läuft, mit Schlägen in Einführung, Ruf und Antwort, dann tritt keine Panic auf. Escape
   führt zurück zum Loom.
+- [ ] AC-17 (always): Sind die Sprites der Schmiede geladen, zeichnet das Spiel damit den
+  Hintergrund über das ganze Bild, die Schlote, den Amboss mit dem Werkstück, Grist und Amigo.
+  Fehlt ein Sprite, zeichnet es an derselben Stelle die bisherigen Rechtecke statt nichts.
+- [ ] AC-18 (always): Amigo und Grist sind 64 Pixel hoch und stehen mit den Füßen auf der Bodenlinie.
+  Grist steht Amigo gegenüber (gespiegelt), der Amboss steht zwischen ihnen.
+- [ ] AC-19 (state): Solange ein Hammerschlag gezeigt wird, sinkt die schlagende Figur sichtbar um
+  2 Pixel (Grist beim Ruf, Amigo bei der Antwort). Das Werkstück zeigt eine von drei Glut-Stufen,
+  passend zum aktuellen Muster.
+- [ ] AC-20 (always): Für jeden Sprite-Namen, den der Amboss verwendet, liegt eine `.aseprite`-Datei
+  unter `assets/sprites/`.
+- [ ] AC-21 (state, manual: braucht ein Fenster): Solange der Amboss in einem Fenster läuft, ist die
+  Schmiede als Pixel-Art zu sehen (keine Rechtecke), und Metronom, Texte und Figuren überdecken
+  sich nicht störend.
 - [ ] AC-16 (state, manual: Spielgefühl): Solange jemand, der die Spec nicht kennt, im Amboss
   schmiedet, versteht er ohne Erklärung, wann Grist ruft und wann er antworten soll. Er schmiedet
   das erste Muster in höchstens drei Versuchen. Das Metronom macht den Takt sichtbar.
@@ -194,6 +207,11 @@ Begriffe:
 | AC-14 | `ac14_bessi_has_a_position`, `ac14_indirect_locale_keys_exist_in_both_languages` (game/src/worlds/amboss/mod.rs), `locale_files_have_identical_key_sets`, `locale_keys_used_in_code_exist` (game/tests/consistency.rs) | built |        |
 | AC-15 | `amboss_runs_headless_with_strikes_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-16 |      | open   |        |
+| AC-17 |      | open   |        |
+| AC-18 |      | open   |        |
+| AC-19 |      | open   |        |
+| AC-20 |      | open   |        |
+| AC-21 |      | open   |        |
 
 ## Decisions
 
@@ -216,3 +234,12 @@ Begriffe:
   Versuch: im restlichen Antwort-Takt und im Ergebnis-Takt dasselbe Muster mit seinen Treffern,
   im Ergebnis-Takt grün (getroffen) und rot (verpasst). Vorher erschien 8 Ticks zu früh der nächste
   Versuch. Test: `display_keeps_evaluated_attempt_until_next_call`.
+- 2026-12-01 (Revision, ADR-002 Schritt 3): Die Schmiede bekommt geladene Sprites (AC-17 bis AC-21).
+  Die Rhythmus-Regeln ändern sich nicht. Die Szene bleibt in ihren Koordinaten: Der Hintergrund ist
+  640×360 groß und so gezeichnet, dass Boden, Decke und Amboss an den bisherigen Stellen sitzen.
+- 2026-12-01 (Revision): Grist stammt aus seinem Figurenblatt, Pose mit Hammer am Amboss, auf
+  64 Pixel reduziert. Das Blatt hat keine Schlag-Pose mit erhobenem Hammer. Den Schlag zeigen
+  deshalb ein kurzes Absinken der Figur und Funken. Amigo hat ebenfalls keine Schlag-Pose; sein
+  Kupferarm bleibt ein gezeichnetes Rechteck.
+- 2026-12-01 (Revision): Hintergrund, Schlote, Amboss und Werkstück sind von mir erzeugt, nicht aus
+  einer Vorlage.
