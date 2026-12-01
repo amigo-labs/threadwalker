@@ -443,10 +443,7 @@ impl World for RostgartenWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Hintergrund: warmes Kupfer über kaltem Stahl.
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.10, 0.08, 0.07, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.10, 0.08, 0.07, 1.0));
 
         // Gitter
         for r in 0..GH {

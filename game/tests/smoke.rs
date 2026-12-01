@@ -8,7 +8,9 @@ use amigo_engine::prelude::*;
 use winit::event::ElementState;
 use winit::keyboard::PhysicalKey;
 
+use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
 use threadwalker::states::{GameState, Threadwalker};
+use threadwalker::{SCREEN_H, SCREEN_W, VIEW_BOTTOM, VIEW_LEFT, VIEW_RIGHT, VIEW_TOP};
 
 struct Harness {
     game: Threadwalker,
@@ -17,7 +19,7 @@ struct Harness {
 
 impl Harness {
     fn new() -> Self {
-        let mut ctx = GameContext::new(480.0, 270.0, "assets");
+        let mut ctx = GameContext::new(SCREEN_W, SCREEN_H, "assets");
         let mut game = Threadwalker::new();
         game.init(&mut ctx);
         Self { game, ctx }
@@ -43,17 +45,26 @@ impl Harness {
     }
 
     fn draw(&self) {
+        self.drawn();
+    }
+
+    /// Zeichnet einen Frame wie die Engine (Kamera aus dem Spielkontext) und
+    /// gibt die Draw-Liste zurück.
+    fn drawn(&self) -> Vec<SpriteInstance> {
         let mut sprites = Vec::new();
-        let mut draw = DrawContext::new(
-            &mut sprites,
-            &self.ctx,
-            RenderVec2::ZERO,
-            480.0,
-            270.0,
-            1.0,
-            TextureId(0),
-        );
-        self.game.draw(&mut draw);
+        {
+            let mut draw = DrawContext::new(
+                &mut sprites,
+                &self.ctx,
+                self.ctx.camera.effective_position(),
+                SCREEN_W,
+                SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            self.game.draw(&mut draw);
+        }
+        sprites
     }
 
     fn press(&mut self, key: KeyCode) {
@@ -362,4 +373,142 @@ fn frequenz_runs_headless_with_shots_and_escape() {
     assert!(!h.game.player.worlds_completed.contains("frequenz"));
     assert!(!h.game.player.has_flag("frequenz_complete"));
     assert!(!h.game.player.inventory.has("rhythm_shard"));
+}
+
+// ---------------------------------------------------------------------------
+// Spec aufloesung-640x360
+// ---------------------------------------------------------------------------
+
+/// Deckt eine einzelne Fläche den ganzen Sichtbereich?
+fn covers_view(sprites: &[SpriteInstance]) -> bool {
+    sprites.iter().any(|s| {
+        s.x <= VIEW_LEFT
+            && s.y <= VIEW_TOP
+            && s.x + s.width >= VIEW_RIGHT
+            && s.y + s.height >= VIEW_BOTTOM
+    })
+}
+
+/// Harness im Loom mit allen Schlüssel-Items, damit jede Welt betretbar ist.
+fn loom_with_all_keys() -> Harness {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    for item in [
+        "gravitit_crystal",
+        "living_seed",
+        "shadow_key",
+        "deep_coral",
+        "iron_bloom",
+        "spore_echo",
+        "rhythm_shard",
+    ] {
+        h.game.player.inventory.add(item, 1);
+    }
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    assert_eq!(h.game.state, GameState::Loom);
+    h
+}
+
+/// AC-02: Die Kamera zeigt den Sichtbereich, der Entwurfsbereich sitzt mittig.
+#[test]
+fn camera_shows_the_view_with_the_design_area_centred() {
+    let h = Harness::new();
+    assert_eq!((SCREEN_W, SCREEN_H), (640.0, 360.0));
+    let view = h.ctx.camera.view_rect();
+    assert_eq!(
+        (view.x, view.y, view.w, view.h),
+        (-80.0, -45.0, 640.0, 360.0)
+    );
+    assert_eq!(
+        (VIEW_LEFT, VIEW_TOP, VIEW_RIGHT, VIEW_BOTTOM),
+        (-80.0, -45.0, 560.0, 315.0)
+    );
+    let mid = h.ctx.camera.world_to_screen(RenderVec2::new(240.0, 135.0));
+    assert_eq!(
+        (mid.x, mid.y),
+        (320.0, 180.0),
+        "(240,135) liegt in der Bildmitte"
+    );
+}
+
+/// AC-03 und AC-08: Jeder Zustand füllt den ganzen Sichtbereich, und der
+/// Durchlauf durch alle Welten läuft ohne Panic.
+#[test]
+fn every_screen_fills_the_whole_view() {
+    // Laden: der Zustand vor `init`.
+    let mut h = Harness::new();
+    h.game = Threadwalker::new();
+    assert_eq!(h.game.state, GameState::Loading);
+    assert!(covers_view(&h.drawn()), "Laden");
+
+    let mut h = Harness::new();
+    h.idle(5);
+    assert_eq!(h.game.state, GameState::TitleScreen);
+    assert!(covers_view(&h.drawn()), "Titel");
+
+    let mut h = loom_with_all_keys();
+    assert!(covers_view(&h.drawn()), "Loom");
+    h.press(KeyCode::KeyP);
+    assert_eq!(h.game.state, GameState::Pause);
+    assert!(covers_view(&h.drawn()), "Pause");
+    h.press(KeyCode::KeyP);
+
+    // Welt-Übergang: Meridian anwählen, mitten im Übergang prüfen.
+    h.press(KeyCode::Enter);
+    assert!(matches!(h.game.state, GameState::WorldTransition(_)));
+    h.idle(5);
+    assert!(covers_view(&h.drawn()), "Welt-Übergang");
+    h.idle(40);
+    h.press(KeyCode::Escape);
+
+    for world in [
+        "meridian",
+        "kippfels",
+        "rostgarten",
+        "kabinett",
+        "meer",
+        "amboss",
+        "sporenwolke",
+        "frequenz",
+        // noch Platzhalter:
+        "knochenhain",
+    ] {
+        assert_eq!(h.game.state, GameState::Loom, "vor {world}");
+        h.enter_world(world);
+        h.idle(30);
+        assert!(covers_view(&h.drawn()), "{world}");
+        h.press(KeyCode::Escape);
+    }
+}
+
+/// AC-04: Wo Karte unter dem Rand liegt, zeichnet eine Kamera-Welt sie auch.
+#[test]
+fn camera_world_draws_map_tiles_in_the_margin() {
+    let mut h = loom_with_all_keys();
+    // Kippfels: Die Karte ist 720 Pixel breit (Felder zu 12 Pixeln) und
+    // reicht beim Betreten rechts über den Entwurfsbereich hinaus.
+    h.enter_world("kippfels");
+    h.idle(5);
+    let sprites = h.drawn();
+    let tiles_right = sprites
+        .iter()
+        .filter(|s| s.width == 12.0 && s.height == 12.0 && s.x >= 480.0)
+        .count();
+    assert!(tiles_right > 0, "Karten-Felder im rechten Rand");
+}
+
+/// AC-05: Der Lebensbalken sitzt in der linken oberen Bildecke.
+#[test]
+fn hud_health_bar_sits_in_the_top_left_corner_of_the_view() {
+    let mut h = loom_with_all_keys();
+    h.enter_world("kabinett");
+    h.idle(5);
+    let sprites = h.drawn();
+    let bar = sprites
+        .iter()
+        .find(|s| s.width == 80.0 && s.height == 8.0)
+        .expect("Lebensbalken-Hintergrund");
+    assert!((bar.x - VIEW_LEFT).abs() <= 16.0, "x = {}", bar.x);
+    assert!((bar.y - VIEW_TOP).abs() <= 16.0, "y = {}", bar.y);
 }

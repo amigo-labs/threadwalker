@@ -312,10 +312,7 @@ impl World for StubWorld {
     }
 
     fn draw(&self, ctx: &mut DrawContext, _player: &PlayerData, locale: &GameLocale) {
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.05, 0.05, 0.1, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.05, 0.05, 0.1, 1.0));
         ctx.draw_text(
             &format!("{} ({})", self.name, locale.get(self.genre.locale_key())),
             140.0,

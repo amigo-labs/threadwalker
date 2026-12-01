@@ -38,8 +38,8 @@ const RESONANCE_HIT: i32 = 25;
 const STRONG_DAMAGE: i32 = 2;
 const WEAK_DAMAGE: i32 = 1;
 
-const FIELD_W: f32 = 480.0;
-const FIELD_H: f32 = 270.0;
+const FIELD_W: f32 = crate::DESIGN_W;
+const FIELD_H: f32 = crate::DESIGN_H;
 const PLAYER_SPEED: f32 = 140.0;
 const PLAYER_RADIUS: f32 = 6.0;
 /// Flugbereich von Amigos Mittelpunkt (AC-02).
@@ -423,6 +423,13 @@ impl World for FrequenzWorld {
         let on_beat = off <= ON_BEAT_TICKS;
 
         // --- Klang-Landschaft: der Boden ist eine Wellenform im Takt ---
+        // Das Spielfeld bleibt 480×270 und sitzt mittig; der Rand darum ist
+        // dunkler und durch einen Rahmen als Absicht lesbar.
+        ctx.draw_rect(crate::view_rect(), Color::new(0.01, 0.01, 0.03, 1.0));
+        ctx.draw_rect(
+            Rect::new(-2.0, -2.0, FIELD_W + 4.0, FIELD_H + 4.0),
+            Color::new(0.35, 0.30, 0.55, 1.0),
+        );
         ctx.draw_rect(
             Rect::new(0.0, 0.0, FIELD_W, FIELD_H),
             Color::new(0.03, 0.02, 0.08 + 0.05 * pulse * pulse, 1.0),

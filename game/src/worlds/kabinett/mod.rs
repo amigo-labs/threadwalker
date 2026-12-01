@@ -321,10 +321,7 @@ impl World for KabinettWorld {
         let cam_y = self.camera_y - 135.0;
 
         // Dunkler Grund
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.02, 0.02, 0.03, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.02, 0.02, 0.03, 1.0));
 
         // Tiles, abhängig vom lebenden Licht gedimmt
         for ty in 0..MAP_H {
@@ -337,7 +334,9 @@ impl World for KabinettWorld {
                 }
                 let x = tx as f32 * TILE - cam_x;
                 let y = ty as f32 * TILE - cam_y;
-                if !(-TILE..=480.0).contains(&x) || !(-TILE..=270.0).contains(&y) {
+                if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x)
+                    || !(crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM).contains(&y)
+                {
                     continue;
                 }
                 let t = self.tiles[ty * MAP_W + tx];

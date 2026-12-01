@@ -1149,3 +1149,45 @@ fn frequenz_completion_sets_flag_and_unlocks_knochenhain() {
     loom.sync_with_player(&player);
     assert!(!hain(&loom), "Rhythmus-Splitter entsperrt den Knochenhain");
 }
+
+// ---------------------------------------------------------------------------
+// Spec aufloesung-640x360
+// ---------------------------------------------------------------------------
+
+/// AC-01: gemeinsame Konstanten, der Programmstart nennt keine eigenen Zahlen.
+#[test]
+fn resolution_comes_from_shared_constants() {
+    use threadwalker::{DESIGN_H, DESIGN_W, SCREEN_H, SCREEN_W};
+    assert_eq!((SCREEN_W, SCREEN_H), (640.0, 360.0));
+    assert_eq!((DESIGN_W, DESIGN_H), (480.0, 270.0));
+    let main = include_str!("../src/main.rs");
+    assert!(main.contains("SCREEN_W") && main.contains("SCREEN_H"));
+    for number in ["480", "270", "640", "360", "960", "540", "1280", "720"] {
+        assert!(!main.contains(number), "main.rs nennt {number} direkt");
+    }
+}
+
+/// AC-06: keine Fläche mehr mit den festen Maßen des alten Bildes.
+#[test]
+fn no_fullscreen_rect_with_the_old_fixed_size() {
+    fn scan(dir: &std::path::Path, hits: &mut Vec<String>) {
+        for entry in std::fs::read_dir(dir).expect("src lesbar") {
+            let path = entry.expect("Eintrag lesbar").path();
+            if path.is_dir() {
+                scan(&path, hits);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let src = std::fs::read_to_string(&path).expect("Quelle lesbar");
+                let flat: String = src.split_whitespace().collect();
+                if flat.contains("0.0,0.0,480.0,270.0") {
+                    hits.push(path.display().to_string());
+                }
+            }
+        }
+    }
+    let mut hits = Vec::new();
+    scan(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut hits,
+    );
+    assert!(hits.is_empty(), "alte Bildmaße in: {hits:?}");
+}

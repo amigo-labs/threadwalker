@@ -77,8 +77,8 @@ Begriffe:
   der acht gebauten Welten und der „Coming soon“-Platzhalter. Journal und Inventar sind Overlays
   über einem dieser Zustände und brauchen keine eigene Fläche.
 - [ ] AC-04 (state): Solange in einer Kamera-Welt Karte unter einem Rand liegt, zeichnet das Spiel
-  dort Karten-Felder. Geprüft am Kabinett beim Betreten: Rechts von Amigo reicht die Karte über den
-  Entwurfsbereich hinaus, also liegen Karten-Felder bei x ≥ 480. Wo die Karte endet, zeigt der Rand
+  dort Karten-Felder. Geprüft am Kippfels beim Betreten: Die Karte ist 720 Pixel breit und reicht
+  rechts über den Entwurfsbereich hinaus, also liegen Karten-Felder bei x ≥ 480. Wo die Karte endet, zeigt der Rand
   den Hintergrund der Welt.
 - [ ] AC-05 (always): Das HUD zeichnet den Lebensbalken im linken oberen Rand: seine linke obere
   Ecke liegt höchstens 16 Pixel von der Ecke des Sichtbereichs (−80, −45) entfernt, in jeder
@@ -130,14 +130,14 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
+| AC-01 | `resolution_comes_from_shared_constants` (game/tests/consistency.rs) | built |        |
+| AC-02 | `camera_shows_the_view_with_the_design_area_centred` (game/tests/smoke.rs) | built |        |
+| AC-03 | `every_screen_fills_the_whole_view` (game/tests/smoke.rs) | built |        |
+| AC-04 | `camera_world_draws_map_tiles_in_the_margin` (game/tests/smoke.rs) | built |        |
+| AC-05 | `hud_health_bar_sits_in_the_top_left_corner_of_the_view` (game/tests/smoke.rs) | built |        |
+| AC-06 | `no_fullscreen_rect_with_the_old_fixed_size` (game/tests/consistency.rs) | built |        |
+| AC-07 | alle bestehenden Welt-Tests unverändert grün (`cargo test -p threadwalker --lib`, 84 Tests) | built |        |
+| AC-08 | `every_screen_fills_the_whole_view` und die Smoke-Tests je Welt (game/tests/smoke.rs) | built |        |
 | AC-09 |      | open   |        |
 
 ## Decisions
@@ -150,3 +150,15 @@ Begriffe:
   jeder Welt.
 - 2026-12-01 (Klärungsrunde): Die Position von Weltname, Genre und Gold lässt sich headless nicht
   prüfen, weil ohne Font kein Text in der Draw-Liste steht. Sie gehört deshalb zu AC-09.
+- 2026-12-01 (spec-build): AC-04 wird am Kippfels geprüft statt am Kabinett. Im Kabinett sind Felder
+  außerhalb des Lichtkreises unsichtbar, und Meridians Karte ist genau so groß wie der
+  Entwurfsbereich.
+- 2026-12-01 (spec-build): Die Smoke-Tests liefen im ersten roten Lauf nicht, weil der Lauf bei den
+  Konsistenztests abbrach. Nachgeholt per Mutationsprobe: Ohne das Setzen der Kamera beginnt der
+  Sichtbereich bei (−320, −180), und `camera_shows_the_view_with_the_design_area_centred` schlägt
+  fehl. Ohne bildfüllenden Loom-Hintergrund schlägt `every_screen_fills_the_whole_view` fehl.
+- 2026-12-01 (spec-build): Die Mutationsprobe bestätigt den Kamera-Fehler rechnerisch: Vor der
+  Korrektur lag der Punkt (0, 0) in der Bildmitte, das Bild war also um einen halben Bildschirm
+  verschoben. Im Fenster gesehen hat das niemand (AC-09).
+- 2026-12-01 (spec-build): Sichtprüfung mit dem Behelfs-Renderer in 640×360 für Kippfels, Meer,
+  Amboss und Frequenz: HUD in der Ecke, Layouts mittig, Rand gefüllt.

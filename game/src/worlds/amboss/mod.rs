@@ -368,12 +368,15 @@ impl World for AmbossWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // --- Kulisse: Unterseite des Himmels-Ambosses, Schlote, Metallboden ---
+        ctx.draw_rect(crate::view_rect(), Color::new(0.10, 0.06, 0.04, 1.0));
         ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.10, 0.06, 0.04, 1.0),
-        );
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 28.0),
+            // Decke und Boden reichen über den ganzen Sichtbereich.
+            Rect::new(
+                crate::VIEW_LEFT,
+                crate::VIEW_TOP,
+                crate::SCREEN_W,
+                28.0 - crate::VIEW_TOP,
+            ),
             Color::new(0.18, 0.17, 0.19, 1.0),
         );
         for i in 0..12 {
@@ -399,7 +402,12 @@ impl World for AmbossWorld {
             );
         }
         ctx.draw_rect(
-            Rect::new(0.0, GROUND_Y, 480.0, 270.0 - GROUND_Y),
+            Rect::new(
+                crate::VIEW_LEFT,
+                GROUND_Y,
+                crate::SCREEN_W,
+                crate::VIEW_BOTTOM - GROUND_Y,
+            ),
             Color::new(0.30 + pulse, 0.27 + pulse, 0.26 + pulse, 1.0),
         );
 

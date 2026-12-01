@@ -518,17 +518,16 @@ impl World for MeerWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let (cam_x, cam_y) = self.camera_origin();
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.02, 0.04, 0.08, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.02, 0.04, 0.08, 1.0));
 
         // --- Karte ---
         for r in 0..self.height {
             for c in 0..self.width {
                 let x = c as f32 * TILE - cam_x;
                 let y = r as f32 * TILE - cam_y;
-                if !(-TILE..=480.0).contains(&x) || !(-TILE..=270.0).contains(&y) {
+                if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x)
+                    || !(crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM).contains(&y)
+                {
                     continue;
                 }
                 let i = r * self.width + c;

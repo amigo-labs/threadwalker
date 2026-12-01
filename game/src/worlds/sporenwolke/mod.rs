@@ -496,10 +496,7 @@ impl World for SporenwolkeWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let (cam_x, cam_y) = self.camera_origin();
-        ctx.draw_rect(
-            Rect::new(0.0, 0.0, 480.0, 270.0),
-            Color::new(0.03, 0.07, 0.05, 1.0),
-        );
+        ctx.draw_rect(crate::view_rect(), Color::new(0.03, 0.07, 0.05, 1.0));
         let lit = self.is_bound(LEUCHTER);
         let dug = self.is_bound(GRAEBER);
 
@@ -508,7 +505,9 @@ impl World for SporenwolkeWorld {
             for c in 0..self.width {
                 let x = c as f32 * TILE - cam_x;
                 let y = r as f32 * TILE - cam_y;
-                if !(-TILE..=480.0).contains(&x) || !(-TILE..=270.0).contains(&y) {
+                if !(crate::VIEW_LEFT - TILE..=crate::VIEW_RIGHT).contains(&x)
+                    || !(crate::VIEW_TOP - TILE..=crate::VIEW_BOTTOM).contains(&y)
+                {
                     continue;
                 }
                 let rect = Rect::new(x, y, TILE, TILE);
