@@ -155,9 +155,9 @@ Begriffe:
 
 - Bewegung und Kollision wie in `KabinettWorld`, alle Pixelwerte gegenüber der ersten Fassung
   verdoppelt (Feld 32 statt 16).
-- Sprite-Namen: `amigo` (Tags `stand`, `lauf`), `meer/wache`, `meer/wasser_0` bis `_3`,
-  `meer/steg_0` bis `_3`, `meer/steg_geist`, `meer/steg_schatten`, `meer/dach`, `meer/laterne_aus`,
-  `meer/laterne_an`, `meer/koralle`. Die Engine lädt sie aus `assets/sprites/`.
+- Sprite-Namen: `amigo` (Tags `stand`, `lauf`), `meer/wache`, `meer/tiles` (Kachelblatt:
+  Wasser, Stege, Geistersteg, Dach; seit `meer-level-daten.md`), `meer/steg_schatten`,
+  `meer/laterne_aus`, `meer/laterne_an`, `meer/koralle`. Die Engine lädt sie aus `assets/sprites/`.
 - Der Sichtkegel der Wachen und das HUD bleiben gezeichnete Rechtecke.
 - Die Wache ist vorerst Orin aus seinem Figurenblatt, grau-blau eingefärbt (Platzhalter).
 - Erinnerung und Alarm sind weltlokal. Sie liegen nicht in `PlayerData` und werden nicht gespeichert.

@@ -20,6 +20,7 @@ use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 /// Feldgröße in Pixeln (ADR-002).
 const TILE: f32 = 32.0;
@@ -52,20 +53,11 @@ pub const DETECT_SECONDS: f32 = 0.5;
 const NOTICE_TIME: f32 = 2.0;
 
 /// Sprites des Meeres mit ihrer Größe (Name unter `assets/sprites/`).
-pub const SPRITES: [(&str, u32, u32); 15] = [
+pub const SPRITES: [(&str, u32, u32); 6] = [
     ("amigo", 64, 64),
     ("meer/wache", 64, 64),
-    ("meer/wasser_0", 32, 32),
-    ("meer/wasser_1", 32, 32),
-    ("meer/wasser_2", 32, 32),
-    ("meer/wasser_3", 32, 32),
-    ("meer/steg_0", 32, 32),
-    ("meer/steg_1", 32, 32),
-    ("meer/steg_2", 32, 32),
-    ("meer/steg_3", 32, 32),
-    ("meer/steg_geist", 32, 32),
+    (TILESET, 320, 32),
     ("meer/steg_schatten", 32, 7),
-    ("meer/dach", 32, 32),
     ("meer/laterne_aus", 32, 48),
     ("meer/laterne_an", 32, 48),
 ];
@@ -75,45 +67,52 @@ const ANIM_LAUF: &str = "amigo/lauf";
 /// Die Wachen schlurfen ständig ihre Route entlang.
 const ANIM_WACHE: &str = "meer/wache/lauf";
 
-// Legende der Karte
-const C_WALL: char = '#';
-const C_WATER: char = '~';
-const C_WALK: char = '=';
-const C_HIDDEN: char = 'h';
-const C_LANTERN: char = 'L';
-const C_START: char = 'S';
-const C_CORAL: char = 'C';
+/// Name der Level-Datei unter `assets/levels/` (ADR-003).
+pub const LEVEL_NAME: &str = "meer";
+/// Die Level-Datei, eingebettet für Tests und als Rückfall ohne Platte.
+const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/meer.amigo");
+const LAYER_WATER: &str = "wasser";
+const LAYER_PLANKS: &str = "stege";
+const LAYER_HIDDEN: &str = "verborgen";
+const LAYER_HOUSES: &str = "haeuser";
+const ENTITY_START: &str = "player_spawn";
+const ENTITY_LANTERN: &str = "laterne";
+const ENTITY_CORAL: &str = "koralle";
+/// Jeder Pfad, dessen Name so beginnt, ist die Route einer Wache.
+const PATH_GUARD: &str = "wache";
 
-/// Die Kanalstadt. Unten links der Start, über die Brücke in den Platz mit
-/// den Patrouillen, oben rechts die zweite Laterne, links über verborgene
-/// Stege die Tiefenkoralle.
-const MAP: [&str; 18] = [
-    "################################",
-    "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "#~C~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "#~=hhhhhhh==============L===~~~#",
-    "#~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~#",
-    "#~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~#",
-    "#~~~~========================~~#",
-    "#~~~~========================~~#",
-    "#~~~~=##==###==##===###==##==~~#",
-    "#~~~~=##==###==##===###==##==~~#",
-    "#~~~~========================~~#",
-    "#~~~~========================~~#",
-    "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "#~S==L~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
-    "################################",
-];
+/// Kachelblatt für Spiel und Editor: ein Bild je Feld, Kachel-Nummer im
+/// Level = Bild + 1.
+const TILESET: &str = "meer/tiles";
+/// Bilder 0–3: Wasser, 4–7: Steg.
+const FRAME_PLANK: usize = 4;
+const FRAME_GHOST: usize = 8;
+const FRAME_ROOF: usize = 9;
+const VARIANTS: u16 = 4;
 
-/// Patrouillen in Feld-Koordinaten (geschlossene Routen, AC-03).
-const GUARD_ROUTES: [&[(usize, usize)]; 3] = [
-    &[(6, 7), (27, 7)],
-    &[(27, 10), (6, 10)],
-    &[(18, 6), (18, 11)],
-];
+/// Bild einer Kachel innerhalb ihrer Vierergruppe; Unbekanntes wird das erste.
+fn variant(id: u16, first: u16) -> usize {
+    if (first..first + VARIANTS).contains(&id) {
+        (id - first) as usize
+    } else {
+        0
+    }
+}
+
+/// Zeichnet ein Bild des Kachelblatts, sonst den Rückfall.
+fn tile_or(
+    ctx: &mut DrawContext,
+    frame: usize,
+    x: f32,
+    y: f32,
+    fallback: impl FnOnce(&mut DrawContext),
+) {
+    let before = ctx.sprites.len();
+    ctx.draw_frame_ex(TILESET, frame, RenderVec2::new(x, y), |_| {});
+    if ctx.sprites.len() == before {
+        fallback(ctx);
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Tile {
@@ -147,8 +146,9 @@ struct Guard {
 }
 
 impl Guard {
-    fn new(route: &[(usize, usize)]) -> Self {
-        let route: Vec<(f32, f32)> = route.iter().map(|&(c, r)| tile_center(c, r)).collect();
+    /// Route in Weltpixeln, mindestens ein Punkt.
+    fn new(route: &[(f32, f32)]) -> Self {
+        let route = route.to_vec();
         let mut g = Self {
             x: route[0].0,
             y: route[0].1,
@@ -218,6 +218,10 @@ pub struct MeerWorld {
     width: usize,
     height: usize,
     tiles: Vec<Tile>,
+    /// Pro Feld: Bild des Wassers im Kachelblatt (Ebene `wasser`).
+    water: Vec<usize>,
+    /// Pro Feld: Bild des Stegs im Kachelblatt (Ebene `stege`).
+    planks: Vec<usize>,
     /// Pro Feld: verborgener Steg ist aufgedeckt.
     revealed: Vec<bool>,
     guards: Vec<Guard>,
@@ -255,14 +259,6 @@ impl Default for MeerWorld {
     }
 }
 
-const WATER: [&str; 4] = [
-    "meer/wasser_0",
-    "meer/wasser_1",
-    "meer/wasser_2",
-    "meer/wasser_3",
-];
-const PLANK: [&str; 4] = ["meer/steg_0", "meer/steg_1", "meer/steg_2", "meer/steg_3"];
-
 /// Was nach der Fußlinie sortiert über dem Boden gezeichnet wird.
 enum Object {
     Lantern { x: f32, y: f32, lit: bool },
@@ -277,40 +273,166 @@ fn tile_center(c: usize, r: usize) -> (f32, f32) {
 }
 
 impl MeerWorld {
+    /// Die Welt aus der eingebetteten Level-Datei. Die Datei wird beim
+    /// Bauen eingebettet und von Tests geprüft; sollte sie dennoch nicht
+    /// passen, entsteht ein leerer Steg statt einer Panic.
     pub fn new() -> Self {
-        let height = MAP.len();
-        let width = MAP[0].len();
-        let mut tiles = Vec::with_capacity(width * height);
-        let mut start = (1, 1);
-        let mut coral = (1, 1);
-        for (r, row) in MAP.iter().enumerate() {
-            for (c, ch) in row.chars().enumerate() {
-                let t = match ch {
-                    C_WALL => Tile::Wall,
-                    C_WATER => Tile::Water,
-                    C_HIDDEN => Tile::Hidden,
-                    C_LANTERN => Tile::Lantern,
-                    C_CORAL => {
-                        coral = (c, r);
-                        Tile::Coral
-                    }
-                    C_START => {
-                        start = (c, r);
-                        Tile::Walk
-                    }
-                    C_WALK => Tile::Walk,
-                    _ => Tile::Wall,
-                };
-                tiles.push(t);
+        match load_level_from_str(LEVEL_SOURCE).and_then(|level| Self::from_level(&level)) {
+            Ok(world) => world,
+            Err(e) => {
+                eprintln!("Meer: eingebettetes Level unbrauchbar ({e}), leerer Steg");
+                Self::empty_pier()
             }
         }
+    }
+
+    /// Baut die Welt aus einem geladenen Level. Lehnt Level ab, aus denen
+    /// sich kein spielbares Meer bauen lässt, und nennt den Grund.
+    pub fn from_level(level: &LoadedLevel) -> Result<Self, String> {
+        if level.tile_size as f32 != TILE {
+            return Err(format!(
+                "Feldgröße {} statt {}",
+                level.tile_size, TILE as u32
+            ));
+        }
+        let (width, height) = (level.width as usize, level.height as usize);
+        if width < 3 || height < 3 {
+            return Err(format!("Karte {width}×{height} ist zu klein"));
+        }
+        let cells = width * height;
+        let layer = |name: &str| {
+            level
+                .find_layer(name)
+                .filter(|l| l.tiles.len() == cells)
+                .map(|l| l.tiles.as_slice())
+        };
+        let Some(plank_ids) = layer(LAYER_PLANKS) else {
+            return Err(format!(
+                "Ebene `{LAYER_PLANKS}` fehlt oder hat die falsche Größe"
+            ));
+        };
+        let (water_ids, hidden, houses) =
+            (layer(LAYER_WATER), layer(LAYER_HIDDEN), layer(LAYER_HOUSES));
+        let at = |ids: Option<&[u16]>, i: usize| ids.map_or(0, |l| l[i]);
+
+        let cell = |(x, y): (f32, f32)| {
+            (
+                ((x / TILE).floor().max(0.0) as usize).min(width - 1),
+                ((y / TILE).floor().max(0.0) as usize).min(height - 1),
+            )
+        };
+        let cell_of_one = |kind: &str| -> Result<(usize, usize), String> {
+            match level.spawn_points(kind).as_slice() {
+                [point] => Ok(cell(*point)),
+                [] => Err(format!("Entity `{kind}` fehlt")),
+                more => Err(format!("{} Entities `{kind}`, erwartet eine", more.len())),
+            }
+        };
+        let start = cell_of_one(ENTITY_START)?;
+        let coral = cell_of_one(ENTITY_CORAL)?;
+        let lanterns: Vec<(usize, usize)> = level
+            .spawn_points(ENTITY_LANTERN)
+            .into_iter()
+            .map(cell)
+            .collect();
+
+        let tiles = (0..cells)
+            .map(|i| {
+                let (c, r) = (i % width, i / width);
+                let border = c == 0 || r == 0 || c == width - 1 || r == height - 1;
+                if border || at(houses, i) != 0 {
+                    Tile::Wall
+                } else if (c, r) == coral {
+                    Tile::Coral
+                } else if lanterns.contains(&(c, r)) {
+                    Tile::Lantern
+                } else if at(hidden, i) != 0 {
+                    Tile::Hidden
+                } else if plank_ids[i] != 0 {
+                    Tile::Walk
+                } else {
+                    Tile::Water
+                }
+            })
+            .collect();
+        let water = (0..cells).map(|i| variant(at(water_ids, i), 1)).collect();
+        let planks = plank_ids
+            .iter()
+            .map(|&id| FRAME_PLANK + variant(id, FRAME_PLANK as u16 + 1))
+            .collect();
+
+        let mut paths: Vec<_> = level
+            .paths
+            .iter()
+            .filter(|p| p.name.starts_with(PATH_GUARD))
+            .collect();
+        paths.sort_by(|a, b| a.name.cmp(&b.name));
+        let mut guards = Vec::with_capacity(paths.len());
+        for path in paths {
+            if path.points.len() < 2 {
+                return Err(format!(
+                    "Pfad `{}` braucht mindestens zwei Punkte",
+                    path.name
+                ));
+            }
+            guards.push(Guard::new(&path.points));
+        }
+        Ok(Self::assemble(
+            width, height, tiles, water, planks, guards, start, coral,
+        ))
+    }
+
+    /// Ein kurzer Steg im Wasser ohne Wachen: nur der Rückfall von `new`.
+    fn empty_pier() -> Self {
+        let (width, height) = (8usize, 5usize);
+        let cells = width * height;
+        let tiles = (0..cells)
+            .map(|i| {
+                let (c, r) = (i % width, i / width);
+                if c == 0 || r == 0 || c == width - 1 || r == height - 1 {
+                    Tile::Wall
+                } else if r == 2 {
+                    Tile::Walk
+                } else {
+                    Tile::Water
+                }
+            })
+            .collect();
+        Self::assemble(
+            width,
+            height,
+            tiles,
+            vec![0; cells],
+            vec![FRAME_PLANK; cells],
+            Vec::new(),
+            (1, 2),
+            (6, 2),
+        )
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "einziger Zusammenbau aus Level oder Rückfall"
+    )]
+    fn assemble(
+        width: usize,
+        height: usize,
+        tiles: Vec<Tile>,
+        water: Vec<usize>,
+        planks: Vec<usize>,
+        guards: Vec<Guard>,
+        start: (usize, usize),
+        coral: (usize, usize),
+    ) -> Self {
         let (px, py) = tile_center(start.0, start.1);
         Self {
             width,
             height,
             revealed: vec![false; tiles.len()],
             tiles,
-            guards: GUARD_ROUTES.iter().map(|r| Guard::new(r)).collect(),
+            water,
+            planks,
+            guards,
             start,
             coral,
             checkpoint: None,
@@ -326,6 +448,18 @@ impl MeerWorld {
             guard_anim: AnimPlayer::new(ANIM_WACHE),
             look_armed: false,
             notice: None,
+        }
+    }
+
+    /// Baut die Welt aus der Level-Datei auf der Platte neu. Schlägt das
+    /// Laden oder Bauen fehl, bleibt die bisherige Welt.
+    fn reload_from_disk(&mut self, ctx: &GameContext) {
+        match ctx
+            .load_level(LEVEL_NAME)
+            .and_then(|level| Self::from_level(&level))
+        {
+            Ok(world) => *self = world,
+            Err(e) => eprintln!("Meer: Level nicht übernommen ({e})"),
         }
     }
 
@@ -562,9 +696,29 @@ impl MeerWorld {
 }
 
 impl World for MeerWorld {
-    fn init(&mut self, _ctx: &mut GameContext) {}
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[ENTITY_START, ENTITY_LANTERN, ENTITY_CORAL]);
+        // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
+        // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
+        if ctx
+            .assets
+            .base_path()
+            .join("levels")
+            .join(format!("{LEVEL_NAME}.amigo"))
+            .is_file()
+        {
+            self.reload_from_disk(ctx);
+        }
+    }
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        if ctx.level_reloaded(LEVEL_NAME) {
+            self.reload_from_disk(ctx);
+        }
         player.worlds_visited.insert("meer".into());
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
@@ -614,10 +768,9 @@ impl World for MeerWorld {
                     continue;
                 }
                 let i = r as usize * self.width + c as usize;
-                let variant = (c * 7 + r * 13).rem_euclid(4) as usize;
                 let rect = Rect::new(x, y, TILE, TILE);
                 let water = |ctx: &mut DrawContext| {
-                    sprite_or(ctx, WATER[variant], x, y, false, |ctx| {
+                    tile_or(ctx, self.water[i], x, y, |ctx| {
                         ctx.draw_rect(rect, Color::new(0.04, 0.10, 0.22, 1.0));
                     });
                     if self.looking {
@@ -628,19 +781,19 @@ impl World for MeerWorld {
                     }
                 };
                 let plank = |ctx: &mut DrawContext| {
-                    sprite_or(ctx, PLANK[variant], x, y, false, |ctx| {
+                    tile_or(ctx, self.planks[i], x, y, |ctx| {
                         ctx.draw_rect(rect, Color::new(0.36, 0.27, 0.18, 1.0));
                     });
                 };
                 match self.tiles[i] {
                     Tile::Wall if !border(c, r) => {
-                        sprite_or(ctx, "meer/dach", x, y, false, |ctx| {
+                        tile_or(ctx, FRAME_ROOF, x, y, |ctx| {
                             ctx.draw_rect(rect, Color::new(0.14, 0.13, 0.17, 1.0));
                         });
                     }
                     Tile::Wall | Tile::Water => water(ctx),
                     Tile::Hidden if self.revealed[i] => {
-                        sprite_or(ctx, "meer/steg_geist", x, y, false, |ctx| {
+                        tile_or(ctx, FRAME_GHOST, x, y, |ctx| {
                             ctx.draw_rect(rect, Color::new(0.25, 0.55, 0.60, 1.0));
                         });
                     }
@@ -882,6 +1035,53 @@ impl World for MeerWorld {
 mod tests {
     use super::*;
 
+    // Die frühere Karte, nur noch als Vergleich für die Level-Datei.
+    // Legende der früheren Karte
+    const C_WALL: char = '#';
+    const C_WATER: char = '~';
+    const C_WALK: char = '=';
+    const C_HIDDEN: char = 'h';
+    const C_LANTERN: char = 'L';
+    const C_START: char = 'S';
+    const C_CORAL: char = 'C';
+
+    /// Die frühere Kanalstadt. Unten links der Start, über die Brücke in den Platz mit
+    /// den Patrouillen, oben rechts die zweite Laterne, links über verborgene
+    /// Stege die Tiefenkoralle.
+    const MAP: [&str; 18] = [
+        "################################",
+        "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "#~C~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "#~=hhhhhhh==============L===~~~#",
+        "#~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~#",
+        "#~~~~~~~~~~~~~~~~~~~~~~~~~~=~~~#",
+        "#~~~~========================~~#",
+        "#~~~~========================~~#",
+        "#~~~~=##==###==##===###==##==~~#",
+        "#~~~~=##==###==##===###==##==~~#",
+        "#~~~~========================~~#",
+        "#~~~~========================~~#",
+        "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "#~~~~=~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "#~S==L~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+        "################################",
+    ];
+
+    /// Patrouillen in Feld-Koordinaten (geschlossene Routen, AC-03).
+    const GUARD_ROUTES: [&[(usize, usize)]; 3] = [
+        &[(6, 7), (27, 7)],
+        &[(27, 10), (6, 10)],
+        &[(18, 6), (18, 11)],
+    ];
+
+    /// Eine Wache, deren Route in Feld-Koordinaten angegeben ist.
+    fn guard(cells: &[(usize, usize)]) -> Guard {
+        let route: Vec<(f32, f32)> = cells.iter().map(|&(c, r)| tile_center(c, r)).collect();
+        Guard::new(&route)
+    }
+
     fn ticks(seconds: f32) -> usize {
         (seconds / crate::TICK_DT).round() as usize
     }
@@ -1013,7 +1213,7 @@ mod tests {
     /// Eine Wache bei (10,7) mit Blick nach Osten, Amigo frei platzierbar.
     fn single_guard_world() -> MeerWorld {
         let mut w = MeerWorld::new();
-        w.guards = vec![Guard::new(&[(10, 7), (27, 7)])];
+        w.guards = vec![guard(&[(10, 7), (27, 7)])];
         w
     }
 
@@ -1038,7 +1238,7 @@ mod tests {
         assert!(w.guard_sees(&g));
         // Wand auf der Sichtlinie: Wache (11,7) blickt nach Süden, (11,8)
         // und (11,9) sind Haus.
-        w.guards = vec![Guard::new(&[(11, 7), (11, 11)])];
+        w.guards = vec![guard(&[(11, 7), (11, 11)])];
         let g = w.guards[0].clone();
         place(&mut w, 11, 10);
         assert!(!w.guard_sees(&g), "Haus verdeckt die Sicht");
@@ -1053,7 +1253,7 @@ mod tests {
     fn ac04_water_does_not_block_sight() {
         let mut w = MeerWorld::new();
         // Wache (13,6) blickt nach Norden über Wasser auf den Steg (13,3).
-        w.guards = vec![Guard::new(&[(13, 6), (13, 11)])];
+        w.guards = vec![guard(&[(13, 6), (13, 11)])];
         w.guards[0].face_x = 0.0;
         w.guards[0].face_y = -1.0;
         let g = w.guards[0].clone();
@@ -1102,7 +1302,7 @@ mod tests {
     #[test]
     fn ac06_detection_through_step_keeps_hp() {
         let mut w = MeerWorld::new();
-        w.guards = vec![Guard::new(&[(10, 7), (10, 7)])];
+        w.guards = vec![guard(&[(10, 7), (10, 7)])];
         w.guards[0].face_x = 1.0;
         w.guards[0].face_y = 0.0;
         let mut p = PlayerData {
@@ -1322,7 +1522,7 @@ mod tests {
         let mut w = MeerWorld::new();
         let (c, r) = w.coral;
         // Wache steht auf der Koralle: sieht Amigo unabhängig vom Winkel.
-        w.guards = vec![Guard::new(&[(c, r), (c, r)])];
+        w.guards = vec![guard(&[(c, r), (c, r)])];
         w.guards[0].alarm = DETECT_SECONDS;
         let mut p = PlayerData::default();
         place(&mut w, c, r);
@@ -1517,10 +1717,25 @@ mod tests {
 
     // --- ADR-002 Schritt 2: Felder, Kamera, Sprites ---------------------------
 
+    use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;
+    use amigo_engine::SpriteEntry;
 
     const TEX0: u32 = 100;
+    /// Bilder im Kachelblatt.
+    const TILE_FRAMES: usize = 10;
+
+    /// Bild des Kachelblatts, das dieser Eintrag zeichnet.
+    fn frame_of(s: &SpriteInstance) -> Option<usize> {
+        (s.texture_id == tex(TILESET)).then(|| (s.uv_x * TILE_FRAMES as f32).round() as usize)
+    }
+
+    fn tiles_of(list: &[SpriteInstance], frames: std::ops::Range<usize>) -> usize {
+        list.iter()
+            .filter(|s| frame_of(s).is_some_and(|f| frames.contains(&f)))
+            .count()
+    }
 
     fn tex(name: &str) -> TextureId {
         let i = SPRITES
@@ -1534,7 +1749,30 @@ mod tests {
     fn ctx_with_sprites() -> GameContext {
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         for (name, w, h) in SPRITES {
-            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+            if name != TILESET {
+                ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+                continue;
+            }
+            let n = TILE_FRAMES as f32;
+            let frames = (0..TILE_FRAMES as u32)
+                .map(|i| SpriteFrame {
+                    x: i * 32,
+                    y: 0,
+                    w: 32,
+                    h: 32,
+                    uv: Rect::new(i as f32 / n, 0.0, 1.0 / n, 1.0),
+                    origin: [0.0, 0.0],
+                })
+                .collect();
+            ctx.register_sprite(
+                name.to_string(),
+                SpriteEntry {
+                    texture: tex(name),
+                    size: (w, h),
+                    frames,
+                    atlas: false,
+                },
+            );
         }
         ctx.register_sprite_texture(SPRITE_KORALLE.to_string(), tex(SPRITE_KORALLE), 32, 32);
         ctx
@@ -1613,9 +1851,9 @@ mod tests {
         let count = |name: &str| list.iter().filter(|s| s.texture_id == tex(name)).count();
         assert_eq!(count("amigo"), 1);
         assert!(count("meer/wache") >= 1, "Wachen im Bild");
-        assert!(count("meer/dach") >= 1);
-        let water: usize = (0..4).map(|i| count(&format!("meer/wasser_{i}"))).sum();
-        let planks: usize = (0..4).map(|i| count(&format!("meer/steg_{i}"))).sum();
+        assert!(tiles_of(&list, FRAME_ROOF..FRAME_ROOF + 1) >= 1);
+        let water = tiles_of(&list, 0..FRAME_PLANK);
+        let planks = tiles_of(&list, FRAME_PLANK..FRAME_GHOST);
         assert!(water > 20 && planks > 20, "Wasser {water}, Stege {planks}");
         assert!(count("meer/steg_schatten") >= 1);
 
@@ -1669,10 +1907,7 @@ mod tests {
         let mut w = MeerWorld::new();
         place(&mut w, 12, 7);
         w.facing_left = true;
-        w.guards = vec![
-            Guard::new(&[(16, 7), (6, 7)]),
-            Guard::new(&[(8, 7), (20, 7)]),
-        ];
+        w.guards = vec![guard(&[(16, 7), (6, 7)]), guard(&[(8, 7), (20, 7)])];
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
         let amigo = list.iter().find(|s| s.texture_id == tex("amigo")).unwrap();
@@ -1693,10 +1928,7 @@ mod tests {
         let mut w = MeerWorld::new();
         place(&mut w, 12, 7);
         // Eine Wache weiter oben, eine weiter unten im Bild.
-        w.guards = vec![
-            Guard::new(&[(14, 6), (14, 6)]),
-            Guard::new(&[(14, 10), (14, 10)]),
-        ];
+        w.guards = vec![guard(&[(14, 6), (14, 6)]), guard(&[(14, 10), (14, 10)])];
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
         let (ox, oy) = w.camera_origin();
@@ -1736,5 +1968,163 @@ mod tests {
     fn ac16_bessi_is_drawn_next_to_amigo() {
         let w = MeerWorld::new();
         assert!(w.companion_pos(&PlayerData::default()).is_some());
+    }
+
+    // --- Level aus der .amigo-Datei (Spec meer-level-daten) -------------------
+
+    fn level() -> LoadedLevel {
+        load_level_from_str(LEVEL_SOURCE).expect("eingebettetes Level")
+    }
+
+    /// Das Level mit einer Änderung am RON-Text, neu geladen.
+    fn changed(from: &str, to: &str) -> Result<LoadedLevel, String> {
+        assert!(LEVEL_SOURCE.contains(from), "{from} nicht in der Datei");
+        load_level_from_str(&LEVEL_SOURCE.replacen(from, to, 1))
+    }
+
+    #[test]
+    fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
+        let l = level();
+        assert_eq!((l.width, l.height, l.tile_size), (32, 18, 32));
+        for layer in [LAYER_WATER, LAYER_PLANKS, LAYER_HIDDEN, LAYER_HOUSES] {
+            assert!(l.find_layer(layer).is_some(), "Ebene {layer}");
+        }
+        assert_eq!(l.spawn_points(ENTITY_START).len(), 1);
+        assert_eq!(l.spawn_points(ENTITY_CORAL).len(), 1);
+        assert_eq!(l.spawn_points(ENTITY_LANTERN).len(), 2);
+        for name in ["wache_1", "wache_2", "wache_3"] {
+            let path = l.find_path(name).unwrap_or_else(|| panic!("Pfad {name}"));
+            // Der Editor lehnt geschlossene Pfade aus zwei Punkten ab.
+            assert!(!path.closed, "{name} ist offen");
+            assert!(path.points.len() >= 2);
+        }
+        assert_eq!(l.paths.len(), 3);
+        assert_eq!(l.metadata.get("tileset").map(String::as_str), Some(TILESET));
+        for layer in &l.layers {
+            assert!(layer.tiles.iter().all(|&t| (t as usize) <= TILE_FRAMES));
+        }
+    }
+
+    #[test]
+    fn level_ac02_world_from_the_file_matches_the_former_map_and_routes() {
+        let w = MeerWorld::new();
+        assert_eq!((w.width, w.height), (32, 18));
+        assert_eq!(w.start, (2, 15));
+        assert_eq!(w.player_cell(), (2, 15));
+        assert_eq!(w.coral, (2, 2));
+        assert_eq!(w.tile(24, 3), Tile::Lantern);
+        assert_eq!(w.tile(5, 15), Tile::Lantern);
+        for (r, row) in MAP.iter().enumerate() {
+            for (c, ch) in row.chars().enumerate() {
+                let want = match ch {
+                    C_WATER => Tile::Water,
+                    C_HIDDEN => Tile::Hidden,
+                    C_LANTERN => Tile::Lantern,
+                    C_CORAL => Tile::Coral,
+                    C_START | C_WALK => Tile::Walk,
+                    C_WALL => Tile::Wall,
+                    other => panic!("unbekanntes Zeichen {other}"),
+                };
+                assert_eq!(w.tile(c as i32, r as i32), want, "Feld ({c},{r})");
+            }
+        }
+        assert_eq!(w.guards.len(), GUARD_ROUTES.len());
+        for (g, cells) in w.guards.iter().zip(GUARD_ROUTES) {
+            let former = guard(cells);
+            assert_eq!(g.route, former.route);
+            assert_eq!((g.x, g.y, g.target), (former.x, former.y, former.target));
+            assert_eq!((g.face_x, g.face_y), (former.face_x, former.face_y));
+        }
+    }
+
+    #[test]
+    fn level_ac03_water_and_plank_frames_come_from_their_layers() {
+        let l = level();
+        let mut w = MeerWorld::new();
+        w.revealed.iter_mut().for_each(|r| *r = true);
+        place(&mut w, 10, 6);
+        (w.camera_x, w.camera_y) = (w.px, w.py);
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let (ox, oy) = w.camera_origin();
+        let (mut water, mut planks) = (0, 0);
+        for s in &list {
+            let Some(frame) = frame_of(s).filter(|f| *f < FRAME_GHOST) else {
+                continue;
+            };
+            let c = ((s.x + ox) / TILE).round() as u32;
+            let r = ((s.y + oy) / TILE).round() as u32;
+            if frame < FRAME_PLANK {
+                assert_eq!(
+                    l.tile_at_layer(LAYER_WATER, c, r) as usize,
+                    frame + 1,
+                    "Wasser ({c},{r})"
+                );
+                water += 1;
+            } else {
+                assert_eq!(
+                    l.tile_at_layer(LAYER_PLANKS, c, r) as usize,
+                    frame + 1,
+                    "Steg ({c},{r})"
+                );
+                planks += 1;
+            }
+        }
+        assert!(water > 20 && planks > 20, "Wasser {water}, Stege {planks}");
+        // Aufgedeckte verborgene Stege und Dächer kommen aus demselben Blatt.
+        assert_eq!(tiles_of(&list, FRAME_GHOST..FRAME_ROOF), 7);
+        assert!(tiles_of(&list, FRAME_ROOF..TILE_FRAMES) >= 1);
+    }
+
+    #[test]
+    fn level_ac04_unusable_levels_are_rejected_with_a_reason() {
+        let reason =
+            |l: Result<LoadedLevel, String>| match l.and_then(|l| MeerWorld::from_level(&l)) {
+                Ok(_) => panic!("Level hätte abgelehnt werden müssen"),
+                Err(e) => e,
+            };
+        assert!(reason(changed("\"player_spawn\"", "\"niemand\"")).contains("player_spawn"));
+        assert!(reason(changed("\"koralle\"", "\"stein\"")).contains("koralle"));
+        assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
+        assert!(reason(changed("name: \"stege\"", "name: \"bretter\"")).contains("stege"));
+        let short = reason(changed("                (592.0, 208.0),\n", ""));
+        assert!(
+            short.contains("wache_3") && short.contains("zwei Punkte"),
+            "{short}"
+        );
+    }
+
+    #[test]
+    fn level_without_guard_paths_has_no_guards() {
+        let mut l = level();
+        l.paths.clear();
+        let w = MeerWorld::from_level(&l).expect("Level ohne Wachen ist gültig");
+        assert!(w.guards.is_empty());
+    }
+
+    #[test]
+    fn level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world() {
+        let dir = std::env::temp_dir().join(format!("meer-level-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("levels")).expect("Testordner");
+        let file = dir.join("levels").join("meer.amigo");
+        let base = dir.to_str().expect("Pfad als Text");
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, base);
+
+        // Ohne Datei: `init` lässt die eingebettete Welt stehen.
+        let mut w = MeerWorld::new();
+        w.init(&mut ctx);
+        assert_eq!(w.tile(6, 8), Tile::Wall);
+
+        // Mit Datei (die Häuser sind abgerissen): die Datei gilt.
+        assert_eq!(LEVEL_SOURCE.matches(" 10,").count(), 24, "24 Dachfelder");
+        std::fs::write(&file, LEVEL_SOURCE.replace(" 10,", " 0,")).expect("Level schreiben");
+        w.init(&mut ctx);
+        assert_eq!(w.tile(6, 8), Tile::Water);
+
+        // Kaputte Datei: Meldung, die Welt bleibt.
+        std::fs::write(&file, "( kein level").expect("Level schreiben");
+        w.reload_from_disk(&ctx);
+        assert_eq!(w.tile(6, 8), Tile::Water);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

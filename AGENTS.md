@@ -44,13 +44,13 @@ gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kame
 (`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
 für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
 Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
-Kabinett (Pilot) und Sporenwolke sind umgezogen (`kabinett-level-daten.md`,
-`sporenwolke-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
+Kabinett (Pilot), Sporenwolke und Meer sind umgezogen (`kabinett-level-daten.md`,
+`sporenwolke-level-daten.md`, `meer-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
 im Editor bearbeitbar (`cargo run -p threadwalker --features editor`, F9). Jede Welt meldet dem
 Editor in `init` ihr Level und ihre Entity-Typen (`ctx.set_editor_level`,
 `ctx.set_editor_entity_types`), dann öffnet F9 das Level der gespielten Welt. Vorbild für die nächsten Welten:
-`SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art). Offen: Meer, Meridian, Kippfels,
-Rostgarten.
+`SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art) und `MeerWorld::from_level`
+(Routen als Pfade). Offen: Meridian, Kippfels, Rostgarten.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -84,13 +84,16 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   braucht eine Glyphe dort (`assets/fonts/erweitern.py`), sonst bleibt es im Bild leer; ein Test
   prüft das.
 - **`assets/sprites/` lädt die Engine komplett**, jede PNG- und `.aseprite`-Datei, als Sprite mit dem
-  Pfad als Namen (`meer/dach`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
+  Pfad als Namen (`meer/wache`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
   `.aseprite`-Datei werden Animationen (`amigo/lauf`). Farben geladener Sprites stimmen; Farben
   aus `Color::new` erscheinen heller (linear nach sRGB).
 - **Ein `.aseprite` mit N Bildern ist zugleich ein Kachelblatt.** Die Engine legt die Bilder
   nebeneinander auf eine Textur; `draw_frame_ex(name, i, …)` zeichnet Bild i, und der Editor nimmt
   dieselbe Datei als Kachelblatt (Kachel-Nummer = Bild + 1). So brauchen Spiel und Editor nur eine
   Datei (`assets/sprites/kabinett/tiles.aseprite`).
+- **Der Editor ist strenger als der Level-Lader des Spiels.** Einen geschlossenen Pfad aus zwei
+  Punkten lädt das Spiel, der Editor öffnet die Datei dann nicht. Eine erzeugte Level-Datei immer
+  einmal im Editor öffnen (F9 in der Welt).
 - **Mit `--features editor` gehört F9 dem Editor**, Schnellladen liegt dann auf F8.
 - **Die Kante eines festen Felds gehört zum Fels.** Eine Box, deren Unterkante genau auf
   `Reihe * TILE` liegt, steckt für die Kollision schon drin und bewegt sich nicht mehr. Start- und

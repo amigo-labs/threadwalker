@@ -36,7 +36,7 @@ Pfad-Werkzeug zu ziehen. Die Regeln (`meer.md`) bleiben unverändert.
 
 - [ ] AC-01 (always): `assets/levels/meer.amigo` ist ein gültiges Level der Engine: 32×18 Felder zu
   32 Pixeln, Ebenen `wasser`, `stege`, `verborgen`, `haeuser`, genau ein `player_spawn`, genau eine
-  `koralle`, zwei `laterne`, drei geschlossene Pfade `wache_1` bis `wache_3`, Metadatum `tileset` =
+  `koralle`, zwei `laterne`, drei offene Pfade `wache_1` bis `wache_3`, Metadatum `tileset` =
   `meer/tiles`.
 - [ ] AC-02 (always): Die Welt aus der Datei gleicht der bisherigen: jedes Feld hat dieselbe Art
   wie in der früheren Karte (Start auf (2, 15), Koralle auf (2, 2), Laternen auf (24, 3) und
@@ -65,7 +65,7 @@ Pfad-Werkzeug zu ziehen. Die Regeln (`meer.md`) bleiben unverändert.
   `haeuser` ≠ 0 → Wand; Feld einer `laterne` bzw. der `koralle` → Laterne/Koralle; `verborgen` ≠ 0
   → verborgener Steg; `stege` ≠ 0 → Steg; sonst Wasser.
 - Pfadpunkte sind Pixel; eine Wache läuft die Punkte der Reihe nach ab und vom letzten zurück zum
-  ersten. Wachen sind alle Pfade, deren Name mit `wache` beginnt, nach Namen sortiert.
+  ersten, gleich ob der Pfad als offen oder geschlossen gespeichert ist. Wachen sind alle Pfade, deren Name mit `wache` beginnt, nach Namen sortiert.
 
 ## Edge cases
 
@@ -89,16 +89,24 @@ Pfad-Werkzeug zu ziehen. Die Regeln (`meer.md`) bleiben unverändert.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
+| AC-01 | `level_ac01_file_is_a_valid_engine_level_with_the_expected_parts` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-02 | `level_ac02_world_from_the_file_matches_the_former_map_and_routes` (game/src/worlds/meer/mod.rs), gegen die frühere Karte Feld für Feld und gegen die früheren Routen | built |        |
+| AC-03 | `level_ac03_water_and_plank_frames_come_from_their_layers`, `ac21_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-04 | `level_ac04_unusable_levels_are_rejected_with_a_reason` (game/src/worlds/meer/mod.rs) | built |        |
+| AC-05 | `level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/meer/mod.rs); das Neuladen im Betrieb über ein echtes Dateiereignis ist nur im Kabinett von Hand geprüft | built |        |
+| AC-06 | alle Tests aus `meer.md` (game/src/worlds/meer/mod.rs), `meer_runs_headless_with_look_and_escape` (game/tests/smoke.rs), `meer_sprites_exist_as_aseprite_files` (game/tests/consistency.rs), volle Gates | built |        |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: im Meer öffnet F9 `meer.amigo` (32×18, 4 Ebenen, 4 Entities, 3 Pfade, Kachelblatt `meer/tiles`), die Route einer Wache ist als Linie zu sehen; Aufnahmen `docs/art/fenster-1080p/meer_level_editor.png` und `meer_level_spiel.png`. Nichts gemalt oder gezogen, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-02: Auf „Editor Lücken schließen, dann weiter“ der Nutzerin bzw. des Nutzers; Reihenfolge
   Meer, Meridian, Kippfels, Rostgarten.
 - 2026-12-02: Die Level-Datei wurde einmalig aus `MAP` und `GUARD_ROUTES` erzeugt (Wegwerf-Test).
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+  Die frühere Karte und die früheren Routen stehen als `MAP` und `GUARD_ROUTES` nur noch im Test.
+- 2026-12-02 (Fenster-Prüfung): Die Pfade sind als **offen** gespeichert. Der Editor der Engine
+  lehnt geschlossene Pfade aus zwei Punkten ab („is closed but has only 2 point(s)“), der Lader des
+  Spiels nimmt sie an; die erste Fassung der Datei ließ sich deshalb spielen, aber nicht im Editor
+  öffnen. Die Wache läuft in beiden Fällen vom letzten Punkt zurück zum ersten.
+- 2026-12-02: Die Hash-Regel für Wasser- und Stegbilder ist entfallen; die Bilder stehen jetzt je
+  Feld in den Ebenen `wasser` und `stege`.
