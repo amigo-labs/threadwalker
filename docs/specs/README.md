@@ -13,6 +13,7 @@ nicht in dieser Tabelle.
 | 5 | [aufloesung-640x360](aufloesung-640x360.md) – ADR-002 Schritt 1 | todo | – |
 | 6 | [kabinett-sprites](kabinett-sprites.md) – ADR-002 Schritt 3 für Welt 4 | todo | aufloesung-640x360 |
 | 7 | [kippfels-sprites](kippfels-sprites.md) – ADR-002 Schritt 3 für Welt 2, flacheres Level | todo | aufloesung-640x360 |
+| 8 | [meridian-sprites](meridian-sprites.md) – ADR-002 Schritt 3 für den Hub | todo | aufloesung-640x360 |
 
 ## Backlog
 
