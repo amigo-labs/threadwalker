@@ -16,6 +16,7 @@ nicht in dieser Tabelle.
 | 8 | [meridian-sprites](meridian-sprites.md) – ADR-002 Schritt 3 für den Hub | todo | aufloesung-640x360 |
 | 9 | [rostgarten-sprites](rostgarten-sprites.md) – ADR-002 Schritt 3 für Welt 3, große scrollende Karte | todo | aufloesung-640x360 |
 | 10 | [kabinett-level-daten](kabinett-level-daten.md) – ADR-003, Pilot: Level aus `.amigo`-Datei | todo | kabinett-sprites |
+| 11 | [sporenwolke-level-daten](sporenwolke-level-daten.md) – ADR-003: Level aus `.amigo`-Datei | todo | kabinett-level-daten |
 
 ## Backlog
 
