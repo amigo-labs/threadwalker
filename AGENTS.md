@@ -38,7 +38,8 @@ Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature
 Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
 ADR-002 Schritt 3 ist durch: Das Spiel rendert in 640×360, alle acht gebauten Welten zeichnen mit
 geladenen Sprites auf 32-Pixel-Feldern mit 64-Pixel-Figuren (Ausnahme: Amigo ist in der Frequenz
-ein Lichtpunkt). Kippfels und Rostgarten haben dafür kleinere Karten bekommen
+ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und Decke müssen
+gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kamera dem Cursor folgt
 (`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
 für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
