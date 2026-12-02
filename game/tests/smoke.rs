@@ -486,14 +486,14 @@ fn every_screen_fills_the_whole_view() {
 #[test]
 fn camera_world_draws_map_tiles_in_the_margin() {
     let mut h = loom_with_all_keys();
-    // Kippfels: Die Karte ist 720 Pixel breit (Felder zu 12 Pixeln) und
+    // Kippfels: Die Karte ist 1920 Pixel breit (Felder zu 32 Pixeln) und
     // reicht beim Betreten rechts über den Entwurfsbereich hinaus.
     h.enter_world("kippfels");
     h.idle(5);
     let sprites = h.drawn();
     let tiles_right = sprites
         .iter()
-        .filter(|s| s.width == 12.0 && s.height == 12.0 && s.x >= 480.0)
+        .filter(|s| s.width == 32.0 && s.height == 32.0 && s.x >= 480.0)
         .count();
     assert!(tiles_right > 0, "Karten-Felder im rechten Rand");
 }

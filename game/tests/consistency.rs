@@ -1310,3 +1310,13 @@ fn kabinett_sprites_exist_as_aseprite_files() {
         assert!(path.is_file(), "{} fehlt", path.display());
     }
 }
+
+/// AC-09 (kippfels-sprites): Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn kippfels_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::kippfels::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}

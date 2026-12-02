@@ -108,20 +108,32 @@ Darstellung.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
+| AC-01 | `ac01_map_is_60_by_11_fields_of_32_pixels_and_centred_vertically` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-02 | `ac02_camera_stays_inside_the_map_horizontally` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-03 | `ac03_box_is_18_by_60_and_fits_two_field_gaps`, `grapple_never_pulls_into_solid_tiles` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-04 | `ac04_spike_hitbox_is_the_visible_part_on_floor_and_ceiling` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-05 | `ac05_reference_player_reaches_the_crystal_without_dying` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-06 | `ac06_anchors_are_reachable_and_mementos_count_once` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-07 | `ac07_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-08 | `ac08_animation_mirroring_and_standing_upside_down` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-09 | `kippfels_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-10 | `title_loom_and_worlds_run_headless` (Abschnitt Kippfels mit Laufen, Umkehren, Rewind) und `camera_world_draws_map_tiles_in_the_margin` (game/tests/smoke.rs) | built |        |
+| AC-11 | manual: Claude checked Fels, Dornen an Boden und Decke gleichzeitig im Bild, Anker, Amigo kopfüber und Texte im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02; Aufnahmen `docs/art/fenster-1080p/kippfels_sprites_*.png`. Kristall nicht erreicht, Bewegung nur in Standbildern, echter Monitor nicht geprüft | built |        |
 | AC-12 |      | open   |        |
 
 ## Decisions
 
 - 2026-12-02: Variante B aus drei Vorschaubildern gewählt (siehe Context). Die Vorschaubilder
   liegen in `docs/art/kippfels-varianten/`.
+- 2026-12-02 (spec-build): Die Datei wurde neu geschrieben; Tests und Code entstanden zusammen.
+  Rot waren im ersten Lauf drei Tests, weil die Test-Standposition genau auf der Felskante lag
+  (die Kante gehört zum Fels). Start und Tests stehen jetzt 0,1 Pixel davor.
+- 2026-12-02 (spec-build): Die Box ist höher als ein Feld, darum prüft die Kollision auch die
+  Punkte auf halber Höhe. Ohne sie könnte ein einzelnes Feld mitten durch die Figur gehen.
+- 2026-12-02 (spec-build): Deckendornen hängen jetzt sichtbar von der Decke und treffen dort
+  (obere 24 Pixel). Vorher lag der Trefferbereich auch an der Decke unten im Feld.
+- 2026-12-02 (spec-build): Der Smoke-Test `camera_world_draws_map_tiles_in_the_margin` sucht jetzt
+  32-Pixel-Felder statt 12-Pixel-Felder im rechten Rand; seine Aussage ist dieselbe.
+- 2026-12-02 (spec-build): Der Referenzspieler kehrt bei den Spalten 11,5 / 19,4 / 27,5 / 35,4 um.
+  Beim dritten Mal stößt er kurz an die Unterseite der Plattform und läuft dort weiter; das ist
+  der Fall aus der Tabelle oben.
