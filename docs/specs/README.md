@@ -12,11 +12,12 @@ nicht in dieser Tabelle.
 | 4 | [frequenz](frequenz.md) – Welt 8, Rhythmus-Shmup | todo | Sporenwolke (Sporenecho) |
 | 5 | [aufloesung-640x360](aufloesung-640x360.md) – ADR-002 Schritt 1 | todo | – |
 | 6 | [kabinett-sprites](kabinett-sprites.md) – ADR-002 Schritt 3 für Welt 4 | todo | aufloesung-640x360 |
+| 7 | [kippfels-sprites](kippfels-sprites.md) – ADR-002 Schritt 3 für Welt 2, flacheres Level | todo | aufloesung-640x360 |
 
 ## Backlog
 
-- ADR-002 Schritt 3: Meridian, Kippfels und Rostgarten umbauen (Meer, Amboss, Sporenwolke und
-  Frequenz sind als Revision ihrer Specs erledigt, das Kabinett hat `kabinett-sprites`)
+- ADR-002 Schritt 3: Meridian und Rostgarten umbauen (Meer, Amboss, Sporenwolke und
+  Frequenz sind als Revision ihrer Specs erledigt, Kabinett und Kippfels haben eigene Specs)
 
 Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
 
