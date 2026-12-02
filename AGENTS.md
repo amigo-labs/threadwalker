@@ -28,6 +28,7 @@ Multi-genre pixel art adventure game built on Amigo Engine.
 - `docs/specs/amigo-engine-access-spec.md` – Engine-Zugriff
 - `docs/adrs/001-rewind-system.md` – Rewind (Engine-Feature geplant, Game-Layer-Übergang implementiert)
 - `docs/adrs/002-aufloesung-und-sprites.md` – 640×360, 32-Pixel-Tiles, 64-Pixel-Figuren, Sprites als `.aseprite`
+- `docs/adrs/003-spiellogik-aus-der-engine.md` – Level als `.amigo`-Daten, Logik zieht in die Engine; `docs/engine-bestandsaufnahme.md` sagt, was die Engine heute trägt
 - TD-, Artgen- und Audiogen-Specs liegen im amigo-engine-Repo, nicht hier.
 
 ## Current Phase
@@ -42,6 +43,7 @@ ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und
 gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kamera dem Cursor folgt
 (`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
 für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
+Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -100,15 +102,15 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 - **Design spec** — `docs/specs/threadwalker-spec.md` (GDD: Story, Welten, Figuren), `docs/specs/scope-vertical-slice-plan.md` (verbindlicher Scope, Meilensteine M0–M4), `docs/specs/drehbuch-umsetzung.md`, `docs/specs/amigo-engine-access-spec.md`.
 - **Spec index** — `docs/specs/README.md` (anlegen, sobald die erste Feature-Spec entsteht).
 - **Decisions** — ein ADR `docs/adrs/NNN-<slug>.md` mit der nächsten freien Nummer (Vorbild `001-rewind-system.md`).
-- **Code map** — `game/` (implementiert den `Game`-Trait der Engine), je Welt ein Modul unter `game/src/worlds/`, Spieler / Bessi / Inventar weltübergreifend; Spieldaten in RON unter `assets/data/`, Texte unter `assets/locale/`; die Engine ist eine Git-Dependency (`amigo_engine`) und wird hier nicht geändert.
+- **Code map** — `game/` (implementiert den `Game`-Trait der Engine), je Welt ein Modul unter `game/src/worlds/`, Spieler / Bessi / Inventar weltübergreifend; Spieldaten in RON unter `assets/data/`, Texte unter `assets/locale/`; Level als `.amigo`-Dateien unter `assets/levels/` (ADR-003); die Engine ist eine Git-Dependency (`amigo_engine`). Engine-Code wird nicht hier geändert, sondern im Repo amigo-engine mit eigener Spec und eigenem PR; das Spiel zieht nur Versionen.
 - **Spec questions** — Welche Welt(en), oder weltübergreifend (Spieler, Bessi, Inventar, Querverweise zwischen Welten)? Liegt es im Scope des aktuellen Meilensteins (Scope-Plan)? Ändert sich der Spielstand (`ThreadwalkerSave`, Save-Version, Migration)? Neue Texte für alle Locales? Front matter: `worlds: [meridian | kippfels | rostgarten | kabinett | …]`.
 - **AC subject** — „Das Spiel …“.
 - **Performance AC example** — „Ein Update-Tick der Welt Rostgarten dauert im Headless-Smoke-Test unter 2 ms (Release-Build)“.
 - **Tests** — Logik-Tests als `#[cfg(test)]`-Modul neben dem Code, Daten- und API-Konsistenz in `game/tests/consistency.rs`, Headless-Smoke-Test ohne Fenster (Update und Draw). Roter Lauf: `cargo test -p threadwalker <test_name>`. Manuell nur, was ein Fenster, Grafik- oder Spielgefühl braucht.
 - **CI-only checks** — keine; das Repo hat noch keinen CI-Workflow.
 - **Build check** — `cargo check --workspace` (System-Libs zuerst, siehe `.claude/hooks/session-start.sh`).
-- **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; die Engine ist tabu.
-- **Stopping points** — eine neue Dependency, ein Engine-Rev-Bump, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.
+- **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; Engine-Arbeit gehört ins Engine-Repo (ADR-003), Klebecode für eine Engine-Lücke nennt die Lücke im Kommentar.
+- **Stopping points** — eine neue Dependency, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.
 - **Sizing** — eine Session baut etwa eine M-Aufgabe (~400 geänderte Zeilen); Größeres wird in mehrere Specs geteilt.
 - **Commits** — Conventional Commits, Beschreibung auf Deutsch, Scope nach Welt oder System (`kippfels`, `kabinett`, `bessi`, `journal`, `rewind`, `ui`, `i18n`, `engine`, …). Beispiel: `feat(kippfels): Dornen fallen nach dem zweiten Treffer (AC-02, AC-03)`.
 - **Language** — Specs, Commit-Beschreibungen und Doku auf Deutsch; Code und Code-Kommentare wie im Bestand.
