@@ -90,14 +90,14 @@ Engine (F9 mit `--features editor`) bearbeitbar.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
+| AC-01 | `level_ac01_file_is_a_valid_engine_level_with_the_expected_parts` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-02 | `level_ac02_world_from_the_file_matches_the_former_hand_built_one` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-03 | `level_ac03_start_exit_and_memories_are_free_and_reachable` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-04 | `level_ac04_floor_frames_come_from_the_floor_layer`, `ac03_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-05 | `level_ac05_unusable_levels_are_rejected_with_a_reason`, `level_ac06_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/kabinett/mod.rs) | built |        |
+| AC-06 | `level_ac06_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/kabinett/mod.rs); das Neuladen im Betrieb (`ctx.level_reloaded`) ist nur über `reload_from_disk` geprüft, nicht über ein echtes Dateiereignis | built |        |
+| AC-07 | die sieben Tests aus `kabinett-sprites.md` (game/src/worlds/kabinett/mod.rs), `kabinett_runs_headless_with_movement_cut_and_escape` (game/tests/smoke.rs), volle Gates | built |        |
+| AC-08 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: Kabinett läuft aus der Datei, F9 öffnet den Editor mit `kabinett.amigo` (40×28, Ebenen `boden` und `moebel`, 8 Entities, Kachelblatt `kabinett/tiles`); Aufnahmen `docs/art/fenster-1080p/kabinett_level_*.png`. Im Editor nichts gemalt oder gespeichert, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -105,3 +105,16 @@ Engine (F9 mit `--features editor`) bearbeitbar.
   Nutzer bestätigt („ja, mach beides so und fang an“).
 - 2026-12-02: Die Level-Datei wurde einmalig aus `build_dungeon()` erzeugt (Wegwerf-Test), damit
   sie den bisherigen Stand genau abbildet.
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+- 2026-12-02 (spec-build): `new()` darf nicht scheitern. Passt das eingebettete Level wider
+  Erwarten nicht, entsteht ein leerer, ummauerter Raum mit Start und Ausgang statt einer Panic.
+- 2026-12-02 (Fenster-Prüfung, Engine): Der Editor war mit dem Engine-Stand `0d59e66` nicht
+  benutzbar. Drei Fehler, alle seit dem Sprung auf egui 0.37, sind im Engine-Repo behoben
+  (amigo-engine PR #62): Absturz im ersten Bild (Textur-Änderungen ungeleert verworfen), alle
+  Beschriftungen als leere Kästchen (keine Schrift ohne `default_fonts`), und bei geschlossenem
+  Editor verschluckte Tasten (Tab erreichte das Spiel nicht mehr). Das Spiel hängt deshalb an
+  `eada759`, dem Kopf dieses PR-Branches; nach dem Merge gehört der Stand auf einen Commit von
+  `main`.
+- 2026-12-02 (Engine-Lücken, nicht Teil dieser Spec): Im Editor gibt es keine Liste der
+  Entity-Typen des Spiels (man tippt `erinnerung` von Hand), Kollision ist „Kachel ≠ 0“ je Ebene,
+  und die Datei schreibt eine Kachel pro Zeile (44 KB für 40×28 Felder).
