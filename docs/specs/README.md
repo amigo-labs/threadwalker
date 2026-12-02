@@ -14,11 +14,10 @@ nicht in dieser Tabelle.
 | 6 | [kabinett-sprites](kabinett-sprites.md) – ADR-002 Schritt 3 für Welt 4 | todo | aufloesung-640x360 |
 | 7 | [kippfels-sprites](kippfels-sprites.md) – ADR-002 Schritt 3 für Welt 2, flacheres Level | todo | aufloesung-640x360 |
 | 8 | [meridian-sprites](meridian-sprites.md) – ADR-002 Schritt 3 für den Hub | todo | aufloesung-640x360 |
+| 9 | [rostgarten-sprites](rostgarten-sprites.md) – ADR-002 Schritt 3 für Welt 3, kleinere Karte | todo | aufloesung-640x360 |
 
 ## Backlog
 
-- ADR-002 Schritt 3: Meridian und Rostgarten umbauen (Meer, Amboss, Sporenwolke und
-  Frequenz sind als Revision ihrer Specs erledigt, Kabinett und Kippfels haben eigene Specs)
 
 Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
 
