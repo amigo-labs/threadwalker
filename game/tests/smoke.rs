@@ -486,14 +486,14 @@ fn every_screen_fills_the_whole_view() {
 #[test]
 fn camera_world_draws_map_tiles_in_the_margin() {
     let mut h = loom_with_all_keys();
-    // Kippfels: Die Karte ist 720 Pixel breit (Felder zu 12 Pixeln) und
+    // Kippfels: Die Karte ist 1920 Pixel breit (Felder zu 32 Pixeln) und
     // reicht beim Betreten rechts über den Entwurfsbereich hinaus.
     h.enter_world("kippfels");
     h.idle(5);
     let sprites = h.drawn();
     let tiles_right = sprites
         .iter()
-        .filter(|s| s.width == 12.0 && s.height == 12.0 && s.x >= 480.0)
+        .filter(|s| s.width == 32.0 && s.height == 32.0 && s.x >= 480.0)
         .count();
     assert!(tiles_right > 0, "Karten-Felder im rechten Rand");
 }
@@ -546,4 +546,25 @@ fn control_hints_sit_in_the_bottom_margin() {
         assert!(glyphs_below >= 10, "{world}: Hinweis nicht im unteren Rand");
         h.press(KeyCode::Escape);
     }
+}
+
+/// AC-08 (kabinett-sprites): Das Kabinett läuft headless mit Bewegung und
+/// Schnitt, zeichnet etwas und führt mit Escape zurück zum Loom.
+#[test]
+fn kabinett_runs_headless_with_movement_cut_and_escape() {
+    let mut h = loom_with_all_keys();
+    h.enter_world("kabinett");
+    assert_eq!(h.game.state, GameState::InWorld("kabinett".into()));
+    h.hold(&[KeyCode::KeyW], 40);
+    h.hold(&[KeyCode::KeyD], 120);
+    for _ in 0..6 {
+        h.press(KeyCode::KeyK);
+        h.idle(30);
+    }
+    h.hold(&[KeyCode::KeyA, KeyCode::KeyS], 60);
+    assert!(h.drawn().len() > 50, "das Kabinett zeichnet Felder");
+    assert_eq!(h.game.state, GameState::InWorld("kabinett".into()));
+    h.press(KeyCode::Escape);
+    h.idle(2);
+    assert_eq!(h.game.state, GameState::Loom);
 }

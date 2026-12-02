@@ -13,6 +13,16 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   umbrochen).
 - `sporenwolke_sprites_koeder.png`, `sporenwolke_sprites_leuchter.png`: die Sporenwolke nach dem
   Umbau (ADR-002 Schritt 3): Köder mit rotem Abstandsring; Leuchter gebunden, Durchgang hell.
+- `frequenz_sprites.png`: die Frequenz nach dem Umbau, Phase 1 mit einem starken und einem
+  schwachen Schuss.
+- `kabinett_sprites.png`: das Kabinett nach dem Umbau, Schnitt gegen eine Erinnerung im Licht
+  des Lebend-Samens.
+- `kippfels_sprites_flug.png`, `kippfels_sprites_decke.png`: der Kippfels nach dem Umbau mit dem
+  flacheren Level: Amigo im Flug nach dem Umkehren und kopfüber an der Decke.
+- `meridian_sprites_platz.png`, `meridian_sprites_dialog.png`: Meridian nach dem Umbau, Amigo bei
+  der Händlerin am Brunnen, mit Ansprech-Hinweis und im Dialog.
+- `rostgarten_sprites_welle.png`, `rostgarten_sprites_kern.png`: der Rostgarten nach dem Umbau
+  (Gitter 32×18, die Kamera folgt dem Cursor): erste Welle oben; Kern mit Amigo unten links.
 - `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
   erste Muster.
 - `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem

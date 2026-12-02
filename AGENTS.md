@@ -36,10 +36,12 @@ Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer 
 Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
 Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
-ADR-002 läuft: Das Spiel rendert in 640×360. Meer und Sporenwolke (32-Pixel-Felder, scrollende
-Kamera) und der Amboss sind auf geladene Sprites umgebaut; die übrigen Welten zeichnen noch
-Rechtecke im mittigen Entwurfsbereich. Vorbild für den Umbau: `sprite_or` in `worlds/mod.rs` und
-die Sprite-Tests in `worlds/meer`, `worlds/amboss` und `worlds/sporenwolke`.
+ADR-002 Schritt 3 ist durch: Das Spiel rendert in 640×360, alle acht gebauten Welten zeichnen mit
+geladenen Sprites auf 32-Pixel-Feldern mit 64-Pixel-Figuren (Ausnahme: Amigo ist in der Frequenz
+ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und Decke müssen
+gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kamera dem Cursor folgt
+(`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
+für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -76,13 +78,16 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   Pfad als Namen (`meer/dach`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
   `.aseprite`-Datei werden Animationen (`amigo/lauf`). Farben geladener Sprites stimmen; Farben
   aus `Color::new` erscheinen heller (linear nach sRGB).
+- **Die Kante eines festen Felds gehört zum Fels.** Eine Box, deren Unterkante genau auf
+  `Reihe * TILE` liegt, steckt für die Kollision schon drin und bewegt sich nicht mehr. Start- und
+  Testpositionen brauchen eine Haaresbreite Abstand (Kippfels: 0,1 Pixel).
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 
 ## Conventions
 - All game data in RON (assets/data/)
 - Hot-reloadable assets in dev mode
-- Pixel art at 640×360 virtual resolution (ADR-002). Noch nicht umgebaute Layouts zeichnen in den Entwurfsbereich (0,0)–(480,270), der mittig im Bild sitzt; Konstanten `SCREEN_*`, `DESIGN_*`, `VIEW_*` und `view_rect()` in `game/src/lib.rs`. 32-Pixel-Tiles und 64-Pixel-Figuren folgen je Welt.
+- Pixel art at 640×360 virtual resolution (ADR-002), 32-Pixel-Tiles, 64-Pixel-Figuren. Welten zeichnen in Entwurfskoordinaten: (0,0)–(480,270) sitzt mittig im Bild, das Bild reicht von `VIEW_LEFT`/`VIEW_TOP` bis `VIEW_RIGHT`/`VIEW_BOTTOM`; Konstanten `SCREEN_*`, `DESIGN_*`, `VIEW_*` und `view_rect()` in `game/src/lib.rs`.
 - All game state serializable (save/load)
 - Game uses `amigo_engine::scene::SceneAction` for state transitions
 - Skill `deep-scan [fokus]` startet eine Bugfix-/Review-/Optimierungs-Runde (`.agents/skills/deep-scan/SKILL.md`)
