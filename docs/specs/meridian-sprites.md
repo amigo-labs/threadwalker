@@ -85,15 +85,20 @@ Punkte stehen als Annahmen unten.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
+| AC-01 | `ac01_fields_are_32_pixels_and_everything_keeps_its_field` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-02 | `ac02_camera_never_shows_anything_outside_the_map` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-03 | `ac03_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-04 | `ac04_animation_and_mirroring_follow_the_movement` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-05 | `ac05_figures_are_64_high_sorted_by_feet_and_look_at_amigo` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-06 | `meridian_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-07 | `title_loom_and_worlds_run_headless` (Abschnitt Meridian), `meridian_dialogues_parse_and_reference_existing_data` (game/tests) | built |        |
+| AC-08 | manual: Claude checked Platz, Brunnen, Händlerin mit Namen und Ansprech-Hinweis, Dialogbox im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02; Aufnahmen `docs/art/fenster-1080p/meridian_sprites_*.png`. Orin, Portal und Wächter nur am Bildrand gesehen, Bewegung nur im Standbild, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-02: Ohne Rückfrage spezifiziert. Die Entscheidungen stehen als Annahmen oben.
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+- 2026-12-02 (Fenster-Prüfung): Ein Name über dem Kopf wird nicht gezeichnet, wenn er in die
+  HUD-Zeilen am oberen Rand ragen würde (fiel beim Loom-Wächter auf).
+- 2026-12-02 (Fenster-Prüfung): Das Pflaster ist als Platzhalter recht unruhig; ruhigere Felder
+  gehören zur Überarbeitung von Hand.

@@ -1320,3 +1320,13 @@ fn kippfels_sprites_exist_as_aseprite_files() {
         assert!(path.is_file(), "{} fehlt", path.display());
     }
 }
+
+/// AC-06 (meridian-sprites): Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn meridian_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::meridian::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
