@@ -378,7 +378,13 @@ impl MeerWorld {
             guards.push(Guard::new(&path.points));
         }
         Ok(Self::assemble(
-            width, height, tiles, water, planks, guards, start, coral,
+            (width, height),
+            tiles,
+            water,
+            planks,
+            guards,
+            start,
+            coral,
         ))
     }
 
@@ -399,8 +405,7 @@ impl MeerWorld {
             })
             .collect();
         Self::assemble(
-            width,
-            height,
+            (width, height),
             tiles,
             vec![0; cells],
             vec![FRAME_PLANK; cells],
@@ -410,13 +415,8 @@ impl MeerWorld {
         )
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "einziger Zusammenbau aus Level oder Rückfall"
-    )]
     fn assemble(
-        width: usize,
-        height: usize,
+        (width, height): (usize, usize),
         tiles: Vec<Tile>,
         water: Vec<usize>,
         planks: Vec<usize>,

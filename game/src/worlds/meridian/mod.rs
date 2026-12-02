@@ -258,7 +258,13 @@ impl MeridianWorld {
             })
             .collect();
         Ok(Self::assemble(
-            width, height, tiles, ground, start, npc_points, fountain, portal,
+            (width, height),
+            tiles,
+            ground,
+            start,
+            npc_points,
+            fountain,
+            portal,
         ))
     }
 
@@ -284,8 +290,7 @@ impl MeridianWorld {
             .collect();
         let at = |x: f32, y: f32| (x * TILE_SIZE, y * TILE_SIZE);
         Self::assemble(
-            width,
-            height,
+            (width, height),
             tiles,
             ground,
             at(10.0, 9.0),
@@ -295,13 +300,8 @@ impl MeridianWorld {
         )
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "einziger Zusammenbau aus Level oder Rückfall"
-    )]
     fn assemble(
-        width: u32,
-        height: u32,
+        (width, height): (u32, u32),
         tiles: Vec<u8>,
         ground: Vec<usize>,
         start: (f32, f32),
