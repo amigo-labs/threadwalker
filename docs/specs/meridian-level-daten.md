@@ -89,15 +89,19 @@ bleiben unverändert.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
+| AC-01 | `level_ac01_file_is_a_valid_engine_level_with_the_expected_parts` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-02 | `level_ac02_world_from_the_file_matches_the_former_town`, `ac01_fields_are_32_pixels_and_everything_keeps_its_field` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-03 | `level_ac03_frames_come_from_the_layers`, `ac03_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-04 | `level_ac04_unusable_levels_are_rejected_with_a_reason` (game/src/worlds/meridian/mod.rs) | built |        |
+| AC-05 | `level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/meridian/mod.rs); das Neuladen im Betrieb über ein echtes Dateiereignis ist nur im Kabinett von Hand geprüft | built |        |
+| AC-06 | alle Tests aus `meridian-sprites.md` (game/src/worlds/meridian/mod.rs), Smoke-Tests (game/tests/smoke.rs), Dialog- und Sprite-Konsistenz (game/tests/consistency.rs), volle Gates | built |        |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: in Meridian öffnet F9 `meridian.amigo` (30×17, 3 Ebenen, 6 Entities, Kachelblatt `meridian/tiles`); Aufnahmen `docs/art/fenster-1080p/meridian_level_editor.png` und `meridian_level_spiel.png`. Nichts gemalt, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-02: Auf „Editor Lücken schließen, dann weiter“ der Nutzerin bzw. des Nutzers.
 - 2026-12-02: Die Level-Datei wurde einmalig aus der bisherigen Welt erzeugt (Wegwerf-Test).
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+  Die früheren Gebäude-Bereiche stehen als `HOUSE`, `FOUNTAIN`, `PORTAL` nur noch im Test.
+- 2026-12-02 (spec-build): Der Rand ist kein Sonderfall mehr; er ist fest, weil die Ebene `mauer`
+  dort belegt ist. Außerhalb der Karte bleibt alles fest.
