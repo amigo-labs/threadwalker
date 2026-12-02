@@ -83,15 +83,19 @@ Regeln (`kippfels-sprites.md`) bleiben unverändert.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
+| AC-01 | `level_ac01_file_is_a_valid_engine_level_with_the_expected_parts` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-02 | `level_ac02_world_from_the_file_matches_the_former_level` (game/src/worlds/kippfels/mod.rs), Feld für Feld gegen das frühere `build_level` | built |        |
+| AC-03 | `level_ac03_rock_frames_come_from_the_rock_layer`, `ac07_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-04 | `level_ac04_unusable_levels_are_rejected_with_a_reason` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-05 | `level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/kippfels/mod.rs); das Neuladen im Betrieb über ein echtes Dateiereignis ist nur im Kabinett von Hand geprüft | built |        |
+| AC-06 | alle Tests aus `kippfels-sprites.md` (game/src/worlds/kippfels/mod.rs, darunter der Referenz-Durchlauf), Smoke-Tests (game/tests/smoke.rs), volle Gates | built |        |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: im Kippfels öffnet F9 `kippfels.amigo` (60×11, 2 Ebenen, 6 Entities, Kachelblatt `kippfels/tiles`); Aufnahmen `docs/art/fenster-1080p/kippfels_level_editor.png` und `kippfels_level_spiel.png`. Nichts gemalt, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-02: Auf „Editor Lücken schließen, dann weiter“ der Nutzerin bzw. des Nutzers.
 - 2026-12-02: Die Level-Datei wurde einmalig aus `build_level` erzeugt (Wegwerf-Test).
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+  Das frühere `build_level` steht nur noch im Test, als Vergleich für die Datei.
+- 2026-12-02 (spec-build): Die senkrechte Kamera hängt jetzt an der Höhe des geladenen Levels
+  statt an einer Konstante; für das 11 Felder hohe Level ändert sich nichts.

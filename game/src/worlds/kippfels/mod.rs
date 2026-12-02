@@ -14,12 +14,28 @@ use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 // Spec: docs/specs/kippfels-sprites.md (32-Pixel-Felder, 64-Pixel-Figur,
 // Level 11 Felder hoch, damit Boden und Decke gleichzeitig im Bild sind).
 const TILE: f32 = 32.0;
-const MAP_W: usize = 60;
-const MAP_H: usize = 11;
+
+/// Name der Level-Datei unter `assets/levels/` (ADR-003; Spec:
+/// docs/specs/kippfels-level-daten.md).
+pub const LEVEL_NAME: &str = "kippfels";
+/// Die Level-Datei, eingebettet für Tests und als Rückfall ohne Platte.
+const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/kippfels.amigo");
+const LAYER_ROCK: &str = "fels";
+const LAYER_SPIKES: &str = "dornen";
+const ENTITY_START: &str = "player_spawn";
+const ENTITY_CHECKPOINT: &str = "wegpunkt";
+const ENTITY_CRYSTAL: &str = "kristall";
+const ENTITY_ANCHOR: &str = "anker";
+
+/// Kachelblatt für Spiel und Editor: ein Bild je Feld, Kachel-Nummer im
+/// Level = Bild + 1. Bilder 0–2: Fels, 3: Dornen.
+const TILESET: &str = "kippfels/tiles";
+const FRAME_SPIKE: usize = 3;
 
 const MOVE_SPEED: f32 = 5.0 * TILE;
 const GRAVITY: f32 = 900.0;
@@ -38,19 +54,15 @@ const SPIKE_H: f32 = 24.0;
 const SPIKE_INSET: f32 = 2.0;
 
 /// Sprites des Kippfels mit ihrer Größe (Name unter `assets/sprites/`).
-pub const SPRITES: [(&str, u32, u32); 10] = [
+pub const SPRITES: [(&str, u32, u32); 7] = [
     ("amigo", 64, 64),
     ("kippfels/hintergrund", 640, 360),
-    ("kippfels/fels_0", 32, 32),
-    ("kippfels/fels_1", 32, 32),
-    ("kippfels/fels_2", 32, 32),
-    ("kippfels/dornen", 32, 32),
+    (TILESET, 128, 32),
     ("kippfels/wegpunkt", 32, 32),
     ("kippfels/kristall", 32, 32),
     ("kippfels/anker", 16, 16),
     ("kippfels/anker_nah", 16, 16),
 ];
-const FELS: [&str; 3] = ["kippfels/fels_0", "kippfels/fels_1", "kippfels/fels_2"];
 const ANIM_STAND: &str = "amigo/stand";
 const ANIM_LAUF: &str = "amigo/lauf";
 const ANIM_SPRUNG: &str = "amigo/sprung";
@@ -61,6 +73,21 @@ const T_SOLID: u8 = 1;
 const T_SPIKE: u8 = 2;
 const T_CRYSTAL: u8 = 3;
 const T_CHECKPOINT: u8 = 5;
+
+/// Zeichnet ein Bild des Kachelblatts, sonst den Rückfall.
+fn tile_or(
+    ctx: &mut DrawContext,
+    frame: usize,
+    x: f32,
+    y: f32,
+    fallback: impl FnOnce(&mut DrawContext),
+) {
+    let before = ctx.sprites.len();
+    ctx.draw_frame_ex(TILESET, frame, RenderVec2::new(x, y), |_| {});
+    if ctx.sprites.len() == before {
+        fallback(ctx);
+    }
+}
 
 /// Eingabe eines Ticks, losgelöst von der Tastatur (testbar).
 #[derive(Debug, Clone, Copy, Default)]
@@ -76,7 +103,12 @@ struct KippfelsInput {
 }
 
 pub struct KippfelsWorld {
+    /// Kartengröße in Feldern.
+    width: usize,
+    height: usize,
     tiles: Vec<u8>,
+    /// Pro Feld: Felsbild im Kachelblatt (Ebene `fels`).
+    rock: Vec<usize>,
     anchors: Vec<(f32, f32)>,
 
     px: f32,
@@ -111,13 +143,140 @@ impl Default for KippfelsWorld {
 }
 
 impl KippfelsWorld {
+    /// Die Welt aus der eingebetteten Level-Datei. Die Datei wird beim
+    /// Bauen eingebettet und von Tests geprüft; sollte sie dennoch nicht
+    /// passen, entsteht ein leerer Gang statt einer Panic.
     pub fn new() -> Self {
-        let (tiles, anchors) = build_level();
-        let spawn_x = 3.0 * TILE;
-        let spawn_y = (MAP_H as f32 - 1.0) * TILE - HALF_H - 0.1;
+        match load_level_from_str(LEVEL_SOURCE).and_then(|level| Self::from_level(&level)) {
+            Ok(world) => world,
+            Err(e) => {
+                eprintln!("Kippfels: eingebettetes Level unbrauchbar ({e}), leerer Gang");
+                Self::empty_corridor()
+            }
+        }
+    }
+
+    /// Baut die Welt aus einem geladenen Level. Lehnt Level ab, aus denen
+    /// sich kein spielbarer Kippfels bauen lässt, und nennt den Grund.
+    pub fn from_level(level: &LoadedLevel) -> Result<Self, String> {
+        if level.tile_size as f32 != TILE {
+            return Err(format!(
+                "Feldgröße {} statt {}",
+                level.tile_size, TILE as u32
+            ));
+        }
+        let (width, height) = (level.width as usize, level.height as usize);
+        if width == 0 || height == 0 {
+            return Err("Karte ohne Felder".into());
+        }
+        let cells = width * height;
+        let layer = |name: &str| {
+            level
+                .find_layer(name)
+                .filter(|l| l.tiles.len() == cells)
+                .map(|l| l.tiles.as_slice())
+        };
+        let Some(rock_ids) = layer(LAYER_ROCK) else {
+            return Err(format!(
+                "Ebene `{LAYER_ROCK}` fehlt oder hat die falsche Größe"
+            ));
+        };
+        let spikes = layer(LAYER_SPIKES);
+
+        let point_of_one = |kind: &str| -> Result<(f32, f32), String> {
+            match level.spawn_points(kind).as_slice() {
+                [point] => Ok(*point),
+                [] => Err(format!("Entity `{kind}` fehlt")),
+                more => Err(format!("{} Entities `{kind}`, erwartet eine", more.len())),
+            }
+        };
+        let cell = |(x, y): (f32, f32)| {
+            ((y / TILE).floor().max(0.0) as usize).min(height - 1) * width
+                + ((x / TILE).floor().max(0.0) as usize).min(width - 1)
+        };
+        let spawn = point_of_one(ENTITY_START)?;
+        let crystal = cell(point_of_one(ENTITY_CRYSTAL)?);
+        let checkpoints: Vec<usize> = level
+            .spawn_points(ENTITY_CHECKPOINT)
+            .into_iter()
+            .map(cell)
+            .collect();
+
+        let tiles = (0..cells)
+            .map(|i| {
+                if rock_ids[i] != 0 {
+                    T_SOLID
+                } else if spikes.is_some_and(|l| l[i] != 0) {
+                    T_SPIKE
+                } else if i == crystal {
+                    T_CRYSTAL
+                } else if checkpoints.contains(&i) {
+                    T_CHECKPOINT
+                } else {
+                    T_EMPTY
+                }
+            })
+            .collect();
+        let rock = rock_ids
+            .iter()
+            .map(|&id| {
+                if (1..=FRAME_SPIKE as u16).contains(&id) {
+                    id as usize - 1
+                } else {
+                    0
+                }
+            })
+            .collect();
+        Ok(Self::assemble(
+            width,
+            height,
+            tiles,
+            rock,
+            level.spawn_points(ENTITY_ANCHOR),
+            spawn,
+        ))
+    }
+
+    /// Ein kurzer Gang mit dem Kristall am Ende: nur der Rückfall von `new`.
+    fn empty_corridor() -> Self {
+        let (width, height) = (24usize, 11usize);
+        let tiles = (0..width * height)
+            .map(|i| {
+                let (x, y) = (i % width, i / width);
+                if x == 0 || y == 0 || x == width - 1 || y == height - 1 {
+                    T_SOLID
+                } else if (x, y) == (width - 4, height - 2) {
+                    T_CRYSTAL
+                } else {
+                    T_EMPTY
+                }
+            })
+            .collect();
+        let spawn = (3.0 * TILE, (height as f32 - 1.0) * TILE - HALF_H - 0.1);
+        Self::assemble(
+            width,
+            height,
+            tiles,
+            vec![0; width * height],
+            Vec::new(),
+            spawn,
+        )
+    }
+
+    fn assemble(
+        width: usize,
+        height: usize,
+        tiles: Vec<u8>,
+        rock: Vec<usize>,
+        anchors: Vec<(f32, f32)>,
+        (spawn_x, spawn_y): (f32, f32),
+    ) -> Self {
         let collected = vec![false; anchors.len()];
         Self {
+            width,
+            height,
             tiles,
+            rock,
             anchors,
             px: spawn_x,
             py: spawn_y,
@@ -137,11 +296,23 @@ impl KippfelsWorld {
         }
     }
 
+    /// Baut die Welt aus der Level-Datei auf der Platte neu. Schlägt das
+    /// Laden oder Bauen fehl, bleibt die bisherige Welt.
+    fn reload_from_disk(&mut self, ctx: &GameContext) {
+        match ctx
+            .load_level(LEVEL_NAME)
+            .and_then(|level| Self::from_level(&level))
+        {
+            Ok(world) => *self = world,
+            Err(e) => eprintln!("Kippfels: Level nicht übernommen ({e})"),
+        }
+    }
+
     fn tile_at(&self, tx: i32, ty: i32) -> u8 {
-        if tx < 0 || ty < 0 || tx >= MAP_W as i32 || ty >= MAP_H as i32 {
+        if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
             return T_SOLID;
         }
-        self.tiles[ty as usize * MAP_W + tx as usize]
+        self.tiles[ty as usize * self.width + tx as usize]
     }
 
     fn is_solid(&self, x: f32, y: f32) -> bool {
@@ -268,13 +439,15 @@ impl KippfelsWorld {
     /// Waagerechter Kamera-Versatz: folgt Amigo, der Bildrand bleibt in der
     /// Karte (AC-02).
     fn cam_x(&self) -> f32 {
-        (self.px - crate::DESIGN_CX)
-            .clamp(-crate::VIEW_LEFT, MAP_W as f32 * TILE - crate::VIEW_RIGHT)
+        (self.px - crate::DESIGN_CX).clamp(
+            -crate::VIEW_LEFT,
+            (self.width as f32 * TILE - crate::VIEW_RIGHT).max(-crate::VIEW_LEFT),
+        )
     }
 
     /// Senkrechter Versatz: fest, die Karte steht mittig im Bild (AC-01).
-    fn cam_y() -> f32 {
-        -crate::VIEW_TOP - (crate::SCREEN_H - MAP_H as f32 * TILE) / 2.0
+    fn cam_y(&self) -> f32 {
+        -crate::VIEW_TOP - (crate::SCREEN_H - self.height as f32 * TILE) / 2.0
     }
 
     /// Ein Simulationsschritt ohne Tastatur.
@@ -359,7 +532,7 @@ impl KippfelsWorld {
             return WorldAction::Continue;
         }
         // Aus der Welt gefallen (Sicherheitsnetz)
-        if self.py < -TILE || self.py > (MAP_H as f32 + 2.0) * TILE {
+        if self.py < -TILE || self.py > (self.height as f32 + 2.0) * TILE {
             self.respawn();
             return WorldAction::Continue;
         }
@@ -392,9 +565,34 @@ impl KippfelsWorld {
 }
 
 impl World for KippfelsWorld {
-    fn init(&mut self, _ctx: &mut GameContext) {}
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[
+            ENTITY_START,
+            ENTITY_CHECKPOINT,
+            ENTITY_CRYSTAL,
+            ENTITY_ANCHOR,
+        ]);
+        // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
+        // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
+        if ctx
+            .assets
+            .base_path()
+            .join("levels")
+            .join(format!("{LEVEL_NAME}.amigo"))
+            .is_file()
+        {
+            self.reload_from_disk(ctx);
+        }
+    }
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        if ctx.level_reloaded(LEVEL_NAME) {
+            self.reload_from_disk(ctx);
+        }
         player.worlds_visited.insert("kippfels".into());
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
@@ -419,7 +617,7 @@ impl World for KippfelsWorld {
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         let cam_x = self.cam_x();
-        let cam_y = Self::cam_y();
+        let cam_y = self.cam_y();
 
         // Hintergrund (schwindelerregender Abgrund)
         sprite_or(
@@ -432,9 +630,9 @@ impl World for KippfelsWorld {
         );
 
         // Felder
-        for ty in 0..MAP_H {
-            for tx in 0..MAP_W {
-                let t = self.tiles[ty * MAP_W + tx];
+        for ty in 0..self.height {
+            for tx in 0..self.width {
+                let t = self.tiles[ty * self.width + tx];
                 if t == T_EMPTY {
                     continue;
                 }
@@ -445,8 +643,8 @@ impl World for KippfelsWorld {
                 }
                 match t {
                     T_SOLID => {
-                        let name = FELS[(tx * 7 + ty * 13) % FELS.len()];
-                        sprite_or(ctx, name, x, y, false, |ctx| {
+                        let frame = self.rock[ty * self.width + tx];
+                        tile_or(ctx, frame, x, y, |ctx| {
                             ctx.draw_rect(
                                 Rect::new(x, y, TILE, TILE),
                                 Color::new(0.22, 0.24, 0.34, 1.0),
@@ -460,7 +658,7 @@ impl World for KippfelsWorld {
                     T_SPIKE => {
                         let hangs = self.spike_hangs(tx as i32, ty as i32);
                         let before = ctx.sprites.len();
-                        ctx.draw_sprite_ex("kippfels/dornen", RenderVec2::new(x, y), |s| {
+                        ctx.draw_frame_ex(TILESET, FRAME_SPIKE, RenderVec2::new(x, y), |s| {
                             s.flip_y = hangs;
                         });
                         if ctx.sprites.len() == before {
@@ -617,7 +815,7 @@ impl World for KippfelsWorld {
 
     // Rewind (Thread-Sense): Kippfels ist die Präzisions-Welt – hier zählt
     // Zurückspulen am meisten. Snapshot enthält nur die mutierenden Felder;
-    // `tiles`/`anchors` sind nach `build_level()` unveränderlich.
+    // `tiles`/`anchors` ändern sich nur beim Neuladen des Levels.
     fn snapshot(&self) -> Option<Vec<u8>> {
         serde_json::to_vec(&KippfelsSnapshot {
             px: self.px,
@@ -679,78 +877,103 @@ struct KippfelsSnapshot {
     flash: f32,
 }
 
-/// Baut das handgesetzte Level: 60×11 Felder, innen 9 Felder hoch. Dieselbe
-/// Hindernisfolge wie das frühere 22 Felder hohe Level. Garantiert begehbar:
-/// in keiner Spalte sind Boden- UND Decken-Dornen gleichzeitig gesetzt.
-fn build_level() -> (Vec<u8>, Vec<(f32, f32)>) {
-    let mut t = vec![T_EMPTY; MAP_W * MAP_H];
-    let set = |t: &mut Vec<u8>, x: usize, y: usize, v: u8| {
-        if x < MAP_W && y < MAP_H {
-            t[y * MAP_W + x] = v;
-        }
-    };
-
-    // Rahmen: Decke (Reihe 0) und Boden (Reihe MAP_H-1) plus Seitenwände.
-    for x in 0..MAP_W {
-        set(&mut t, x, 0, T_SOLID);
-        set(&mut t, x, MAP_H - 1, T_SOLID);
-    }
-    for y in 0..MAP_H {
-        set(&mut t, 0, y, T_SOLID);
-        set(&mut t, MAP_W - 1, y, T_SOLID);
-    }
-
-    let floor_row = MAP_H - 2; // Reihe direkt über dem Boden
-    let ceil_row = 1; // Reihe direkt unter der Decke
-
-    // Boden-Dornen. Querung: hoch flippen.
-    for x in 14..19 {
-        set(&mut t, x, floor_row, T_SPIKE);
-    }
-    for x in 30..35 {
-        set(&mut t, x, floor_row, T_SPIKE);
-    }
-    // Decken-Dornen (zwingen wieder runter) – bewusst NICHT über Boden-Dornen.
-    for x in 22..26 {
-        set(&mut t, x, ceil_row, T_SPIKE);
-    }
-    for x in 40..45 {
-        set(&mut t, x, ceil_row, T_SPIKE);
-    }
-
-    // Zwei schwebende Plattformen: darunter und darüber bleiben mindestens
-    // zwei Felder frei.
-    for x in 24..28 {
-        set(&mut t, x, 6, T_SOLID);
-    }
-    for x in 36..40 {
-        set(&mut t, x, 4, T_SOLID);
-    }
-
-    // Checkpoint in der Mitte.
-    set(&mut t, 28, floor_row, T_CHECKPOINT);
-
-    // Ziel-Kristall ganz rechts auf dem Boden.
-    set(&mut t, MAP_W - 4, floor_row, T_CRYSTAL);
-
-    // Optionale Faden-Anker auf halber Höhe (Mementos).
-    let anchors = vec![
-        (20.5 * TILE, 4.5 * TILE),
-        (38.5 * TILE, 6.5 * TILE),
-        (50.5 * TILE, 4.5 * TILE),
-    ];
-
-    (t, anchors)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;
+    use amigo_engine::SpriteEntry;
 
     const DT: f32 = 1.0 / 60.0;
     const TEX0: u32 = 600;
+    /// Bilder im Kachelblatt.
+    const TILE_FRAMES: usize = 4;
+
+    // Das frühere Level, nur noch als Vergleich für die Level-Datei.
+    const MAP_W: usize = 60;
+    const MAP_H: usize = 11;
+
+    /// Baut das handgesetzte Level: 60×11 Felder, innen 9 Felder hoch. Dieselbe
+    /// Hindernisfolge wie das frühere 22 Felder hohe Level. Garantiert begehbar:
+    /// in keiner Spalte sind Boden- UND Decken-Dornen gleichzeitig gesetzt.
+    fn build_level() -> (Vec<u8>, Vec<(f32, f32)>) {
+        let mut t = vec![T_EMPTY; MAP_W * MAP_H];
+        let set = |t: &mut Vec<u8>, x: usize, y: usize, v: u8| {
+            if x < MAP_W && y < MAP_H {
+                t[y * MAP_W + x] = v;
+            }
+        };
+
+        // Rahmen: Decke (Reihe 0) und Boden (Reihe MAP_H-1) plus Seitenwände.
+        for x in 0..MAP_W {
+            set(&mut t, x, 0, T_SOLID);
+            set(&mut t, x, MAP_H - 1, T_SOLID);
+        }
+        for y in 0..MAP_H {
+            set(&mut t, 0, y, T_SOLID);
+            set(&mut t, MAP_W - 1, y, T_SOLID);
+        }
+
+        let floor_row = MAP_H - 2; // Reihe direkt über dem Boden
+        let ceil_row = 1; // Reihe direkt unter der Decke
+
+        // Boden-Dornen. Querung: hoch flippen.
+        for x in 14..19 {
+            set(&mut t, x, floor_row, T_SPIKE);
+        }
+        for x in 30..35 {
+            set(&mut t, x, floor_row, T_SPIKE);
+        }
+        // Decken-Dornen (zwingen wieder runter) – bewusst NICHT über Boden-Dornen.
+        for x in 22..26 {
+            set(&mut t, x, ceil_row, T_SPIKE);
+        }
+        for x in 40..45 {
+            set(&mut t, x, ceil_row, T_SPIKE);
+        }
+
+        // Zwei schwebende Plattformen: darunter und darüber bleiben mindestens
+        // zwei Felder frei.
+        for x in 24..28 {
+            set(&mut t, x, 6, T_SOLID);
+        }
+        for x in 36..40 {
+            set(&mut t, x, 4, T_SOLID);
+        }
+
+        // Checkpoint in der Mitte.
+        set(&mut t, 28, floor_row, T_CHECKPOINT);
+
+        // Ziel-Kristall ganz rechts auf dem Boden.
+        set(&mut t, MAP_W - 4, floor_row, T_CRYSTAL);
+
+        // Optionale Faden-Anker auf halber Höhe (Mementos).
+        let anchors = vec![
+            (20.5 * TILE, 4.5 * TILE),
+            (38.5 * TILE, 6.5 * TILE),
+            (50.5 * TILE, 4.5 * TILE),
+        ];
+
+        (t, anchors)
+    }
+
+    /// Bild des Kachelblatts, das dieser Eintrag zeichnet.
+    fn frame_of(s: &SpriteInstance) -> Option<usize> {
+        (s.texture_id == tex(TILESET)).then(|| (s.uv_x * TILE_FRAMES as f32).round() as usize)
+    }
+
+    fn rocks(list: &[SpriteInstance]) -> Vec<&SpriteInstance> {
+        list.iter()
+            .filter(|s| frame_of(s).is_some_and(|f| f < FRAME_SPIKE))
+            .collect()
+    }
+
+    fn spikes(list: &[SpriteInstance]) -> Vec<&SpriteInstance> {
+        list.iter()
+            .filter(|s| frame_of(s) == Some(FRAME_SPIKE))
+            .collect()
+    }
 
     fn tex(name: &str) -> TextureId {
         let i = SPRITES
@@ -763,7 +986,30 @@ mod tests {
     fn ctx_with_sprites() -> GameContext {
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         for (name, w, h) in SPRITES {
-            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+            if name != TILESET {
+                ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+                continue;
+            }
+            let n = TILE_FRAMES as f32;
+            let frames = (0..TILE_FRAMES as u32)
+                .map(|i| SpriteFrame {
+                    x: i * 32,
+                    y: 0,
+                    w: 32,
+                    h: 32,
+                    uv: Rect::new(i as f32 / n, 0.0, 1.0 / n, 1.0),
+                    origin: [0.0, 0.0],
+                })
+                .collect();
+            ctx.register_sprite(
+                name.to_string(),
+                SpriteEntry {
+                    texture: tex(name),
+                    size: (w, h),
+                    frames,
+                    atlas: false,
+                },
+            );
         }
         ctx
     }
@@ -809,17 +1055,14 @@ mod tests {
     #[test]
     fn ac01_map_is_60_by_11_fields_of_32_pixels_and_centred_vertically() {
         assert_eq!((TILE, MAP_W, MAP_H), (32.0, 60, 11));
-        let top = -KippfelsWorld::cam_y();
-        let bottom = MAP_H as f32 * TILE - KippfelsWorld::cam_y();
+        let top = -KippfelsWorld::new().cam_y();
+        let bottom = MAP_H as f32 * TILE - KippfelsWorld::new().cam_y();
         assert_eq!(top - crate::VIEW_TOP, crate::VIEW_BOTTOM - bottom);
         assert!(top >= crate::VIEW_TOP && bottom <= crate::VIEW_BOTTOM);
         // Boden- und Deckenreihe liegen beide im Bild.
         let ctx = ctx_with_sprites();
         let list = draw_list(&KippfelsWorld::new(), &ctx);
-        let rock: Vec<&SpriteInstance> = list
-            .iter()
-            .filter(|s| FELS.iter().any(|n| s.texture_id == tex(n)))
-            .collect();
+        let rock = rocks(&list);
         assert!(rock.iter().any(|s| s.y == top));
         assert!(rock.iter().any(|s| s.y + s.height == bottom));
     }
@@ -1026,9 +1269,9 @@ mod tests {
         let bg = all(&list, "kippfels/hintergrund");
         assert_eq!(bg.len(), 1);
         assert_eq!((bg[0].x, bg[0].y), (crate::VIEW_LEFT, crate::VIEW_TOP));
-        let rock: usize = FELS.iter().map(|n| all(&list, n).len()).sum();
+        let rock = rocks(&list).len();
         assert!(rock > 40, "{rock} Felsfelder");
-        let spikes = all(&list, "kippfels/dornen");
+        let spikes = spikes(&list);
         assert!(spikes.iter().any(|s| s.flip_y), "Deckendornen gespiegelt");
         assert!(spikes.iter().any(|s| !s.flip_y), "Bodendornen aufrecht");
         assert_eq!(all(&list, "kippfels/wegpunkt").len(), 1);
@@ -1063,7 +1306,7 @@ mod tests {
 
         let ctx = ctx_with_sprites();
         let amigo = |w: &KippfelsWorld| all(&draw_list(w, &ctx), "amigo")[0].clone();
-        let (cam_x, cam_y) = (w.cam_x(), KippfelsWorld::cam_y());
+        let (cam_x, cam_y) = (w.cam_x(), KippfelsWorld::new().cam_y());
 
         // Am Boden: aufrecht, Füße an der Unterkante der Box.
         let mut w = KippfelsWorld::new();
@@ -1084,5 +1327,121 @@ mod tests {
             w.step(idle(), &mut p);
         }
         assert_eq!(w.anim.current_animation, ANIM_STAND, "steht an der Decke");
+    }
+
+    // --- Level aus der .amigo-Datei (Spec kippfels-level-daten) ---------------
+
+    fn level() -> LoadedLevel {
+        load_level_from_str(LEVEL_SOURCE).expect("eingebettetes Level")
+    }
+
+    /// Das Level mit einer Änderung am RON-Text, neu geladen.
+    fn changed(from: &str, to: &str) -> Result<LoadedLevel, String> {
+        assert!(LEVEL_SOURCE.contains(from), "{from} nicht in der Datei");
+        load_level_from_str(&LEVEL_SOURCE.replacen(from, to, 1))
+    }
+
+    #[test]
+    fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
+        let l = level();
+        assert_eq!((l.width, l.height, l.tile_size), (60, 11, 32));
+        for layer in [LAYER_ROCK, LAYER_SPIKES] {
+            assert!(l.find_layer(layer).is_some(), "Ebene {layer}");
+        }
+        assert_eq!(l.spawn_points(ENTITY_START).len(), 1);
+        assert_eq!(l.spawn_points(ENTITY_CRYSTAL).len(), 1);
+        assert_eq!(l.spawn_points(ENTITY_CHECKPOINT).len(), 1);
+        assert_eq!(l.spawn_points(ENTITY_ANCHOR).len(), 3);
+        assert_eq!(l.metadata.get("tileset").map(String::as_str), Some(TILESET));
+        for layer in &l.layers {
+            assert!(layer.tiles.iter().all(|&t| (t as usize) <= TILE_FRAMES));
+        }
+    }
+
+    #[test]
+    fn level_ac02_world_from_the_file_matches_the_former_level() {
+        let w = KippfelsWorld::new();
+        let (tiles, anchors) = build_level();
+        assert_eq!((w.width, w.height), (MAP_W, MAP_H));
+        assert_eq!(w.tiles, tiles);
+        assert_eq!(w.tile_at(28, 9), T_CHECKPOINT);
+        assert_eq!(w.tile_at(56, 9), T_CRYSTAL);
+        assert_eq!(w.anchors, anchors);
+        assert_eq!(w.collected, vec![false; 3]);
+        assert_eq!((w.spawn_x, w.spawn_y), (3.0 * TILE, floor_y()));
+        assert_eq!((w.px, w.py), (w.spawn_x, w.spawn_y));
+    }
+
+    #[test]
+    fn level_ac03_rock_frames_come_from_the_rock_layer() {
+        let l = level();
+        let ctx = ctx_with_sprites();
+        let mut w = KippfelsWorld::new();
+        let mut checked = 0;
+        for column in [3.0, 25.0, 38.0, 56.0] {
+            w.px = column * TILE;
+            let list = draw_list(&w, &ctx);
+            for s in rocks(&list) {
+                let x = ((s.x + w.cam_x()) / TILE).round() as u32;
+                let y = ((s.y + w.cam_y()) / TILE).round() as u32;
+                let frame = frame_of(s).expect("Fels aus dem Kachelblatt");
+                assert_eq!(
+                    l.tile_at_layer(LAYER_ROCK, x, y) as usize,
+                    frame + 1,
+                    "Fels ({x},{y})"
+                );
+                checked += 1;
+            }
+        }
+        assert!(checked > 150, "nur {checked} Felsfelder geprüft");
+    }
+
+    #[test]
+    fn level_ac04_unusable_levels_are_rejected_with_a_reason() {
+        let reason =
+            |l: Result<LoadedLevel, String>| match l.and_then(|l| KippfelsWorld::from_level(&l)) {
+                Ok(_) => panic!("Level hätte abgelehnt werden müssen"),
+                Err(e) => e,
+            };
+        assert!(reason(changed("\"player_spawn\"", "\"niemand\"")).contains("player_spawn"));
+        assert!(reason(changed("\"kristall\"", "\"stein\"")).contains("kristall"));
+        assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
+        assert!(reason(changed("name: \"fels\"", "name: \"sand\"")).contains("fels"));
+    }
+
+    #[test]
+    fn level_without_checkpoint_or_anchors_is_valid() {
+        let mut l = level();
+        l.entities
+            .retain(|e| e.entity_type != ENTITY_CHECKPOINT && e.entity_type != ENTITY_ANCHOR);
+        let w = KippfelsWorld::from_level(&l).expect("Level ohne Wegpunkt und Anker");
+        assert!(w.anchors.is_empty() && w.collected.is_empty());
+        assert!(!w.tiles.contains(&T_CHECKPOINT));
+    }
+
+    #[test]
+    fn level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world() {
+        let dir = std::env::temp_dir().join(format!("kippfels-level-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("levels")).expect("Testordner");
+        let file = dir.join("levels").join("kippfels.amigo");
+        let base = dir.to_str().expect("Pfad als Text");
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, base);
+
+        // Ohne Datei: `init` lässt die eingebettete Welt stehen.
+        let mut w = KippfelsWorld::new();
+        w.init(&mut ctx);
+        assert_eq!(w.tile_at(14, 9), T_SPIKE);
+
+        // Mit Datei (alle Dornen entfernt): die Datei gilt.
+        assert_eq!(LEVEL_SOURCE.matches(" 4,").count(), 19, "19 Dornenfelder");
+        std::fs::write(&file, LEVEL_SOURCE.replace(" 4,", " 0,")).expect("Level schreiben");
+        w.init(&mut ctx);
+        assert_eq!(w.tile_at(14, 9), T_EMPTY);
+
+        // Kaputte Datei: Meldung, die Welt bleibt.
+        std::fs::write(&file, "( kein level").expect("Level schreiben");
+        w.reload_from_disk(&ctx);
+        assert_eq!(w.tile_at(14, 9), T_EMPTY);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
