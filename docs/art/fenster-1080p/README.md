@@ -21,6 +21,8 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   flacheren Level: Amigo im Flug nach dem Umkehren und kopfüber an der Decke.
 - `meridian_sprites_platz.png`, `meridian_sprites_dialog.png`: Meridian nach dem Umbau, Amigo bei
   der Händlerin am Brunnen, mit Ansprech-Hinweis und im Dialog.
+- `rostgarten_sprites_intro.png`, `rostgarten_sprites_welle.png`: der Rostgarten nach dem Umbau
+  (Gitter 19×9): Bessi-Intro; erste Welle mit zwei verbundenen Türmen.
 - `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
   erste Muster.
 - `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem
