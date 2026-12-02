@@ -15,16 +15,63 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction};
 
-const CELL: f32 = 16.0;
-const GW: usize = 27;
-const GH: usize = 12;
-const OX: f32 = 24.0;
-const OY: f32 = 40.0;
+// Spec: docs/specs/rostgarten-sprites.md (32-Pixel-Felder, Gitter 19×9, das
+// ganze Gitter im Bild).
+const CELL: f32 = 32.0;
+const GW: usize = 19;
+const GH: usize = 9;
+/// Linke obere Ecke des Gitters: waagerecht mittig, unter den HUD-Zeilen.
+const OX: f32 = crate::VIEW_LEFT + (crate::SCREEN_W - GW as f32 * CELL) / 2.0;
+const OY: f32 = crate::VIEW_TOP + 36.0;
+
+/// Sprites des Rostgartens mit ihrer Größe (Name unter `assets/sprites/`).
+pub const SPRITES: [(&str, u32, u32); 11] = [
+    ("amigo", 64, 64),
+    ("rostgarten/boden_0", 32, 32),
+    ("rostgarten/boden_1", 32, 32),
+    ("rostgarten/boden_2", 32, 32),
+    ("rostgarten/boden_3", 32, 32),
+    ("rostgarten/pfad_0", 32, 32),
+    ("rostgarten/pfad_1", 32, 32),
+    ("rostgarten/kern", 32, 48),
+    ("rostgarten/turm", 32, 40),
+    ("rostgarten/turm_verbunden", 32, 40),
+    ("rostgarten/creep", 24, 24),
+];
+const BODEN: [&str; 4] = [
+    "rostgarten/boden_0",
+    "rostgarten/boden_1",
+    "rostgarten/boden_2",
+    "rostgarten/boden_3",
+];
+const PFAD: [&str; 2] = ["rostgarten/pfad_0", "rostgarten/pfad_1"];
+/// Ein Turm ragt 8 Pixel ins Feld darüber, der Kern 16.
+const TOWER_HEIGHT: f32 = 40.0;
+const CORE_HEIGHT: f32 = 48.0;
+const CREEP_SIZE: f32 = 24.0;
+/// Ticks je Bild des Creeps (zwei Bilder).
+const CREEP_FRAME_TICKS: u32 = 8;
+
+/// Eingabe eines Ticks, losgelöst von der Tastatur (testbar). Alle Felder
+/// bedeuten „in diesem Tick neu gedrückt“.
+#[derive(Debug, Clone, Copy, Default)]
+struct RostInput {
+    left: bool,
+    right: bool,
+    up: bool,
+    down: bool,
+    build: bool,
+    link: bool,
+    /// Intro bestätigen.
+    confirm: bool,
+    /// Nach der Niederlage neu starten.
+    retry: bool,
+}
 
 const TOWER_COST: u32 = 20;
-const TOWER_RANGE: f32 = 50.0;
+const TOWER_RANGE: f32 = 3.125 * CELL;
 const TOWER_COOLDOWN: f32 = 0.7;
 const TOWER_DAMAGE: f32 = 9.0;
 const LINK_DAMAGE_MULT: f32 = 1.5;
@@ -94,6 +141,8 @@ pub struct RostgartenWorld {
     spawn_timer: f32,
     intro_timer: f32,
     completed: bool,
+    /// Tick-Zähler für die Bilder der Creeps (nur Darstellung).
+    ticks: u32,
 }
 
 impl Default for RostgartenWorld {
@@ -127,21 +176,21 @@ impl RostgartenWorld {
             Wave {
                 count: 8,
                 hp: 20.0,
-                speed: 26.0,
+                speed: 1.625 * CELL,
                 interval: 0.9,
                 reward: KILL_REWARD,
             },
             Wave {
                 count: 10,
                 hp: 34.0,
-                speed: 30.0,
+                speed: 1.875 * CELL,
                 interval: 0.8,
                 reward: KILL_REWARD,
             },
             Wave {
                 count: 12,
                 hp: 48.0,
-                speed: 34.0,
+                speed: 2.125 * CELL,
                 interval: 0.7,
                 reward: KILL_REWARD + 2,
             },
@@ -164,6 +213,7 @@ impl RostgartenWorld {
             spawn_timer: 0.0,
             intro_timer: 0.0,
             completed: false,
+            ticks: 0,
         }
     }
 
@@ -212,36 +262,12 @@ impl RostgartenWorld {
         Some(WorldAction::Complete { stars })
     }
 
-    fn spawn_enemy(&mut self) {
-        let wave = &self.waves[self.wave_index];
-        let (sx, sy) = self.path[0];
-        self.enemies.push(Enemy {
-            x: sx,
-            y: sy,
-            hp: wave.hp,
-            max_hp: wave.hp,
-            speed: wave.speed,
-            wp: 1,
-            alive: true,
-        });
-    }
-}
-
-impl World for RostgartenWorld {
-    fn init(&mut self, _ctx: &mut GameContext) {}
-
-    fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+    /// Ein Simulationsschritt ohne Tastatur. Der Abschluss läuft davor über
+    /// `try_finish`.
+    fn step(&mut self, input: RostInput, player: &mut PlayerData) -> WorldAction {
         // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
         let dt = crate::TICK_DT;
-        player.worlds_visited.insert("rostgarten".into());
-
-        if let Some(action) = self.try_finish(player) {
-            return action;
-        }
-
-        if ctx.input.pressed(KeyCode::Escape) {
-            return WorldAction::ExitToLoom;
-        }
+        self.ticks = self.ticks.wrapping_add(1);
 
         // --- Bessi-Erstkontakt ---
         // Flag erst setzen, wenn die Intro-Einblendung bestätigt/vorbei ist,
@@ -253,10 +279,7 @@ impl World for RostgartenWorld {
         match self.phase {
             Phase::Intro => {
                 self.intro_timer += dt;
-                if self.intro_timer > 2.5
-                    || ctx.input.pressed(KeyCode::Enter)
-                    || ctx.input.pressed(KeyCode::Space)
-                {
+                if self.intro_timer > 2.5 || input.confirm {
                     self.phase = Phase::Spawning;
                 }
                 return WorldAction::Continue;
@@ -266,7 +289,7 @@ impl World for RostgartenWorld {
                 return WorldAction::Continue;
             }
             Phase::Lost => {
-                if ctx.input.pressed(KeyCode::KeyR) {
+                if input.retry {
                     self.reset(player.has_flag("bessi_found"));
                 }
                 return WorldAction::Continue;
@@ -275,21 +298,21 @@ impl World for RostgartenWorld {
         }
 
         // --- Bau-Cursor ---
-        if ctx.input.pressed(KeyCode::ArrowLeft) && self.cursor.0 > 0 {
+        if input.left && self.cursor.0 > 0 {
             self.cursor.0 -= 1;
         }
-        if ctx.input.pressed(KeyCode::ArrowRight) && self.cursor.0 < GW - 1 {
+        if input.right && self.cursor.0 < GW - 1 {
             self.cursor.0 += 1;
         }
-        if ctx.input.pressed(KeyCode::ArrowUp) && self.cursor.1 > 0 {
+        if input.up && self.cursor.1 > 0 {
             self.cursor.1 -= 1;
         }
-        if ctx.input.pressed(KeyCode::ArrowDown) && self.cursor.1 < GH - 1 {
+        if input.down && self.cursor.1 < GH - 1 {
             self.cursor.1 += 1;
         }
 
         // --- Turm bauen ---
-        if ctx.input.pressed(KeyCode::Space) {
+        if input.build {
             let (c, r) = self.cursor;
             let idx = r * GW + c;
             if self.buildable[idx] && self.tower_at(c, r).is_none() && self.energy >= TOWER_COST {
@@ -306,7 +329,7 @@ impl World for RostgartenWorld {
         }
 
         // --- Arm: Türme verbinden (Thread-Grip) ---
-        if ctx.input.pressed(KeyCode::KeyL) {
+        if input.link {
             let (c, r) = self.cursor;
             if let Some(t) = self.tower_at(c, r) {
                 match self.link_from {
@@ -441,6 +464,48 @@ impl World for RostgartenWorld {
         WorldAction::Continue
     }
 
+    fn spawn_enemy(&mut self) {
+        let wave = &self.waves[self.wave_index];
+        let (sx, sy) = self.path[0];
+        self.enemies.push(Enemy {
+            x: sx,
+            y: sy,
+            hp: wave.hp,
+            max_hp: wave.hp,
+            speed: wave.speed,
+            wp: 1,
+            alive: true,
+        });
+    }
+}
+
+impl World for RostgartenWorld {
+    fn init(&mut self, _ctx: &mut GameContext) {}
+
+    fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        player.worlds_visited.insert("rostgarten".into());
+
+        if let Some(action) = self.try_finish(player) {
+            return action;
+        }
+
+        if ctx.input.pressed(KeyCode::Escape) {
+            return WorldAction::ExitToLoom;
+        }
+        let space = ctx.input.pressed(KeyCode::Space);
+        let input = RostInput {
+            left: ctx.input.pressed(KeyCode::ArrowLeft),
+            right: ctx.input.pressed(KeyCode::ArrowRight),
+            up: ctx.input.pressed(KeyCode::ArrowUp),
+            down: ctx.input.pressed(KeyCode::ArrowDown),
+            build: space,
+            link: ctx.input.pressed(KeyCode::KeyL),
+            confirm: space || ctx.input.pressed(KeyCode::Enter),
+            retry: ctx.input.pressed(KeyCode::KeyR),
+        };
+        self.step(input, player)
+    }
+
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Hintergrund: warmes Kupfer über kaltem Stahl.
         ctx.draw_rect(crate::view_rect(), Color::new(0.10, 0.08, 0.07, 1.0));
@@ -451,87 +516,141 @@ impl World for RostgartenWorld {
                 let x = OX + c as f32 * CELL;
                 let y = OY + r as f32 * CELL;
                 let build = self.buildable[r * GW + c];
-                let col = if build {
-                    Color::new(0.16, 0.14, 0.12, 1.0)
+                let variant = c * 7 + r * 13;
+                let (name, col) = if build {
+                    (
+                        BODEN[variant % BODEN.len()],
+                        Color::new(0.16, 0.14, 0.12, 1.0),
+                    )
                 } else {
-                    Color::new(0.20, 0.16, 0.10, 1.0) // Pfad
+                    (
+                        PFAD[variant % PFAD.len()],
+                        Color::new(0.20, 0.16, 0.10, 1.0),
+                    )
                 };
-                ctx.draw_rect(Rect::new(x, y, CELL - 1.0, CELL - 1.0), col);
+                sprite_or(ctx, name, x, y, false, |ctx| {
+                    ctx.draw_rect(Rect::new(x, y, CELL - 1.0, CELL - 1.0), col);
+                });
             }
         }
 
-        // Kern (lebender Garten)
+        // Kern (lebender Garten): steht auf seinem Feld, ragt nach oben.
         let (ccx, ccy) = Self::cell_center(self.core_cell.0, self.core_cell.1);
-        let pulse = 0.6 + 0.4 * (player.playtime as f32 * 3.0).sin();
-        ctx.draw_rect(
-            Rect::new(ccx - 7.0, ccy - 7.0, 14.0, 14.0),
-            Color::new(0.3, 0.8, 0.4, pulse),
+        sprite_or(
+            ctx,
+            "rostgarten/kern",
+            ccx - CELL / 2.0,
+            ccy + CELL / 2.0 - CORE_HEIGHT,
+            false,
+            |ctx| {
+                let pulse = 0.6 + 0.4 * (player.playtime as f32 * 3.0).sin();
+                ctx.draw_rect(
+                    Rect::new(ccx - 14.0, ccy - 14.0, 28.0, 28.0),
+                    Color::new(0.3, 0.8, 0.4, pulse),
+                );
+            },
         );
 
-        // Link-Fäden zwischen Türmen
-        for (i, t) in self.towers.iter().enumerate() {
-            let (ax, ay) = Self::cell_center(t.col, t.row);
-            for &j in &t.links {
-                if j <= i {
-                    continue;
-                }
-                let (bx, by) = Self::cell_center(self.towers[j].col, self.towers[j].row);
-                let steps = ((bx - ax).abs().max((by - ay).abs())).max(1.0) as i32;
-                for s in 0..=steps {
-                    let f = s as f32 / steps as f32;
-                    ctx.draw_rect(
-                        Rect::new(ax + (bx - ax) * f - 0.5, ay + (by - ay) * f - 0.5, 1.0, 1.0),
-                        Color::new(0.9, 0.6, 0.25, 0.7),
-                    );
-                }
-            }
-        }
-
-        // Türme
-        for t in &self.towers {
-            let (cx, cy) = Self::cell_center(t.col, t.row);
-            let body = if t.links.is_empty() {
-                Color::new(0.55, 0.55, 0.62, 1.0)
-            } else {
-                Color::new(0.85, 0.6, 0.3, 1.0) // verbunden = Kupferglühen
-            };
-            ctx.draw_rect(Rect::new(cx - 5.0, cy - 5.0, 10.0, 10.0), body);
-            ctx.draw_rect(
-                Rect::new(cx - 2.0, cy - 2.0, 4.0, 4.0),
-                Color::new(0.2, 0.2, 0.25, 1.0),
-            );
-            // Feuer-Strahl
-            if let Some((bx, by)) = t.beam {
-                let steps = ((bx - cx).abs().max((by - cy).abs())).max(1.0) as i32;
-                for s in 0..=steps {
-                    let f = s as f32 / steps as f32;
-                    ctx.draw_rect(
-                        Rect::new(cx + (bx - cx) * f - 0.5, cy + (by - cy) * f - 0.5, 1.0, 1.0),
-                        Color::new(1.0, 0.9, 0.5, 0.9),
-                    );
-                }
-            }
-        }
-
-        // Creeps
+        // Creeps (auf dem Boden, unter Türmen und Fäden)
         for e in &self.enemies {
             if !e.alive {
                 continue;
             }
-            ctx.draw_rect(
-                Rect::new(e.x - 4.0, e.y - 4.0, 8.0, 8.0),
-                Color::new(0.7, 0.3, 0.25, 1.0),
+            let half = CREEP_SIZE / 2.0;
+            let before = ctx.sprites.len();
+            let frame = (self.ticks / CREEP_FRAME_TICKS % 2) as usize;
+            ctx.draw_frame_ex(
+                "rostgarten/creep",
+                frame,
+                RenderVec2::new(e.x - half, e.y - half),
+                |_| {},
             );
+            if ctx.sprites.len() == before {
+                ctx.draw_rect(
+                    Rect::new(e.x - 8.0, e.y - 8.0, 16.0, 16.0),
+                    Color::new(0.7, 0.3, 0.25, 1.0),
+                );
+            }
             // HP-Balken
             let frac = (e.hp / e.max_hp).clamp(0.0, 1.0);
             ctx.draw_rect(
-                Rect::new(e.x - 5.0, e.y - 8.0, 10.0, 1.5),
+                Rect::new(e.x - 10.0, e.y - 16.0, 20.0, 3.0),
                 Color::new(0.2, 0.05, 0.05, 0.9),
             );
             ctx.draw_rect(
-                Rect::new(e.x - 5.0, e.y - 8.0, 10.0 * frac, 1.5),
+                Rect::new(e.x - 10.0, e.y - 16.0, 20.0 * frac, 3.0),
                 Color::new(0.4, 0.9, 0.3, 0.9),
             );
+        }
+
+        // Türme, von oben nach unten: untere verdecken die Köpfe der oberen.
+        let mut order: Vec<usize> = (0..self.towers.len()).collect();
+        order.sort_by_key(|&i| self.towers[i].row);
+        for i in order {
+            let t = &self.towers[i];
+            let (cx, cy) = Self::cell_center(t.col, t.row);
+            let linked = !t.links.is_empty();
+            let name = if linked {
+                "rostgarten/turm_verbunden"
+            } else {
+                "rostgarten/turm"
+            };
+            sprite_or(
+                ctx,
+                name,
+                cx - CELL / 2.0,
+                cy + CELL / 2.0 - TOWER_HEIGHT,
+                false,
+                |ctx| {
+                    let body = if linked {
+                        Color::new(0.85, 0.6, 0.3, 1.0) // verbunden = Kupferglühen
+                    } else {
+                        Color::new(0.55, 0.55, 0.62, 1.0)
+                    };
+                    ctx.draw_rect(Rect::new(cx - 10.0, cy - 10.0, 20.0, 20.0), body);
+                    ctx.draw_rect(
+                        Rect::new(cx - 4.0, cy - 4.0, 8.0, 8.0),
+                        Color::new(0.2, 0.2, 0.25, 1.0),
+                    );
+                },
+            );
+        }
+
+        // Link-Fäden zwischen Türmen und Feuer-Strahlen, über den Türmen.
+        // Beide gehen von der Linse aus (16 Pixel über der Feldmitte).
+        let dotted = |ctx: &mut DrawContext, a: (f32, f32), b: (f32, f32), col: Color| {
+            let steps = (((b.0 - a.0).abs().max((b.1 - a.1).abs())) / 2.0).max(1.0) as i32;
+            for s in 0..=steps {
+                let f = s as f32 / steps as f32;
+                ctx.draw_rect(
+                    Rect::new(
+                        a.0 + (b.0 - a.0) * f - 1.0,
+                        a.1 + (b.1 - a.1) * f - 1.0,
+                        2.0,
+                        2.0,
+                    ),
+                    col,
+                );
+            }
+        };
+        let lens = |t: &Tower| {
+            let (cx, cy) = Self::cell_center(t.col, t.row);
+            (cx, cy - 14.0)
+        };
+        for (i, t) in self.towers.iter().enumerate() {
+            for &j in &t.links {
+                if j > i {
+                    dotted(
+                        ctx,
+                        lens(t),
+                        lens(&self.towers[j]),
+                        Color::new(0.9, 0.6, 0.25, 0.8),
+                    );
+                }
+            }
+            if let Some(target) = t.beam {
+                dotted(ctx, lens(t), target, Color::new(1.0, 0.9, 0.5, 0.9));
+            }
         }
 
         // Bau-Cursor
@@ -546,16 +665,21 @@ impl World for RostgartenWorld {
         } else {
             Color::new(0.9, 0.4, 0.4, 0.9)
         };
-        ctx.draw_rect(Rect::new(cx, cy, CELL - 1.0, 1.0), cur_col);
-        ctx.draw_rect(Rect::new(cx, cy + CELL - 2.0, CELL - 1.0, 1.0), cur_col);
-        ctx.draw_rect(Rect::new(cx, cy, 1.0, CELL - 1.0), cur_col);
-        ctx.draw_rect(Rect::new(cx + CELL - 2.0, cy, 1.0, CELL - 1.0), cur_col);
+        ctx.draw_rect(Rect::new(cx, cy, CELL, 2.0), cur_col);
+        ctx.draw_rect(Rect::new(cx, cy + CELL - 2.0, CELL, 2.0), cur_col);
+        ctx.draw_rect(Rect::new(cx, cy, 2.0, CELL), cur_col);
+        ctx.draw_rect(Rect::new(cx + CELL - 2.0, cy, 2.0, CELL), cur_col);
 
-        // Amigo am Kern (er verteidigt den Garten)
-        ctx.draw_rect(
-            Rect::new(ccx + 9.0, ccy - 5.0, 8.0, 10.0),
-            Color::new(0.9, 0.85, 0.7, 1.0),
-        );
+        // Amigo neben dem Kern (er verteidigt den Garten), dem Pfad zugewandt.
+        let amigo = RenderVec2::new(ccx + CELL / 2.0 - 16.0, ccy + CELL / 2.0 - 64.0);
+        let before = ctx.sprites.len();
+        ctx.draw_frame_ex("amigo", 0, amigo, |s| s.flip_x = true);
+        if ctx.sprites.len() == before {
+            ctx.draw_rect(
+                Rect::new(ccx + 18.0, ccy - 10.0, 16.0, 20.0),
+                Color::new(0.9, 0.85, 0.7, 1.0),
+            );
+        }
 
         // HUD
         draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense, locale);
@@ -582,7 +706,12 @@ impl World for RostgartenWorld {
                 ],
             ),
         };
-        ctx.draw_text(&wave_label, 250.0, 18.0, Color::new(0.8, 0.8, 0.8, 0.9));
+        ctx.draw_text(
+            &wave_label,
+            100.0,
+            crate::HUD_ROW1,
+            Color::new(0.8, 0.8, 0.8, 0.9),
+        );
 
         match self.phase {
             Phase::Intro => {
@@ -612,8 +741,8 @@ impl World for RostgartenWorld {
             Phase::Lost => {
                 ctx.draw_text(
                     &locale.get("rostgarten_retry"),
-                    150.0,
-                    250.0,
+                    crate::HINT_X,
+                    crate::HINT_Y,
                     Color::new(0.9, 0.5, 0.5, 0.9),
                 );
             }
@@ -635,7 +764,7 @@ impl World for RostgartenWorld {
         }
         // Bessi schwebt neben Amigo am Kern.
         let (ccx, ccy) = Self::cell_center(self.core_cell.0, self.core_cell.1);
-        Some((ccx + 20.0, ccy - 8.0))
+        Some((ccx + 6.0, ccy - 44.0))
     }
 }
 
@@ -649,25 +778,25 @@ fn build_path() -> Vec<(usize, usize)> {
         }
     };
 
-    // Reihe 2: links -> rechts
-    for c in 0..=23 {
-        push(c, 2, &mut p);
+    // Reihe 1: links -> rechts
+    for c in 0..=16 {
+        push(c, 1, &mut p);
     }
-    // Spalte 23: runter
-    for r in 2..=6 {
-        push(23, r, &mut p);
+    // Spalte 16: runter
+    for r in 1..=4 {
+        push(16, r, &mut p);
     }
-    // Reihe 6: rechts -> links
-    for c in (3..=23).rev() {
-        push(c, 6, &mut p);
+    // Reihe 4: rechts -> links
+    for c in (2..=16).rev() {
+        push(c, 4, &mut p);
     }
-    // Spalte 3: runter
-    for r in 6..=9 {
-        push(3, r, &mut p);
+    // Spalte 2: runter
+    for r in 4..=7 {
+        push(2, r, &mut p);
     }
-    // Reihe 9: links -> rechts bis zum Kern
-    for c in 3..=24 {
-        push(c, 9, &mut p);
+    // Reihe 7: links -> rechts bis zum Kern
+    for c in 2..=17 {
+        push(c, 7, &mut p);
     }
     p
 }
@@ -714,5 +843,251 @@ mod tests {
         w.reset(true);
         assert_eq!(w.phase, Phase::Spawning, "Retry: direkt in die Welle");
         assert!(w.companion_pos(&player).is_some());
+    }
+
+    // --- ADR-002 Schritt 3 (docs/specs/rostgarten-sprites.md) ---
+
+    use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
+    use amigo_engine::amigo_render::texture::TextureId;
+
+    const TEX0: u32 = 800;
+
+    fn tex(name: &str) -> TextureId {
+        let i = SPRITES
+            .iter()
+            .position(|s| s.0 == name)
+            .unwrap_or(SPRITES.len());
+        TextureId(TEX0 + i as u32)
+    }
+
+    fn ctx_with_sprites() -> GameContext {
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        for (name, w, h) in SPRITES {
+            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+        }
+        ctx
+    }
+
+    fn draw_list(w: &RostgartenWorld, ctx: &GameContext) -> Vec<SpriteInstance> {
+        let mut sprites = Vec::new();
+        {
+            let mut d = DrawContext::new(
+                &mut sprites,
+                ctx,
+                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                crate::SCREEN_W,
+                crate::SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
+        }
+        sprites
+    }
+
+    fn all<'a>(list: &'a [SpriteInstance], name: &str) -> Vec<&'a SpriteInstance> {
+        list.iter().filter(|s| s.texture_id == tex(name)).collect()
+    }
+
+    fn idle() -> RostInput {
+        RostInput::default()
+    }
+
+    /// Bewegt den Cursor Schritt für Schritt auf ein Feld.
+    fn cursor_to(w: &mut RostgartenWorld, p: &mut PlayerData, col: usize, row: usize) {
+        while w.cursor != (col, row) {
+            let input = RostInput {
+                left: w.cursor.0 > col,
+                right: w.cursor.0 < col,
+                up: w.cursor.1 > row,
+                down: w.cursor.1 < row,
+                ..idle()
+            };
+            w.step(input, p);
+        }
+    }
+
+    #[test]
+    fn ac01_grid_is_19_by_9_fields_of_32_pixels_inside_the_view() {
+        assert_eq!((CELL, GW, GH), (32.0, 19, 9));
+        let (right, bottom) = (OX + GW as f32 * CELL, OY + GH as f32 * CELL);
+        assert_eq!(OX - crate::VIEW_LEFT, crate::VIEW_RIGHT - right, "mittig");
+        // Unter den beiden HUD-Zeilen, über dem Steuerungshinweis.
+        const { assert!(OY > crate::HUD_ROW2 + 8.0) };
+        assert!(bottom < crate::HINT_Y);
+    }
+
+    #[test]
+    fn ac02_path_is_connected_from_the_left_edge_to_the_core() {
+        let cells = build_path();
+        assert_eq!(cells[0].0, 0, "beginnt am linken Rand");
+        for pair in cells.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            let d = a.0.abs_diff(b.0) + a.1.abs_diff(b.1);
+            assert_eq!(d, 1, "{a:?} -> {b:?}");
+        }
+        assert!(cells.iter().all(|&(c, r)| c < GW && r < GH));
+        let w = RostgartenWorld::new();
+        assert_eq!(w.core_cell, *cells.last().unwrap());
+        assert!(cells.iter().all(|&(c, r)| !w.buildable[r * GW + c]));
+        // Drei waagerechte Bahnen: Reihen, in denen mindestens 10 Pfadfelder liegen.
+        let lanes = (0..GH)
+            .filter(|&r| cells.iter().filter(|c| c.1 == r).count() >= 10)
+            .count();
+        assert_eq!(lanes, 3);
+        assert_eq!(cells.len(), 52);
+    }
+
+    #[test]
+    fn ac03_range_and_speeds_keep_their_field_values() {
+        assert_eq!(TOWER_RANGE / CELL, 3.125);
+        let w = RostgartenWorld::new();
+        let speeds: Vec<f32> = w.waves.iter().map(|v| v.speed / CELL).collect();
+        assert_eq!(speeds, [1.625, 1.875, 2.125]);
+    }
+
+    /// AC-04: Referenzspieler – baut nach festem Plan, verbindet Nachbarn.
+    #[test]
+    fn ac04_reference_player_survives_all_three_waves() {
+        let mut w = RostgartenWorld::new();
+        let mut p = PlayerData::default();
+        w.step(
+            RostInput {
+                confirm: true,
+                ..idle()
+            },
+            &mut p,
+        );
+        assert_eq!(w.phase, Phase::Spawning);
+        // Paare zwischen den Bahnen; jedes Paar wird verbunden.
+        let plan = [
+            (8, 2),
+            (9, 2),
+            (8, 5),
+            (9, 5),
+            (12, 2),
+            (13, 2),
+            (5, 5),
+            (6, 5),
+        ];
+        let mut built = 0;
+        for _ in 0..60 * 240 {
+            if built < plan.len() && w.energy >= TOWER_COST {
+                let (c, r) = plan[built];
+                cursor_to(&mut w, &mut p, c, r);
+                w.step(
+                    RostInput {
+                        build: true,
+                        ..idle()
+                    },
+                    &mut p,
+                );
+                built += 1;
+                if built % 2 == 0 {
+                    // Mit dem linken Nachbarn verbinden.
+                    let link = RostInput {
+                        link: true,
+                        ..idle()
+                    };
+                    w.step(link, &mut p);
+                    cursor_to(&mut w, &mut p, c - 1, r);
+                    w.step(link, &mut p);
+                }
+            } else {
+                w.step(idle(), &mut p);
+            }
+            if matches!(w.phase, Phase::Won | Phase::Lost) {
+                break;
+            }
+        }
+        assert_eq!(
+            w.phase,
+            Phase::Won,
+            "Kern {} nach Welle {}",
+            w.core_hp,
+            w.wave_index + 1
+        );
+        assert!(
+            w.towers.iter().any(|t| !t.links.is_empty()),
+            "Türme verbunden"
+        );
+        match w.try_finish(&mut p) {
+            Some(WorldAction::Complete { stars }) => assert!(stars >= 2, "{stars} Sterne"),
+            other => panic!("erwartet Complete, bekam {other:?}"),
+        }
+    }
+
+    #[test]
+    fn ac05_without_towers_the_core_falls() {
+        let mut w = RostgartenWorld::new();
+        let mut p = PlayerData::default();
+        for _ in 0..60 * 240 {
+            w.step(idle(), &mut p);
+            if w.phase == Phase::Lost {
+                break;
+            }
+        }
+        assert_eq!(w.phase, Phase::Lost);
+        assert_eq!(w.core_hp, 0);
+        assert!(w.try_finish(&mut p).is_none());
+    }
+
+    #[test]
+    fn ac06_ac07_sprites_when_loaded_rectangles_otherwise() {
+        let mut w = RostgartenWorld::new();
+        let mut p = PlayerData::default();
+        w.phase = Phase::Spawning;
+        w.energy = 60;
+        for (c, r) in [(8, 2), (9, 2), (5, 5)] {
+            cursor_to(&mut w, &mut p, c, r);
+            w.step(
+                RostInput {
+                    build: true,
+                    ..idle()
+                },
+                &mut p,
+            );
+        }
+        let link = RostInput {
+            link: true,
+            ..idle()
+        };
+        cursor_to(&mut w, &mut p, 8, 2);
+        w.step(link, &mut p);
+        cursor_to(&mut w, &mut p, 9, 2);
+        w.step(link, &mut p);
+        assert!(!w.enemies.is_empty(), "die erste Welle läuft");
+
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let ground: usize = BODEN.iter().map(|n| all(&list, n).len()).sum();
+        let path: usize = PFAD.iter().map(|n| all(&list, n).len()).sum();
+        assert_eq!((ground, path), (GW * GH - 52, 52));
+        assert_eq!(all(&list, "rostgarten/turm_verbunden").len(), 2);
+        let plain = all(&list, "rostgarten/turm");
+        assert_eq!(plain.len(), 1);
+        // AC-07: Fuß auf dem Feld (5, 5), 8 Pixel ins Feld darüber.
+        assert_eq!((plain[0].width, plain[0].height), (32.0, 40.0));
+        assert_eq!(plain[0].x, OX + 5.0 * CELL);
+        assert_eq!(plain[0].y + plain[0].height, OY + 6.0 * CELL);
+        assert_eq!(all(&list, "rostgarten/kern").len(), 1);
+        assert_eq!(all(&list, "rostgarten/creep").len(), w.enemies.len());
+        let amigo = all(&list, "amigo");
+        assert_eq!(amigo.len(), 1);
+        assert_eq!((amigo[0].width, amigo[0].height), (64.0, 64.0));
+        let (_, core_y) = RostgartenWorld::cell_center(w.core_cell.0, w.core_cell.1);
+        assert_eq!(amigo[0].y + amigo[0].height, core_y + CELL / 2.0);
+
+        // Der Creep wechselt alle 8 Ticks das Bild (uv verschiebt sich nicht bei
+        // einem Ein-Bild-Testsprite, darum prüfen wir den Zähler).
+        let t0 = w.ticks;
+        w.step(idle(), &mut p);
+        assert_eq!(w.ticks, t0 + 1);
+        assert_eq!(CREEP_FRAME_TICKS, 8);
+
+        let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let rects = draw_list(&w, &bare);
+        assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
+        assert!(rects.len() > GW * GH, "nur {} Rechtecke", rects.len());
     }
 }

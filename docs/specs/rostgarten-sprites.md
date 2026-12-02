@@ -99,18 +99,30 @@ Neustart) bleiben. Neu sind Maße, Karte und Darstellung.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
+| AC-01 | `ac01_grid_is_19_by_9_fields_of_32_pixels_inside_the_view` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-02 | `ac02_path_is_connected_from_the_left_edge_to_the_core` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-03 | `ac03_range_and_speeds_keep_their_field_values` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-04 | `ac04_reference_player_survives_all_three_waves` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-05 | `ac05_without_towers_the_core_falls` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-06 | `ac06_ac07_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-07 | `ac06_ac07_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/rostgarten/mod.rs); der Bildwechsel des Creeps ist nur über Zähler und Konstante geprüft, nicht am gezeichneten Bild | built |        |
+| AC-08 | `rostgarten_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-09 | `locked_world_cannot_be_entered_headless` (Abschnitt mit Item: Rostgarten läuft samt Bessi-Intro), `every_screen_fills_the_whole_view` (game/tests/smoke.rs) | built |        |
+| AC-10 | manual: Claude checked Gitter, Pfad, verbundene Türme, Creeps mit Lebensbalken, Kern, Amigo, Cursor, Intro und HUD im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02; Aufnahmen `docs/art/fenster-1080p/rostgarten_sprites_*.png`. Sieg und Niederlage nicht im Fenster gesehen, echter Monitor nicht geprüft | built |        |
 | AC-11 |      | open   |        |
 
 ## Decisions
 
 - 2026-12-02: Ohne Rückfrage spezifiziert, in Analogie zur Kippfels-Entscheidung (siehe Context).
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+  `update` liest nur noch die Tasten und ruft `step` auf; die Regeln sind unverändert übernommen.
+- 2026-12-02 (spec-build, Befund zur Balance): Der Referenzspieler gewinnt mit allen 10
+  Kernpunkten, und zwar auch dann, wenn er nur die ersten **zwei** verbundenen Türme baut (Probe
+  mit gekürztem Plan: 8, 4 und 2 Türme, jedes Mal Kern 10). Die Welt ist damit sehr leicht. Die
+  Werte je Turm und Creep sind unverändert, vermutlich war das auf der alten Karte genauso;
+  geprüft hat es dort niemand. Die Balance bleibt hier unangetastet (Out of scope) und gehört in
+  AC-11 bzw. in den M2-Playtest.
+- 2026-12-02 (Fenster-Prüfung): Die Wellen-Anzeige lag auf dem Gitter und steht jetzt in der
+  ersten HUD-Zeile; der Neustart-Hinweis nach einer Niederlage steht im unteren Rand.
+- 2026-12-02 (spec-build): Fäden und Strahlen gehen von der Linse des Turms aus, nicht mehr von
+  der Feldmitte, und werden über den Türmen gezeichnet.

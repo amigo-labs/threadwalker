@@ -18,7 +18,6 @@ nicht in dieser Tabelle.
 
 ## Backlog
 
-
 Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
 
 - Grists Rezept-Crafting über alle Welten (`cross_world/crafting.rs`, Rezeptdaten)
