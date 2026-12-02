@@ -23,6 +23,8 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   der Händlerin am Brunnen, mit Ansprech-Hinweis und im Dialog.
 - `rostgarten_sprites_welle.png`, `rostgarten_sprites_kern.png`: der Rostgarten nach dem Umbau
   (Gitter 32×18, die Kamera folgt dem Cursor): erste Welle oben; Kern mit Amigo unten links.
+- `editor_palette.png`, `editor_figuren.png`: der Editor mit den echten Kacheln des Kabinetts in der
+  Palette und mit den Figuren-Typen der Welt im Figuren-Werkzeug.
 - `sporenwolke_level_editor.png`: die Sporenwolke aus `assets/levels/sporenwolke.amigo` im Editor
   (File → Open).
 - `kabinett_level_gemalt.png`: zwei im Editor gemalte Möbelfelder im laufenden Spiel (danach

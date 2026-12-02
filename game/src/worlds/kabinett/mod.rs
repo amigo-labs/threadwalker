@@ -499,6 +499,11 @@ impl KabinettWorld {
 
 impl World for KabinettWorld {
     fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[ENTITY_START, ENTITY_EXIT, ENTITY_ENEMY]);
         // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
         // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
         if ctx

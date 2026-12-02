@@ -46,8 +46,9 @@ für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `wor
 Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
 Kabinett (Pilot) und Sporenwolke sind umgezogen (`kabinett-level-daten.md`,
 `sporenwolke-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
-im Editor bearbeitbar (`cargo run -p threadwalker --features editor`, F9; der Editor öffnet die
-erste Datei, andere über File → Open). Vorbild für die nächsten Welten:
+im Editor bearbeitbar (`cargo run -p threadwalker --features editor`, F9). Jede Welt meldet dem
+Editor in `init` ihr Level und ihre Entity-Typen (`ctx.set_editor_level`,
+`ctx.set_editor_entity_types`), dann öffnet F9 das Level der gespielten Welt. Vorbild für die nächsten Welten:
 `SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art). Offen: Meer, Meridian, Kippfels,
 Rostgarten.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.

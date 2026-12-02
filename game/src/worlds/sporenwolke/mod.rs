@@ -629,6 +629,16 @@ impl SporenwolkeWorld {
 
 impl World for SporenwolkeWorld {
     fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[
+            ENTITY_START,
+            ENTITY_NESTS[0],
+            ENTITY_NESTS[1],
+            ENTITY_NESTS[2],
+        ]);
         // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
         // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
         if ctx

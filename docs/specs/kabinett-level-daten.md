@@ -113,7 +113,7 @@ Engine (F9 mit `--features editor`) bearbeitbar.
   (amigo-engine PR #62): Absturz im ersten Bild (Textur-Änderungen ungeleert verworfen), alle
   Beschriftungen als leere Kästchen (keine Schrift ohne `default_fonts`), und bei geschlossenem
   Editor verschluckte Tasten (Tab erreichte das Spiel nicht mehr). Das Spiel hängt deshalb an
-  `abdcb35`, dem Kopf dieses PR-Branches; nach dem Merge gehört der Stand auf einen Commit von
+  `29b6b72`, dem Kopf dieses PR-Branches; nach dem Merge gehört der Stand auf einen Commit von
   `main`.
 - 2026-12-02 (Engine-Lücken, nicht Teil dieser Spec): Im Editor gibt es keine Liste der
   Entity-Typen des Spiels (man tippt `erinnerung` von Hand), Kollision ist „Kachel ≠ 0“ je Ebene,
@@ -123,3 +123,4 @@ Engine (F9 mit `--features editor`) bearbeitbar.
   Tab legte den Fokus auf einen Knopf, danach waren alle Kürzel des Editors tot. Nicht behoben,
   nur notiert: Ein Mausklick, der kürzer als ein Bild dauert, malt nicht (ein Mensch klickt
   länger); die Kachel-Palette zeigt bunte Platzhalter statt der Kacheln des Blatts.
+- 2026-12-02: Die drei Editor-Lücken von oben (Entity-Typen, Palette, passendes Level) sind in der Engine geschlossen (`editor-game-hints`, amigo-engine PR #62). Das Kabinett meldet dem Editor in `init` sein Level und seine drei Entity-Typen. Offen bleiben Kollisionsdaten im Format und die Größe der Level-Datei.

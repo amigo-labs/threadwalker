@@ -101,3 +101,4 @@ Zeichenkette `MAP` im Rust-Code. Sie wandert in `assets/levels/sporenwolke.amigo
   ganzes Feld erscheint; im Spiel wird es wie bisher als Gegenstand über den Boden gezeichnet.
 - 2026-12-02 (Fenster-Prüfung): Der Editor zeigt beim Öffnen das Kabinett, auch wenn das Spiel in
   der Sporenwolke steht. Das ist die bekannte Engine-Lücke „öffnet die erste Level-Datei“.
+- 2026-12-02: Die Sporenwolke meldet dem Editor in `init` ihr Level und ihre vier Entity-Typen; F9 öffnet damit `sporenwolke.amigo`, wenn man in der Sporenwolke steht (Engine: `editor-game-hints`).
