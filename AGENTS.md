@@ -44,15 +44,15 @@ gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kame
 (`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
 für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
 Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
-Kabinett (Pilot), Sporenwolke, Meer, Meridian und Kippfels sind umgezogen
-(`kabinett-level-daten.md`, `sporenwolke-level-daten.md`, `meer-level-daten.md`,
-`meridian-level-daten.md`, `kippfels-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
+Alle sechs Welten mit Karte sind umgezogen: Kabinett (Pilot), Sporenwolke, Meer, Meridian,
+Kippfels und Rostgarten (`<welt>-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
 im Editor bearbeitbar (`cargo run -p threadwalker --features editor`, F9). Jede Welt meldet dem
 Editor in `init` ihr Level und ihre Entity-Typen (`ctx.set_editor_level`,
-`ctx.set_editor_entity_types`), dann öffnet F9 das Level der gespielten Welt. Vorbild für die nächsten Welten:
+`ctx.set_editor_entity_types`), dann öffnet F9 das Level der gespielten Welt. Amboss und Frequenz
+haben keine Karte. Vorbild für neue Welten:
 `SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art) und `MeerWorld::from_level`
-(Routen als Pfade), `MeridianWorld::from_level` (Figuren und Gebäude als Entities). Offen:
-Rostgarten.
+(Routen als Pfade), `MeridianWorld::from_level` (Figuren und Gebäude als Entities), `RostgartenWorld::from_level` (Weg aus Eckpunkten). Der
+nächste Schritt von ADR-003 ist Logik in der Engine (zuerst gemeinsame Kachel-Kollision).
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
