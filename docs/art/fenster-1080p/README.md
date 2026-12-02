@@ -17,6 +17,8 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   schwachen Schuss.
 - `kabinett_sprites.png`: das Kabinett nach dem Umbau, Schnitt gegen eine Erinnerung im Licht
   des Lebend-Samens.
+- `kippfels_sprites_flug.png`, `kippfels_sprites_decke.png`: der Kippfels nach dem Umbau mit dem
+  flacheren Level: Amigo im Flug nach dem Umkehren und kopfüber an der Decke.
 - `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
   erste Muster.
 - `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem

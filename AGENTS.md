@@ -36,11 +36,11 @@ Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer 
 Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
 Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
-ADR-002 läuft: Das Spiel rendert in 640×360. Kabinett, Meer und Sporenwolke (32-Pixel-Felder,
-scrollende Kamera), Amboss und Frequenz (festes Bild) sind auf geladene Sprites umgebaut; Meridian,
-Kippfels und Rostgarten zeichnen noch Rechtecke im mittigen Entwurfsbereich. Vorbild für den
-Umbau: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/sporenwolke` und
-`worlds/kabinett`.
+ADR-002 läuft: Das Spiel rendert in 640×360. Kippfels (neues, 11 Felder hohes Level), Kabinett,
+Meer und Sporenwolke (32-Pixel-Felder, scrollende Kamera), Amboss und Frequenz (festes Bild) sind
+auf geladene Sprites umgebaut; Meridian und Rostgarten zeichnen noch Rechtecke im mittigen
+Entwurfsbereich. Vorbild für den Umbau: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in
+`worlds/sporenwolke` und `worlds/kabinett`.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -77,6 +77,9 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   Pfad als Namen (`meer/dach`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
   `.aseprite`-Datei werden Animationen (`amigo/lauf`). Farben geladener Sprites stimmen; Farben
   aus `Color::new` erscheinen heller (linear nach sRGB).
+- **Die Kante eines festen Felds gehört zum Fels.** Eine Box, deren Unterkante genau auf
+  `Reihe * TILE` liegt, steckt für die Kollision schon drin und bewegt sich nicht mehr. Start- und
+  Testpositionen brauchen eine Haaresbreite Abstand (Kippfels: 0,1 Pixel).
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 
