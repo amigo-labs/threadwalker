@@ -43,10 +43,13 @@ ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und
 gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kamera dem Cursor folgt
 (`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
 für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
-Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine. Das
-Kabinett ist der Pilot (`kabinett-level-daten.md`): Karte in `assets/levels/kabinett.amigo`,
-Kachelblatt `kabinett/tiles`, im Editor bearbeitbar (`cargo run -p threadwalker --features editor`,
-F9). Vorbild für die nächsten Welten: `KabinettWorld::from_level`.
+Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
+Kabinett (Pilot) und Sporenwolke sind umgezogen (`kabinett-level-daten.md`,
+`sporenwolke-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
+im Editor bearbeitbar (`cargo run -p threadwalker --features editor`, F9; der Editor öffnet die
+erste Datei, andere über File → Open). Vorbild für die nächsten Welten:
+`SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art). Offen: Meer, Meridian, Kippfels,
+Rostgarten.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
