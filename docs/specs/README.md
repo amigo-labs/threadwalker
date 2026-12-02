@@ -18,6 +18,7 @@ nicht in dieser Tabelle.
 | 10 | [kabinett-level-daten](kabinett-level-daten.md) – ADR-003, Pilot: Level aus `.amigo`-Datei | todo | kabinett-sprites |
 | 11 | [sporenwolke-level-daten](sporenwolke-level-daten.md) – ADR-003: Level aus `.amigo`-Datei | todo | kabinett-level-daten |
 | 12 | [meer-level-daten](meer-level-daten.md) – ADR-003: Level und Wachen-Routen aus `.amigo`-Datei | todo | sporenwolke-level-daten |
+| 13 | [meridian-level-daten](meridian-level-daten.md) – ADR-003: Stadt und Figuren aus `.amigo`-Datei | todo | meer-level-daten |
 
 ## Backlog
 
