@@ -17,14 +17,11 @@ use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
 
-// Spec: docs/specs/rostgarten-sprites.md (32-Pixel-Felder, Gitter 19×9, das
-// ganze Gitter im Bild).
+// Spec: docs/specs/rostgarten-sprites.md (32-Pixel-Felder, Gitter 32×18:
+// größer als das Bild, die Kamera folgt dem Bau-Cursor).
 const CELL: f32 = 32.0;
-const GW: usize = 19;
-const GH: usize = 9;
-/// Linke obere Ecke des Gitters: waagerecht mittig, unter den HUD-Zeilen.
-const OX: f32 = crate::VIEW_LEFT + (crate::SCREEN_W - GW as f32 * CELL) / 2.0;
-const OY: f32 = crate::VIEW_TOP + 36.0;
+const GW: usize = 32;
+const GH: usize = 18;
 
 /// Sprites des Rostgartens mit ihrer Größe (Name unter `assets/sprites/`).
 pub const SPRITES: [(&str, u32, u32); 11] = [
@@ -143,6 +140,9 @@ pub struct RostgartenWorld {
     completed: bool,
     /// Tick-Zähler für die Bilder der Creeps (nur Darstellung).
     ticks: u32,
+    /// Kamera-Mitte in Weltpixeln; folgt dem Bau-Cursor.
+    camera_x: f32,
+    camera_y: f32,
 }
 
 impl Default for RostgartenWorld {
@@ -164,12 +164,7 @@ impl RostgartenWorld {
         // Pixel-Wegpunkte (Zellzentren).
         let path: Vec<(f32, f32)> = path_cells
             .iter()
-            .map(|(c, r)| {
-                (
-                    OX + *c as f32 * CELL + CELL / 2.0,
-                    OY + *r as f32 * CELL + CELL / 2.0,
-                )
-            })
+            .map(|(c, r)| (*c as f32 * CELL + CELL / 2.0, *r as f32 * CELL + CELL / 2.0))
             .collect();
 
         let waves = vec![
@@ -214,14 +209,38 @@ impl RostgartenWorld {
             intro_timer: 0.0,
             completed: false,
             ticks: 0,
+            camera_x: 5.5 * CELL,
+            camera_y: 5.5 * CELL,
         }
     }
 
+    /// Mittelpunkt eines Feldes in Weltpixeln (Gitter-Ecke = Ursprung).
     fn cell_center(col: usize, row: usize) -> (f32, f32) {
         (
-            OX + col as f32 * CELL + CELL / 2.0,
-            OY + row as f32 * CELL + CELL / 2.0,
+            col as f32 * CELL + CELL / 2.0,
+            row as f32 * CELL + CELL / 2.0,
         )
+    }
+
+    /// Linke obere Ecke des Bildausschnitts in Weltpixeln. Der Bildrand
+    /// bleibt im Gitter; der Kamerapunkt liegt an der Bildmitte.
+    fn camera_origin(&self) -> (f32, f32) {
+        let (mw, mh) = (GW as f32 * CELL, GH as f32 * CELL);
+        let (hw, hh) = (crate::SCREEN_W / 2.0, crate::SCREEN_H / 2.0);
+        let cx = self.camera_x.clamp(hw, (mw - hw).max(hw));
+        let cy = self.camera_y.clamp(hh, (mh - hh).max(hh));
+        (cx - crate::DESIGN_CX, cy - crate::DESIGN_CY)
+    }
+
+    /// Auf welcher Seite des Kerns Amigo steht: gegenüber der Seite, von der
+    /// der Pfad kommt (+1 rechts, −1 links).
+    fn amigo_side(&self) -> f32 {
+        let n = self.path.len();
+        if n >= 2 && self.path[n - 2].0 > self.path[n - 1].0 {
+            -1.0
+        } else {
+            1.0
+        }
     }
 
     fn tower_at(&self, col: usize, row: usize) -> Option<usize> {
@@ -268,6 +287,12 @@ impl RostgartenWorld {
         // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
         let dt = crate::TICK_DT;
         self.ticks = self.ticks.wrapping_add(1);
+
+        // Kamera folgt dem Bau-Cursor (auch im Intro und nach dem Ende).
+        let (tx, ty) = Self::cell_center(self.cursor.0, self.cursor.1);
+        let lerp = (6.0 * dt).min(1.0);
+        self.camera_x += (tx - self.camera_x) * lerp;
+        self.camera_y += (ty - self.camera_y) * lerp;
 
         // --- Bessi-Erstkontakt ---
         // Flag erst setzen, wenn die Intro-Einblendung bestätigt/vorbei ist,
@@ -509,12 +534,24 @@ impl World for RostgartenWorld {
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
         // Hintergrund: warmes Kupfer über kaltem Stahl.
         ctx.draw_rect(crate::view_rect(), Color::new(0.10, 0.08, 0.07, 1.0));
+        // Alles Folgende rechnet in Bildkoordinaten: Welt minus Kamera.
+        let (cam_x, cam_y) = self.camera_origin();
+        let (ox, oy) = (-cam_x, -cam_y);
+        let center = |c: usize, r: usize| {
+            let (x, y) = Self::cell_center(c, r);
+            (x + ox, y + oy)
+        };
 
         // Gitter
         for r in 0..GH {
             for c in 0..GW {
-                let x = OX + c as f32 * CELL;
-                let y = OY + r as f32 * CELL;
+                let x = ox + c as f32 * CELL;
+                let y = oy + r as f32 * CELL;
+                if !(crate::VIEW_LEFT - CELL..=crate::VIEW_RIGHT).contains(&x)
+                    || !(crate::VIEW_TOP - CELL..=crate::VIEW_BOTTOM).contains(&y)
+                {
+                    continue;
+                }
                 let build = self.buildable[r * GW + c];
                 let variant = c * 7 + r * 13;
                 let (name, col) = if build {
@@ -535,7 +572,7 @@ impl World for RostgartenWorld {
         }
 
         // Kern (lebender Garten): steht auf seinem Feld, ragt nach oben.
-        let (ccx, ccy) = Self::cell_center(self.core_cell.0, self.core_cell.1);
+        let (ccx, ccy) = center(self.core_cell.0, self.core_cell.1);
         sprite_or(
             ctx,
             "rostgarten/kern",
@@ -557,28 +594,29 @@ impl World for RostgartenWorld {
                 continue;
             }
             let half = CREEP_SIZE / 2.0;
+            let (ex, ey) = (e.x + ox, e.y + oy);
             let before = ctx.sprites.len();
             let frame = (self.ticks / CREEP_FRAME_TICKS % 2) as usize;
             ctx.draw_frame_ex(
                 "rostgarten/creep",
                 frame,
-                RenderVec2::new(e.x - half, e.y - half),
+                RenderVec2::new(ex - half, ey - half),
                 |_| {},
             );
             if ctx.sprites.len() == before {
                 ctx.draw_rect(
-                    Rect::new(e.x - 8.0, e.y - 8.0, 16.0, 16.0),
+                    Rect::new(ex - 8.0, ey - 8.0, 16.0, 16.0),
                     Color::new(0.7, 0.3, 0.25, 1.0),
                 );
             }
             // HP-Balken
             let frac = (e.hp / e.max_hp).clamp(0.0, 1.0);
             ctx.draw_rect(
-                Rect::new(e.x - 10.0, e.y - 16.0, 20.0, 3.0),
+                Rect::new(ex - 10.0, ey - 16.0, 20.0, 3.0),
                 Color::new(0.2, 0.05, 0.05, 0.9),
             );
             ctx.draw_rect(
-                Rect::new(e.x - 10.0, e.y - 16.0, 20.0 * frac, 3.0),
+                Rect::new(ex - 10.0, ey - 16.0, 20.0 * frac, 3.0),
                 Color::new(0.4, 0.9, 0.3, 0.9),
             );
         }
@@ -588,7 +626,7 @@ impl World for RostgartenWorld {
         order.sort_by_key(|&i| self.towers[i].row);
         for i in order {
             let t = &self.towers[i];
-            let (cx, cy) = Self::cell_center(t.col, t.row);
+            let (cx, cy) = center(t.col, t.row);
             let linked = !t.links.is_empty();
             let name = if linked {
                 "rostgarten/turm_verbunden"
@@ -634,7 +672,7 @@ impl World for RostgartenWorld {
             }
         };
         let lens = |t: &Tower| {
-            let (cx, cy) = Self::cell_center(t.col, t.row);
+            let (cx, cy) = center(t.col, t.row);
             (cx, cy - 14.0)
         };
         for (i, t) in self.towers.iter().enumerate() {
@@ -649,14 +687,15 @@ impl World for RostgartenWorld {
                 }
             }
             if let Some(target) = t.beam {
+                let target = (target.0 + ox, target.1 + oy);
                 dotted(ctx, lens(t), target, Color::new(1.0, 0.9, 0.5, 0.9));
             }
         }
 
         // Bau-Cursor
         let (cc, cr) = self.cursor;
-        let cx = OX + cc as f32 * CELL;
-        let cy = OY + cr as f32 * CELL;
+        let cx = ox + cc as f32 * CELL;
+        let cy = oy + cr as f32 * CELL;
         let valid = self.buildable[cr * GW + cc] && self.tower_at(cc, cr).is_none();
         let cur_col = if self.link_from.is_some() {
             Color::new(0.9, 0.6, 0.25, 0.9)
@@ -671,15 +710,33 @@ impl World for RostgartenWorld {
         ctx.draw_rect(Rect::new(cx + CELL - 2.0, cy, 2.0, CELL), cur_col);
 
         // Amigo neben dem Kern (er verteidigt den Garten), dem Pfad zugewandt.
-        let amigo = RenderVec2::new(ccx + CELL / 2.0 - 16.0, ccy + CELL / 2.0 - 64.0);
+        let side = self.amigo_side();
+        let amigo = RenderVec2::new(ccx + side * CELL - 32.0, ccy + CELL / 2.0 - 64.0);
         let before = ctx.sprites.len();
-        ctx.draw_frame_ex("amigo", 0, amigo, |s| s.flip_x = true);
+        ctx.draw_frame_ex("amigo", 0, amigo, |s| s.flip_x = side > 0.0);
         if ctx.sprites.len() == before {
             ctx.draw_rect(
-                Rect::new(ccx + 18.0, ccy - 10.0, 16.0, 20.0),
+                Rect::new(ccx + side * CELL - 8.0, ccy - 10.0, 16.0, 20.0),
                 Color::new(0.9, 0.85, 0.7, 1.0),
             );
         }
+
+        // Das Gitter füllt das ganze Bild: dunkle Streifen halten die Schrift
+        // oben und unten lesbar.
+        let strip = Color::new(0.0, 0.0, 0.0, 0.6);
+        ctx.draw_rect(
+            Rect::new(crate::VIEW_LEFT, crate::VIEW_TOP, crate::SCREEN_W, 32.0),
+            strip,
+        );
+        ctx.draw_rect(
+            Rect::new(
+                crate::VIEW_LEFT,
+                crate::VIEW_BOTTOM - 20.0,
+                crate::SCREEN_W,
+                20.0,
+            ),
+            strip,
+        );
 
         // HUD
         draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense, locale);
@@ -764,11 +821,15 @@ impl World for RostgartenWorld {
         }
         // Bessi schwebt neben Amigo am Kern.
         let (ccx, ccy) = Self::cell_center(self.core_cell.0, self.core_cell.1);
-        Some((ccx + 6.0, ccy - 44.0))
+        let (cam_x, cam_y) = self.camera_origin();
+        Some((
+            ccx - cam_x + self.amigo_side() * (CELL + 22.0),
+            ccy - cam_y - 44.0,
+        ))
     }
 }
 
-/// Baut den S-förmigen Creep-Pfad als Liste von Gitterzellen (col, row).
+/// Baut den gewundenen Creep-Pfad als Liste von Gitterzellen (col, row).
 /// Letzte Zelle ist der Kern.
 fn build_path() -> Vec<(usize, usize)> {
     let mut p = Vec::new();
@@ -778,25 +839,29 @@ fn build_path() -> Vec<(usize, usize)> {
         }
     };
 
-    // Reihe 1: links -> rechts
-    for c in 0..=16 {
-        push(c, 1, &mut p);
+    // Vier Bahnen (Reihen 2, 6, 10, 14), abwechselnd nach rechts und links,
+    // verbunden über die Spalten 28 und 3.
+    for c in 0..=28 {
+        push(c, 2, &mut p);
     }
-    // Spalte 16: runter
-    for r in 1..=4 {
-        push(16, r, &mut p);
+    for r in 2..=6 {
+        push(28, r, &mut p);
     }
-    // Reihe 4: rechts -> links
-    for c in (2..=16).rev() {
-        push(c, 4, &mut p);
+    for c in (3..=28).rev() {
+        push(c, 6, &mut p);
     }
-    // Spalte 2: runter
-    for r in 4..=7 {
-        push(2, r, &mut p);
+    for r in 6..=10 {
+        push(3, r, &mut p);
     }
-    // Reihe 7: links -> rechts bis zum Kern
-    for c in 2..=17 {
-        push(c, 7, &mut p);
+    for c in 3..=28 {
+        push(c, 10, &mut p);
+    }
+    for r in 10..=14 {
+        push(28, r, &mut p);
+    }
+    // Letzte Bahn nach links bis zum Kern.
+    for c in (4..=28).rev() {
+        push(c, 14, &mut p);
     }
     p
 }
@@ -908,13 +973,44 @@ mod tests {
     }
 
     #[test]
-    fn ac01_grid_is_19_by_9_fields_of_32_pixels_inside_the_view() {
-        assert_eq!((CELL, GW, GH), (32.0, 19, 9));
-        let (right, bottom) = (OX + GW as f32 * CELL, OY + GH as f32 * CELL);
-        assert_eq!(OX - crate::VIEW_LEFT, crate::VIEW_RIGHT - right, "mittig");
-        // Unter den beiden HUD-Zeilen, über dem Steuerungshinweis.
-        const { assert!(OY > crate::HUD_ROW2 + 8.0) };
-        assert!(bottom < crate::HINT_Y);
+    fn ac01_grid_is_larger_than_the_view_and_the_camera_follows_the_cursor() {
+        assert_eq!((CELL, GW, GH), (32.0, 32, 18));
+        let (mw, mh) = (GW as f32 * CELL, GH as f32 * CELL);
+        assert!(mw > crate::SCREEN_W * 1.5 && mh > crate::SCREEN_H * 1.5);
+        let mut p = PlayerData::default();
+        for target in [(0, 0), (GW - 1, 0), (0, GH - 1), (GW - 1, GH - 1), (16, 9)] {
+            let mut w = RostgartenWorld::new();
+            w.phase = Phase::Spawning;
+            cursor_to(&mut w, &mut p, target.0, target.1);
+            for _ in 0..180 {
+                w.step(idle(), &mut p);
+            }
+            let (ox, oy) = w.camera_origin();
+            assert!(ox + crate::VIEW_LEFT >= 0.0 && ox + crate::VIEW_RIGHT <= mw);
+            assert!(oy + crate::VIEW_TOP >= 0.0 && oy + crate::VIEW_BOTTOM <= mh);
+            // Das Cursor-Feld liegt ganz im Bild.
+            let (cx, cy) = RostgartenWorld::cell_center(target.0, target.1);
+            let (sx, sy) = (cx - ox, cy - oy);
+            assert!(
+                (crate::VIEW_LEFT + CELL / 2.0..=crate::VIEW_RIGHT - CELL / 2.0).contains(&sx),
+                "{target:?}"
+            );
+            assert!(
+                (crate::VIEW_TOP + CELL / 2.0..=crate::VIEW_BOTTOM - CELL / 2.0).contains(&sy),
+                "{target:?}"
+            );
+        }
+        // In der Kartenmitte steht der Cursor in der Bildmitte.
+        let mut w = RostgartenWorld::new();
+        w.phase = Phase::Spawning;
+        cursor_to(&mut w, &mut p, 16, 9);
+        for _ in 0..240 {
+            w.step(idle(), &mut p);
+        }
+        let (ox, oy) = w.camera_origin();
+        let (cx, cy) = RostgartenWorld::cell_center(16, 9);
+        assert!((cx - ox - crate::DESIGN_CX).abs() < 0.5);
+        assert!((cy - oy - crate::DESIGN_CY).abs() < 0.5);
     }
 
     #[test]
@@ -930,12 +1026,16 @@ mod tests {
         let w = RostgartenWorld::new();
         assert_eq!(w.core_cell, *cells.last().unwrap());
         assert!(cells.iter().all(|&(c, r)| !w.buildable[r * GW + c]));
-        // Drei waagerechte Bahnen: Reihen, in denen mindestens 10 Pfadfelder liegen.
+        // Vier waagerechte Bahnen: Reihen, in denen mindestens 20 Pfadfelder liegen.
         let lanes = (0..GH)
-            .filter(|&r| cells.iter().filter(|c| c.1 == r).count() >= 10)
+            .filter(|&r| cells.iter().filter(|c| c.1 == r).count() >= 20)
             .count();
-        assert_eq!(lanes, 3);
-        assert_eq!(cells.len(), 52);
+        assert_eq!(lanes, 4);
+        assert_eq!(cells.len(), 115, "vier Bahnen und drei Verbindungen");
+        let mut unique = cells.clone();
+        unique.sort();
+        unique.dedup();
+        assert_eq!(unique.len(), cells.len(), "kein Feld doppelt");
     }
 
     #[test]
@@ -961,14 +1061,14 @@ mod tests {
         assert_eq!(w.phase, Phase::Spawning);
         // Paare zwischen den Bahnen; jedes Paar wird verbunden.
         let plan = [
-            (8, 2),
-            (9, 2),
-            (8, 5),
-            (9, 5),
-            (12, 2),
-            (13, 2),
-            (5, 5),
-            (6, 5),
+            (14, 4),
+            (15, 4),
+            (14, 8),
+            (15, 8),
+            (14, 12),
+            (15, 12),
+            (20, 4),
+            (21, 4),
         ];
         let mut built = 0;
         for _ in 0..60 * 240 {
@@ -1038,7 +1138,7 @@ mod tests {
         let mut p = PlayerData::default();
         w.phase = Phase::Spawning;
         w.energy = 60;
-        for (c, r) in [(8, 2), (9, 2), (5, 5)] {
+        for (c, r) in [(8, 4), (9, 4), (5, 8)] {
             cursor_to(&mut w, &mut p, c, r);
             w.step(
                 RostInput {
@@ -1052,31 +1152,44 @@ mod tests {
             link: true,
             ..idle()
         };
-        cursor_to(&mut w, &mut p, 8, 2);
+        cursor_to(&mut w, &mut p, 8, 4);
         w.step(link, &mut p);
-        cursor_to(&mut w, &mut p, 9, 2);
+        cursor_to(&mut w, &mut p, 9, 4);
         w.step(link, &mut p);
+        // Kamera zur Ruhe kommen lassen; Kern und Amigo liegen links unten.
+        cursor_to(&mut w, &mut p, 6, 9);
+        for _ in 0..120 {
+            w.step(idle(), &mut p);
+        }
         assert!(!w.enemies.is_empty(), "die erste Welle läuft");
 
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
         let ground: usize = BODEN.iter().map(|n| all(&list, n).len()).sum();
         let path: usize = PFAD.iter().map(|n| all(&list, n).len()).sum();
-        assert_eq!((ground, path), (GW * GH - 52, 52));
+        // Sichtbar sind 20 Spalten und 12 angeschnittene Reihen, nicht das ganze Gitter.
+        assert!(
+            ground > 150 && path > 30,
+            "{ground} Baufelder, {path} Pfadfelder"
+        );
+        assert!(ground + path < GW * GH / 2);
+        let (ox, oy) = w.camera_origin();
         assert_eq!(all(&list, "rostgarten/turm_verbunden").len(), 2);
         let plain = all(&list, "rostgarten/turm");
         assert_eq!(plain.len(), 1);
-        // AC-07: Fuß auf dem Feld (5, 5), 8 Pixel ins Feld darüber.
+        // AC-07: Fuß auf dem Feld (5, 8), 8 Pixel ins Feld darüber.
         assert_eq!((plain[0].width, plain[0].height), (32.0, 40.0));
-        assert_eq!(plain[0].x, OX + 5.0 * CELL);
-        assert_eq!(plain[0].y + plain[0].height, OY + 6.0 * CELL);
+        assert!((plain[0].x - (5.0 * CELL - ox)).abs() < 0.01);
+        assert!((plain[0].y + plain[0].height - (9.0 * CELL - oy)).abs() < 0.01);
         assert_eq!(all(&list, "rostgarten/kern").len(), 1);
         assert_eq!(all(&list, "rostgarten/creep").len(), w.enemies.len());
         let amigo = all(&list, "amigo");
         assert_eq!(amigo.len(), 1);
         assert_eq!((amigo[0].width, amigo[0].height), (64.0, 64.0));
-        let (_, core_y) = RostgartenWorld::cell_center(w.core_cell.0, w.core_cell.1);
-        assert_eq!(amigo[0].y + amigo[0].height, core_y + CELL / 2.0);
+        let (core_x, core_y) = RostgartenWorld::cell_center(w.core_cell.0, w.core_cell.1);
+        assert!((amigo[0].y + amigo[0].height - (core_y + CELL / 2.0 - oy)).abs() < 0.01);
+        // Der Pfad kommt von rechts, also steht Amigo links vom Kern.
+        assert!(amigo[0].x + amigo[0].width / 2.0 < core_x - ox);
 
         // Der Creep wechselt alle 8 Ticks das Bild (uv verschiebt sich nicht bei
         // einem Ein-Bild-Testsprite, darum prüfen wir den Zähler).
@@ -1088,6 +1201,6 @@ mod tests {
         let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         let rects = draw_list(&w, &bare);
         assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
-        assert!(rects.len() > GW * GH, "nur {} Rechtecke", rects.len());
+        assert!(rects.len() > 200, "nur {} Rechtecke", rects.len());
     }
 }
