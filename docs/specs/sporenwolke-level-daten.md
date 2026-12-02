@@ -82,16 +82,22 @@ Zeichenkette `MAP` im Rust-Code. Sie wandert in `assets/levels/sporenwolke.amigo
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
+| AC-01 | `level_ac01_file_is_a_valid_engine_level_with_the_expected_parts` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-02 | `level_ac02_world_from_the_file_matches_the_former_map` (game/src/worlds/sporenwolke/mod.rs), gegen die frühere Karte Feld für Feld | built |        |
+| AC-03 | `level_ac03_floor_frames_come_from_the_floor_layer`, `ac23_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-04 | `level_ac04_unusable_levels_are_rejected_with_a_reason` (game/src/worlds/sporenwolke/mod.rs) | built |        |
+| AC-05 | `level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/sporenwolke/mod.rs); das Neuladen im Betrieb über ein echtes Dateiereignis ist nur im Kabinett von Hand geprüft | built |        |
+| AC-06 | alle Tests aus `sporenwolke.md` (game/src/worlds/sporenwolke/mod.rs, 25 Tests), `sporenwolke_runs_headless_with_bait_and_escape` (game/tests/smoke.rs), volle Gates | built |        |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: File → Open → `sporenwolke.amigo` zeigt die Karte (32×18, Ebenen `boden`, `pilze`, `sperren`, 4 Entities, Kachelblatt `sporenwolke/tiles`); Aufnahme `docs/art/fenster-1080p/sporenwolke_level_editor.png`. Nichts gemalt, echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-02: Nach dem Kabinett-Piloten, auf „Mach“ der Nutzerin bzw. des Nutzers zum Vorschlag
   „erst den Editor-Weg prüfen, dann die Sporenwolke umziehen“.
 - 2026-12-02: Die Level-Datei wurde einmalig aus `MAP` erzeugt (Wegwerf-Test).
+- 2026-12-02 (spec-build): Tests und Umbau entstanden in einem Schritt, ohne eigenen roten Lauf.
+  Die frühere Karte steht als `FORMER_MAP` nur noch im Test, als Vergleich für die Datei.
+- 2026-12-02 (spec-build): Das Geröll im Kachelblatt liegt schon auf Boden, damit es im Editor als
+  ganzes Feld erscheint; im Spiel wird es wie bisher als Gegenstand über den Boden gezeichnet.
+- 2026-12-02 (Fenster-Prüfung): Der Editor zeigt beim Öffnen das Kabinett, auch wenn das Spiel in
+  der Sporenwolke steht. Das ist die bekannte Engine-Lücke „öffnet die erste Level-Datei“.
