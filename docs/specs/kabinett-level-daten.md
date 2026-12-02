@@ -95,9 +95,9 @@ Engine (F9 mit `--features editor`) bearbeitbar.
 | AC-03 | `level_ac03_start_exit_and_memories_are_free_and_reachable` (game/src/worlds/kabinett/mod.rs) | built |        |
 | AC-04 | `level_ac04_floor_frames_come_from_the_floor_layer`, `ac03_sprites_when_loaded_rectangles_otherwise` (game/src/worlds/kabinett/mod.rs) | built |        |
 | AC-05 | `level_ac05_unusable_levels_are_rejected_with_a_reason`, `level_ac06_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/kabinett/mod.rs) | built |        |
-| AC-06 | `level_ac06_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/kabinett/mod.rs); das Neuladen im Betrieb (`ctx.level_reloaded`) ist nur über `reload_from_disk` geprüft, nicht über ein echtes Dateiereignis | built |        |
+| AC-06 | `level_ac06_disk_file_wins_and_a_broken_one_keeps_the_world` (game/src/worlds/kabinett/mod.rs); manual: Claude malte im Editor zwei Möbelfelder, speicherte, und das laufende Spiel zeigte sie und ließ Amigo daran abprallen (virtuelles 1080p-Fenster, 2026-12-02, `docs/art/fenster-1080p/kabinett_level_gemalt.png`) | built |        |
 | AC-07 | die sieben Tests aus `kabinett-sprites.md` (game/src/worlds/kabinett/mod.rs), `kabinett_runs_headless_with_movement_cut_and_escape` (game/tests/smoke.rs), volle Gates | built |        |
-| AC-08 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: Kabinett läuft aus der Datei, F9 öffnet den Editor mit `kabinett.amigo` (40×28, Ebenen `boden` und `moebel`, 8 Entities, Kachelblatt `kabinett/tiles`); Aufnahmen `docs/art/fenster-1080p/kabinett_level_*.png`. Im Editor nichts gemalt oder gespeichert, echter Monitor nicht geprüft | built |        |
+| AC-08 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-02: Kabinett läuft aus der Datei, F9 öffnet den Editor mit `kabinett.amigo` (40×28, Ebenen `boden` und `moebel`, 8 Entities, Kachelblatt `kabinett/tiles`); Aufnahmen `docs/art/fenster-1080p/kabinett_level_*.png`. Malen, Ebene wechseln (Tab), Speichern und Neuladen im Betrieb geprüft; Entities versetzen und echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -113,8 +113,13 @@ Engine (F9 mit `--features editor`) bearbeitbar.
   (amigo-engine PR #62): Absturz im ersten Bild (Textur-Änderungen ungeleert verworfen), alle
   Beschriftungen als leere Kästchen (keine Schrift ohne `default_fonts`), und bei geschlossenem
   Editor verschluckte Tasten (Tab erreichte das Spiel nicht mehr). Das Spiel hängt deshalb an
-  `eada759`, dem Kopf dieses PR-Branches; nach dem Merge gehört der Stand auf einen Commit von
+  `abdcb35`, dem Kopf dieses PR-Branches; nach dem Merge gehört der Stand auf einen Commit von
   `main`.
 - 2026-12-02 (Engine-Lücken, nicht Teil dieser Spec): Im Editor gibt es keine Liste der
   Entity-Typen des Spiels (man tippt `erinnerung` von Hand), Kollision ist „Kachel ≠ 0“ je Ebene,
   und die Datei schreibt eine Kachel pro Zeile (44 KB für 40×28 Felder).
+- 2026-12-02 (Fenster-Prüfung, Editor-Weg): Malen, Speichern und Neuladen im Betrieb funktionieren
+  von Ende zu Ende. Dabei fiel ein vierter Engine-Fehler auf und ist im selben Engine-PR behoben:
+  Tab legte den Fokus auf einen Knopf, danach waren alle Kürzel des Editors tot. Nicht behoben,
+  nur notiert: Ein Mausklick, der kürzer als ein Bild dauert, malt nicht (ein Mensch klickt
+  länger); die Kachel-Palette zeigt bunte Platzhalter statt der Kacheln des Blatts.

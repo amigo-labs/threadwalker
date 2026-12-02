@@ -23,6 +23,8 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   der Händlerin am Brunnen, mit Ansprech-Hinweis und im Dialog.
 - `rostgarten_sprites_welle.png`, `rostgarten_sprites_kern.png`: der Rostgarten nach dem Umbau
   (Gitter 32×18, die Kamera folgt dem Cursor): erste Welle oben; Kern mit Amigo unten links.
+- `kabinett_level_gemalt.png`: zwei im Editor gemalte Möbelfelder im laufenden Spiel (danach
+  wieder zurückgesetzt).
 - `kabinett_level_spiel.png`, `kabinett_level_editor.png`: das Kabinett aus `assets/levels/kabinett.amigo`
   (ADR-003) und der Editor der Engine darüber (F9, `--features editor`).
 - `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
