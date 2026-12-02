@@ -43,7 +43,10 @@ ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und
 gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kamera dem Cursor folgt
 (`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
 für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
-Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
+Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine. Das
+Kabinett ist der Pilot (`kabinett-level-daten.md`): Karte in `assets/levels/kabinett.amigo`,
+Kachelblatt `kabinett/tiles`, im Editor bearbeitbar (`cargo run -p threadwalker --features editor`,
+F9). Vorbild für die nächsten Welten: `KabinettWorld::from_level`.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -80,6 +83,11 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   Pfad als Namen (`meer/dach`). Vorschaubilder und Entwürfe gehören nach `docs/art/`. Tags einer
   `.aseprite`-Datei werden Animationen (`amigo/lauf`). Farben geladener Sprites stimmen; Farben
   aus `Color::new` erscheinen heller (linear nach sRGB).
+- **Ein `.aseprite` mit N Bildern ist zugleich ein Kachelblatt.** Die Engine legt die Bilder
+  nebeneinander auf eine Textur; `draw_frame_ex(name, i, …)` zeichnet Bild i, und der Editor nimmt
+  dieselbe Datei als Kachelblatt (Kachel-Nummer = Bild + 1). So brauchen Spiel und Editor nur eine
+  Datei (`assets/sprites/kabinett/tiles.aseprite`).
+- **Mit `--features editor` gehört F9 dem Editor**, Schnellladen liegt dann auf F8.
 - **Die Kante eines festen Felds gehört zum Fels.** Eine Box, deren Unterkante genau auf
   `Reihe * TILE` liegt, steckt für die Kollision schon drin und bewegt sich nicht mehr. Start- und
   Testpositionen brauchen eine Haaresbreite Abstand (Kippfels: 0,1 Pixel).
