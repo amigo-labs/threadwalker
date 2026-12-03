@@ -54,8 +54,9 @@ Wänden darauf um.
   bisherige Welt. Das Meer nimmt ein solches Level an (es hat dann keine Häuser).
 - [ ] AC-06 (always): Alle übrigen Tests der fünf Welten bleiben grün.
 - [ ] AC-07 (state, manual: braucht ein Fenster): Solange das Spiel mit `--features editor` läuft,
-  zeigt der Editor bei der gewählten Ebene das Häkchen „Solid“ passend zur Datei; nimmt man es bei
-  `moebel` im Kabinett weg und speichert, läuft Amigo nach dem Neuladen durch die Möbel.
+  zeigt der Editor bei der gewählten Ebene das Häkchen „Solid“ passend zur Datei; nimmt man es in
+  Meridian bei `dach` weg und speichert, läuft Amigo im weiterlaufenden Spiel über Orins Haus,
+  während die Stadtmauer fest bleibt.
 
 ## Technical notes
 
@@ -88,13 +89,13 @@ Wänden darauf um.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
+| AC-01 | `level_files_flag_exactly_their_wall_layers_as_solid` (game/tests/consistency.rs) | built |        |
+| AC-02 | die Vergleiche mit den früheren Karten: `level_ac02_…` in Sporenwolke, Meer, Meridian, Kippfels, `level_ac03_world_from_the_file_matches_the_former_map` im Kabinett (game/src/worlds/<welt>/mod.rs) | built |        |
+| AC-03 | `feste_ebenen_ac03_ac04_the_flag_decides_not_the_layer_name` in allen fünf Welten (game/src/worlds/<welt>/mod.rs) | built |        |
+| AC-04 | `feste_ebenen_ac03_ac04_the_flag_decides_not_the_layer_name` in allen fünf Welten (game/src/worlds/<welt>/mod.rs) | built |        |
+| AC-05 | `feste_ebenen_ac05_a_level_without_a_solid_layer_is_rejected` (Kabinett, Sporenwolke, Meridian, Kippfels), `feste_ebenen_ac05_the_sea_accepts_a_level_without_houses` (Meer), dazu die `level_ac0x_unusable_levels_…`-Tests (game/src/worlds/<welt>/mod.rs) | built |        |
+| AC-06 | volle Gates: 168 Unit-Tests, 53 Konsistenz, 12 Smoke | built |        |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-03: In Meridian zeigt der Editor `mauer [solid]` und `dach [solid]`; Häkchen bei `dach` weggenommen, Strg+S, F9: Amigo läuft im weiterlaufenden Spiel über Orins Haus, die Stadtmauer hält. Im Kabinett das Häkchen bei `moebel` weggenommen: Das Spiel meldet „Level nicht übernommen (keine feste Ebene …)“ und behält die Welt. Aufnahmen `docs/art/fenster-1080p/feste_ebenen_editor.png`, `feste_ebenen_spiel.png`. Beide Dateien danach zurückgesetzt; echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -102,3 +103,9 @@ Wänden darauf um.
   Level-Format, damit ‚fest‘ im Editor einstellbar wird“.
 - 2026-12-03: Eine weltübergreifende Spec statt fünf Revisionen, weil die Änderung in allen Welten
   dieselbe ist; sie ersetzt in den `<welt>-level-daten`-Specs den Ablehnungsgrund „Ebene fehlt“.
+- 2026-12-03 (spec-build): Die zehn neuen Tests waren vor dem Umbau rot.
+- 2026-12-03 (Fenster-Prüfung): AC-07 nannte zuerst das Kabinett („ohne Häkchen bei `moebel` läuft
+  Amigo durch die Möbel“). Das widersprach AC-05: Ohne feste Ebene lehnt das Kabinett das Level ab.
+  AC-07 nennt jetzt Meridian, wo `mauer` fest bleibt, wenn `dach` es nicht mehr ist.
+- 2026-12-03 (spec-build): Die älteren Tests „umbenannte Wand-Ebene wird abgelehnt“ prüfen jetzt
+  „Kennzeichen entfernt wird abgelehnt“; eine umbenannte feste Ebene bleibt eine Wand.

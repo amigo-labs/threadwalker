@@ -5,7 +5,7 @@ use crate::story::dialogue::DialogueRunner;
 use crate::systems::localization::GameLocale;
 use crate::ui::dialogue_ui;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction, NO_SOLID_LAYER};
 use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 // ---------------------------------------------------------------------------
@@ -206,12 +206,14 @@ impl MeridianWorld {
                 .filter(|l| l.tiles.len() == cells)
                 .map(|l| l.tiles.as_slice())
         };
-        let Some(walls) = layer(LAYER_WALLS) else {
-            return Err(format!(
-                "Ebene `{LAYER_WALLS}` fehlt oder hat die falsche Größe"
-            ));
-        };
-        let (cobbles, roofs) = (layer(LAYER_COBBLES), layer(LAYER_ROOFS));
+        // Fest ist, was das Level als fest kennzeichnet (Spec feste-ebenen);
+        // die Ebenen-Namen wählen nur noch das Bild.
+        if !level.has_solid_layers() {
+            return Err(NO_SOLID_LAYER.into());
+        }
+        let solid = level.solid_grid();
+        let (cobbles, walls, roofs) =
+            (layer(LAYER_COBBLES), layer(LAYER_WALLS), layer(LAYER_ROOFS));
         let at = |ids: Option<&[u16]>, i: usize| ids.map_or(0, |l| l[i]);
 
         let point_of_one = |kind: &str| -> Result<(f32, f32), String> {
@@ -239,8 +241,8 @@ impl MeridianWorld {
             .map(|i| {
                 if at(roofs, i) != 0 {
                     FRAME_ROOF
-                } else if walls[i] != 0 {
-                    FRAME_WALL + variant(walls[i], FRAME_WALL as u16 + 1, 2)
+                } else if at(walls, i) != 0 {
+                    FRAME_WALL + variant(at(walls, i), FRAME_WALL as u16 + 1, 2)
                 } else {
                     variant(at(cobbles, i), 1, FRAME_WALL as u16)
                 }
@@ -250,8 +252,7 @@ impl MeridianWorld {
             .map(|i| {
                 let (x, y) = (i as u32 % width, i as u32 / width);
                 u8::from(
-                    walls[i] != 0
-                        || at(roofs, i) != 0
+                    solid[i]
                         || in_footprint(fountain, FOUNTAIN_SIZE, x, y)
                         || in_footprint(portal, PORTAL_SIZE, x, y),
                 )
@@ -1270,7 +1271,9 @@ mod tests {
             );
         }
         assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
-        assert!(reason(changed("name: \"mauer\"", "name: \"zaun\"")).contains("mauer"));
+        // Ohne Kennzeichen an Mauer und Dach gibt es keine feste Ebene mehr.
+        let unflagged = load_level_from_str(&LEVEL_SOURCE.replace("solid: true", "solid: false"));
+        assert!(reason(unflagged).contains("feste Ebene"));
     }
 
     #[test]
@@ -1327,5 +1330,47 @@ mod tests {
         // Er gleitet an der Hauswand entlang weiter nach links.
         assert!(w.player_x < corner_x, "x = {}", w.player_x);
         assert!(w.player_y > corner_y + PLAYER_HALF, "y = {}", w.player_y);
+    }
+
+    // --- Feste Ebenen (Spec feste-ebenen) -------------------------------------
+
+    /// Das Level mit geänderten Kennzeichen: `solid` nennt die festen Ebenen.
+    fn level_with_solid(solid: &[&str]) -> LoadedLevel {
+        let mut l = level();
+        for layer in &mut l.layers {
+            layer.solid = solid.contains(&layer.name.as_str());
+        }
+        l
+    }
+
+    #[test]
+    fn feste_ebenen_ac03_ac04_the_flag_decides_not_the_layer_name() {
+        let wall = |l: &LoadedLevel, (c, r): (i32, i32)| {
+            let w = MeridianWorld::from_level(l).expect("gültiges Level");
+            w.solid_cell(c, r)
+        };
+        let (a, b) = ((0, 0), (15, 12));
+        // Ausgeliefert: A ist fest, B frei.
+        let l = level();
+        assert!(wall(&l, a) && !wall(&l, b));
+        // AC-03: Eine andere Ebene wird fest, ihr Feld B blockiert.
+        let l = level_with_solid(&["mauer", "dach", "pflaster"]);
+        assert!(wall(&l, a) && wall(&l, b));
+        // AC-04: Die frühere Wand-Ebene ist nicht mehr fest. Wo nur sie eine
+        // Kachel hat, blockiert nichts.
+        let mut l = level_with_solid(&["pflaster"]);
+        let i = (a.1 * l.width as i32 + a.0) as usize;
+        for layer in l.layers.iter_mut().filter(|x| x.name == "pflaster") {
+            layer.tiles[i] = 0;
+        }
+        assert!(!wall(&l, a) && wall(&l, b));
+    }
+
+    #[test]
+    fn feste_ebenen_ac05_a_level_without_a_solid_layer_is_rejected() {
+        match MeridianWorld::from_level(&level_with_solid(&[])) {
+            Ok(_) => panic!("Level ohne feste Ebene hätte abgelehnt werden müssen"),
+            Err(reason) => assert!(reason.contains("feste Ebene"), "{reason}"),
+        }
     }
 }

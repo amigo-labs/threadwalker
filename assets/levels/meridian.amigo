@@ -1035,6 +1035,7 @@
                 5,
             ],
             visible: true,
+            solid: true,
         ),
         (
             name: "dach",
@@ -1551,6 +1552,7 @@
                 0,
             ],
             visible: true,
+            solid: true,
         ),
     ],
     entities: [

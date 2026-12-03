@@ -74,7 +74,6 @@ const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/meer.amigo");
 const LAYER_WATER: &str = "wasser";
 const LAYER_PLANKS: &str = "stege";
 const LAYER_HIDDEN: &str = "verborgen";
-const LAYER_HOUSES: &str = "haeuser";
 const ENTITY_START: &str = "player_spawn";
 const ENTITY_LANTERN: &str = "laterne";
 const ENTITY_CORAL: &str = "koralle";
@@ -311,8 +310,9 @@ impl MeerWorld {
                 "Ebene `{LAYER_PLANKS}` fehlt oder hat die falsche Größe"
             ));
         };
-        let (water_ids, hidden, houses) =
-            (layer(LAYER_WATER), layer(LAYER_HIDDEN), layer(LAYER_HOUSES));
+        let (water_ids, hidden) = (layer(LAYER_WATER), layer(LAYER_HIDDEN));
+        // Häuser sind, was das Level als fest kennzeichnet (Spec feste-ebenen).
+        let houses = level.solid_grid();
         let at = |ids: Option<&[u16]>, i: usize| ids.map_or(0, |l| l[i]);
 
         let cell = |(x, y): (f32, f32)| {
@@ -340,7 +340,7 @@ impl MeerWorld {
             .map(|i| {
                 let (c, r) = (i % width, i / width);
                 let border = c == 0 || r == 0 || c == width - 1 || r == height - 1;
-                if border || at(houses, i) != 0 {
+                if border || houses[i] {
                     Tile::Wall
                 } else if (c, r) == coral {
                     Tile::Coral
@@ -1976,7 +1976,7 @@ mod tests {
     fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
         let l = level();
         assert_eq!((l.width, l.height, l.tile_size), (32, 18, 32));
-        for layer in [LAYER_WATER, LAYER_PLANKS, LAYER_HIDDEN, LAYER_HOUSES] {
+        for layer in [LAYER_WATER, LAYER_PLANKS, LAYER_HIDDEN, "haeuser"] {
             assert!(l.find_layer(layer).is_some(), "Ebene {layer}");
         }
         assert_eq!(l.spawn_points(ENTITY_START).len(), 1);
@@ -2116,5 +2116,47 @@ mod tests {
         w.reload_from_disk(&ctx);
         assert_eq!(w.tile(6, 8), Tile::Water);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // --- Feste Ebenen (Spec feste-ebenen) -------------------------------------
+
+    /// Das Level mit geänderten Kennzeichen: `solid` nennt die festen Ebenen.
+    fn level_with_solid(solid: &[&str]) -> LoadedLevel {
+        let mut l = level();
+        for layer in &mut l.layers {
+            layer.solid = solid.contains(&layer.name.as_str());
+        }
+        l
+    }
+
+    #[test]
+    fn feste_ebenen_ac03_ac04_the_flag_decides_not_the_layer_name() {
+        let wall = |l: &LoadedLevel, (c, r): (i32, i32)| {
+            let w = MeerWorld::from_level(l).expect("gültiges Level");
+            w.tile(c, r) == Tile::Wall
+        };
+        let (a, b) = ((6, 8), (10, 6));
+        // Ausgeliefert: A ist fest, B frei.
+        let l = level();
+        assert!(wall(&l, a) && !wall(&l, b));
+        // AC-03: Eine andere Ebene wird fest, ihr Feld B blockiert.
+        let l = level_with_solid(&["haeuser", "stege"]);
+        assert!(wall(&l, a) && wall(&l, b));
+        // AC-04: Die frühere Wand-Ebene ist nicht mehr fest. Wo nur sie eine
+        // Kachel hat, blockiert nichts.
+        let mut l = level_with_solid(&["stege"]);
+        let i = (a.1 * l.width as i32 + a.0) as usize;
+        for layer in l.layers.iter_mut().filter(|x| x.name == "stege") {
+            layer.tiles[i] = 0;
+        }
+        assert!(!wall(&l, a) && wall(&l, b));
+    }
+
+    #[test]
+    fn feste_ebenen_ac05_the_sea_accepts_a_level_without_houses() {
+        let l = level_with_solid(&[]);
+        let w = MeerWorld::from_level(&l).expect("ohne Häuser gültig");
+        assert_ne!(w.tile(6, 8), Tile::Wall);
+        assert_eq!(w.tile(0, 0), Tile::Wall, "der äußere Ring bleibt");
     }
 }

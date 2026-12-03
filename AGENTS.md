@@ -53,8 +53,9 @@ haben keine Karte. Vorbild für neue Welten:
 `SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art) und `MeerWorld::from_level`
 (Routen als Pfade), `MeridianWorld::from_level` (Figuren und Gebäude als Entities), `RostgartenWorld::from_level` (Weg aus Eckpunkten). Erste
 Logik aus der Engine: die Kachel-Kollision (`move_box`, `box_overlaps_solid` aus dem Prelude) in
-Kabinett, Meer, Sporenwolke, Meridian und Kippfels; jede Welt gibt nur noch an, welches Feld fest
-ist.
+Kabinett, Meer, Sporenwolke, Meridian und Kippfels. Was fest ist, steht im Level: Die Wand-Ebenen
+tragen `solid: true` (im Editor das Häkchen „Solid“), die Welten fragen `level.is_solid` bzw.
+`solid_grid` (`feste-ebenen.md`). Eine neue Welt liest Wände nie über einen Ebenen-Namen.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas

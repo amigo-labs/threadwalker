@@ -17,7 +17,7 @@ use amigo_engine::prelude::*;
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction, NO_SOLID_LAYER};
 use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 /// Feldgröße in Pixeln (AC-21, ADR-002).
@@ -73,7 +73,6 @@ pub const LEVEL_NAME: &str = "sporenwolke";
 pub const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/sporenwolke.amigo");
 /// Ebenen und Entity-Typen der Level-Datei.
 const LAYER_FLOOR: &str = "boden";
-const LAYER_WALLS: &str = "pilze";
 const LAYER_BLOCKS: &str = "sperren";
 const ENTITY_START: &str = "player_spawn";
 /// Nest je Art (Leuchter, Gräber, Echo).
@@ -286,18 +285,18 @@ impl SporenwolkeWorld {
         }
         let (width, height) = (level.width as usize, level.height as usize);
         let cells = width * height;
-        let walls = match level.find_layer(LAYER_WALLS) {
-            Some(layer) if layer.tiles.len() == cells => &layer.tiles,
-            Some(_) => return Err(format!("Ebene `{LAYER_WALLS}` hat die falsche Größe")),
-            None => return Err(format!("Ebene `{LAYER_WALLS}` fehlt")),
-        };
+        // Dickicht ist, was das Level als fest kennzeichnet (Spec feste-ebenen).
+        if !level.has_solid_layers() {
+            return Err(NO_SOLID_LAYER.into());
+        }
+        let walls = level.solid_grid();
         let blocks = level
             .find_layer(LAYER_BLOCKS)
             .filter(|layer| layer.tiles.len() == cells)
             .map(|layer| layer.tiles.as_slice());
         let tiles = (0..cells)
             .map(|i| {
-                if walls[i] != 0 {
+                if walls[i] {
                     return Tile::Wall;
                 }
                 match blocks.map_or(0, |b| b[i]) {
@@ -1853,7 +1852,7 @@ mod tests {
     fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
         let l = level();
         assert_eq!((l.width, l.height, l.tile_size), (32, 18, 32));
-        for layer in [LAYER_FLOOR, LAYER_WALLS, LAYER_BLOCKS] {
+        for layer in [LAYER_FLOOR, "pilze", LAYER_BLOCKS] {
             assert!(l.find_layer(layer).is_some(), "Ebene {layer}");
         }
         assert_eq!(l.spawn_points(ENTITY_START).len(), 1);
@@ -1924,7 +1923,8 @@ mod tests {
         assert!(reason(changed("\"nest_graeber\"", "\"stein\"")).contains("nest_graeber"));
         assert!(reason(changed("\"nest_echo\"", "\"nest_leuchter\"")).contains("nest_"));
         assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
-        assert!(reason(changed("name: \"pilze\"", "name: \"baum\"")).contains("pilze"));
+        // Ohne das Kennzeichen an der Wand-Ebene gibt es keine feste Ebene mehr.
+        assert!(reason(changed("solid: true", "solid: false")).contains("feste Ebene"));
     }
 
     #[test]
@@ -1951,5 +1951,47 @@ mod tests {
         w.reload_from_disk(&ctx);
         assert_eq!(w.tile(11, 8), Tile::Floor);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // --- Feste Ebenen (Spec feste-ebenen) -------------------------------------
+
+    /// Das Level mit geänderten Kennzeichen: `solid` nennt die festen Ebenen.
+    fn level_with_solid(solid: &[&str]) -> LoadedLevel {
+        let mut l = level();
+        for layer in &mut l.layers {
+            layer.solid = solid.contains(&layer.name.as_str());
+        }
+        l
+    }
+
+    #[test]
+    fn feste_ebenen_ac03_ac04_the_flag_decides_not_the_layer_name() {
+        let wall = |l: &LoadedLevel, (c, r): (i32, i32)| {
+            let w = SporenwolkeWorld::from_level(l).expect("gültiges Level");
+            w.tile(c, r) == Tile::Wall
+        };
+        let (a, b) = ((0, 0), (2, 16));
+        // Ausgeliefert: A ist fest, B frei.
+        let l = level();
+        assert!(wall(&l, a) && !wall(&l, b));
+        // AC-03: Eine andere Ebene wird fest, ihr Feld B blockiert.
+        let l = level_with_solid(&["pilze", "boden"]);
+        assert!(wall(&l, a) && wall(&l, b));
+        // AC-04: Die frühere Wand-Ebene ist nicht mehr fest. Wo nur sie eine
+        // Kachel hat, blockiert nichts.
+        let mut l = level_with_solid(&["boden"]);
+        let i = (a.1 * l.width as i32 + a.0) as usize;
+        for layer in l.layers.iter_mut().filter(|x| x.name == "boden") {
+            layer.tiles[i] = 0;
+        }
+        assert!(!wall(&l, a) && wall(&l, b));
+    }
+
+    #[test]
+    fn feste_ebenen_ac05_a_level_without_a_solid_layer_is_rejected() {
+        match SporenwolkeWorld::from_level(&level_with_solid(&[])) {
+            Ok(_) => panic!("Level ohne feste Ebene hätte abgelehnt werden müssen"),
+            Err(reason) => assert!(reason.contains("feste Ebene"), "{reason}"),
+        }
     }
 }

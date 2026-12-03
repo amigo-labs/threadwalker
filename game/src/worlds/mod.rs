@@ -24,6 +24,11 @@ use crate::systems::localization::GameLocale;
 // ---------------------------------------------------------------------------
 
 /// Gemeinsames Interface für alle 13 Welten.
+/// Ablehnungsgrund für ein Level, in dem keine Ebene als fest gekennzeichnet
+/// ist (Spec feste-ebenen, Engine-ADR-0015).
+pub const NO_SOLID_LAYER: &str =
+    "keine feste Ebene: im Editor bei der Wand-Ebene „Solid“ ankreuzen";
+
 pub trait World {
     fn init(&mut self, ctx: &mut GameContext);
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction;

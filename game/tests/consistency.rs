@@ -1340,3 +1340,32 @@ fn rostgarten_sprites_exist_as_aseprite_files() {
         assert!(path.is_file(), "{} fehlt", path.display());
     }
 }
+
+/// Spec feste-ebenen AC-01: In den Level-Dateien sind genau die Wand-Ebenen
+/// als fest gekennzeichnet.
+#[test]
+fn level_files_flag_exactly_their_wall_layers_as_solid() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/levels");
+    for (name, want) in [
+        ("kabinett", vec!["moebel"]),
+        ("sporenwolke", vec!["pilze"]),
+        ("meridian", vec!["mauer", "dach"]),
+        ("kippfels", vec!["fels"]),
+        ("meer", vec!["haeuser"]),
+        ("rostgarten", vec![]),
+    ] {
+        let path = dir.join(format!("{name}.amigo"));
+        let level = amigo_engine::amigo_core::level_loader::load_level_from_file(&path)
+            .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let solid: Vec<&str> = level
+            .layers
+            .iter()
+            .filter(|l| l.solid)
+            .map(|l| l.name.as_str())
+            .collect();
+        assert_eq!(solid, want, "{name}");
+        // Der Editor liest dieselbe Datei strenger als das Spiel.
+        amigo_engine::amigo_core::level::load_level(&path)
+            .unwrap_or_else(|e| panic!("{} im Editor: {e}", path.display()));
+    }
+}

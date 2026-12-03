@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use crate::worlds::{sprite_or, Genre, World, WorldAction, NO_SOLID_LAYER};
 use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 // Spec: docs/specs/kippfels-sprites.md (32-Pixel-Felder, 64-Pixel-Figur,
@@ -176,11 +176,13 @@ impl KippfelsWorld {
                 .filter(|l| l.tiles.len() == cells)
                 .map(|l| l.tiles.as_slice())
         };
-        let Some(rock_ids) = layer(LAYER_ROCK) else {
-            return Err(format!(
-                "Ebene `{LAYER_ROCK}` fehlt oder hat die falsche Größe"
-            ));
-        };
+        // Fels ist, was das Level als fest kennzeichnet (Spec feste-ebenen);
+        // die Ebene `fels` wählt nur noch das Bild.
+        if !level.has_solid_layers() {
+            return Err(NO_SOLID_LAYER.into());
+        }
+        let solid = level.solid_grid();
+        let rock_ids = layer(LAYER_ROCK);
         let spikes = layer(LAYER_SPIKES);
 
         let point_of_one = |kind: &str| -> Result<(f32, f32), String> {
@@ -204,7 +206,7 @@ impl KippfelsWorld {
 
         let tiles = (0..cells)
             .map(|i| {
-                if rock_ids[i] != 0 {
+                if solid[i] {
                     T_SOLID
                 } else if spikes.is_some_and(|l| l[i] != 0) {
                     T_SPIKE
@@ -217,9 +219,9 @@ impl KippfelsWorld {
                 }
             })
             .collect();
-        let rock = rock_ids
-            .iter()
-            .map(|&id| {
+        let rock = (0..cells)
+            .map(|i| rock_ids.map_or(0, |ids| ids[i]))
+            .map(|id| {
                 if (1..=FRAME_SPIKE as u16).contains(&id) {
                     id as usize - 1
                 } else {
@@ -1401,7 +1403,8 @@ mod tests {
         assert!(reason(changed("\"player_spawn\"", "\"niemand\"")).contains("player_spawn"));
         assert!(reason(changed("\"kristall\"", "\"stein\"")).contains("kristall"));
         assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
-        assert!(reason(changed("name: \"fels\"", "name: \"sand\"")).contains("fels"));
+        // Ohne das Kennzeichen an der Wand-Ebene gibt es keine feste Ebene mehr.
+        assert!(reason(changed("solid: true", "solid: false")).contains("feste Ebene"));
     }
 
     #[test]
@@ -1438,5 +1441,47 @@ mod tests {
         w.reload_from_disk(&ctx);
         assert_eq!(w.tile_at(14, 9), T_EMPTY);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // --- Feste Ebenen (Spec feste-ebenen) -------------------------------------
+
+    /// Das Level mit geänderten Kennzeichen: `solid` nennt die festen Ebenen.
+    fn level_with_solid(solid: &[&str]) -> LoadedLevel {
+        let mut l = level();
+        for layer in &mut l.layers {
+            layer.solid = solid.contains(&layer.name.as_str());
+        }
+        l
+    }
+
+    #[test]
+    fn feste_ebenen_ac03_ac04_the_flag_decides_not_the_layer_name() {
+        let wall = |l: &LoadedLevel, (c, r): (i32, i32)| {
+            let w = KippfelsWorld::from_level(l).expect("gültiges Level");
+            w.tile_at(c, r) == T_SOLID
+        };
+        let (a, b) = ((0, 0), (14, 9));
+        // Ausgeliefert: A ist fest, B frei.
+        let l = level();
+        assert!(wall(&l, a) && !wall(&l, b));
+        // AC-03: Eine andere Ebene wird fest, ihr Feld B blockiert.
+        let l = level_with_solid(&["fels", "dornen"]);
+        assert!(wall(&l, a) && wall(&l, b));
+        // AC-04: Die frühere Wand-Ebene ist nicht mehr fest. Wo nur sie eine
+        // Kachel hat, blockiert nichts.
+        let mut l = level_with_solid(&["dornen"]);
+        let i = (a.1 * l.width as i32 + a.0) as usize;
+        for layer in l.layers.iter_mut().filter(|x| x.name == "dornen") {
+            layer.tiles[i] = 0;
+        }
+        assert!(!wall(&l, a) && wall(&l, b));
+    }
+
+    #[test]
+    fn feste_ebenen_ac05_a_level_without_a_solid_layer_is_rejected() {
+        match KippfelsWorld::from_level(&level_with_solid(&[])) {
+            Ok(_) => panic!("Level ohne feste Ebene hätte abgelehnt werden müssen"),
+            Err(reason) => assert!(reason.contains("feste Ebene"), "{reason}"),
+        }
     }
 }

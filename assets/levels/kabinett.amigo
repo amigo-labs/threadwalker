@@ -2255,6 +2255,7 @@
                 5,
             ],
             visible: true,
+            solid: true,
         ),
     ],
     entities: [
