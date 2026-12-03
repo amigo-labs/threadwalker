@@ -2331,6 +2331,7 @@
                 0,
             ],
             visible: true,
+            solid: true,
         ),
     ],
     entities: [

@@ -1167,6 +1167,7 @@
                 5,
             ],
             visible: true,
+            solid: true,
         ),
         (
             name: "sperren",
