@@ -366,9 +366,16 @@ impl MeridianWorld {
             && (py..py + PORTAL_SIZE.1 as f32).contains(&(self.player_y / TILE_SIZE))
     }
 
+    #[cfg(test)]
     fn is_solid(&self, x: f32, y: f32) -> bool {
-        let tx = (x / TILE_SIZE).floor() as i32;
-        let ty = (y / TILE_SIZE).floor() as i32;
+        self.solid_cell(
+            (x / TILE_SIZE).floor() as i32,
+            (y / TILE_SIZE).floor() as i32,
+        )
+    }
+
+    /// Ist das Feld fest? Außerhalb der Karte ist alles fest.
+    fn solid_cell(&self, tx: i32, ty: i32) -> bool {
         if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
             return true;
         }
@@ -376,21 +383,14 @@ impl MeridianWorld {
     }
 
     fn try_move(&self, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
-        let half = PLAYER_HALF;
-        let nx = x + dx;
-        let ny = y + dy;
-
-        let can_x = !self.is_solid(nx - half, y - half)
-            && !self.is_solid(nx + half, y - half)
-            && !self.is_solid(nx - half, y + half)
-            && !self.is_solid(nx + half, y + half);
-
-        let can_y = !self.is_solid(x - half, ny - half)
-            && !self.is_solid(x + half, ny - half)
-            && !self.is_solid(x - half, ny + half)
-            && !self.is_solid(x + half, ny + half);
-
-        (if can_x { nx } else { x }, if can_y { ny } else { y })
+        // Kachel-Kollision der Engine: erst x, dann y an der neuen Stelle.
+        // (Früher prüfte Meridian beide Achsen von der alten Position aus;
+        // schräg in eine Hausecke gelaufen, stand Amigo dann in der Mauer.)
+        let half = (PLAYER_HALF, PLAYER_HALF);
+        let moved = move_box((x, y), (dx, dy), half, TILE_SIZE as u32, |c, r| {
+            self.solid_cell(c, r)
+        });
+        (moved.x, moved.y)
     }
 
     fn nearest_npc(&self) -> Option<usize> {
@@ -1302,5 +1302,30 @@ mod tests {
         w.reload_from_disk(&ctx);
         assert!(!w.is_solid(house.0, house.1));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Fehlerfall: Schräg in eine Hausecke gelaufen, prüfte `try_move` beide
+    /// Achsen von der alten Position aus. Jede für sich war frei, zusammen
+    /// stand Amigo in der Mauer.
+    #[test]
+    fn walking_diagonally_into_a_house_corner_does_not_end_inside_the_wall() {
+        let mut w = MeridianWorld::new();
+        // Rechte untere Ecke von Orins Haus: Feld (7, 5), Pixel (256, 192).
+        let (corner_x, corner_y) = (8.0 * TILE_SIZE, 6.0 * TILE_SIZE);
+        w.player_x = corner_x + PLAYER_HALF + 1.5;
+        w.player_y = corner_y + PLAYER_HALF + 1.5;
+        assert!(!w.is_solid(w.player_x - PLAYER_HALF, w.player_y - PLAYER_HALF));
+        for tick in 0..30 {
+            w.walk(-1.0, -1.0);
+            assert!(
+                !w.is_solid(w.player_x - PLAYER_HALF, w.player_y - PLAYER_HALF),
+                "Tick {tick}: Amigos Ecke steckt im Haus ({}, {})",
+                w.player_x,
+                w.player_y
+            );
+        }
+        // Er gleitet an der Hauswand entlang weiter nach links.
+        assert!(w.player_x < corner_x, "x = {}", w.player_x);
+        assert!(w.player_y > corner_y + PLAYER_HALF, "y = {}", w.player_y);
     }
 }
