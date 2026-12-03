@@ -29,6 +29,35 @@ use crate::systems::localization::GameLocale;
 pub const NO_SOLID_LAYER: &str =
     "keine feste Ebene: im Editor bei der Wand-Ebene „Solid“ ankreuzen";
 
+/// Die Ebenen eines Levels, die eine Welt nicht beim Namen kennt (Spec
+/// weitere-ebenen): Sie zeichnet sie unverändert aus ihrem Kachelblatt.
+pub fn extra_layers(
+    level: &amigo_engine::prelude::LoadedLevel,
+    known: &[&str],
+) -> Vec<amigo_engine::amigo_core::level_loader::TileLayerData> {
+    level
+        .layers
+        .iter()
+        .filter(|layer| !known.contains(&layer.name.as_str()))
+        .cloned()
+        .collect()
+}
+
+/// Zeichnet die weiteren Ebenen einer Welt in der Reihenfolge der Datei.
+/// `cam_x`/`cam_y` ist die linke obere Ecke des Bildausschnitts in Weltpixeln.
+pub fn draw_extra_layers(
+    ctx: &mut amigo_engine::prelude::DrawContext,
+    layers: &[amigo_engine::amigo_core::level_loader::TileLayerData],
+    tile: f32,
+    tileset: &str,
+    (cam_x, cam_y): (f32, f32),
+) {
+    let origin = amigo_engine::prelude::RenderVec2::new(-cam_x, -cam_y);
+    for layer in layers {
+        ctx.draw_level_layer(layer, tile as u32, tileset, origin);
+    }
+}
+
 pub trait World {
     fn init(&mut self, ctx: &mut GameContext);
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction;

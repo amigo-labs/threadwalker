@@ -78,14 +78,17 @@ Welten mit Karte alle Ebenen zeichnen, die sie nicht selbst kennen.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
+| AC-01 | `weitere_ebenen_an_unknown_layer_is_drawn_above_the_ground_below_the_figures` in allen sechs Welten (game/src/worlds/<welt>/mod.rs) | built |        |
+| AC-02 | `weitere_ebenen_an_unknown_layer_is_drawn_above_the_ground_below_the_figures` in allen sechs Welten (game/src/worlds/<welt>/mod.rs): die Kachel folgt auf den Boden ihres Feldes, danach kommen weitere Einträge | built |        |
+| AC-03 | volle Gates: 175 Unit-Tests, 53 Konsistenz, 12 Smoke | built |        |
+| AC-04 | `weitere_ebenen_an_unknown_layer_is_drawn_above_the_ground_below_the_figures` in allen sechs Welten (game/src/worlds/<welt>/mod.rs), letzter Abschnitt | built |        |
+| AC-05 | `weitere_ebenen_ac05_a_retry_keeps_the_extra_layers` (game/src/worlds/rostgarten/mod.rs) | built |        |
+| AC-06 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-03: In Meridian im Editor die Ebene `zaun` angelegt, drei Mauerkacheln gemalt, „Solid“ angekreuzt, Strg+S, F9. Im weiterlaufenden Spiel ist der Zaun zu sehen, und Amigo bleibt von unten kommend davor stehen. Aufnahmen `docs/art/fenster-1080p/weitere_ebenen_editor.png`, `weitere_ebenen_spiel.png`. Die Level-Datei danach zurückgesetzt; nur in Meridian von Hand geprüft, echter Monitor nicht | built |        |
 
 ## Decisions
 
 - 2026-12-03: Auf „Mach weiter“ der Nutzerin bzw. des Nutzers zum Vorschlag „die Engine zeichnet
   Level-Ebenen, der Editor legt Ebenen an“.
+- 2026-12-03 (spec-build): Die neuen Tests waren vor dem Umbau rot (das Feld fehlte).
+- 2026-12-03 (spec-build): Der Test sucht sich ein Feld des Kachelblatts, das im Bild liegt; im
+  Kippfels liegt Fels nur am Bildrand, dort sucht er in der Bodenreihe.
