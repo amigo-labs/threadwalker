@@ -328,6 +328,7 @@ impl KabinettWorld {
         self.tiles[ty as usize * self.width + tx as usize]
     }
 
+    #[cfg(test)]
     fn is_solid(&self, x: f32, y: f32) -> bool {
         let tx = (x / TILE).floor() as i32;
         let ty = (y / TILE).floor() as i32;
@@ -335,19 +336,12 @@ impl KabinettWorld {
     }
 
     fn try_move(&self, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
-        let h = PLAYER_HALF;
-        let nx = x + dx;
-        let can_x = !self.is_solid(nx - h, y - h)
-            && !self.is_solid(nx + h, y - h)
-            && !self.is_solid(nx - h, y + h)
-            && !self.is_solid(nx + h, y + h);
-        let rx = if can_x { nx } else { x };
-        let ny = y + dy;
-        let can_y = !self.is_solid(rx - h, ny - h)
-            && !self.is_solid(rx + h, ny - h)
-            && !self.is_solid(rx - h, ny + h)
-            && !self.is_solid(rx + h, ny + h);
-        (rx, if can_y { ny } else { y })
+        // Kachel-Kollision der Engine: erst x, dann y.
+        let half = (PLAYER_HALF, PLAYER_HALF);
+        let moved = move_box((x, y), (dx, dy), half, TILE as u32, |c, r| {
+            self.tile_at(c, r) == T_WALL
+        });
+        (moved.x, moved.y)
     }
 
     fn cleared(&self) -> bool {

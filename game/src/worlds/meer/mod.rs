@@ -490,23 +490,13 @@ impl MeerWorld {
         }
     }
 
-    fn walkable_at(&self, x: f32, y: f32) -> bool {
-        let (c, r) = Self::cell_of(x, y);
-        self.walkable(c, r)
-    }
-
     fn try_move(&self, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
-        let h = PLAYER_HALF;
-        let fits = |x: f32, y: f32| {
-            self.walkable_at(x - h, y - h)
-                && self.walkable_at(x + h, y - h)
-                && self.walkable_at(x - h, y + h)
-                && self.walkable_at(x + h, y + h)
-        };
-        let nx = x + dx;
-        let rx = if fits(nx, y) { nx } else { x };
-        let ny = y + dy;
-        (rx, if fits(rx, ny) { ny } else { y })
+        // Kachel-Kollision der Engine: erst x, dann y.
+        let half = (PLAYER_HALF, PLAYER_HALF);
+        let moved = move_box((x, y), (dx, dy), half, TILE as u32, |c, r| {
+            !self.walkable(c, r)
+        });
+        (moved.x, moved.y)
     }
 
     /// Grenzt Amigos Feld orthogonal an Wasser oder einen verborgenen Steg?

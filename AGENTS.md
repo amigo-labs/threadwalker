@@ -51,8 +51,10 @@ Editor in `init` ihr Level und ihre Entity-Typen (`ctx.set_editor_level`,
 `ctx.set_editor_entity_types`), dann öffnet F9 das Level der gespielten Welt. Amboss und Frequenz
 haben keine Karte. Vorbild für neue Welten:
 `SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art) und `MeerWorld::from_level`
-(Routen als Pfade), `MeridianWorld::from_level` (Figuren und Gebäude als Entities), `RostgartenWorld::from_level` (Weg aus Eckpunkten). Der
-nächste Schritt von ADR-003 ist Logik in der Engine (zuerst gemeinsame Kachel-Kollision).
+(Routen als Pfade), `MeridianWorld::from_level` (Figuren und Gebäude als Entities), `RostgartenWorld::from_level` (Weg aus Eckpunkten). Erste
+Logik aus der Engine: die Kachel-Kollision (`move_box`, `box_overlaps_solid` aus dem Prelude) in
+Kabinett, Meer, Sporenwolke, Meridian und Kippfels; jede Welt gibt nur noch an, welches Feld fest
+ist.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas

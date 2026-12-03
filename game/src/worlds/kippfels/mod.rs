@@ -315,18 +315,12 @@ impl KippfelsWorld {
         self.tiles[ty as usize * self.width + tx as usize]
     }
 
-    fn is_solid(&self, x: f32, y: f32) -> bool {
-        let tx = (x / TILE).floor() as i32;
-        let ty = (y / TILE).floor() as i32;
-        self.tile_at(tx, ty) == T_SOLID
-    }
-
-    /// Steckt die Box um (cx, cy) in einem festen Feld? Die Box ist höher als
-    /// ein Feld, darum zählen auch die Punkte auf halber Höhe.
+    /// Steckt die Box um (cx, cy) in einem festen Feld? Die Engine prüft
+    /// jedes Feld, das die Box berührt (sie ist höher als ein Feld).
     fn solid_box(&self, cx: f32, cy: f32) -> bool {
-        [-HALF_H, 0.0, HALF_H]
-            .iter()
-            .any(|dy| self.is_solid(cx - HALF_W, cy + dy) || self.is_solid(cx + HALF_W, cy + dy))
+        box_overlaps_solid((cx, cy), (HALF_W, HALF_H), TILE as u32, |c, r| {
+            self.tile_at(c, r) == T_SOLID
+        })
     }
 
     /// Überlappt die Box ein Feld dieses Sondertyps?
@@ -499,17 +493,18 @@ impl KippfelsWorld {
             self.vy = self.vy.clamp(-MAX_FALL, MAX_FALL);
 
             // --- Bewegung mit Tile-Kollision (achsenweise) ---
-            let nx = self.px + self.vx * dt;
-            if !self.solid_box(nx, self.py) {
-                self.px = nx;
-            } else {
+            let moved = move_box(
+                (self.px, self.py),
+                (self.vx * dt, self.vy * dt),
+                (HALF_W, HALF_H),
+                TILE as u32,
+                |c, r| self.tile_at(c, r) == T_SOLID,
+            );
+            (self.px, self.py) = (moved.x, moved.y);
+            if moved.blocked_x {
                 self.vx = 0.0;
             }
-
-            let ny = self.py + self.vy * dt;
-            if !self.solid_box(self.px, ny) {
-                self.py = ny;
-            } else {
+            if moved.blocked_y {
                 self.vy = 0.0;
             }
         }
