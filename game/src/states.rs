@@ -16,6 +16,14 @@ use crate::systems::rewind::{GameRewind, GameSnapshot};
 use crate::ui::{inventory_ui, journal_ui};
 use crate::worlds::{ActiveWorld, WorldAction, WorldRegistry};
 
+/// Taste für das Schnellladen. Mit dem Feature `editor` gehört F9 dem
+/// Level-Editor der Engine, dann lädt F8.
+const QUICKLOAD_KEY: KeyCode = if cfg!(feature = "editor") {
+    KeyCode::F8
+} else {
+    KeyCode::F9
+};
+
 /// Alle Top-Level Zustände des Spiels.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GameState {
@@ -459,7 +467,7 @@ impl Game for Threadwalker {
             self.state = GameState::Pause;
         }
 
-        // Quicksave (F5) / Quickload (F9) – funktioniert in Loom und InWorld.
+        // Quicksave (F5) / Quickload (F9, mit Editor F8) – funktioniert in Loom und InWorld.
         if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
             if ctx.input.pressed(KeyCode::F5) {
                 let save = GamePersistence::build_save(
@@ -480,7 +488,7 @@ impl Game for Threadwalker {
                 };
                 self.push_toast(toast);
             }
-            if ctx.input.pressed(KeyCode::F9) {
+            if ctx.input.pressed(QUICKLOAD_KEY) {
                 let loaded = match self.persistence.load(0) {
                     Ok(save) => Some(save),
                     Err(e) => {

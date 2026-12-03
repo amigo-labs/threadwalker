@@ -16,34 +16,48 @@ use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 // Spec: docs/specs/rostgarten-sprites.md (32-Pixel-Felder, Gitter 32×18:
 // größer als das Bild, die Kamera folgt dem Bau-Cursor).
 const CELL: f32 = 32.0;
-const GW: usize = 32;
-const GH: usize = 18;
+
+/// Name der Level-Datei unter `assets/levels/` (ADR-003; Spec:
+/// docs/specs/rostgarten-level-daten.md).
+pub const LEVEL_NAME: &str = "rostgarten";
+/// Die Level-Datei, eingebettet für Tests und als Rückfall ohne Platte.
+const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/rostgarten.amigo");
+const LAYER_GROUND: &str = "boden";
+const LAYER_PATH: &str = "pfad";
+/// Der Weg der Creeps: nur seine Eckpunkte, der letzte ist der Kern.
+const PATH_CREEPS: &str = "creeps";
+const ENTITY_CURSOR: &str = "cursor_start";
+/// Start des Bau-Cursors, wenn das Level keinen nennt.
+const DEFAULT_CURSOR: (usize, usize) = (5, 5);
+
+/// Kachelblatt für Spiel und Editor: ein Bild je Feld, Kachel-Nummer im
+/// Level = Bild + 1. Bilder 0–3: Boden, 4–5: Pfad.
+const TILESET: &str = "rostgarten/tiles";
+const FRAME_PATH: usize = 4;
+
+/// Bild einer Kachel innerhalb ihrer Gruppe; Unbekanntes wird das erste.
+fn variant(id: u16, first: u16, count: u16) -> usize {
+    if (first..first + count).contains(&id) {
+        (id - first) as usize
+    } else {
+        0
+    }
+}
 
 /// Sprites des Rostgartens mit ihrer Größe (Name unter `assets/sprites/`).
-pub const SPRITES: [(&str, u32, u32); 11] = [
+pub const SPRITES: [(&str, u32, u32); 6] = [
     ("amigo", 64, 64),
-    ("rostgarten/boden_0", 32, 32),
-    ("rostgarten/boden_1", 32, 32),
-    ("rostgarten/boden_2", 32, 32),
-    ("rostgarten/boden_3", 32, 32),
-    ("rostgarten/pfad_0", 32, 32),
-    ("rostgarten/pfad_1", 32, 32),
+    (TILESET, 192, 32),
     ("rostgarten/kern", 32, 48),
     ("rostgarten/turm", 32, 40),
     ("rostgarten/turm_verbunden", 32, 40),
     ("rostgarten/creep", 24, 24),
 ];
-const BODEN: [&str; 4] = [
-    "rostgarten/boden_0",
-    "rostgarten/boden_1",
-    "rostgarten/boden_2",
-    "rostgarten/boden_3",
-];
-const PFAD: [&str; 2] = ["rostgarten/pfad_0", "rostgarten/pfad_1"];
 /// Ein Turm ragt 8 Pixel ins Feld darüber, der Kern 16.
 const TOWER_HEIGHT: f32 = 40.0;
 const CORE_HEIGHT: f32 = 48.0;
@@ -117,6 +131,13 @@ enum Phase {
 }
 
 pub struct RostgartenWorld {
+    /// Gittergröße in Feldern.
+    width: usize,
+    height: usize,
+    /// Pro Feld: Bild im Kachelblatt (Boden oder Pfad).
+    ground: Vec<usize>,
+    /// Feld, auf dem der Bau-Cursor beginnt.
+    cursor_start: (usize, usize),
     /// true = Bau-Feld, false = Pfad/Kern (nicht bebaubar).
     buildable: Vec<bool>,
     path: Vec<(f32, f32)>,
@@ -152,19 +173,147 @@ impl Default for RostgartenWorld {
 }
 
 impl RostgartenWorld {
+    /// Die Welt aus der eingebetteten Level-Datei. Die Datei wird beim
+    /// Bauen eingebettet und von Tests geprüft; sollte sie dennoch nicht
+    /// passen, entsteht ein Garten mit einer einzigen Bahn statt einer Panic.
     pub fn new() -> Self {
-        let path_cells = build_path();
-        let core_cell = *path_cells.last().unwrap();
-
-        let mut buildable = vec![true; GW * GH];
-        for (c, r) in &path_cells {
-            buildable[r * GW + c] = false;
+        match load_level_from_str(LEVEL_SOURCE).and_then(|level| Self::from_level(&level)) {
+            Ok(world) => world,
+            Err(e) => {
+                eprintln!("Rostgarten: eingebettetes Level unbrauchbar ({e}), eine Bahn");
+                Self::single_lane()
+            }
         }
+    }
+
+    /// Baut die Welt aus einem geladenen Level. Lehnt Level ab, aus denen
+    /// sich kein spielbarer Rostgarten bauen lässt, und nennt den Grund.
+    pub fn from_level(level: &LoadedLevel) -> Result<Self, String> {
+        if level.tile_size as f32 != CELL {
+            return Err(format!(
+                "Feldgröße {} statt {}",
+                level.tile_size, CELL as u32
+            ));
+        }
+        let (width, height) = (level.width as usize, level.height as usize);
+        if width == 0 || height == 0 {
+            return Err("Gitter ohne Felder".into());
+        }
+        let cells = width * height;
+        let layer = |name: &str| {
+            level
+                .find_layer(name)
+                .filter(|l| l.tiles.len() == cells)
+                .map(|l| l.tiles.as_slice())
+        };
+        let Some(ground_ids) = layer(LAYER_GROUND) else {
+            return Err(format!(
+                "Ebene `{LAYER_GROUND}` fehlt oder hat die falsche Größe"
+            ));
+        };
+        let path_ids = layer(LAYER_PATH);
+        let cell = |(x, y): (f32, f32)| {
+            (
+                ((x / CELL).floor().max(0.0) as usize).min(width - 1),
+                ((y / CELL).floor().max(0.0) as usize).min(height - 1),
+            )
+        };
+
+        let Some(route) = level.find_path(PATH_CREEPS) else {
+            return Err(format!("Pfad `{PATH_CREEPS}` fehlt"));
+        };
+        if route.points.len() < 2 {
+            return Err(format!(
+                "Pfad `{PATH_CREEPS}` braucht mindestens zwei Punkte"
+            ));
+        }
+        // Die Felder zwischen den Eckpunkten auffüllen.
+        let mut path_cells: Vec<(usize, usize)> = vec![cell(route.points[0])];
+        for &point in &route.points[1..] {
+            let (tc, tr) = cell(point);
+            let (mut c, mut r) = path_cells[path_cells.len() - 1];
+            if c != tc && r != tr {
+                return Err(format!(
+                    "Pfad `{PATH_CREEPS}`: Abschnitt von ({c},{r}) nach ({tc},{tr}) ist schräg"
+                ));
+            }
+            while (c, r) != (tc, tr) {
+                c = if c < tc {
+                    c + 1
+                } else {
+                    c - usize::from(c > tc)
+                };
+                r = if r < tr {
+                    r + 1
+                } else {
+                    r - usize::from(r > tr)
+                };
+                path_cells.push((c, r));
+            }
+        }
+        if path_cells.len() < 2 {
+            return Err(format!("Pfad `{PATH_CREEPS}` hat keine Länge"));
+        }
+
+        let mut buildable: Vec<bool> = (0..cells)
+            .map(|i| path_ids.is_none_or(|l| l[i] == 0))
+            .collect();
+        for &(c, r) in &path_cells {
+            buildable[r * width + c] = false;
+        }
+        let ground = (0..cells)
+            .map(|i| match path_ids.map_or(0, |l| l[i]) {
+                0 => variant(ground_ids[i], 1, FRAME_PATH as u16),
+                id => FRAME_PATH + variant(id, FRAME_PATH as u16 + 1, 2),
+            })
+            .collect();
+        let cursor_start = match level.spawn_points(ENTITY_CURSOR).first() {
+            Some(&point) => cell(point),
+            None => (
+                DEFAULT_CURSOR.0.min(width - 1),
+                DEFAULT_CURSOR.1.min(height - 1),
+            ),
+        };
+        Ok(Self::assemble(
+            (width, height),
+            buildable,
+            ground,
+            &path_cells,
+            cursor_start,
+        ))
+    }
+
+    /// Eine einzige Bahn quer durch ein kleines Gitter: nur der Rückfall von `new`.
+    fn single_lane() -> Self {
+        let (width, height) = (20usize, 12usize);
+        let path_cells: Vec<(usize, usize)> = (0..width - 2).map(|c| (c, 6)).collect();
+        let on_path = |i: usize| i / width == 6 && i % width < width - 2;
+        Self::assemble(
+            (width, height),
+            (0..width * height).map(|i| !on_path(i)).collect(),
+            (0..width * height)
+                .map(|i| if on_path(i) { FRAME_PATH } else { 0 })
+                .collect(),
+            &path_cells,
+            DEFAULT_CURSOR,
+        )
+    }
+
+    /// Setzt eine frische Partie auf diesem Gitter auf. `path_cells` hat
+    /// mindestens ein Feld; das letzte ist der Kern.
+    fn assemble(
+        (width, height): (usize, usize),
+        buildable: Vec<bool>,
+        ground: Vec<usize>,
+        path_cells: &[(usize, usize)],
+        cursor_start: (usize, usize),
+    ) -> Self {
+        let core_cell = path_cells.last().copied().unwrap_or((0, 0));
 
         // Pixel-Wegpunkte (Zellzentren).
         let path: Vec<(f32, f32)> = path_cells
             .iter()
-            .map(|(c, r)| (*c as f32 * CELL + CELL / 2.0, *r as f32 * CELL + CELL / 2.0))
+            .map(|&(c, r)| Self::cell_center(c, r))
             .collect();
 
         let waves = vec![
@@ -191,14 +340,19 @@ impl RostgartenWorld {
             },
         ];
 
+        let (camera_x, camera_y) = Self::cell_center(cursor_start.0, cursor_start.1);
         Self {
+            width,
+            height,
+            ground,
+            cursor_start,
             buildable,
             path,
             core_cell,
             towers: Vec::new(),
             enemies: Vec::new(),
             waves,
-            cursor: (5, 5),
+            cursor: cursor_start,
             link_from: None,
             energy: START_ENERGY,
             core_hp: CORE_HP_START,
@@ -209,8 +363,8 @@ impl RostgartenWorld {
             intro_timer: 0.0,
             completed: false,
             ticks: 0,
-            camera_x: 5.5 * CELL,
-            camera_y: 5.5 * CELL,
+            camera_x,
+            camera_y,
         }
     }
 
@@ -225,7 +379,7 @@ impl RostgartenWorld {
     /// Linke obere Ecke des Bildausschnitts in Weltpixeln. Der Bildrand
     /// bleibt im Gitter; der Kamerapunkt liegt an der Bildmitte.
     fn camera_origin(&self) -> (f32, f32) {
-        let (mw, mh) = (GW as f32 * CELL, GH as f32 * CELL);
+        let (mw, mh) = (self.width as f32 * CELL, self.height as f32 * CELL);
         let (hw, hh) = (crate::SCREEN_W / 2.0, crate::SCREEN_H / 2.0);
         let cx = self.camera_x.clamp(hw, (mw - hw).max(hw));
         let cy = self.camera_y.clamp(hh, (mh - hh).max(hh));
@@ -253,9 +407,40 @@ impl RostgartenWorld {
     /// Besuch – ist `bessi_found` schon gesetzt, geht es direkt in die erste
     /// Welle (sonst wiederholt sich der Erstkontakt-Text bei jedem Retry).
     fn reset(&mut self, skip_intro: bool) {
-        *self = RostgartenWorld::new();
+        // Dasselbe Gitter noch einmal, auch wenn es von der Platte kam.
+        let path_cells: Vec<(usize, usize)> = self
+            .path
+            .iter()
+            .map(|&(x, y)| ((x / CELL) as usize, (y / CELL) as usize))
+            .collect();
+        *self = Self::assemble(
+            (self.width, self.height),
+            std::mem::take(&mut self.buildable),
+            std::mem::take(&mut self.ground),
+            &path_cells,
+            self.cursor_start,
+        );
         if skip_intro {
             self.phase = Phase::Spawning;
+        }
+    }
+
+    /// Baut die Welt aus der Level-Datei auf der Platte neu und meldet, ob
+    /// das gelang. Schlägt das Laden oder Bauen fehl, bleibt die bisherige
+    /// Welt.
+    fn reload_from_disk(&mut self, ctx: &GameContext) -> bool {
+        match ctx
+            .load_level(LEVEL_NAME)
+            .and_then(|level| Self::from_level(&level))
+        {
+            Ok(world) => {
+                *self = world;
+                true
+            }
+            Err(e) => {
+                eprintln!("Rostgarten: Level nicht übernommen ({e})");
+                false
+            }
         }
     }
 
@@ -326,20 +511,20 @@ impl RostgartenWorld {
         if input.left && self.cursor.0 > 0 {
             self.cursor.0 -= 1;
         }
-        if input.right && self.cursor.0 < GW - 1 {
+        if input.right && self.cursor.0 < self.width - 1 {
             self.cursor.0 += 1;
         }
         if input.up && self.cursor.1 > 0 {
             self.cursor.1 -= 1;
         }
-        if input.down && self.cursor.1 < GH - 1 {
+        if input.down && self.cursor.1 < self.height - 1 {
             self.cursor.1 += 1;
         }
 
         // --- Turm bauen ---
         if input.build {
             let (c, r) = self.cursor;
-            let idx = r * GW + c;
+            let idx = r * self.width + c;
             if self.buildable[idx] && self.tower_at(c, r).is_none() && self.energy >= TOWER_COST {
                 self.energy -= TOWER_COST;
                 self.towers.push(Tower {
@@ -505,9 +690,34 @@ impl RostgartenWorld {
 }
 
 impl World for RostgartenWorld {
-    fn init(&mut self, _ctx: &mut GameContext) {}
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[ENTITY_CURSOR]);
+        // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
+        // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
+        if ctx
+            .assets
+            .base_path()
+            .join("levels")
+            .join(format!("{LEVEL_NAME}.amigo"))
+            .is_file()
+        {
+            self.reload_from_disk(ctx);
+        }
+    }
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        // Ein geändertes Level beginnt die Partie von vorn; das Bessi-Intro
+        // läuft dabei nicht noch einmal.
+        if ctx.level_reloaded(LEVEL_NAME)
+            && self.reload_from_disk(ctx)
+            && player.has_flag("bessi_found")
+        {
+            self.phase = Phase::Spawning;
+        }
         player.worlds_visited.insert("rostgarten".into());
 
         if let Some(action) = self.try_finish(player) {
@@ -543,8 +753,8 @@ impl World for RostgartenWorld {
         };
 
         // Gitter
-        for r in 0..GH {
-            for c in 0..GW {
+        for r in 0..self.height {
+            for c in 0..self.width {
                 let x = ox + c as f32 * CELL;
                 let y = oy + r as f32 * CELL;
                 if !(crate::VIEW_LEFT - CELL..=crate::VIEW_RIGHT).contains(&x)
@@ -552,22 +762,17 @@ impl World for RostgartenWorld {
                 {
                     continue;
                 }
-                let build = self.buildable[r * GW + c];
-                let variant = c * 7 + r * 13;
-                let (name, col) = if build {
-                    (
-                        BODEN[variant % BODEN.len()],
-                        Color::new(0.16, 0.14, 0.12, 1.0),
-                    )
-                } else {
-                    (
-                        PFAD[variant % PFAD.len()],
-                        Color::new(0.20, 0.16, 0.10, 1.0),
-                    )
-                };
-                sprite_or(ctx, name, x, y, false, |ctx| {
+                let frame = self.ground[r * self.width + c];
+                let before = ctx.sprites.len();
+                ctx.draw_frame_ex(TILESET, frame, RenderVec2::new(x, y), |_| {});
+                if ctx.sprites.len() == before {
+                    let col = if self.buildable[r * self.width + c] {
+                        Color::new(0.16, 0.14, 0.12, 1.0)
+                    } else {
+                        Color::new(0.20, 0.16, 0.10, 1.0)
+                    };
                     ctx.draw_rect(Rect::new(x, y, CELL - 1.0, CELL - 1.0), col);
-                });
+                }
             }
         }
 
@@ -696,7 +901,7 @@ impl World for RostgartenWorld {
         let (cc, cr) = self.cursor;
         let cx = ox + cc as f32 * CELL;
         let cy = oy + cr as f32 * CELL;
-        let valid = self.buildable[cr * GW + cc] && self.tower_at(cc, cr).is_none();
+        let valid = self.buildable[cr * self.width + cc] && self.tower_at(cc, cr).is_none();
         let cur_col = if self.link_from.is_some() {
             Color::new(0.9, 0.6, 0.25, 0.9)
         } else if valid {
@@ -829,43 +1034,6 @@ impl World for RostgartenWorld {
     }
 }
 
-/// Baut den gewundenen Creep-Pfad als Liste von Gitterzellen (col, row).
-/// Letzte Zelle ist der Kern.
-fn build_path() -> Vec<(usize, usize)> {
-    let mut p = Vec::new();
-    let push = |c: usize, r: usize, p: &mut Vec<(usize, usize)>| {
-        if p.last() != Some(&(c, r)) {
-            p.push((c, r));
-        }
-    };
-
-    // Vier Bahnen (Reihen 2, 6, 10, 14), abwechselnd nach rechts und links,
-    // verbunden über die Spalten 28 und 3.
-    for c in 0..=28 {
-        push(c, 2, &mut p);
-    }
-    for r in 2..=6 {
-        push(28, r, &mut p);
-    }
-    for c in (3..=28).rev() {
-        push(c, 6, &mut p);
-    }
-    for r in 6..=10 {
-        push(3, r, &mut p);
-    }
-    for c in 3..=28 {
-        push(c, 10, &mut p);
-    }
-    for r in 10..=14 {
-        push(28, r, &mut p);
-    }
-    // Letzte Bahn nach links bis zum Kern.
-    for c in (4..=28).rev() {
-        push(c, 14, &mut p);
-    }
-    p
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -912,10 +1080,66 @@ mod tests {
 
     // --- ADR-002 Schritt 3 (docs/specs/rostgarten-sprites.md) ---
 
+    use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;
+    use amigo_engine::SpriteEntry;
 
     const TEX0: u32 = 800;
+    /// Bilder im Kachelblatt.
+    const TILE_FRAMES: usize = 6;
+
+    // Das frühere Gitter, nur noch als Vergleich für die Level-Datei.
+    const GW: usize = 32;
+    const GH: usize = 18;
+
+    /// Baut den gewundenen Creep-Pfad als Liste von Gitterzellen (col, row).
+    /// Letzte Zelle ist der Kern.
+    fn build_path() -> Vec<(usize, usize)> {
+        let mut p = Vec::new();
+        let push = |c: usize, r: usize, p: &mut Vec<(usize, usize)>| {
+            if p.last() != Some(&(c, r)) {
+                p.push((c, r));
+            }
+        };
+
+        // Vier Bahnen (Reihen 2, 6, 10, 14), abwechselnd nach rechts und links,
+        // verbunden über die Spalten 28 und 3.
+        for c in 0..=28 {
+            push(c, 2, &mut p);
+        }
+        for r in 2..=6 {
+            push(28, r, &mut p);
+        }
+        for c in (3..=28).rev() {
+            push(c, 6, &mut p);
+        }
+        for r in 6..=10 {
+            push(3, r, &mut p);
+        }
+        for c in 3..=28 {
+            push(c, 10, &mut p);
+        }
+        for r in 10..=14 {
+            push(28, r, &mut p);
+        }
+        // Letzte Bahn nach links bis zum Kern.
+        for c in (4..=28).rev() {
+            push(c, 14, &mut p);
+        }
+        p
+    }
+
+    /// Bild des Kachelblatts, das dieser Eintrag zeichnet.
+    fn frame_of(s: &SpriteInstance) -> Option<usize> {
+        (s.texture_id == tex(TILESET)).then(|| (s.uv_x * TILE_FRAMES as f32).round() as usize)
+    }
+
+    fn tiles_of(list: &[SpriteInstance], frames: std::ops::Range<usize>) -> usize {
+        list.iter()
+            .filter(|s| frame_of(s).is_some_and(|f| frames.contains(&f)))
+            .count()
+    }
 
     fn tex(name: &str) -> TextureId {
         let i = SPRITES
@@ -928,7 +1152,30 @@ mod tests {
     fn ctx_with_sprites() -> GameContext {
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         for (name, w, h) in SPRITES {
-            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+            if name != TILESET {
+                ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+                continue;
+            }
+            let n = TILE_FRAMES as f32;
+            let frames = (0..TILE_FRAMES as u32)
+                .map(|i| SpriteFrame {
+                    x: i * 32,
+                    y: 0,
+                    w: 32,
+                    h: 32,
+                    uv: Rect::new(i as f32 / n, 0.0, 1.0 / n, 1.0),
+                    origin: [0.0, 0.0],
+                })
+                .collect();
+            ctx.register_sprite(
+                name.to_string(),
+                SpriteEntry {
+                    texture: tex(name),
+                    size: (w, h),
+                    frames,
+                    atlas: false,
+                },
+            );
         }
         ctx
     }
@@ -1165,8 +1412,8 @@ mod tests {
 
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
-        let ground: usize = BODEN.iter().map(|n| all(&list, n).len()).sum();
-        let path: usize = PFAD.iter().map(|n| all(&list, n).len()).sum();
+        let ground = tiles_of(&list, 0..FRAME_PATH);
+        let path = tiles_of(&list, FRAME_PATH..TILE_FRAMES);
         // Sichtbar sind 20 Spalten und 12 angeschnittene Reihen, nicht das ganze Gitter.
         assert!(
             ground > 150 && path > 30,
@@ -1202,5 +1449,157 @@ mod tests {
         let rects = draw_list(&w, &bare);
         assert!(rects.iter().all(|s| s.texture_id == TextureId(0)));
         assert!(rects.len() > 200, "nur {} Rechtecke", rects.len());
+    }
+
+    // --- Level aus der .amigo-Datei (Spec rostgarten-level-daten) -------------
+
+    fn level() -> LoadedLevel {
+        load_level_from_str(LEVEL_SOURCE).expect("eingebettetes Level")
+    }
+
+    /// Das Level mit einer Änderung am RON-Text, neu geladen.
+    fn changed(from: &str, to: &str) -> Result<LoadedLevel, String> {
+        assert!(LEVEL_SOURCE.contains(from), "{from} nicht in der Datei");
+        load_level_from_str(&LEVEL_SOURCE.replacen(from, to, 1))
+    }
+
+    /// Die Felder, über die die Creeps laufen.
+    fn route(w: &RostgartenWorld) -> Vec<(usize, usize)> {
+        w.path
+            .iter()
+            .map(|&(x, y)| ((x / CELL) as usize, (y / CELL) as usize))
+            .collect()
+    }
+
+    #[test]
+    fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
+        let l = level();
+        assert_eq!((l.width, l.height, l.tile_size), (32, 18, 32));
+        for layer in [LAYER_GROUND, LAYER_PATH] {
+            assert!(l.find_layer(layer).is_some(), "Ebene {layer}");
+        }
+        let creeps = l.find_path(PATH_CREEPS).expect("Pfad creeps");
+        assert_eq!(creeps.points.len(), 8, "nur die Eckpunkte");
+        assert!(!creeps.closed);
+        assert_eq!(l.spawn_points(ENTITY_CURSOR).len(), 1);
+        assert_eq!(l.metadata.get("tileset").map(String::as_str), Some(TILESET));
+        for layer in &l.layers {
+            assert!(layer.tiles.iter().all(|&t| (t as usize) <= TILE_FRAMES));
+        }
+    }
+
+    #[test]
+    fn level_ac02_world_from_the_file_matches_the_former_garden() {
+        let w = RostgartenWorld::new();
+        let former = build_path();
+        assert_eq!((w.width, w.height), (GW, GH));
+        assert_eq!(route(&w), former);
+        assert_eq!(w.core_cell, (4, 14));
+        for i in 0..GW * GH {
+            let on_path = former.contains(&(i % GW, i / GW));
+            assert_eq!(w.buildable[i], !on_path, "Feld ({},{})", i % GW, i / GW);
+        }
+        assert_eq!((w.cursor, w.cursor_start), ((5, 5), (5, 5)));
+        assert_eq!((w.camera_x, w.camera_y), (5.5 * CELL, 5.5 * CELL));
+    }
+
+    #[test]
+    fn level_ac03_frames_come_from_the_layers() {
+        let l = level();
+        let ctx = ctx_with_sprites();
+        let mut w = RostgartenWorld::new();
+        let (mut ground, mut path) = (0, 0);
+        for cursor in [(5, 5), (26, 12)] {
+            w.cursor = cursor;
+            (w.camera_x, w.camera_y) = RostgartenWorld::cell_center(cursor.0, cursor.1);
+            let list = draw_list(&w, &ctx);
+            let (ox, oy) = w.camera_origin();
+            for s in &list {
+                let Some(frame) = frame_of(s) else { continue };
+                let c = ((s.x + ox) / CELL).round() as u32;
+                let r = ((s.y + oy) / CELL).round() as u32;
+                if frame < FRAME_PATH {
+                    assert_eq!(l.tile_at_layer(LAYER_PATH, c, r), 0, "Boden ({c},{r})");
+                    assert_eq!(l.tile_at_layer(LAYER_GROUND, c, r) as usize, frame + 1);
+                    ground += 1;
+                } else {
+                    assert_eq!(
+                        l.tile_at_layer(LAYER_PATH, c, r) as usize,
+                        frame + 1,
+                        "Pfad ({c},{r})"
+                    );
+                    path += 1;
+                }
+            }
+        }
+        assert!(ground > 300 && path > 60, "{ground} Boden, {path} Pfad");
+    }
+
+    #[test]
+    fn level_ac04_unusable_levels_are_rejected_with_a_reason() {
+        let reason = |l: Result<LoadedLevel, String>| match l
+            .and_then(|l| RostgartenWorld::from_level(&l))
+        {
+            Ok(_) => panic!("Level hätte abgelehnt werden müssen"),
+            Err(e) => e,
+        };
+        assert!(reason(changed("name: \"creeps\"", "name: \"wind\"")).contains("creeps"));
+        assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
+        assert!(reason(changed("name: \"boden\"", "name: \"sand\"")).contains("boden"));
+        // Schräg: der zweite Eckpunkt rutscht eine Reihe tiefer.
+        let slanted = reason(changed("(912.0, 80.0)", "(912.0, 112.0)"));
+        assert!(slanted.contains("schräg"), "{slanted}");
+        let mut short = level();
+        short.paths[0].points.truncate(1);
+        let short = reason(Ok(short));
+        assert!(short.contains("zwei Punkte"), "{short}");
+    }
+
+    #[test]
+    fn level_ac06_retry_keeps_a_changed_level() {
+        // Ein Level mit kürzerem Weg: nur die erste Bahn.
+        let mut l = level();
+        l.paths[0].points.truncate(2);
+        let mut w = RostgartenWorld::from_level(&l).expect("kurzer Weg ist gültig");
+        assert_eq!(route(&w).len(), 29);
+        assert_eq!(w.core_cell, (28, 2));
+        let before = (route(&w), w.buildable.clone(), w.ground.clone());
+        w.energy = 0;
+        w.phase = Phase::Lost;
+        w.reset(true);
+        assert_eq!((route(&w), w.buildable.clone(), w.ground.clone()), before);
+        assert_eq!(w.core_cell, (28, 2));
+        assert_eq!((w.energy, w.core_hp), (START_ENERGY, CORE_HP_START));
+        assert_eq!(w.phase, Phase::Spawning);
+    }
+
+    #[test]
+    fn level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world() {
+        let dir = std::env::temp_dir().join(format!("rostgarten-level-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("levels")).expect("Testordner");
+        let file = dir.join("levels").join("rostgarten.amigo");
+        let base = dir.to_str().expect("Pfad als Text");
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, base);
+
+        // Ohne Datei: `init` lässt die eingebettete Welt stehen.
+        let mut w = RostgartenWorld::new();
+        w.init(&mut ctx);
+        assert_eq!(w.cursor, (5, 5));
+
+        // Mit Datei (der Cursor beginnt woanders): die Datei gilt.
+        let moved = LEVEL_SOURCE.replace(
+            "x: 176.0,\n            y: 176.0,",
+            "x: 304.0,\n            y: 112.0,",
+        );
+        assert_ne!(moved, LEVEL_SOURCE);
+        std::fs::write(&file, moved).expect("Level schreiben");
+        w.init(&mut ctx);
+        assert_eq!(w.cursor, (9, 3));
+
+        // Kaputte Datei: Meldung, die Welt bleibt.
+        std::fs::write(&file, "( kein level").expect("Level schreiben");
+        assert!(!w.reload_from_disk(&ctx));
+        assert_eq!(w.cursor, (9, 3));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

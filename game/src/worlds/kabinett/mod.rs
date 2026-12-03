@@ -17,11 +17,28 @@ use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 /// Feldgröße in Pixeln (ADR-002; Spec: docs/specs/kabinett-sprites.md).
 const TILE: f32 = 32.0;
-const MAP_W: usize = 40;
-const MAP_H: usize = 28;
+/// Name der Level-Datei unter `assets/levels/` (ADR-003; Spec:
+/// docs/specs/kabinett-level-daten.md).
+pub const LEVEL_NAME: &str = "kabinett";
+/// Eingebettete Fassung derselben Datei: Rückfall, wenn sie nicht auf der
+/// Platte liegt, und Quelle für Tests ohne Dateisystem-Kontext.
+pub const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/kabinett.amigo");
+/// Ebenen und Entity-Typen der Level-Datei.
+const LAYER_FLOOR: &str = "boden";
+const LAYER_WALLS: &str = "moebel";
+const ENTITY_START: &str = "player_spawn";
+const ENTITY_EXIT: &str = "ausgang";
+const ENTITY_ENEMY: &str = "erinnerung";
+/// Kachelblatt für Spiel und Editor: Bilder 0–3 Boden, 4 Möbel, 5 Ausgang
+/// zu, 6 Ausgang offen (Kachel-Nummer in der Datei = Bild + 1).
+const TILESET: &str = "kabinett/tiles";
+const FRAME_WALL: usize = 4;
+const FRAME_EXIT_CLOSED: usize = 5;
+const FRAME_EXIT_OPEN: usize = 6;
 
 const PLAYER_SPEED: f32 = 4.375 * TILE;
 const PLAYER_HALF: f32 = 10.0;
@@ -44,23 +61,11 @@ const ENEMY_TOUCH_DMG: u32 = 8;
 const IFRAME_TIME: f32 = 0.8;
 
 /// Sprites des Kabinetts mit ihrer Größe (Name unter `assets/sprites/`).
-pub const SPRITES: [(&str, u32, u32); 10] = [
+pub const SPRITES: [(&str, u32, u32); 4] = [
     ("amigo", 64, 64),
-    ("kabinett/boden_0", 32, 32),
-    ("kabinett/boden_1", 32, 32),
-    ("kabinett/boden_2", 32, 32),
-    ("kabinett/boden_3", 32, 32),
-    ("kabinett/moebel", 32, 32),
-    ("kabinett/ausgang_zu", 32, 32),
-    ("kabinett/ausgang_offen", 32, 32),
+    ("kabinett/tiles", 224, 32),
     ("kabinett/erinnerung", 32, 32),
     ("kabinett/schnitt", 32, 32),
-];
-const FLOOR: [&str; 4] = [
-    "kabinett/boden_0",
-    "kabinett/boden_1",
-    "kabinett/boden_2",
-    "kabinett/boden_3",
 ];
 const ANIM_STAND: &str = "amigo/stand";
 const ANIM_LAUF: &str = "amigo/lauf";
@@ -106,7 +111,12 @@ struct Enemy {
 }
 
 pub struct KabinettWorld {
+    /// Kartengröße in Feldern (aus der Level-Datei).
+    width: usize,
+    height: usize,
     tiles: Vec<u8>,
+    /// Kachel-Nummern der Ebene `boden` (0 = keine).
+    floor: Vec<u16>,
     enemies: Vec<Enemy>,
 
     px: f32,
@@ -143,21 +153,76 @@ impl Default for KabinettWorld {
 }
 
 impl KabinettWorld {
+    /// Die Welt aus der eingebetteten Level-Datei. Die Datei wird beim
+    /// Bauen eingebettet und von Tests geprüft; sollte sie dennoch nicht
+    /// passen, entsteht ein leerer Raum statt einer Panic.
     pub fn new() -> Self {
-        let (tiles, exit_cell, enemy_spots) = build_dungeon();
-        let start_x = 3.0 * TILE + TILE / 2.0;
-        let start_y = (MAP_H as f32 - 3.0) * TILE;
-        let enemies = enemy_spots
+        match load_level_from_str(LEVEL_SOURCE).and_then(|level| Self::from_level(&level)) {
+            Ok(world) => world,
+            Err(e) => {
+                eprintln!("Kabinett: eingebettetes Level unbrauchbar ({e}), leerer Raum");
+                Self::empty_room()
+            }
+        }
+    }
+
+    /// Baut die Welt aus einem geladenen Level. Lehnt Level ab, aus denen
+    /// sich kein spielbares Kabinett bauen lässt, und nennt den Grund.
+    pub fn from_level(level: &LoadedLevel) -> Result<Self, String> {
+        if level.tile_size as f32 != TILE {
+            return Err(format!(
+                "Feldgröße {} statt {}",
+                level.tile_size, TILE as u32
+            ));
+        }
+        let (width, height) = (level.width as usize, level.height as usize);
+        if level.find_layer(LAYER_WALLS).is_none() {
+            return Err(format!("Ebene `{LAYER_WALLS}` fehlt"));
+        }
+        let solid = level.collision_from_layer(LAYER_WALLS);
+        if solid.len() != width * height {
+            return Err(format!("Ebene `{LAYER_WALLS}` hat die falsche Größe"));
+        }
+        let mut tiles: Vec<u8> = solid
+            .iter()
+            .map(|&s| if s { T_WALL } else { T_FLOOR })
+            .collect();
+        let floor = match level.find_layer(LAYER_FLOOR) {
+            Some(layer) if layer.tiles.len() == width * height => layer.tiles.clone(),
+            _ => vec![1; width * height],
+        };
+
+        let one = |kind: &str| -> Result<(f32, f32), String> {
+            match level.spawn_points(kind).as_slice() {
+                [p] => Ok(*p),
+                [] => Err(format!("Entity `{kind}` fehlt")),
+                more => Err(format!("{} Entities `{kind}`, erwartet eine", more.len())),
+            }
+        };
+        let (start_x, start_y) = one(ENTITY_START)?;
+        let (exit_x, exit_y) = one(ENTITY_EXIT)?;
+        let exit_cell = (
+            ((exit_x / TILE).floor().max(0.0) as usize).min(width.saturating_sub(1)),
+            ((exit_y / TILE).floor().max(0.0) as usize).min(height.saturating_sub(1)),
+        );
+        if let Some(t) = tiles.get_mut(exit_cell.1 * width + exit_cell.0) {
+            *t = T_EXIT;
+        }
+        let enemies = level
+            .spawn_points(ENTITY_ENEMY)
             .into_iter()
-            .map(|(c, r)| Enemy {
-                x: c as f32 * TILE + TILE / 2.0,
-                y: r as f32 * TILE + TILE / 2.0,
+            .map(|(x, y)| Enemy {
+                x,
+                y,
                 hp: 2.0,
                 alive: true,
             })
             .collect();
-        Self {
+        Ok(Self {
+            width,
+            height,
             tiles,
+            floor,
             enemies,
             px: start_x,
             py: start_y,
@@ -177,6 +242,61 @@ impl KabinettWorld {
             anim: AnimPlayer::new(ANIM_STAND),
             facing_left: false,
             ticks: 0,
+        })
+    }
+
+    /// Leerer, ummauerter Raum mit Start und Ausgang: nur der Rückfall von `new`.
+    fn empty_room() -> Self {
+        let (width, height) = (12usize, 8usize);
+        let mut tiles = vec![T_FLOOR; width * height];
+        for x in 0..width {
+            tiles[x] = T_WALL;
+            tiles[(height - 1) * width + x] = T_WALL;
+        }
+        for y in 0..height {
+            tiles[y * width] = T_WALL;
+            tiles[y * width + width - 1] = T_WALL;
+        }
+        let exit_cell = (width - 2, 1);
+        tiles[exit_cell.1 * width + exit_cell.0] = T_EXIT;
+        let (start_x, start_y) = (1.5 * TILE, (height as f32 - 1.5) * TILE);
+        let enemies = Vec::new();
+        Self {
+            width,
+            height,
+            tiles,
+            floor: vec![1; width * height],
+            enemies,
+            px: start_x,
+            py: start_y,
+            start_x,
+            start_y,
+            face_x: 0.0,
+            face_y: 1.0,
+            camera_x: start_x,
+            camera_y: start_y,
+            attack_cd: 0.0,
+            attack_active: 0.0,
+            iframe: 0.0,
+            exit_cell,
+            completed: false,
+            deaths: 0,
+            entry_hp: None,
+            anim: AnimPlayer::new(ANIM_STAND),
+            facing_left: false,
+            ticks: 0,
+        }
+    }
+
+    /// Baut die Welt aus der Level-Datei auf der Platte neu. Schlägt das
+    /// Laden oder Bauen fehl, bleibt die bisherige Welt (AC-05, AC-06).
+    fn reload_from_disk(&mut self, ctx: &GameContext) {
+        match ctx
+            .load_level(LEVEL_NAME)
+            .and_then(|level| Self::from_level(&level))
+        {
+            Ok(world) => *self = world,
+            Err(e) => eprintln!("Kabinett: Level nicht übernommen ({e})"),
         }
     }
 
@@ -202,12 +322,13 @@ impl KabinettWorld {
     }
 
     fn tile_at(&self, tx: i32, ty: i32) -> u8 {
-        if tx < 0 || ty < 0 || tx >= MAP_W as i32 || ty >= MAP_H as i32 {
+        if tx < 0 || ty < 0 || tx >= self.width as i32 || ty >= self.height as i32 {
             return T_WALL;
         }
-        self.tiles[ty as usize * MAP_W + tx as usize]
+        self.tiles[ty as usize * self.width + tx as usize]
     }
 
+    #[cfg(test)]
     fn is_solid(&self, x: f32, y: f32) -> bool {
         let tx = (x / TILE).floor() as i32;
         let ty = (y / TILE).floor() as i32;
@@ -215,19 +336,12 @@ impl KabinettWorld {
     }
 
     fn try_move(&self, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
-        let h = PLAYER_HALF;
-        let nx = x + dx;
-        let can_x = !self.is_solid(nx - h, y - h)
-            && !self.is_solid(nx + h, y - h)
-            && !self.is_solid(nx - h, y + h)
-            && !self.is_solid(nx + h, y + h);
-        let rx = if can_x { nx } else { x };
-        let ny = y + dy;
-        let can_y = !self.is_solid(rx - h, ny - h)
-            && !self.is_solid(rx + h, ny - h)
-            && !self.is_solid(rx - h, ny + h)
-            && !self.is_solid(rx + h, ny + h);
-        (rx, if can_y { ny } else { y })
+        // Kachel-Kollision der Engine: erst x, dann y.
+        let half = (PLAYER_HALF, PLAYER_HALF);
+        let moved = move_box((x, y), (dx, dy), half, TILE as u32, |c, r| {
+            self.tile_at(c, r) == T_WALL
+        });
+        (moved.x, moved.y)
     }
 
     fn cleared(&self) -> bool {
@@ -298,6 +412,7 @@ impl KabinettWorld {
         // --- Gegner-KI ---
         let (ppx, ppy) = (self.px, self.py);
         let tiles = &self.tiles;
+        let size = (self.width, self.height);
         let mut touched = false;
         for e in &mut self.enemies {
             if !e.alive {
@@ -311,10 +426,10 @@ impl KabinettWorld {
                 let nx = e.x + dx / dist * step;
                 let ny = e.y + dy / dist * step;
                 // Gegner respektieren Wände grob (Punkt-Check).
-                if !tile_solid(tiles, nx, e.y) {
+                if !tile_solid(tiles, size, nx, e.y) {
                     e.x = nx;
                 }
-                if !tile_solid(tiles, e.x, ny) {
+                if !tile_solid(tiles, size, e.x, ny) {
                     e.y = ny;
                 }
             }
@@ -362,7 +477,7 @@ impl KabinettWorld {
     /// Linke obere Ecke des Bildausschnitts in Weltpixeln. Der Bildrand
     /// bleibt in der Karte; der Kamerapunkt liegt an der Bildmitte.
     fn camera_origin(&self) -> (f32, f32) {
-        let (mw, mh) = (MAP_W as f32 * TILE, MAP_H as f32 * TILE);
+        let (mw, mh) = (self.width as f32 * TILE, self.height as f32 * TILE);
         let (hw, hh) = (crate::SCREEN_W / 2.0, crate::SCREEN_H / 2.0);
         let cx = self.camera_x.clamp(hw, (mw - hw).max(hw));
         let cy = self.camera_y.clamp(hh, (mh - hh).max(hh));
@@ -377,9 +492,29 @@ impl KabinettWorld {
 }
 
 impl World for KabinettWorld {
-    fn init(&mut self, _ctx: &mut GameContext) {}
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[ENTITY_START, ENTITY_EXIT, ENTITY_ENEMY]);
+        // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
+        // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
+        if ctx
+            .assets
+            .base_path()
+            .join("levels")
+            .join(format!("{LEVEL_NAME}.amigo"))
+            .is_file()
+        {
+            self.reload_from_disk(ctx);
+        }
+    }
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        if ctx.level_reloaded(LEVEL_NAME) {
+            self.reload_from_disk(ctx);
+        }
         player.worlds_visited.insert("kabinett".into());
         self.remember_entry_hp(player);
 
@@ -413,8 +548,8 @@ impl World for KabinettWorld {
         ctx.draw_rect(crate::view_rect(), Color::new(0.0, 0.0, 0.0, 1.0));
 
         // Felder, abhängig vom lebenden Licht gedimmt
-        for ty in 0..MAP_H {
-            for tx in 0..MAP_W {
+        for ty in 0..self.height {
+            for tx in 0..self.width {
                 let wx = tx as f32 * TILE + TILE / 2.0;
                 let wy = ty as f32 * TILE + TILE / 2.0;
                 let l = self.light_at(wx, wy);
@@ -428,14 +563,18 @@ impl World for KabinettWorld {
                 {
                     continue;
                 }
-                let t = self.tiles[ty * MAP_W + tx];
-                let (name, base) = match t {
-                    T_WALL => ("kabinett/moebel", (0.30, 0.22, 0.28)),
-                    T_EXIT if self.cleared() => ("kabinett/ausgang_offen", (0.4, 0.8, 0.5)),
-                    T_EXIT => ("kabinett/ausgang_zu", (0.25, 0.18, 0.22)),
-                    _ => (FLOOR[(tx * 7 + ty * 13) % FLOOR.len()], (0.16, 0.13, 0.15)),
+                let i = ty * self.width + tx;
+                let (frame, base) = match self.tiles[i] {
+                    T_WALL => (FRAME_WALL, (0.30, 0.22, 0.28)),
+                    T_EXIT if self.cleared() => (FRAME_EXIT_OPEN, (0.4, 0.8, 0.5)),
+                    T_EXIT => (FRAME_EXIT_CLOSED, (0.25, 0.18, 0.22)),
+                    // Welches Bodenfeld hier liegt, sagt die Ebene `boden`.
+                    _ => (
+                        (self.floor[i].max(1) as usize - 1).min(FRAME_WALL - 1),
+                        (0.16, 0.13, 0.15),
+                    ),
                 };
-                if !lit_frame(ctx, name, 0, x, y, false, Color::new(l, l, l, 1.0)) {
+                if !lit_frame(ctx, TILESET, frame, x, y, false, Color::new(l, l, l, 1.0)) {
                     ctx.draw_rect(
                         Rect::new(x, y, TILE, TILE),
                         Color::new(base.0 * l, base.1 * l, base.2 * l, 1.0),
@@ -596,63 +735,14 @@ impl World for KabinettWorld {
 }
 
 /// Freie Wand-Prüfung (für Kontexte, in denen `&self` nicht ausleihbar ist).
-fn tile_solid(tiles: &[u8], x: f32, y: f32) -> bool {
+/// `size` ist die Kartengröße in Feldern.
+fn tile_solid(tiles: &[u8], size: (usize, usize), x: f32, y: f32) -> bool {
     let tx = (x / TILE).floor() as i32;
     let ty = (y / TILE).floor() as i32;
-    if tx < 0 || ty < 0 || tx >= MAP_W as i32 || ty >= MAP_H as i32 {
+    if tx < 0 || ty < 0 || tx >= size.0 as i32 || ty >= size.1 as i32 {
         return true;
     }
-    tiles[ty as usize * MAP_W + tx as usize] == T_WALL
-}
-
-/// (Tiles, Ausgangs-Zelle, Gegner-Startzellen)
-type DungeonLayout = (Vec<u8>, (usize, usize), Vec<(usize, usize)>);
-
-/// Baut ein begehbares Kabinett: Rand-Wände, ein paar "Möbel"-Blöcke als
-/// Hindernisse, Gegner verstreut, Ausgang oben rechts.
-fn build_dungeon() -> DungeonLayout {
-    let mut t = vec![T_FLOOR; MAP_W * MAP_H];
-    let set = |t: &mut Vec<u8>, x: usize, y: usize, v: u8| {
-        if x < MAP_W && y < MAP_H {
-            t[y * MAP_W + x] = v;
-        }
-    };
-
-    // Rand
-    for x in 0..MAP_W {
-        set(&mut t, x, 0, T_WALL);
-        set(&mut t, x, MAP_H - 1, T_WALL);
-    }
-    for y in 0..MAP_H {
-        set(&mut t, 0, y, T_WALL);
-        set(&mut t, MAP_W - 1, y, T_WALL);
-    }
-
-    // Möbel-Blöcke (Hindernisse) – bewusst NICHT um Start/Ausgang.
-    let furniture = [
-        (8, 6, 4, 2),
-        (16, 10, 3, 4),
-        (26, 6, 4, 3),
-        (12, 18, 5, 2),
-        (24, 18, 3, 4),
-        (30, 12, 2, 6),
-    ];
-    for (fx, fy, fw, fh) in furniture {
-        for yy in fy..fy + fh {
-            for xx in fx..fx + fw {
-                set(&mut t, xx, yy, T_WALL);
-            }
-        }
-    }
-
-    // Ausgang oben rechts
-    let exit_cell = (MAP_W - 4, 2);
-    set(&mut t, exit_cell.0, exit_cell.1, T_EXIT);
-
-    // Gegner-Positionen (auf Boden)
-    let enemy_spots = vec![(14, 7), (22, 8), (10, 14), (28, 14), (18, 22), (32, 20)];
-
-    (t, exit_cell, enemy_spots)
+    tiles[ty as usize * size.0 + tx as usize] == T_WALL
 }
 
 #[cfg(test)]
@@ -682,8 +772,10 @@ mod tests {
 
     // --- ADR-002 Schritt 3 (docs/specs/kabinett-sprites.md) ---
 
+    use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;
+    use amigo_engine::SpriteEntry;
 
     const TEX0: u32 = 500;
 
@@ -695,12 +787,53 @@ mod tests {
         TextureId(TEX0 + i as u32)
     }
 
+    /// Bilder des Kachelblatts, wie die Engine sie aus der `.aseprite`-Datei legt.
+    const TILE_FRAMES: usize = 7;
+
     fn ctx_with_sprites() -> GameContext {
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         for (name, w, h) in SPRITES {
-            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+            if name != TILESET {
+                ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+                continue;
+            }
+            let n = TILE_FRAMES as f32;
+            let frames = (0..TILE_FRAMES as u32)
+                .map(|i| SpriteFrame {
+                    x: i * 32,
+                    y: 0,
+                    w: 32,
+                    h: 32,
+                    uv: Rect::new(i as f32 / n, 0.0, 1.0 / n, 1.0),
+                    origin: [0.0, 0.0],
+                })
+                .collect();
+            ctx.register_sprite(
+                name.to_string(),
+                SpriteEntry {
+                    texture: tex(name),
+                    size: (w, h),
+                    frames,
+                    atlas: false,
+                },
+            );
         }
         ctx
+    }
+
+    /// Welches Bild des Kachelblatts ein gezeichnetes Feld zeigt.
+    fn frame_of(s: &SpriteInstance) -> Option<usize> {
+        (s.texture_id == tex(TILESET)).then(|| (s.uv_x * TILE_FRAMES as f32).round() as usize)
+    }
+
+    fn tiles_of(list: &[SpriteInstance], frame: usize) -> Vec<&SpriteInstance> {
+        list.iter().filter(|s| frame_of(s) == Some(frame)).collect()
+    }
+
+    fn floors(list: &[SpriteInstance]) -> Vec<&SpriteInstance> {
+        list.iter()
+            .filter(|s| frame_of(s).is_some_and(|f| f < FRAME_WALL))
+            .collect()
     }
 
     fn draw_list(w: &KabinettWorld, ctx: &GameContext) -> Vec<SpriteInstance> {
@@ -772,7 +905,7 @@ mod tests {
                 w.step(idle(), &mut p);
             }
             let (ox, oy) = w.camera_origin();
-            let (mw, mh) = (MAP_W as f32 * TILE, MAP_H as f32 * TILE);
+            let (mw, mh) = (w.width as f32 * TILE, w.height as f32 * TILE);
             assert!(
                 ox + crate::VIEW_LEFT >= 0.0 && ox + crate::VIEW_RIGHT <= mw,
                 "({c},{r}) x"
@@ -796,9 +929,9 @@ mod tests {
         w.attack_active = ATTACK_ACTIVE;
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
-        let floors: usize = FLOOR.iter().map(|n| all(&list, n).len()).sum();
-        assert!(floors > 40, "{floors} Bodenfelder");
-        assert!(all(&list, "kabinett/moebel").len() >= 6);
+        let floor_count = floors(&list).len();
+        assert!(floor_count > 40, "{floor_count} Bodenfelder");
+        assert!(tiles_of(&list, FRAME_WALL).len() >= 6);
         assert_eq!(all(&list, "kabinett/erinnerung").len(), 1);
         assert_eq!(all(&list, "kabinett/schnitt").len(), 1);
         assert_eq!(all(&list, "amigo").len(), 1);
@@ -818,10 +951,7 @@ mod tests {
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
         let (ox, oy) = w.camera_origin();
-        let tiles: Vec<&SpriteInstance> = list
-            .iter()
-            .filter(|s| FLOOR.iter().any(|n| s.texture_id == tex(n)))
-            .collect();
+        let tiles = floors(&list);
         for s in &tiles {
             let (wx, wy) = (s.x + ox + TILE / 2.0, s.y + oy + TILE / 2.0);
             let l = w.light_at(wx, wy);
@@ -846,12 +976,12 @@ mod tests {
         only_enemies(&mut w, &[(10, 20)]);
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
-        assert_eq!(all(&list, "kabinett/ausgang_zu").len(), 1);
-        assert_eq!(all(&list, "kabinett/ausgang_offen").len(), 0);
+        assert_eq!(tiles_of(&list, FRAME_EXIT_CLOSED).len(), 1);
+        assert_eq!(tiles_of(&list, FRAME_EXIT_OPEN).len(), 0);
         only_enemies(&mut w, &[]);
         let list = draw_list(&w, &ctx);
-        assert_eq!(all(&list, "kabinett/ausgang_zu").len(), 0);
-        assert_eq!(all(&list, "kabinett/ausgang_offen").len(), 1);
+        assert_eq!(tiles_of(&list, FRAME_EXIT_CLOSED).len(), 0);
+        assert_eq!(tiles_of(&list, FRAME_EXIT_OPEN).len(), 1);
     }
 
     #[test]
@@ -907,5 +1037,164 @@ mod tests {
             upper < a && a < lower,
             "oben {upper}, Amigo {a}, unten {lower}"
         );
+    }
+
+    // --- ADR-003, Pilot (docs/specs/kabinett-level-daten.md) ---
+
+    fn level() -> LoadedLevel {
+        load_level_from_str(LEVEL_SOURCE).expect("eingebettetes Level")
+    }
+
+    /// Das Level mit einer Änderung am RON-Text, neu geladen.
+    fn changed(from: &str, to: &str) -> Result<LoadedLevel, String> {
+        assert!(LEVEL_SOURCE.contains(from), "{from} nicht in der Datei");
+        load_level_from_str(&LEVEL_SOURCE.replacen(from, to, 1))
+    }
+
+    #[test]
+    fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
+        let l = level();
+        assert_eq!((l.width, l.height, l.tile_size), (40, 28, 32));
+        assert!(l.find_layer(LAYER_FLOOR).is_some() && l.find_layer(LAYER_WALLS).is_some());
+        assert_eq!(l.spawn_points(ENTITY_START).len(), 1);
+        assert_eq!(l.spawn_points(ENTITY_EXIT).len(), 1);
+        assert!(!l.spawn_points(ENTITY_ENEMY).is_empty());
+        assert_eq!(l.metadata.get("tileset").map(String::as_str), Some(TILESET));
+        // Jede Kachel-Nummer zeigt auf ein Bild des Kachelblatts.
+        for layer in &l.layers {
+            assert!(layer.tiles.iter().all(|&t| (t as usize) <= TILE_FRAMES));
+        }
+    }
+
+    #[test]
+    fn level_ac02_world_from_the_file_matches_the_former_hand_built_one() {
+        let w = KabinettWorld::new();
+        assert_eq!((w.width, w.height), (40, 28));
+        assert_eq!((w.start_x / TILE, w.start_y / TILE), (3.5, 25.0));
+        assert_eq!(w.exit_cell, (36, 2));
+        let cells: Vec<(usize, usize)> = w
+            .enemies
+            .iter()
+            .map(|e| ((e.x / TILE) as usize, (e.y / TILE) as usize))
+            .collect();
+        assert_eq!(
+            cells,
+            [(14, 7), (22, 8), (10, 14), (28, 14), (18, 22), (32, 20)]
+        );
+        // Feste Felder: der Rand und die sechs Möbelblöcke (x, y, Breite, Höhe).
+        let furniture = [
+            (8, 6, 4, 2),
+            (16, 10, 3, 4),
+            (26, 6, 4, 3),
+            (12, 18, 5, 2),
+            (24, 18, 3, 4),
+            (30, 12, 2, 6),
+        ];
+        for y in 0..w.height {
+            for x in 0..w.width {
+                let border = x == 0 || y == 0 || x == w.width - 1 || y == w.height - 1;
+                let block = furniture.iter().any(|&(fx, fy, fw, fh)| {
+                    (fx..fx + fw).contains(&x) && (fy..fy + fh).contains(&y)
+                });
+                let solid = w.tile_at(x as i32, y as i32) == T_WALL;
+                assert_eq!(solid, border || block, "Feld ({x}, {y})");
+            }
+        }
+    }
+
+    #[test]
+    fn level_ac03_start_exit_and_memories_are_free_and_reachable() {
+        let w = KabinettWorld::new();
+        let cell = |x: f32, y: f32| ((x / TILE) as usize, (y / TILE) as usize);
+        // Breitensuche über freie Felder ab dem Start.
+        let start = cell(w.start_x, w.start_y - 1.0);
+        let mut seen = vec![false; w.width * w.height];
+        let mut queue = std::collections::VecDeque::from([start]);
+        seen[start.1 * w.width + start.0] = true;
+        while let Some((x, y)) = queue.pop_front() {
+            for (dx, dy) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] {
+                let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                if w.tile_at(nx, ny) == T_WALL {
+                    continue;
+                }
+                let i = ny as usize * w.width + nx as usize;
+                if !seen[i] {
+                    seen[i] = true;
+                    queue.push_back((nx as usize, ny as usize));
+                }
+            }
+        }
+        assert!(!w.is_solid(w.start_x, w.start_y));
+        assert!(
+            seen[w.exit_cell.1 * w.width + w.exit_cell.0],
+            "Ausgang erreichbar"
+        );
+        for e in &w.enemies {
+            let (c, r) = cell(e.x, e.y);
+            assert!(
+                seen[r * w.width + c],
+                "Erinnerung auf ({c}, {r}) erreichbar"
+            );
+        }
+    }
+
+    #[test]
+    fn level_ac04_floor_frames_come_from_the_floor_layer() {
+        let l = level();
+        let mut w = KabinettWorld::new();
+        only_enemies(&mut w, &[]);
+        stand(&mut w, 20, 16);
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let (ox, oy) = w.camera_origin();
+        let drawn = floors(&list);
+        assert!(drawn.len() > 40);
+        for s in drawn {
+            let c = ((s.x + ox) / TILE).round() as u32;
+            let r = ((s.y + oy) / TILE).round() as u32;
+            let id = l.tile_at_layer(LAYER_FLOOR, c, r) as usize;
+            assert_eq!(frame_of(s), Some(id - 1), "Feld ({c}, {r})");
+        }
+    }
+
+    #[test]
+    fn level_ac05_unusable_levels_are_rejected_with_a_reason() {
+        let reason =
+            |l: Result<LoadedLevel, String>| match l.and_then(|l| KabinettWorld::from_level(&l)) {
+                Ok(_) => panic!("Level hätte abgelehnt werden müssen"),
+                Err(e) => e,
+            };
+        assert!(reason(changed("\"player_spawn\"", "\"niemand\"")).contains("player_spawn"));
+        assert!(reason(changed("\"ausgang\"", "\"wand\"")).contains("ausgang"));
+        assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
+        assert!(reason(changed("name: \"moebel\"", "name: \"schrank\"")).contains("moebel"));
+        // Zwei Starts sind genauso unbrauchbar wie keiner.
+        assert!(reason(changed("\"erinnerung\"", "\"player_spawn\"")).contains("player_spawn"));
+    }
+
+    #[test]
+    fn level_ac06_disk_file_wins_and_a_broken_one_keeps_the_world() {
+        let dir = std::env::temp_dir().join(format!("kabinett-level-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("levels")).expect("Testordner");
+        let file = dir.join("levels").join("kabinett.amigo");
+        let base = dir.to_str().expect("Pfad als Text");
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, base);
+
+        // Ohne Datei: `init` lässt die eingebettete Welt stehen.
+        let mut w = KabinettWorld::new();
+        w.init(&mut ctx);
+        assert_eq!(w.enemies.len(), 6);
+
+        // Mit Datei (eine Erinnerung weniger): die Datei gilt.
+        let fewer = LEVEL_SOURCE.replacen("\"erinnerung\"", "\"deko\"", 1);
+        std::fs::write(&file, fewer).expect("Level schreiben");
+        w.init(&mut ctx);
+        assert_eq!(w.enemies.len(), 5);
+
+        // Kaputte Datei: Meldung, die Welt bleibt.
+        std::fs::write(&file, "( kein level").expect("Level schreiben");
+        w.reload_from_disk(&ctx);
+        assert_eq!(w.enemies.len(), 5);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

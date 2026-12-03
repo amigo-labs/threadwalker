@@ -18,6 +18,7 @@ use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
+use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 /// Feldgröße in Pixeln (AC-21, ADR-002).
 const TILE: f32 = 32.0;
@@ -64,20 +65,37 @@ const BOUND_KEYS: [&str; SPECIES] = ["sporen_bound_1", "sporen_bound_2", "sporen
 const BAIT_COLORS: [(f32, f32, f32); SPECIES] =
     [(0.95, 0.35, 0.25), (0.35, 0.55, 1.0), (0.95, 0.8, 0.25)];
 
+/// Name der Level-Datei unter `assets/levels/` (ADR-003; Spec:
+/// docs/specs/sporenwolke-level-daten.md).
+pub const LEVEL_NAME: &str = "sporenwolke";
+/// Eingebettete Fassung derselben Datei: Rückfall, wenn sie nicht auf der
+/// Platte liegt, und Quelle für Tests ohne Dateisystem-Kontext.
+pub const LEVEL_SOURCE: &str = include_str!("../../../../assets/levels/sporenwolke.amigo");
+/// Ebenen und Entity-Typen der Level-Datei.
+const LAYER_FLOOR: &str = "boden";
+const LAYER_WALLS: &str = "pilze";
+const LAYER_BLOCKS: &str = "sperren";
+const ENTITY_START: &str = "player_spawn";
+/// Nest je Art (Leuchter, Gräber, Echo).
+const ENTITY_NESTS: [&str; SPECIES] = ["nest_leuchter", "nest_graeber", "nest_echo"];
+/// Kachelblatt für Spiel und Editor: Bilder 0–3 Boden, 4 Dickicht, 5 dunkel,
+/// 6 dunkel erhellt, 7 Geröll (Kachel-Nummer in der Datei = Bild + 1).
+const TILESET: &str = "sporenwolke/tiles";
+const FRAME_THICKET: usize = 4;
+const FRAME_DARK: usize = 5;
+const FRAME_DARK_LIT: usize = 6;
+const FRAME_RUBBLE: usize = 7;
+/// Kachel-Nummern der Ebene `sperren`.
+const TILE_DARK: u16 = FRAME_DARK as u16 + 1;
+const TILE_RUBBLE: u16 = FRAME_RUBBLE as u16 + 1;
+
 /// Sprites der Sporenwolke mit ihrer Größe (Name unter `assets/sprites/`).
-pub const SPRITES: [(&str, u32, u32); 21] = [
+pub const SPRITES: [(&str, u32, u32); 14] = [
     ("amigo", 64, 64),
-    ("sporenwolke/boden_0", 32, 32),
-    ("sporenwolke/boden_1", 32, 32),
-    ("sporenwolke/boden_2", 32, 32),
-    ("sporenwolke/boden_3", 32, 32),
-    ("sporenwolke/dickicht", 32, 32),
+    ("sporenwolke/tiles", 256, 32),
     ("sporenwolke/pilz_0", 32, 48),
     ("sporenwolke/pilz_1", 32, 48),
     ("sporenwolke/pilz_2", 32, 48),
-    ("sporenwolke/dunkel", 32, 32),
-    ("sporenwolke/dunkel_hell", 32, 32),
-    ("sporenwolke/geroell", 32, 32),
     ("sporenwolke/nest_0", 32, 32),
     ("sporenwolke/nest_1", 32, 32),
     ("sporenwolke/nest_2", 32, 32),
@@ -88,12 +106,22 @@ pub const SPRITES: [(&str, u32, u32); 21] = [
     ("sporenwolke/symbiont_1", 24, 24),
     ("sporenwolke/symbiont_2", 24, 24),
 ];
-const FLOOR: [&str; 4] = [
-    "sporenwolke/boden_0",
-    "sporenwolke/boden_1",
-    "sporenwolke/boden_2",
-    "sporenwolke/boden_3",
-];
+
+/// Zeichnet ein Bild des Kachelblatts, sonst den Rückfall.
+fn tile_or(
+    ctx: &mut DrawContext,
+    frame: usize,
+    x: f32,
+    y: f32,
+    fallback: impl FnOnce(&mut DrawContext),
+) {
+    let before = ctx.sprites.len();
+    ctx.draw_frame_ex(TILESET, frame, RenderVec2::new(x, y), |_| {});
+    if ctx.sprites.len() == before {
+        fallback(ctx);
+    }
+}
+
 const PILZ: [&str; 3] = [
     "sporenwolke/pilz_0",
     "sporenwolke/pilz_1",
@@ -130,36 +158,6 @@ enum Object {
     Symbiont(usize),
     Amigo,
 }
-
-// Legende der Karte
-const C_WALL: char = '#';
-const C_FLOOR: char = '.';
-const C_DARK: char = 'D';
-const C_RUBBLE: char = 'R';
-const C_START: char = 'S';
-
-/// Der Pilzwald: drei Lichtungen von links nach rechts. Der Durchgang zur
-/// zweiten ist dunkel, der zur dritten verschüttet. Ziffern sind Nester.
-const MAP: [&str; 18] = [
-    "################################",
-    "#..........#..........#........#",
-    "#..........#..........#........#",
-    "#...1......#.....2....#.....3..#",
-    "#..........#..........#........#",
-    "#..........#..........#........#",
-    "#..........#..........#........#",
-    "#......#...#..........#........#",
-    "#......#...D..........R........#",
-    "#..........D..........R........#",
-    "#..........#..........#..#.....#",
-    "#..........#..........#........#",
-    "#..........#..##......#........#",
-    "#..........#..........#........#",
-    "#..........#..........#........#",
-    "#..........#..........#........#",
-    "#.S........#..........#........#",
-    "################################",
-];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Tile {
@@ -215,6 +213,8 @@ pub struct SporenwolkeWorld {
     width: usize,
     height: usize,
     tiles: Vec<Tile>,
+    /// Kachel-Nummern der Ebene `boden` (0 = keine).
+    floor: Vec<u16>,
     symbionts: Vec<Symbiont>,
     /// Liegender Köder: (Sorte, Feld).
     bait: Option<(usize, (usize, usize))>,
@@ -236,16 +236,6 @@ impl Default for SporenwolkeWorld {
     fn default() -> Self {
         Self::new()
     }
-}
-
-/// Start-Feld laut Karte.
-fn start_cell() -> (usize, usize) {
-    for (r, row) in MAP.iter().enumerate() {
-        if let Some(c) = row.chars().position(|ch| ch == C_START) {
-            return (c, r);
-        }
-    }
-    (1, 1)
 }
 
 /// Mittelpunkt eines Feldes in Weltpixeln.
@@ -272,29 +262,99 @@ fn dist(a: (f32, f32), b: (f32, f32)) -> f32 {
 }
 
 impl SporenwolkeWorld {
+    /// Die Welt aus der eingebetteten Level-Datei. Die Datei wird beim
+    /// Bauen eingebettet und von Tests geprüft; sollte sie dennoch nicht
+    /// passen, entsteht eine leere Lichtung statt einer Panic.
     pub fn new() -> Self {
-        let height = MAP.len();
-        let width = MAP[0].len();
-        let mut tiles = Vec::with_capacity(width * height);
-        let start = start_cell();
-        let mut nests = [(1, 1); SPECIES];
-        for (r, row) in MAP.iter().enumerate() {
-            for (c, ch) in row.chars().enumerate() {
-                let t = match ch {
-                    C_FLOOR => Tile::Floor,
-                    C_DARK => Tile::Dark,
-                    C_RUBBLE => Tile::Rubble,
-                    C_START => Tile::Floor,
-                    '1'..='3' => {
-                        nests[ch as usize - '1' as usize] = (c, r);
-                        Tile::Floor
-                    }
-                    C_WALL => Tile::Wall,
-                    _ => Tile::Wall,
-                };
-                tiles.push(t);
+        match load_level_from_str(LEVEL_SOURCE).and_then(|level| Self::from_level(&level)) {
+            Ok(world) => world,
+            Err(e) => {
+                eprintln!("Sporenwolke: eingebettetes Level unbrauchbar ({e}), leere Lichtung");
+                Self::empty_glade()
             }
         }
+    }
+
+    /// Baut die Welt aus einem geladenen Level. Lehnt Level ab, aus denen
+    /// sich keine spielbare Sporenwolke bauen lässt, und nennt den Grund.
+    pub fn from_level(level: &LoadedLevel) -> Result<Self, String> {
+        if level.tile_size as f32 != TILE {
+            return Err(format!(
+                "Feldgröße {} statt {}",
+                level.tile_size, TILE as u32
+            ));
+        }
+        let (width, height) = (level.width as usize, level.height as usize);
+        let cells = width * height;
+        let walls = match level.find_layer(LAYER_WALLS) {
+            Some(layer) if layer.tiles.len() == cells => &layer.tiles,
+            Some(_) => return Err(format!("Ebene `{LAYER_WALLS}` hat die falsche Größe")),
+            None => return Err(format!("Ebene `{LAYER_WALLS}` fehlt")),
+        };
+        let blocks = level
+            .find_layer(LAYER_BLOCKS)
+            .filter(|layer| layer.tiles.len() == cells)
+            .map(|layer| layer.tiles.as_slice());
+        let tiles = (0..cells)
+            .map(|i| {
+                if walls[i] != 0 {
+                    return Tile::Wall;
+                }
+                match blocks.map_or(0, |b| b[i]) {
+                    TILE_DARK => Tile::Dark,
+                    TILE_RUBBLE => Tile::Rubble,
+                    _ => Tile::Floor,
+                }
+            })
+            .collect();
+        let floor = match level.find_layer(LAYER_FLOOR) {
+            Some(layer) if layer.tiles.len() == cells => layer.tiles.clone(),
+            _ => vec![1; cells],
+        };
+
+        let cell_of_one = |kind: &str| -> Result<(usize, usize), String> {
+            match level.spawn_points(kind).as_slice() {
+                [(x, y)] => Ok((
+                    ((x / TILE).floor().max(0.0) as usize).min(width.saturating_sub(1)),
+                    ((y / TILE).floor().max(0.0) as usize).min(height.saturating_sub(1)),
+                )),
+                [] => Err(format!("Entity `{kind}` fehlt")),
+                more => Err(format!("{} Entities `{kind}`, erwartet eine", more.len())),
+            }
+        };
+        let start = cell_of_one(ENTITY_START)?;
+        let mut nests = [(1, 1); SPECIES];
+        for (nest, kind) in nests.iter_mut().zip(ENTITY_NESTS) {
+            *nest = cell_of_one(kind)?;
+        }
+        Ok(Self::assemble(width, height, tiles, floor, start, nests))
+    }
+
+    /// Leere, von Pilzen umstandene Lichtung: nur der Rückfall von `new`.
+    fn empty_glade() -> Self {
+        let (width, height) = (20usize, 12usize);
+        let tiles = (0..width * height)
+            .map(|i| {
+                let (c, r) = (i % width, i / width);
+                if c == 0 || r == 0 || c == width - 1 || r == height - 1 {
+                    Tile::Wall
+                } else {
+                    Tile::Floor
+                }
+            })
+            .collect();
+        let nests = [(4, 3), (10, 3), (15, 3)];
+        Self::assemble(width, height, tiles, vec![1; width * height], (2, 9), nests)
+    }
+
+    fn assemble(
+        width: usize,
+        height: usize,
+        tiles: Vec<Tile>,
+        floor: Vec<u16>,
+        start: (usize, usize),
+        nests: [(usize, usize); SPECIES],
+    ) -> Self {
         let symbionts = nests
             .iter()
             .map(|&nest| {
@@ -312,6 +372,7 @@ impl SporenwolkeWorld {
             width,
             height,
             tiles,
+            floor,
             symbionts,
             bait: None,
             selected: 0,
@@ -324,6 +385,18 @@ impl SporenwolkeWorld {
             anim: AnimPlayer::new(ANIM_STAND),
             facing_left: false,
             sym_anims: SYMBIONT_ANIM.map(AnimPlayer::new),
+        }
+    }
+
+    /// Baut die Welt aus der Level-Datei auf der Platte neu. Schlägt das
+    /// Laden oder Bauen fehl, bleibt die bisherige Welt.
+    fn reload_from_disk(&mut self, ctx: &GameContext) {
+        match ctx
+            .load_level(LEVEL_NAME)
+            .and_then(|level| Self::from_level(&level))
+        {
+            Ok(world) => *self = world,
+            Err(e) => eprintln!("Sporenwolke: Level nicht übernommen ({e})"),
         }
     }
 
@@ -358,23 +431,19 @@ impl SporenwolkeWorld {
         }
     }
 
+    #[cfg(test)]
     fn walkable_at(&self, x: f32, y: f32) -> bool {
         let (c, r) = Self::cell_of(x, y);
         self.walkable(c, r)
     }
 
     fn try_move(&self, x: f32, y: f32, dx: f32, dy: f32) -> (f32, f32) {
-        let h = PLAYER_HALF;
-        let fits = |x: f32, y: f32| {
-            self.walkable_at(x - h, y - h)
-                && self.walkable_at(x + h, y - h)
-                && self.walkable_at(x - h, y + h)
-                && self.walkable_at(x + h, y + h)
-        };
-        let nx = x + dx;
-        let rx = if fits(nx, y) { nx } else { x };
-        let ny = y + dy;
-        (rx, if fits(rx, ny) { ny } else { y })
+        // Kachel-Kollision der Engine: erst x, dann y.
+        let half = (PLAYER_HALF, PLAYER_HALF);
+        let moved = move_box((x, y), (dx, dy), half, TILE as u32, |c, r| {
+            !self.walkable(c, r)
+        });
+        (moved.x, moved.y)
     }
 
     /// Ein Simulationsschritt ohne Tastatur. Reihenfolge laut Spec:
@@ -555,9 +624,34 @@ impl SporenwolkeWorld {
 }
 
 impl World for SporenwolkeWorld {
-    fn init(&mut self, _ctx: &mut GameContext) {}
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Dem Editor der Engine sagen, welches Level gespielt wird und welche
+        // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
+        // von Belang).
+        ctx.set_editor_level(LEVEL_NAME);
+        ctx.set_editor_entity_types(&[
+            ENTITY_START,
+            ENTITY_NESTS[0],
+            ENTITY_NESTS[1],
+            ENTITY_NESTS[2],
+        ]);
+        // Liegt die Level-Datei auf der Platte, gilt sie (so wirken Änderungen
+        // aus dem Editor); sonst bleibt die eingebettete Fassung aus `new`.
+        if ctx
+            .assets
+            .base_path()
+            .join("levels")
+            .join(format!("{LEVEL_NAME}.amigo"))
+            .is_file()
+        {
+            self.reload_from_disk(ctx);
+        }
+    }
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
+        if ctx.level_reloaded(LEVEL_NAME) {
+            self.reload_from_disk(ctx);
+        }
         player.worlds_visited.insert("sporenwolke".into());
         if ctx.input.pressed(KeyCode::Escape) {
             return WorldAction::ExitToLoom;
@@ -610,30 +704,32 @@ impl World for SporenwolkeWorld {
                     continue;
                 }
                 let rect = Rect::new(x, y, TILE, TILE);
-                let variant = (c * 7 + r * 13) % FLOOR.len();
+                // Welches Bodenfeld hier liegt, sagt die Ebene `boden`.
+                let variant =
+                    (self.floor[r * self.width + c].max(1) as usize - 1).min(FRAME_THICKET - 1);
                 let floor_color = Color::new(0.10, 0.20, 0.14, 1.0);
                 let floor = |ctx: &mut DrawContext| {
-                    sprite_or(ctx, FLOOR[variant], x, y, false, |ctx| {
+                    tile_or(ctx, variant, x, y, |ctx| {
                         ctx.draw_rect(rect, floor_color);
                     });
                 };
                 match self.tiles[r * self.width + c] {
                     Tile::Floor => floor(ctx),
                     Tile::Wall => {
-                        sprite_or(ctx, "sporenwolke/dickicht", x, y, false, |ctx| {
+                        tile_or(ctx, FRAME_THICKET, x, y, |ctx| {
                             ctx.draw_rect(rect, Color::new(0.06, 0.10, 0.09, 1.0));
                         });
                         let variant = (c * 5 + r * 11) % PILZ.len();
                         objects.push((y + TILE, Object::Cap { x, y, variant }));
                     }
                     Tile::Dark if lit => {
-                        sprite_or(ctx, "sporenwolke/dunkel_hell", x, y, false, |ctx| {
+                        tile_or(ctx, FRAME_DARK_LIT, x, y, |ctx| {
                             ctx.draw_rect(rect, floor_color);
                             ctx.draw_rect(rect, Color::new(1.0, 0.6, 0.3, 0.15));
                         });
                     }
                     Tile::Dark => {
-                        sprite_or(ctx, "sporenwolke/dunkel", x, y, false, |ctx| {
+                        tile_or(ctx, FRAME_DARK, x, y, |ctx| {
                             ctx.draw_rect(rect, Color::new(0.0, 0.0, 0.0, 1.0));
                         });
                     }
@@ -720,7 +816,7 @@ impl World for SporenwolkeWorld {
                     });
                 }
                 Object::Rubble { x, y } => {
-                    sprite_or(ctx, "sporenwolke/geroell", x, y, false, |ctx| {
+                    tile_or(ctx, FRAME_RUBBLE, x, y, |ctx| {
                         ctx.draw_rect(
                             Rect::new(x + 2.0, y + 10.0, 16.0, 20.0),
                             Color::new(0.42, 0.40, 0.38, 1.0),
@@ -1321,9 +1417,6 @@ mod tests {
 
     #[test]
     fn ac12_nests_open_up_one_after_another() {
-        for row in MAP {
-            assert_eq!(row.len(), MAP[0].len(), "alle Zeilen gleich breit");
-        }
         let mut w = SporenwolkeWorld::new();
         assert!(lurable(&w, LEUCHTER), "Leuchter vom Start aus anlockbar");
         assert!(!lurable(&w, GRAEBER), "Gräber erst mit Licht");
@@ -1509,8 +1602,10 @@ mod tests {
 
     // --- ADR-002 Schritt 3: 32-Pixel-Felder und Sprites (AC-21 bis AC-25) ---
 
+    use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;
+    use amigo_engine::SpriteEntry;
 
     const TEX0: u32 = 300;
 
@@ -1522,10 +1617,45 @@ mod tests {
         TextureId(TEX0 + i as u32)
     }
 
+    /// Bilder des Kachelblatts, wie die Engine sie aus der `.aseprite`-Datei legt.
+    const TILE_FRAMES: usize = 8;
+
+    /// Welches Bild des Kachelblatts ein gezeichnetes Feld zeigt.
+    fn frame_of(s: &SpriteInstance) -> Option<usize> {
+        (s.texture_id == tex(TILESET)).then(|| (s.uv_x * TILE_FRAMES as f32).round() as usize)
+    }
+
+    fn tiles_of(list: &[SpriteInstance], frame: usize) -> usize {
+        list.iter().filter(|s| frame_of(s) == Some(frame)).count()
+    }
+
     fn ctx_with_sprites() -> GameContext {
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         for (name, w, h) in SPRITES {
-            ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+            if name != TILESET {
+                ctx.register_sprite_texture(name.to_string(), tex(name), w, h);
+                continue;
+            }
+            let n = TILE_FRAMES as f32;
+            let frames = (0..TILE_FRAMES as u32)
+                .map(|i| SpriteFrame {
+                    x: i * 32,
+                    y: 0,
+                    w: 32,
+                    h: 32,
+                    uv: Rect::new(i as f32 / n, 0.0, 1.0 / n, 1.0),
+                    origin: [0.0, 0.0],
+                })
+                .collect();
+            ctx.register_sprite(
+                name.to_string(),
+                SpriteEntry {
+                    texture: tex(name),
+                    size: (w, h),
+                    frames,
+                    atlas: false,
+                },
+            );
         }
         ctx
     }
@@ -1601,14 +1731,14 @@ mod tests {
         (w.symbionts[1].x, w.symbionts[1].y) = tile_center(16, 5);
         let ctx = ctx_with_sprites();
         let list = draw_list(&w, &ctx);
-        let floors: usize = FLOOR.iter().map(|n| count(&list, n)).sum();
+        let floors: usize = (0..FRAME_THICKET).map(|f| tiles_of(&list, f)).sum();
         let caps: usize = PILZ.iter().map(|n| count(&list, n)).sum();
         assert!(floors > 100, "{floors} Bodenfelder");
         assert!(caps > 10, "{caps} Pilze");
-        assert_eq!(count(&list, "sporenwolke/dickicht"), caps);
-        assert_eq!(count(&list, "sporenwolke/dunkel"), 2);
-        assert_eq!(count(&list, "sporenwolke/dunkel_hell"), 0);
-        assert_eq!(count(&list, "sporenwolke/geroell"), 2);
+        assert_eq!(tiles_of(&list, FRAME_THICKET), caps);
+        assert_eq!(tiles_of(&list, FRAME_DARK), 2);
+        assert_eq!(tiles_of(&list, FRAME_DARK_LIT), 0);
+        assert_eq!(tiles_of(&list, FRAME_RUBBLE), 2);
         assert_eq!(count(&list, "sporenwolke/nest_1"), 1);
         assert_eq!(count(&list, "sporenwolke/koeder_1"), 1);
         assert_eq!(count(&list, "sporenwolke/symbiont_1"), 1);
@@ -1618,9 +1748,9 @@ mod tests {
         w.symbionts[LEUCHTER].state = SymState::Bound;
         w.symbionts[GRAEBER].state = SymState::Bound;
         let list = draw_list(&w, &ctx);
-        assert_eq!(count(&list, "sporenwolke/dunkel"), 0);
-        assert_eq!(count(&list, "sporenwolke/dunkel_hell"), 2);
-        assert_eq!(count(&list, "sporenwolke/geroell"), 0);
+        assert_eq!(tiles_of(&list, FRAME_DARK), 0);
+        assert_eq!(tiles_of(&list, FRAME_DARK_LIT), 2);
+        assert_eq!(tiles_of(&list, FRAME_RUBBLE), 0);
 
         // Ohne geladene Sprites: alles aus Rechtecken.
         let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
@@ -1677,5 +1807,149 @@ mod tests {
             assert_eq!((list[cap].width, list[cap].height), (32.0, 48.0));
             assert_eq!(a > cap, amigo_in_front, "Reihe {row}");
         }
+    }
+
+    // --- ADR-003 (docs/specs/sporenwolke-level-daten.md) ---
+
+    /// Die frühere Karte aus dem Rust-Code, als Vergleich für die Level-Datei.
+    const FORMER_MAP: [&str; 18] = [
+        "################################",
+        "#..........#..........#........#",
+        "#..........#..........#........#",
+        "#...1......#.....2....#.....3..#",
+        "#..........#..........#........#",
+        "#..........#..........#........#",
+        "#..........#..........#........#",
+        "#......#...#..........#........#",
+        "#......#...D..........R........#",
+        "#..........D..........R........#",
+        "#..........#..........#..#.....#",
+        "#..........#..........#........#",
+        "#..........#..##......#........#",
+        "#..........#..........#........#",
+        "#..........#..........#........#",
+        "#..........#..........#........#",
+        "#.S........#..........#........#",
+        "################################",
+    ];
+
+    fn level() -> LoadedLevel {
+        load_level_from_str(LEVEL_SOURCE).expect("eingebettetes Level")
+    }
+
+    /// Start-Feld laut Level-Datei.
+    fn start_cell() -> (usize, usize) {
+        let (x, y) = level().spawn_points(ENTITY_START)[0];
+        ((x / TILE) as usize, (y / TILE) as usize)
+    }
+
+    /// Das Level mit einer Änderung am RON-Text, neu geladen.
+    fn changed(from: &str, to: &str) -> Result<LoadedLevel, String> {
+        assert!(LEVEL_SOURCE.contains(from), "{from} nicht in der Datei");
+        load_level_from_str(&LEVEL_SOURCE.replacen(from, to, 1))
+    }
+
+    #[test]
+    fn level_ac01_file_is_a_valid_engine_level_with_the_expected_parts() {
+        let l = level();
+        assert_eq!((l.width, l.height, l.tile_size), (32, 18, 32));
+        for layer in [LAYER_FLOOR, LAYER_WALLS, LAYER_BLOCKS] {
+            assert!(l.find_layer(layer).is_some(), "Ebene {layer}");
+        }
+        assert_eq!(l.spawn_points(ENTITY_START).len(), 1);
+        for nest in ENTITY_NESTS {
+            assert_eq!(l.spawn_points(nest).len(), 1, "{nest}");
+        }
+        assert_eq!(l.metadata.get("tileset").map(String::as_str), Some(TILESET));
+        for layer in &l.layers {
+            assert!(layer.tiles.iter().all(|&t| (t as usize) <= TILE_FRAMES));
+        }
+    }
+
+    #[test]
+    fn level_ac02_world_from_the_file_matches_the_former_map() {
+        let w = SporenwolkeWorld::new();
+        assert_eq!((w.width, w.height), (32, 18));
+        assert_eq!(start_cell(), (2, 16));
+        assert_eq!(w.player_cell(), (2, 16));
+        let nests: Vec<(usize, usize)> = w.symbionts.iter().map(|s| s.nest).collect();
+        assert_eq!(nests, [(4, 3), (17, 3), (28, 3)]);
+        for (r, row) in FORMER_MAP.iter().enumerate() {
+            for (c, ch) in row.chars().enumerate() {
+                let want = match ch {
+                    '#' => Tile::Wall,
+                    'D' => Tile::Dark,
+                    'R' => Tile::Rubble,
+                    _ => Tile::Floor,
+                };
+                assert_eq!(w.tile(c as i32, r as i32), want, "Feld ({c}, {r})");
+            }
+        }
+    }
+
+    #[test]
+    fn level_ac03_floor_frames_come_from_the_floor_layer() {
+        let l = level();
+        let mut w = SporenwolkeWorld::new();
+        stand(&mut w, 16, 8);
+        let ctx = ctx_with_sprites();
+        let list = draw_list(&w, &ctx);
+        let (ox, oy) = w.camera_origin();
+        let mut checked = 0;
+        for s in &list {
+            let Some(frame) = frame_of(s).filter(|f| *f < FRAME_THICKET) else {
+                continue;
+            };
+            let c = ((s.x + ox) / TILE).round() as u32;
+            let r = ((s.y + oy) / TILE).round() as u32;
+            assert_eq!(
+                frame + 1,
+                l.tile_at_layer(LAYER_FLOOR, c, r) as usize,
+                "Feld ({c}, {r})"
+            );
+            checked += 1;
+        }
+        assert!(checked > 100);
+    }
+
+    #[test]
+    fn level_ac04_unusable_levels_are_rejected_with_a_reason() {
+        let reason = |l: Result<LoadedLevel, String>| match l
+            .and_then(|l| SporenwolkeWorld::from_level(&l))
+        {
+            Ok(_) => panic!("Level hätte abgelehnt werden müssen"),
+            Err(e) => e,
+        };
+        assert!(reason(changed("\"player_spawn\"", "\"niemand\"")).contains("player_spawn"));
+        assert!(reason(changed("\"nest_graeber\"", "\"stein\"")).contains("nest_graeber"));
+        assert!(reason(changed("\"nest_echo\"", "\"nest_leuchter\"")).contains("nest_"));
+        assert!(reason(changed("tile_size: 32", "tile_size: 16")).contains("Feldgröße"));
+        assert!(reason(changed("name: \"pilze\"", "name: \"baum\"")).contains("pilze"));
+    }
+
+    #[test]
+    fn level_ac05_disk_file_wins_and_a_broken_one_keeps_the_world() {
+        let dir = std::env::temp_dir().join(format!("sporen-level-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("levels")).expect("Testordner");
+        let file = dir.join("levels").join("sporenwolke.amigo");
+        let base = dir.to_str().expect("Pfad als Text");
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, base);
+
+        // Ohne Datei: `init` lässt die eingebettete Welt stehen.
+        let mut w = SporenwolkeWorld::new();
+        w.init(&mut ctx);
+        assert_eq!(w.tile(11, 8), Tile::Dark);
+
+        // Mit Datei (der dunkle Durchgang ist frei): die Datei gilt.
+        assert_eq!(LEVEL_SOURCE.matches(" 6,").count(), 2, "zwei dunkle Felder");
+        std::fs::write(&file, LEVEL_SOURCE.replace(" 6,", " 0,")).expect("Level schreiben");
+        w.init(&mut ctx);
+        assert_eq!(w.tile(11, 8), Tile::Floor);
+
+        // Kaputte Datei: Meldung, die Welt bleibt.
+        std::fs::write(&file, "( kein level").expect("Level schreiben");
+        w.reload_from_disk(&ctx);
+        assert_eq!(w.tile(11, 8), Tile::Floor);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -23,6 +23,14 @@ aber Fensterinhalt, Skalierung und Schrift so, wie die Engine sie ausgibt.
   der Händlerin am Brunnen, mit Ansprech-Hinweis und im Dialog.
 - `rostgarten_sprites_welle.png`, `rostgarten_sprites_kern.png`: der Rostgarten nach dem Umbau
   (Gitter 32×18, die Kamera folgt dem Cursor): erste Welle oben; Kern mit Amigo unten links.
+- `editor_palette.png`, `editor_figuren.png`: der Editor mit den echten Kacheln des Kabinetts in der
+  Palette und mit den Figuren-Typen der Welt im Figuren-Werkzeug.
+- `sporenwolke_level_editor.png`: die Sporenwolke aus `assets/levels/sporenwolke.amigo` im Editor
+  (File → Open).
+- `kabinett_level_gemalt.png`: zwei im Editor gemalte Möbelfelder im laufenden Spiel (danach
+  wieder zurückgesetzt).
+- `kabinett_level_spiel.png`, `kabinett_level_editor.png`: das Kabinett aus `assets/levels/kabinett.amigo`
+  (ADR-003) und der Editor der Engine darüber (F9, `--features editor`).
 - `amboss_sprites.png`: der Amboss nach dem Umbau auf Sprites (ADR-002 Schritt 3), Grist ruft das
   erste Muster.
 - `meer_sprites_start.png`, `meer_sprites_lauf.png`, `meer_sprites_blick.png`: das Meer nach dem
@@ -43,7 +51,7 @@ sie als linear und gibt sRGB aus). Für geladene Sprites ist das voraussichtlich
 
 Spielstand mit allen Schlüssel-Items: im Loom F5 drücken, in
 `~/.local/share/threadwalker/saves/slot_0/data.json` die Items ergänzen, die CRC32 der Datei in
-`meta.json` eintragen (`zlib.crc32`), dann F9.
+`meta.json` eintragen (`zlib.crc32`), dann F9 (mit `--features editor`: F8).
 
 So wiederholbar:
 
