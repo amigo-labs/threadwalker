@@ -13,7 +13,9 @@ use serde::{Deserialize, Serialize};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
-use crate::worlds::{sprite_or, Genre, World, WorldAction, NO_SOLID_LAYER};
+use crate::worlds::{
+    draw_extra_layers, extra_layers, sprite_or, Genre, World, WorldAction, NO_SOLID_LAYER,
+};
 use amigo_engine::amigo_core::level_loader::load_level_from_str;
 
 // Spec: docs/specs/kippfels-sprites.md (32-Pixel-Felder, 64-Pixel-Figur,
@@ -103,6 +105,9 @@ struct KippfelsInput {
 }
 
 pub struct KippfelsWorld {
+    /// Ebenen des Levels, die diese Welt nicht kennt; gezeichnet über dem
+    /// Boden (Spec weitere-ebenen).
+    extra: Vec<amigo_engine::amigo_core::level_loader::TileLayerData>,
     /// Kartengröße in Feldern.
     width: usize,
     height: usize,
@@ -229,14 +234,16 @@ impl KippfelsWorld {
                 }
             })
             .collect();
-        Ok(Self::assemble(
+        let mut world = Self::assemble(
             width,
             height,
             tiles,
             rock,
             level.spawn_points(ENTITY_ANCHOR),
             spawn,
-        ))
+        );
+        world.extra = extra_layers(level, &["fels", "dornen"]);
+        Ok(world)
     }
 
     /// Ein kurzer Gang mit dem Kristall am Ende: nur der Rückfall von `new`.
@@ -275,6 +282,7 @@ impl KippfelsWorld {
     ) -> Self {
         let collected = vec![false; anchors.len()];
         Self {
+            extra: Vec::new(),
             width,
             height,
             tiles,
@@ -687,6 +695,9 @@ impl World for KippfelsWorld {
                 }
             }
         }
+
+        // Ebenen, die die Welt nicht kennt: über dem Boden, unter den Figuren.
+        draw_extra_layers(ctx, &self.extra, TILE, TILESET, (cam_x, cam_y));
 
         // Faden-Anker: in Reichweite heller
         for (ax, ay) in &self.anchors {
@@ -1483,5 +1494,79 @@ mod tests {
             Ok(_) => panic!("Level ohne feste Ebene hätte abgelehnt werden müssen"),
             Err(reason) => assert!(reason.contains("feste Ebene"), "{reason}"),
         }
+    }
+
+    // --- Weitere Ebenen (Spec weitere-ebenen) ---------------------------------
+
+    /// Das Level mit einer Ebene `zaun`, die die Welt nicht kennt: eine
+    /// Kachel 2 auf dem Feld (c, r).
+    fn level_with_fence(c: usize, r: usize, visible: bool) -> LoadedLevel {
+        let mut l = level();
+        let mut tiles = vec![0u16; (l.width * l.height) as usize];
+        tiles[r * l.width as usize + c] = 2;
+        l.layers
+            .push(amigo_engine::amigo_core::level_loader::TileLayerData {
+                name: "zaun".into(),
+                tiles,
+                width: l.width,
+                height: l.height,
+                visible,
+                solid: false,
+            });
+        l
+    }
+
+    #[test]
+    fn weitere_ebenen_an_unknown_layer_is_drawn_above_the_ground_below_the_figures() {
+        let ctx = ctx_with_sprites();
+        let plain = KippfelsWorld::from_level(&level()).expect("gültiges Level");
+        let (ox, oy) = (plain.cam_x(), plain.cam_y());
+        let base = draw_list(&plain, &ctx);
+        // Ein Bodenfeld, das im Bild liegt.
+        let ground = base
+            .iter()
+            .find(|s| {
+                frame_of(s).is_some() && s.x > 64.0 && s.x < 400.0 && s.y > 200.0 && s.y < 315.0
+            })
+            .expect("ein Feld des Kachelblatts im Bild");
+        let (x, y) = (ground.x, ground.y);
+        let (c, r) = (
+            ((x + ox) / TILE).round() as usize,
+            ((y + oy) / TILE).round() as usize,
+        );
+        let at = |list: &[SpriteInstance]| -> Vec<usize> {
+            (0..list.len())
+                .filter(|&i| frame_of(&list[i]).is_some() && (list[i].x, list[i].y) == (x, y))
+                .collect()
+        };
+
+        let w = KippfelsWorld::from_level(&level_with_fence(c, r, true)).expect("gültiges Level");
+        let list = draw_list(&w, &ctx);
+        let hits = at(&list);
+        assert_eq!(
+            hits.len(),
+            at(&base).len() + 1,
+            "eine Kachel mehr auf ({c},{r})"
+        );
+        let fence = hits[hits.len() - 1];
+        assert_eq!(
+            frame_of(&list[fence]),
+            Some(1),
+            "Kachel 2 ist das zweite Bild"
+        );
+        assert_eq!((list[fence].width, list[fence].height), (TILE, TILE));
+        // AC-02: nach dem Boden, vor allem, was kein Kachelblatt ist und danach kommt.
+        assert!(fence > hits[0]);
+        assert_eq!(list.len(), base.len() + 1);
+        let figures = list.len() - 1 - fence;
+        assert!(
+            figures > 0,
+            "nach der Ebene folgen Figuren, Gegenstände oder HUD"
+        );
+
+        // AC-04: ausgeblendet wird nichts gezeichnet.
+        let hidden =
+            KippfelsWorld::from_level(&level_with_fence(c, r, false)).expect("gültiges Level");
+        assert_eq!(draw_list(&hidden, &ctx).len(), base.len());
     }
 }

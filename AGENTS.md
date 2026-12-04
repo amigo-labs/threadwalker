@@ -56,6 +56,9 @@ Logik aus der Engine: die Kachel-Kollision (`move_box`, `box_overlaps_solid` aus
 Kabinett, Meer, Sporenwolke, Meridian und Kippfels. Was fest ist, steht im Level: Die Wand-Ebenen
 tragen `solid: true` (im Editor das Häkchen „Solid“), die Welten fragen `level.is_solid` bzw.
 `solid_grid` (`feste-ebenen.md`). Eine neue Welt liest Wände nie über einen Ebenen-Namen.
+Ebenen, die eine Welt nicht beim Namen kennt, zeichnet sie unverändert über ihrem Boden
+(`extra_layers` / `draw_extra_layers` in `worlds/mod.rs`, `weitere-ebenen.md`); so erscheint eine im
+Editor angelegte Ebene im Spiel.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
