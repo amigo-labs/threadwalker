@@ -151,9 +151,9 @@ Begriffe:
 | AC-14 | `ac14_a_reference_player_holds_three_nights_and_reaches_the_tree`, `ac14_doing_nothing_loses_the_fire_in_night_one` (game/src/worlds/knochenhain/mod.rs) | built |        |
 | AC-15 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-16 | `ac16_the_level_file_is_valid_for_editor_and_game`, `ac16_unusable_levels_are_rejected_with_a_reason`, `ac16_disk_file_wins_and_editor_hints_are_set` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-17 | `ac17_sprites_when_loaded_and_rectangles_otherwise_darker_at_night` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-17 | `ac17_sprites_when_loaded_and_rectangles_otherwise_darker_at_night` (auch: kleinere Flamme bei wenig Glut) (game/src/worlds/knochenhain/mod.rs) | built |        |
 | AC-18 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs, 3200 Ticks), `ac18_bessi_floats_next_to_amigo` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-19 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Tag und Nacht unterscheiden sich deutlich; Wurzeln waren zuerst dunkel auf dunklem Grund schwer zu sehen, der Schleier liegt jetzt unter den Figuren. Aufnahmen `docs/art/fenster-1080p/knochenhain_tag.png`, `knochenhain_nacht.png`. Spielgefühl (Balance der Nächte) offen; echter Monitor nicht geprüft | built |        |
+| AC-19 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Tag und Nacht unterscheiden sich deutlich; Wurzeln waren zuerst dunkel auf dunklem Grund schwer zu sehen, der Schleier liegt jetzt unter den Figuren. Aufnahmen `docs/art/fenster-1080p/knochenhain_tag.png`, `knochenhain_nacht.png`. Nachtrag Claude, 2026-12-05: In Nacht 1 mit vier Barrikaden sind die Barrikaden (helle Zäune mit LP-Balken) auf dem dunklen Weg gut zu sehen. Das Feuer wirkte zuerst nicht bedroht, nur der Glut-Balken sank. Jetzt wird die Flamme mit sinkender Glut kleiner und röter; neben einer Wurzel am Feuer und dem halben Balken wirkt es bedroht. Aufnahme `knochenhain_bedroht.png`. Spielgefühl (Balance der Nächte) offen; echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
@@ -164,3 +164,5 @@ Begriffe:
   erscheint genau nach 6 Sekunden).
 - 2026-12-05 (Fenster-Prüfung): Der Nachtschleier liegt unter Feuer, Wurzeln und Figuren, damit sie
   nachts zu sehen sind.
+- 2026-12-05 (Abnahme): Die Flamme schrumpft mit der Glut (auf 45 % bei 0) und wird röter, damit das
+  Feuer im Bild bedroht wirkt und nicht nur der Balken sinkt (AC-19).

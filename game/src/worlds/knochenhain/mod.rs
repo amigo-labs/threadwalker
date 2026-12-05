@@ -852,10 +852,21 @@ impl World for KnochenhainWorld {
                 Object::Fire => {
                     let (x, y) = (self.fire.0 as f32 * TILE - cam_x, foot - 48.0);
                     let pos = RenderVec2::new(x, y);
+                    // Je weniger Glut, desto kleiner und röter die Flamme
+                    // (AC-19: das Feuer wirkt bedroht).
+                    let k = 0.45 + 0.55 * self.fire_glut as f32 / FIRE_MAX as f32;
+                    let shrink = |s: &mut SpriteInstance| {
+                        let (w, h) = (s.width, s.height);
+                        s.width = w * k;
+                        s.height = h * k;
+                        s.x += w * (1.0 - k) / 2.0;
+                        s.y += h * (1.0 - k);
+                        s.tint = Color::new(1.0, 0.55 + 0.45 * k, 0.4 + 0.6 * k, 1.0);
+                    };
                     let before = ctx.sprites.len();
-                    ctx.draw_animated_ex("knochenhain/feuer", &self.fire_anim, pos, |_| {});
+                    ctx.draw_animated_ex("knochenhain/feuer", &self.fire_anim, pos, shrink);
                     if ctx.sprites.len() == before {
-                        ctx.draw_frame_ex("knochenhain/feuer", 0, pos, |_| {});
+                        ctx.draw_frame_ex("knochenhain/feuer", 0, pos, shrink);
                     }
                     if ctx.sprites.len() == before {
                         ctx.draw_rect(
@@ -1735,6 +1746,21 @@ mod tests {
         };
         assert_eq!(count(&day, "amigo"), 1);
         assert_eq!(count(&day, "knochenhain/feuer"), 1);
+        // Mit wenig Glut brennt die Flamme kleiner, am selben Boden.
+        let flame = |list: &[SpriteInstance]| {
+            list.iter()
+                .find(|s| s.texture_id == tex("knochenhain/feuer"))
+                .map(|s| (s.height, s.y + s.height))
+                .expect("Feuer")
+        };
+        let mut low = KnochenhainWorld::new();
+        place(&mut low, (15, 10));
+        (low.camera_x, low.camera_y) = (low.px, low.py);
+        low.fire_glut = FIRE_MAX / 5;
+        let (full_h, full_foot) = flame(&day);
+        let (low_h, low_foot) = flame(&draw_list(&low, &ctx));
+        assert!(low_h < full_h * 0.7, "kleiner: {low_h} gegen {full_h}");
+        assert!((low_foot - full_foot).abs() < 0.5, "steht auf dem Boden");
         assert_eq!(count(&day, "knochenhain/barrikade"), 1);
         assert_eq!(count(&day, "knochenhain/urbaum"), 1);
         let frames: Vec<usize> = day.iter().filter_map(frame_of).collect();
