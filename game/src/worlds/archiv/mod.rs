@@ -59,6 +59,8 @@ const VELA_HITS_HARD: u32 = 10;
 const FIGHT_LIVES: u32 = 5;
 const ORB_SPEED: f32 = 90.0;
 const KNOT_DELAY: u32 = 60;
+/// Mindestabstand eines Fadenknotens von Velas Kugelquelle (Pixel).
+const KNOT_CLEARANCE: f32 = 2.5 * TILE;
 const KNOT_REACH: f32 = 24.0;
 const TRANSFORM_TICKS: u32 = 240;
 
@@ -1011,9 +1013,21 @@ impl ArchivWorld {
         if f.knot.is_none() {
             f.knot_wait = f.knot_wait.saturating_sub(1);
             if f.knot_wait == 0 {
-                let c = 1 + (f.rng.next() % 13) as i32;
-                let r = 3 + (f.rng.next() % 4) as i32;
-                f.knot = Some((c as f32 * TILE + TILE / 2.0, r as f32 * TILE + TILE / 2.0));
+                // Nie direkt an Velas Kugelquelle (im Fenster gefunden).
+                let mut knot = (0.0, 0.0);
+                for _ in 0..16 {
+                    let c = 1 + (f.rng.next() % 13) as i32;
+                    let r = 3 + (f.rng.next() % 4) as i32;
+                    knot = (c as f32 * TILE + TILE / 2.0, r as f32 * TILE + TILE / 2.0);
+                    if dist(knot, (vx0, vy0)) >= KNOT_CLEARANCE {
+                        break;
+                    }
+                }
+                if dist(knot, (vx0, vy0)) < KNOT_CLEARANCE {
+                    // Rückfall: das Feld am Rand, unten links.
+                    knot = (1.5 * TILE, 6.5 * TILE);
+                }
+                f.knot = Some(knot);
             }
         }
         if let Some(k) = f.knot {
@@ -2143,6 +2157,29 @@ mod tests {
             most = most.max(fight(&mut w).orbs.len());
         }
         assert!(most >= 8, "ein Ring aus Kugeln, waren {most}");
+    }
+
+    #[test]
+    fn ac10_knots_never_appear_at_velas_emitter() {
+        // Im Fenster gefunden: In der letzten Stufe lag ein Knoten direkt an
+        // der Stelle, aus der die Spirale kommt, und war kaum zu holen.
+        let mut p = PlayerData::default();
+        let mut w = in_fight(&p);
+        let emitter = (w.vela.0, w.vela.1 + TILE);
+        let mut seen = 0;
+        for _ in 0..4000 {
+            let f = fight(&mut w);
+            f.hp = 1000;
+            f.orbs.clear();
+            if let Some(k) = f.knot {
+                assert!(dist(k, emitter) >= KNOT_CLEARANCE, "Knoten bei {k:?}");
+                f.knot = None;
+                f.knot_wait = 1;
+                seen += 1;
+            }
+            w.step(idle(), &mut p);
+        }
+        assert!(seen > 100, "genug Knoten geprüft: {seen}");
     }
 
     #[test]
