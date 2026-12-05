@@ -14,6 +14,7 @@ gezeichnet; die Skripte halten fest, wie sie entsteht, und erzeugen bei jedem La
 | `objekte.py` | `rostgarten/` Creep, Kern, Türme; `kabinett/erinnerung` (mit Animationen) |
 | `sporen_meer.py` | `sporenwolke/tiles`, `sporenwolke/pilz_0..2`, Wasser in `meer/tiles` (übrige Meer-Bilder unverändert übernommen) |
 | `amboss.py` | `amboss/` Hintergrund, Amboss, Schlote |
+| `meridian.py` | `meridian/` Brunnen, Portal; Orin, Händlerin, Wächter aus den Grundfiguren in `basis/` |
 | `pixel.py` | gemeinsame Helfer: Schattierung, Umriss, Rauschen, Schein, Speichern |
 | `mcp.py` | kleiner MCP-Client für `pincel-mcp` |
 

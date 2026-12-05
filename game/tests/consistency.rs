@@ -2229,3 +2229,77 @@ fn burning_chimney_glows_on_top() {
     let off = rows_luminance(&frame_raw(&sprite_frames("amboss/schlot_aus"), 0), 0..14);
     assert!(on >= off + 0.1, "an {on:.3}, aus {off:.3}");
 }
+
+/// Grundfigur des Meridians: rohe RGBA-Bytes (64 x 64) unter `docs/art/generator/basis/`.
+fn meridian_basis(name: &str) -> Vec<u8> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../docs/art/generator/basis")
+        .join(format!("meridian_{name}.rgba"));
+    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
+    assert_eq!(bytes.len(), 64 * 64 * 4, "{name}: Größe");
+    bytes
+}
+
+/// sprites-meridian AC-01: Größe und Bildzahl bleiben.
+#[test]
+fn meridian_sprites_keep_their_size() {
+    for (name, w, h) in [
+        ("meridian/orin", 64, 64),
+        ("meridian/haendlerin", 64, 64),
+        ("meridian/waechter", 64, 64),
+        ("meridian/brunnen", 128, 96),
+        ("meridian/portal", 96, 96),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), 1, "{name}: Bildzahl");
+        assert_eq!((data.width, data.height), (w, h), "{name}");
+    }
+}
+
+/// sprites-meridian AC-02: drei Figuren, drei Formen.
+#[test]
+fn meridian_figures_differ_in_shape() {
+    let figs: Vec<_> = ["orin", "haendlerin", "waechter"]
+        .iter()
+        .map(|n| frame_raw(&sprite_frames(&format!("meridian/{n}")), 0))
+        .collect();
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        let differ = figs[a]
+            .2
+            .chunks(4)
+            .zip(figs[b].2.chunks(4))
+            .filter(|(p, q)| (p[3] >= 200) != (q[3] >= 200))
+            .count();
+        assert!(differ >= 60, "Figur {a}/{b}: {differ} Pixel");
+    }
+}
+
+/// sprites-meridian AC-03: Die Grundfigur bleibt erhalten.
+#[test]
+fn meridian_figures_keep_their_base() {
+    for name in ["orin", "haendlerin", "waechter"] {
+        let base = meridian_basis(name);
+        let (_, _, fig) = frame_raw(&sprite_frames(&format!("meridian/{name}")), 0);
+        let opaque: Vec<_> = base
+            .chunks(4)
+            .zip(fig.chunks(4))
+            .filter(|(b, _)| b[3] >= 200)
+            .collect();
+        let kept = opaque.iter().filter(|(b, f)| b == f).count();
+        let share = kept as f32 / opaque.len().max(1) as f32;
+        assert!(share >= 0.7, "{name}: {:.0} % erhalten", share * 100.0);
+    }
+}
+
+/// sprites-meridian AC-04: Brunnen und Portal mit Umriss und Tiefe.
+#[test]
+fn meridian_fountain_and_portal_are_shaded() {
+    for name in ["meridian/brunnen", "meridian/portal"] {
+        let (dark, colours) = outline_stats(&frame_raw(&sprite_frames(name), 0));
+        assert!(
+            dark >= 0.85 && colours >= 24,
+            "{name}: {:.0} % Umriss, {colours} Farben",
+            dark * 100.0
+        );
+    }
+}
