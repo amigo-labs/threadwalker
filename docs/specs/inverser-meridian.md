@@ -117,7 +117,7 @@ von Meridian wieder (Kern „Iso-Tilemap + Dialog“).
 | AC-13 | `ac13_the_level_file_is_valid_and_bad_ones_are_rejected` (game/src/worlds/inverse_meridian/mod.rs; auch die Entity-Typen für den Editor) | built |        |
 | AC-14 | `ac14_town_figures_and_props_are_drawn_tinted` (game/src/worlds/inverse_meridian/mod.rs; auch Bank-Sprite, getönte Figuren, Rechteck-Rückfall) | built |        |
 | AC-15 | `inverse_meridian_runs_headless_with_talk_and_escape` (game/tests/smoke.rs), Bessi in `ac14_town_figures_and_props_are_drawn_tinted` | built |        |
-| AC-16 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Stadt dunkel getönt, Aussage im Kasten lesbar (mit Anführungszeichen); Händler und Wirtin sahen gleich aus, die Bewohner tragen jetzt Namen über dem Kopf. Aufnahme `docs/art/fenster-1080p/inverser_meridian.png` | built |        |
+| AC-16 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Stadt dunkel getönt, Aussage im Kasten lesbar (mit Anführungszeichen); Händler und Wirtin sahen gleich aus, die Bewohner tragen jetzt Namen über dem Kopf. Aufnahme `docs/art/fenster-1080p/inverser_meridian.png`. Nachtrag Claude, 2026-12-05, Vergleich mit Meridian im selben Fenster: dasselbe Pflaster, dieselben Figuren und derselbe Rand wie in Meridian, aber violett-dunkel getönt, ohne Brunnen, und bekannte Gesichter stehen in falschen Rollen (die Händlerin aus Meridian ist hier „Dieb“ und „Händler“). Die Stadt wirkt wie Meridian, nur falsch. Wer spricht, ist klar: Der Name steht über dem Kopf, und der Kasten beginnt mit dem Namen („Händler: „Der Schlüssel liegt in der nördlichen Truhe.““). Aufnahmen `inverser_meridian_sprecher.png`, `meridian_vergleich.png` | built |        |
 
 ## Decisions
 
