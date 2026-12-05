@@ -2161,3 +2161,71 @@ fn meer_planks_and_roof_are_unchanged() {
 
 /// Prüfsumme der Meer-Bilder 4–9 vor sprites-sporenwolke-meer.
 const MEER_PLANKS_CHECKSUM: u64 = 6_442_017_128_570_801_419;
+
+/// Mittlere Helligkeit der deckenden Pixel in den Zeilen `rows`.
+fn rows_luminance((w, _, raw): &(u32, u32, Vec<u8>), rows: std::ops::Range<u32>) -> f32 {
+    let row_bytes = (*w * 4) as usize;
+    let px: Vec<&[u8]> = raw[rows.start as usize * row_bytes..rows.end as usize * row_bytes]
+        .chunks(4)
+        .filter(|p| p[3] >= 200)
+        .collect();
+    px.iter().map(|p| luminance(p)).sum::<f32>() / px.len().max(1) as f32
+}
+
+/// sprites-amboss AC-01: Größe und Bildzahl bleiben.
+#[test]
+fn amboss_sprites_keep_their_size() {
+    for (name, w, h) in [
+        ("amboss/hintergrund", 640, 360),
+        ("amboss/amboss", 56, 46),
+        ("amboss/schlot_an", 20, 96),
+        ("amboss/schlot_aus", 20, 96),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), 1, "{name}: Bildzahl");
+        assert_eq!((data.width, data.height), (w, h), "{name}");
+    }
+}
+
+/// sprites-amboss AC-02 und AC-03: Tiefe, lesbare Decke, Boden vorn.
+#[test]
+fn amboss_background_has_depth_and_readable_ceiling() {
+    let bg = frame_raw(&sprite_frames("amboss/hintergrund"), 0);
+    let (colours, _) = colour_stats(&bg);
+    let mut counts: std::collections::HashMap<&[u8], usize> = std::collections::HashMap::new();
+    for p in bg.2.chunks(4) {
+        *counts.entry(p).or_default() += 1;
+    }
+    let share = *counts.values().max().unwrap_or(&0) as f32 / (640.0 * 360.0);
+    assert!(
+        colours >= 24 && share <= 0.35,
+        "{colours} Farben, {:.0} %",
+        share * 100.0
+    );
+    let ceiling = rows_luminance(&bg, 0..68);
+    let wall = rows_luminance(&bg, 68..247);
+    let floor = rows_luminance(&bg, 247..360);
+    assert!(ceiling < 0.2, "Decke {ceiling:.3}");
+    assert!(wall < floor, "Wand {wall:.3}, Boden {floor:.3}");
+}
+
+/// sprites-amboss AC-04: Umriss und Schattierung.
+#[test]
+fn amboss_objects_have_outlines() {
+    for name in ["amboss/amboss", "amboss/schlot_an", "amboss/schlot_aus"] {
+        let (dark, colours) = outline_stats(&frame_raw(&sprite_frames(name), 0));
+        assert!(
+            dark >= 0.85 && colours >= 10,
+            "{name}: {:.0} % Umriss, {colours} Farben",
+            dark * 100.0
+        );
+    }
+}
+
+/// sprites-amboss AC-05: Der brennende Schlot glüht oben.
+#[test]
+fn burning_chimney_glows_on_top() {
+    let on = rows_luminance(&frame_raw(&sprite_frames("amboss/schlot_an"), 0), 0..14);
+    let off = rows_luminance(&frame_raw(&sprite_frames("amboss/schlot_aus"), 0), 0..14);
+    assert!(on >= off + 0.1, "an {on:.3}, aus {off:.3}");
+}
