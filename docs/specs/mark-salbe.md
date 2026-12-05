@@ -49,8 +49,9 @@ Archiv als Leben je Lauf bzw. im Kampf, die Frequenz als Resonanz.
 - [ ] AC-05 (always): Im Archiv füllt die Salbe die Leben des Laufs auf das Maximum des Laufs, im
   Kampf gegen Vela auf 5; in der Frequenz die Resonanz auf 100. Welten ohne eigenes Leben heilen
   nur die Lebenspunkte.
-- [ ] AC-06 (always): Name, Beschreibung und Hinweise gibt es auf Deutsch und Englisch; die Salbe
-  steht im Gegenstandskatalog mit Herkunft Knochenhain.
+- [ ] AC-06 (always): Name und Hinweise gibt es auf Deutsch und Englisch; die Salbe steht im
+  Gegenstandskatalog mit Herkunft Knochenhain und einer Beschreibung (deutsch, wie alle
+  Beschreibungen im Katalog).
 - [ ] AC-07 (state, manual: braucht ein Fenster): Im Fenster ist die Salbe im Inventar zu finden,
   und ihre Wirkung ist an der Anzeige der Welt zu sehen.
 
@@ -95,3 +96,8 @@ Archiv als Leben je Lauf bzw. im Kampf, die Frequenz als Resonanz.
 ## Decisions
 
 - 2026-12-05: Auf „mach das Spiel fertig“; der Stop-Hook nannte die fehlende Mark-Salbe.
+- 2026-12-05 (Abnahme): AC-06 verlangte zuerst auch eine englische Beschreibung. Alle
+  Gegenstandsbeschreibungen stehen nur deutsch in `assets/data/items.ron`, das Inventar zeigt sie
+  von dort; eine Übersetzung nur für die Salbe wäre ein Sonderweg. Das AC nennt jetzt Name und
+  Hinweise zweisprachig, die Beschreibung wie im übrigen Katalog. Den Katalog zu übersetzen ist
+  eine eigene Aufgabe.

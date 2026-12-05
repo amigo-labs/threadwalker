@@ -87,9 +87,6 @@ impl PlayerData {
         first
     }
 
-    /// Setzt die Flags für Orins Tagebuch-Einträge aller abgeschlossenen
-    /// Welten (Drehbuch-Umsetzung §1.2). Idempotent; holt sie auch für
-    /// Spielstände nach, die die Welt schon vorher abgeschlossen hatten.
     /// Gibt einmal die Mark-Salben, sobald der Knochenhain abgeschlossen ist,
     /// auch in alten Spielständen (Spec mark-salbe, AC-01, AC-02).
     pub fn sync_marrow_salve(&mut self) {
@@ -101,6 +98,9 @@ impl PlayerData {
         }
     }
 
+    /// Setzt die Flags für Orins Tagebuch-Einträge aller abgeschlossenen
+    /// Welten (Drehbuch-Umsetzung §1.2). Idempotent; holt sie auch für
+    /// Spielstände nach, die die Welt schon vorher abgeschlossen hatten.
     pub fn sync_orin_journal(&mut self) {
         for (world, flag) in ORIN_JOURNAL {
             if self.worlds_completed.contains(world) && !self.story_flags.contains(flag) {
