@@ -595,8 +595,10 @@ impl World for GlaszeitWorld {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;
+    use amigo_engine::SpriteEntry;
     use std::collections::{HashMap, VecDeque};
 
     fn idle() -> GlasInput {
@@ -645,6 +647,37 @@ mod tests {
         for e in Era::ALL {
             assert!(w.blocked_in(e, (4, 1)));
         }
+    }
+
+    #[test]
+    fn ac02_amigo_walks_four_fields_a_second_and_obstacles_stop_him() {
+        let mut p = PlayerData::default();
+        let down = GlasInput { dy: 1.0, ..idle() };
+        let mut w = GlaszeitWorld::new();
+        let y0 = w.py;
+        for _ in 0..30 {
+            w.step(down, &mut p);
+        }
+        assert!(
+            (w.py - y0 - 2.0 * TILE).abs() < 0.5,
+            "eine halbe Sekunde = zwei Felder, war {}",
+            w.py - y0
+        );
+        // Heute versperrt die Tür (4, 3) den Weg nach rechts, früher nicht.
+        let right = GlasInput { dx: 1.0, ..idle() };
+        let mut w = GlaszeitWorld::new();
+        place(&mut w, (3, 3));
+        for _ in 0..60 {
+            w.step(right, &mut p);
+        }
+        assert_eq!(w.player_cell(), (3, 3), "die Tür hält Amigo auf");
+        let mut w = GlaszeitWorld::new();
+        place(&mut w, (3, 3));
+        w.era = Era::Past;
+        for _ in 0..30 {
+            w.step(right, &mut p);
+        }
+        assert!(w.player_cell().0 >= 5, "früher ist die Lücke offen");
     }
 
     #[test]
@@ -928,6 +961,68 @@ mod tests {
         );
         let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         assert!(draw(&w, &bare).iter().all(|s| s.texture_id == TextureId(0)));
+
+        // Kacheln aus glaszeit/tiles: Bild je Feld nach Zeit (AC-12).
+        let frames = SPRITES[1].1 as f32 / TILE;
+        let strip = (0..frames as u32)
+            .map(|i| SpriteFrame {
+                x: i * 32,
+                y: 0,
+                w: 32,
+                h: 32,
+                uv: Rect::new(i as f32 / frames, 0.0, 1.0 / frames, 1.0),
+                origin: [0.0, 0.0],
+            })
+            .collect();
+        ctx.register_sprite(
+            TILESET.to_string(),
+            SpriteEntry {
+                texture: TextureId(991),
+                size: (SPRITES[1].1, SPRITES[1].2),
+                frames: strip,
+                atlas: false,
+            },
+        );
+        let frame_at = |l: &[SpriteInstance], cell: (i32, i32)| {
+            let (x, y) = GlaszeitWorld::px_of(cell);
+            l.iter()
+                .find(|s| {
+                    s.texture_id == TextureId(991) && (s.x - x).abs() < 0.5 && (s.y - y).abs() < 0.5
+                })
+                .map(|s| (s.uv_x * frames).round() as usize)
+        };
+        let mut w = GlaszeitWorld::new();
+        let mut by_era = Vec::new();
+        for e in Era::ALL {
+            w.era = e;
+            by_era.push(draw(&w, &ctx));
+        }
+        let floors: Vec<_> = by_era.iter().map(|l| frame_at(l, (1, 1))).collect();
+        assert_eq!(floors, vec![Some(0), Some(1), Some(2)], "Boden je Zeit");
+        let door = frame_at(&by_era[1], (4, 3)).expect("Tür gezeichnet");
+        assert!((3..=8).contains(&door), "heute steht die Tür");
+        assert_eq!(frame_at(&by_era[0], (4, 3)), Some(0), "früher frei");
+        assert_eq!(
+            frame_at(&by_era[0], w.beet),
+            Some(FRAME_BEET),
+            "Beet früher"
+        );
+        assert_ne!(frame_at(&by_era[1], w.beet), Some(FRAME_BEET));
+        w.planted = true;
+        w.era = Era::Present;
+        let planted = draw(&w, &ctx);
+        assert_eq!(frame_at(&planted, w.bridge), Some(FRAME_BRIDGE), "Brücke");
+        // Amigo und die beiden Kristall-Sockel als Sprites.
+        for id in [990, 993, 994] {
+            assert_eq!(
+                planted
+                    .iter()
+                    .filter(|s| s.texture_id == TextureId(id))
+                    .count(),
+                1,
+                "Sprite {id}"
+            );
+        }
         assert!(w.companion_pos(&PlayerData::default()).is_some());
     }
 }

@@ -469,7 +469,7 @@ fn glaszeit_runs_headless_with_time_shifts_and_escape() {
         KeyCode::Tab,
         KeyCode::Digit2,
     ];
-    for i in 0..80 {
+    for i in 0..100 {
         h.hold(&[keys[i % 4]], 20);
         h.press(eras[i % 4]);
         h.press(KeyCode::Space);
