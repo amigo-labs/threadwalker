@@ -199,3 +199,35 @@ def sheet(path, rows, scale=4, bg=(24, 22, 30, 255)):
             x += f.shape[1] + pad
         y += max(f.shape[0] for f in row) + pad
     im.resize((w * scale, h * scale), Image.NEAREST).save(path)
+
+
+def noise_fast(w, h, cell, seed):
+    """Wie `value_noise`, aber vektorisiert (für große Bilder wie Hintergründe)."""
+    r = rng(seed)
+    gw, gh = max(1, w // cell), max(1, h // cell)
+    grid = r.random((gh + 1, gw + 1))
+    grid[-1, :] = grid[0, :]
+    grid[:, -1] = grid[:, 0]
+    fx = np.arange(w) / cell
+    fy = np.arange(h) / cell
+    x0 = np.floor(fx).astype(int) % gw
+    y0 = np.floor(fy).astype(int) % gh
+    tx = fx - np.floor(fx)
+    ty = fy - np.floor(fy)
+    tx = tx * tx * (3 - 2 * tx)
+    ty = ty * ty * (3 - 2 * ty)
+    a = grid[y0[:, None], x0[None, :]]
+    b = grid[y0[:, None], x0[None, :] + 1]
+    c = grid[y0[:, None] + 1, x0[None, :]]
+    d = grid[y0[:, None] + 1, x0[None, :] + 1]
+    top = a * (1 - tx[None, :]) + b * tx[None, :]
+    bot = c * (1 - tx[None, :]) + d * tx[None, :]
+    return top * (1 - ty[:, None]) + bot * ty[:, None]
+
+
+def save_all(groups):
+    """Schreibt mehrere Sprites in einem Lauf: Liste von (Name, [Bilder])."""
+    w = Writer()
+    for name, frames in groups:
+        w.save(name, frames)
+    w.close()

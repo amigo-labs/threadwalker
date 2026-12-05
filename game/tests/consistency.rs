@@ -1783,3 +1783,121 @@ fn glaszeit_obstacles_look_different() {
         }
     }
 }
+
+// --- Spec sprites-kippfels-frequenz -----------------------------------------
+
+/// Mittlere Helligkeit der deckenden Pixel.
+fn mean_luminance((_, _, raw): &(u32, u32, Vec<u8>)) -> f32 {
+    let px: Vec<&[u8]> = raw.chunks(4).filter(|p| p[3] >= 200).collect();
+    px.iter().map(|p| luminance(p)).sum::<f32>() / px.len().max(1) as f32
+}
+
+fn same_share(a: &(u32, u32, Vec<u8>), b: &(u32, u32, Vec<u8>)) -> f32 {
+    let same =
+        a.2.chunks(4)
+            .zip(b.2.chunks(4))
+            .filter(|(p, q)| p == q)
+            .count();
+    same as f32 / (a.0 * a.1) as f32
+}
+
+/// sprites-kippfels-frequenz AC-01: Namen, Bildgröße und Bildzahl bleiben.
+#[test]
+fn kippfels_and_frequenz_sprites_keep_their_size() {
+    for (name, w, h, frames) in [
+        ("kippfels/tiles", 32, 32, 4),
+        ("kippfels/hintergrund", 640, 360, 1),
+        ("kippfels/wegpunkt", 32, 32, 1),
+        ("kippfels/kristall", 32, 32, 1),
+        ("kippfels/anker", 16, 16, 1),
+        ("kippfels/anker_nah", 16, 16, 1),
+        ("frequenz/hintergrund", 640, 360, 1),
+        ("frequenz/licht", 24, 24, 1),
+        ("frequenz/dissonanz", 24, 24, 2),
+        ("frequenz/static", 48, 40, 3),
+        ("frequenz/schuss_stark", 8, 16, 1),
+        ("frequenz/schuss_schwach", 4, 10, 1),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(
+            (data.width, data.height, data.frames.len()),
+            (w, h, frames),
+            "{name}"
+        );
+    }
+}
+
+/// sprites-kippfels-frequenz AC-02: Felskacheln mit Struktur.
+#[test]
+fn kippfels_rock_tiles_have_texture() {
+    let data = sprite_frames("kippfels/tiles");
+    for i in 0..3 {
+        let (colours, share) = colour_stats(&frame_raw(&data, i));
+        assert!(
+            colours >= 8 && share <= 0.6,
+            "Bild {i}: {colours} Farben, {:.0} %",
+            share * 100.0
+        );
+    }
+}
+
+/// sprites-kippfels-frequenz AC-03: Umriss und Schattierung.
+#[test]
+fn kippfels_and_frequenz_figures_have_outlines() {
+    for (name, frames) in [
+        ("kippfels/wegpunkt", 1),
+        ("kippfels/kristall", 1),
+        ("kippfels/anker", 1),
+        ("kippfels/anker_nah", 1),
+        ("frequenz/dissonanz", 2),
+        ("frequenz/static", 3),
+    ] {
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            let (dark, colours) = outline_stats(&frame_raw(&data, i));
+            assert!(
+                dark >= 0.85,
+                "{name} Bild {i}: {:.0} % dunkler Rand",
+                dark * 100.0
+            );
+            assert!(colours >= 6, "{name} Bild {i}: {colours} Farben");
+        }
+    }
+}
+
+/// sprites-kippfels-frequenz AC-04: Hintergründe mit Tiefe, dunkel.
+#[test]
+fn kippfels_and_frequenz_backgrounds_have_depth() {
+    for name in ["kippfels/hintergrund", "frequenz/hintergrund"] {
+        let f = frame_raw(&sprite_frames(name), 0);
+        let (colours, share) = colour_stats(&f);
+        assert!(colours >= 24, "{name}: {colours} Farben");
+        assert!(
+            share <= 0.35,
+            "{name}: eine Farbe deckt {:.0} %",
+            share * 100.0
+        );
+        assert!(mean_luminance(&f) < 0.3, "{name}: zu hell");
+    }
+}
+
+/// sprites-kippfels-frequenz AC-05: Anker in Reichweite heller.
+#[test]
+fn the_near_anchor_is_brighter() {
+    let far = mean_luminance(&frame_raw(&sprite_frames("kippfels/anker"), 0));
+    let near = mean_luminance(&frame_raw(&sprite_frames("kippfels/anker_nah"), 0));
+    assert!(near >= far + 0.1, "nah {near:.2}, fern {far:.2}");
+}
+
+/// sprites-kippfels-frequenz AC-06: Flackerbilder unterscheiden sich.
+#[test]
+fn static_and_dissonance_frames_differ() {
+    let st = sprite_frames("frequenz/static");
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        let s = same_share(&frame_raw(&st, a), &frame_raw(&st, b));
+        assert!(s <= 0.7, "Static {a}/{b}: {:.0} % gleich", s * 100.0);
+    }
+    let di = sprite_frames("frequenz/dissonanz");
+    let s = same_share(&frame_raw(&di, 0), &frame_raw(&di, 1));
+    assert!(s <= 0.7, "Dissonanz: {:.0} % gleich", s * 100.0);
+}

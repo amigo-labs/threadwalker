@@ -31,6 +31,7 @@ nicht in dieser Tabelle.
 | 23 | [orins-tagebuch](orins-tagebuch.md) – Orins sieben Tagebucheinträge im Journal | implemented | glaszeit |
 | 24 | [mark-salbe](mark-salbe.md) – Heilmittel aus dem Knochenhain, wirkt in jeder Welt | implemented | knochenhain |
 | 25 | [sprites-glaszeit-archiv](sprites-glaszeit-archiv.md) – Bessere Sprites für Welt 11 und 13 | implemented | glaszeit, archiv |
+| 26 | [sprites-kippfels-frequenz](sprites-kippfels-frequenz.md) – Bessere Sprites für Welt 2 und 8 | todo | sprites-glaszeit-archiv |
 
 ## Backlog
 
