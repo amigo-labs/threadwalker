@@ -1198,8 +1198,11 @@ impl World for ArchivWorld {
             input.dy += 1.0;
         }
         let sprung = matches!(&self.phase, Phase::Run { room, .. } if room.room == Room::Sprung);
-        input.jump =
-            sprung && (i.held(KeyCode::Space) || i.held(KeyCode::KeyW) || i.held(KeyCode::ArrowUp));
+        // Auch ein Tipp, der zwischen zwei Ticks schon wieder losgelassen ist,
+        // springt (bei niedriger Bildrate sonst verloren).
+        let jump_key = |k| i.held(k) || i.pressed(k);
+        input.jump = sprung
+            && (jump_key(KeyCode::Space) || jump_key(KeyCode::KeyW) || jump_key(KeyCode::ArrowUp));
         input.action = i.pressed(KeyCode::Space) || i.pressed(KeyCode::KeyE);
         input.pick = if i.pressed(KeyCode::Digit1)
             || i.pressed(KeyCode::KeyA)
@@ -1790,6 +1793,37 @@ mod tests {
         assert_eq!(index(&w), 1);
     }
 
+    /// Fenster-Befund: Bei niedriger Bildrate fallen Druck und Loslassen
+    /// eines kurzen Tipps in denselben Tick; der Sprung muss trotzdem kommen.
+    #[test]
+    fn ac03_a_short_tap_jumps() {
+        use winit::event::ElementState;
+        use winit::keyboard::PhysicalKey;
+
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let mut p = PlayerData::default();
+        let mut w = in_room(Room::Sprung);
+        let tick = |w: &mut ArchivWorld, ctx: &mut GameContext, p: &mut PlayerData, tap: bool| {
+            if tap {
+                for state in [ElementState::Pressed, ElementState::Released] {
+                    ctx.input
+                        .handle_key_event(PhysicalKey::Code(KeyCode::Space), state);
+                }
+            }
+            w.update(ctx, p);
+            ctx.input.begin_frame();
+        };
+        for _ in 0..30 {
+            tick(&mut w, &mut ctx, &mut p, false);
+        }
+        let y0 = room(&w).py;
+        tick(&mut w, &mut ctx, &mut p, true);
+        for _ in 0..10 {
+            tick(&mut w, &mut ctx, &mut p, false);
+        }
+        assert!(room(&w).py < y0 - 20.0, "Amigo springt nach einem Tipp");
+    }
+
     // --- AC-04, AC-05 ------------------------------------------------------
 
     #[test]
@@ -2205,6 +2239,120 @@ mod tests {
             assert_eq!(result, Some(3), "{flags:?}");
             assert!(p.has_flag("ending_a_chosen"));
         }
+    }
+
+    /// Spielt das Archiv vom Betreten bis zum Abschluss nur über echte
+    /// Tastenereignisse und `World::update` durch (wie im Engine-Loop): Die
+    /// Tastenbelegung trägt Lauf, Gespräch, Wahl, Kampf, Epilog und Abspann.
+    fn play_with_keys(p: &mut PlayerData, ending: Ending) -> (Vec<String>, Option<u8>) {
+        use winit::event::ElementState;
+        use winit::keyboard::PhysicalKey;
+
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let mut w = ArchivWorld::new();
+        w.init(&mut ctx);
+        let mut seen = Vec::new();
+        let mut result = None;
+        for _ in 0..30_000 {
+            let mut input = if w.needs_start { idle() } else { bot(&w) };
+            if input.pick.is_some() {
+                input.pick = Some(ending);
+            }
+            let mut held = Vec::new();
+            let mut pressed = Vec::new();
+            if input.dx < 0.0 {
+                held.push(KeyCode::KeyA);
+            }
+            if input.dx > 0.0 {
+                held.push(KeyCode::KeyD);
+            }
+            if input.dy < 0.0 {
+                held.push(KeyCode::KeyW);
+            }
+            if input.dy > 0.0 {
+                held.push(KeyCode::KeyS);
+            }
+            if input.jump {
+                held.push(KeyCode::Space);
+            }
+            match input.pick {
+                Some(Ending::A) => pressed.push(KeyCode::Digit1),
+                Some(Ending::B) => pressed.push(KeyCode::Digit2),
+                None => {}
+            }
+            if input.action {
+                pressed.push(KeyCode::KeyE);
+            }
+            for &k in pressed.iter().chain(&held) {
+                ctx.input
+                    .handle_key_event(PhysicalKey::Code(k), ElementState::Pressed);
+            }
+            let action = w.update(&mut ctx, p);
+            for &k in pressed.iter().chain(&held) {
+                ctx.input
+                    .handle_key_event(PhysicalKey::Code(k), ElementState::Released);
+            }
+            ctx.input.begin_frame();
+            let name = match &w.phase {
+                Phase::Run { room, .. } => format!("{:?}", room.room),
+                Phase::Talk { .. } => "Talk".into(),
+                Phase::Choice { .. } => "Choice".into(),
+                Phase::Fight(_) => "Fight".into(),
+                Phase::Transform { .. } => "Transform".into(),
+                Phase::Epilogue { .. } => "Epilogue".into(),
+                Phase::Credits { .. } => "Credits".into(),
+            };
+            if seen.last() != Some(&name) {
+                seen.push(name);
+            }
+            if let WorldAction::Complete { stars } = action {
+                result = Some(stars);
+                break;
+            }
+        }
+        (seen, result)
+    }
+
+    #[test]
+    fn ac15_the_whole_archive_plays_through_with_real_keys() {
+        let mut p = PlayerData::default();
+        p.set_flag("sevra_allied");
+        p.set_flag("orin_forgiven");
+        let (seen, result) = play_with_keys(&mut p, Ending::A);
+        assert_eq!(
+            seen,
+            ["Sprung", "Flucht", "Wacht", "Talk", "Choice", "Fight", "Epilogue", "Credits"],
+            "Phasenfolge"
+        );
+        assert_eq!(result, Some(3), "ohne Verlust abgeschlossen");
+        assert!(p.has_flag("ending_a_chosen") && p.has_flag("vela_first_seen"));
+        assert!(p.worlds_visited.contains("archiv"));
+    }
+
+    #[test]
+    fn ac12_the_secret_ending_plays_through_with_real_keys() {
+        let mut p = PlayerData::default();
+        all_items(&mut p);
+        for f in SPLITTER_FLAGS {
+            p.set_flag(f);
+        }
+        let (seen, result) = play_with_keys(&mut p, Ending::B);
+        assert_eq!(
+            seen,
+            [
+                "Sprung",
+                "Flucht",
+                "Wacht",
+                "Talk",
+                "Choice",
+                "Transform",
+                "Epilogue",
+                "Credits"
+            ],
+            "Phasenfolge"
+        );
+        assert_eq!(result, Some(3));
+        assert!(p.has_flag("ending_b_chosen") && !p.has_flag("ending_a_chosen"));
     }
 
     #[test]
