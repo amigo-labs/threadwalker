@@ -69,9 +69,8 @@ pub fn draw_journal(
         Color::new(0.5, 0.5, 0.5, 0.7),
     );
 
-    let discovered: Vec<_> = journal.entries.iter().filter(|e| e.discovered).collect();
-
-    if discovered.is_empty() {
+    let lines = journal_lines(journal, selected);
+    if lines.is_empty() {
         ctx.draw_text(
             &locale.get("journal_empty"),
             140.0,
@@ -80,9 +79,55 @@ pub fn draw_journal(
         );
         return;
     }
+    for line in &lines {
+        let color = match line.kind {
+            LineKind::Selected => Color::new(1.0, 0.9, 0.6, 1.0),
+            LineKind::Title => Color::new(0.7, 0.66, 0.55, 0.9),
+            LineKind::Text => Color::new(0.75, 0.72, 0.62, 0.95),
+        };
+        ctx.draw_text(&line.text, line.x, line.y, color);
+    }
+    ctx.draw_rect(
+        Rect::new(70.0, SEPARATOR_Y, 340.0, 1.0),
+        Color::new(0.5, 0.4, 0.3, 0.5),
+    );
+}
 
+/// Art einer Zeile im Journal-Overlay.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LineKind {
+    /// Titel in der Liste.
+    Title,
+    /// Der gewählte Titel.
+    Selected,
+    /// Umbrochener Text des gewählten Eintrags.
+    Text,
+}
+
+/// Eine Textzeile des Journal-Overlays mit Position.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Line {
+    pub text: String,
+    pub x: f32,
+    pub y: f32,
+    pub kind: LineKind,
+}
+
+const LIST_TOP: f32 = 52.0;
+const ROW_H: f32 = 11.0;
+const SEPARATOR_Y: f32 = LIST_TOP + LIST_ROWS as f32 * ROW_H + 2.0;
+
+/// Die Zeilen des Overlays: oben die sichtbaren Titel (die Auswahl mit
+/// „> “), darunter der umbrochene Text des gewählten Eintrags. Leer, wenn
+/// noch nichts entdeckt ist.
+pub fn journal_lines(journal: &Journal, selected: usize) -> Vec<Line> {
+    let discovered: Vec<_> = journal.entries.iter().filter(|e| e.discovered).collect();
+    if discovered.is_empty() {
+        return Vec::new();
+    }
     let selected = selected.min(discovered.len() - 1);
     let first = first_visible(discovered.len(), selected, LIST_ROWS);
+    let mut lines = Vec::new();
     for (row, (i, entry)) in discovered
         .iter()
         .enumerate()
@@ -90,31 +135,32 @@ pub fn draw_journal(
         .take(LIST_ROWS)
         .enumerate()
     {
-        let y = 52.0 + row as f32 * 11.0;
-        let (mark, color) = if i == selected {
-            ("> ", Color::new(1.0, 0.9, 0.6, 1.0))
+        let (mark, kind) = if i == selected {
+            ("> ", LineKind::Selected)
         } else {
-            ("  ", Color::new(0.7, 0.66, 0.55, 0.9))
+            ("  ", LineKind::Title)
         };
-        ctx.draw_text(&format!("{mark}{}", entry.title), 70.0, y, color);
+        lines.push(Line {
+            text: format!("{mark}{}", entry.title),
+            x: 70.0,
+            y: LIST_TOP + row as f32 * ROW_H,
+            kind,
+        });
     }
-    ctx.draw_rect(
-        Rect::new(70.0, 52.0 + LIST_ROWS as f32 * 11.0 + 2.0, 340.0, 1.0),
-        Color::new(0.5, 0.4, 0.3, 0.5),
-    );
-    let text_top = 52.0 + LIST_ROWS as f32 * 11.0 + 8.0;
-    for (row, line) in wrap(&discovered[selected].text, TEXT_COLS)
-        .iter()
+    let text_top = SEPARATOR_Y + 6.0;
+    for (row, text) in wrap(&discovered[selected].text, TEXT_COLS)
+        .into_iter()
         .take(TEXT_ROWS)
         .enumerate()
     {
-        ctx.draw_text(
-            line,
-            76.0,
-            text_top + row as f32 * 11.0,
-            Color::new(0.75, 0.72, 0.62, 0.95),
-        );
+        lines.push(Line {
+            text,
+            x: 76.0,
+            y: text_top + row as f32 * ROW_H,
+            kind: LineKind::Text,
+        });
     }
+    lines
 }
 
 #[cfg(test)]
@@ -148,5 +194,54 @@ mod tests {
             );
             assert!(e.title.chars().count() + 2 <= TEXT_COLS, "{}", e.id);
         }
+    }
+
+    #[test]
+    fn the_overlay_lists_titles_and_shows_the_selected_text_inside_the_panel() {
+        let mut journal = Journal::with_default_entries();
+        assert!(journal_lines(&journal, 0).is_empty(), "leer ohne Einträge");
+        for e in &mut journal.entries {
+            e.discovered = true;
+        }
+        let found: Vec<_> = journal.entries.iter().collect();
+        assert!(found.len() > LIST_ROWS, "genug Einträge zum Rollen");
+        for selected in [0, 3, found.len() - 1] {
+            let lines = journal_lines(&journal, selected);
+            let titles: Vec<_> = lines.iter().filter(|l| l.kind != LineKind::Text).collect();
+            let first = first_visible(found.len(), selected, LIST_ROWS);
+            assert_eq!(titles.len(), LIST_ROWS);
+            for (k, l) in titles.iter().enumerate() {
+                assert!(l.text.ends_with(&found[first + k].title));
+            }
+            let chosen: Vec<_> = titles
+                .iter()
+                .filter(|l| l.kind == LineKind::Selected)
+                .collect();
+            assert_eq!(chosen.len(), 1);
+            assert_eq!(chosen[0].text, format!("> {}", found[selected].title));
+            let text: Vec<_> = lines
+                .iter()
+                .filter(|l| l.kind == LineKind::Text)
+                .map(|l| l.text.clone())
+                .collect();
+            assert_eq!(text, wrap(&found[selected].text, TEXT_COLS));
+            let last_title = titles.iter().map(|l| l.y).fold(0.0, f32::max);
+            for l in &lines {
+                if l.kind == LineKind::Text {
+                    assert!(
+                        l.y > SEPARATOR_Y && SEPARATOR_Y > last_title,
+                        "Text unter der Liste"
+                    );
+                }
+                // Panel 60..420 × 30..240, Schrift etwa 6 × 8 Pixel.
+                assert!(l.x >= 60.0 && l.x + l.text.chars().count() as f32 * 6.0 <= 420.0);
+                assert!(l.y >= 30.0 && l.y + 8.0 <= 240.0, "{} bei {}", l.text, l.y);
+            }
+        }
+        // Eine zu große Auswahl zeigt den letzten Eintrag.
+        assert_eq!(
+            journal_lines(&journal, 999),
+            journal_lines(&journal, found.len() - 1)
+        );
     }
 }

@@ -746,6 +746,58 @@ fn overlays_cover_the_text_beneath_them() {
     }
 }
 
+/// Spec orins-tagebuch AC-04: Im offenen Journal wählt ↑/↓ einen Eintrag,
+/// die Auswahl bleibt an den Grenzen stehen und tut bei leerem Journal nichts.
+#[test]
+fn the_journal_selection_follows_the_arrow_keys() {
+    let mut h = loom_with_all_keys();
+    for e in &mut h.game.player.journal.entries {
+        e.discovered = false;
+    }
+    h.press(KeyCode::KeyJ);
+    assert!(h.game.journal_open());
+    h.press(KeyCode::ArrowDown);
+    assert_eq!(h.game.journal_selected(), 0, "leeres Journal: nichts");
+    h.press(KeyCode::KeyJ);
+
+    for k in 1..=7 {
+        h.game.player.set_flag(&format!("orin_journal_{k}"));
+    }
+    h.idle(1);
+    let count = h
+        .game
+        .player
+        .journal
+        .entries
+        .iter()
+        .filter(|e| e.discovered)
+        .count();
+    assert!(count >= 7, "die sieben Tagebuch-Einträge sind entdeckt");
+    h.press(KeyCode::KeyJ);
+    assert!(h.game.journal_open());
+    h.press(KeyCode::ArrowUp);
+    assert_eq!(h.game.journal_selected(), 0, "oben bleibt sie stehen");
+    for _ in 0..3 {
+        h.press(KeyCode::ArrowDown);
+    }
+    assert_eq!(h.game.journal_selected(), 3);
+    h.press(KeyCode::ArrowUp);
+    assert_eq!(h.game.journal_selected(), 2);
+    for _ in 0..count + 5 {
+        h.press(KeyCode::ArrowDown);
+    }
+    assert_eq!(
+        h.game.journal_selected(),
+        count - 1,
+        "unten bleibt sie stehen"
+    );
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::KeyJ);
+    assert!(!h.game.journal_open());
+    h.press(KeyCode::KeyJ);
+    assert_eq!(h.game.journal_selected(), 0, "neu geöffnet steht sie oben");
+}
+
 /// AC-08 (kabinett-sprites): Das Kabinett läuft headless mit Bewegung und
 /// Schnitt, zeichnet etwas und führt mit Escape zurück zum Loom.
 #[test]

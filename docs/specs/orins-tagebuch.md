@@ -74,11 +74,13 @@ sechs Einträge.
 | AC-01 | `orin_journal_entries_follow_world_completion` (game/tests/consistency.rs) | built |        |
 | AC-02 | `orin_journal_flags_reach_old_saves` (game/tests/consistency.rs); im Fenster mit einem alten Spielstand (sieben Welten abgeschlossen, keine Flags) erschienen #1–#5 sofort | built |        |
 | AC-03 | `orin_journal_entries_follow_world_completion`, `default_font_has_a_glyph_for_every_character_in_texts_and_data` (game/tests/consistency.rs) | built |        |
-| AC-04 | `the_list_scrolls_with_the_selection`, `every_entry_fits_the_panel` (game/src/ui/journal_ui.rs); Fenster-Aufnahme `docs/art/fenster-1080p/journal_orin.png` | built |        |
+| AC-04 | `the_list_scrolls_with_the_selection`, `every_entry_fits_the_panel`, `the_overlay_lists_titles_and_shows_the_selected_text_inside_the_panel` (game/src/ui/journal_ui.rs), `the_journal_selection_follows_the_arrow_keys` (game/tests/smoke.rs); Fenster-Aufnahme `docs/art/fenster-1080p/journal_orin.png` | built |        |
 
 ## Decisions
 
 - 2026-12-05: Auf „mach das Spiel fertig“ der Nutzerin bzw. des Nutzers.
-- 2026-12-05: Im Fenster scheinen Texte von Loom und Welt durch das Overlay (Schrift wird nach den
-  Flächen gezeichnet); das gilt schon vorher für Journal und Inventar und ist eine Engine-Frage,
-  nicht Teil dieser Spec.
+- 2026-12-05: Im Fenster schienen Texte von Loom und Welt durch das Overlay (die Engine zeichnet
+  Schrift auf Ebene 100). Behoben im Spiel: Journal, Inventar und Hinweise zeichnen auf derselben
+  Ebene (`overlays_cover_the_text_beneath_them`).
+- 2026-12-05 (Abnahme): Die Zeilen des Overlays kommen aus `journal_lines`, damit Liste, Auswahl
+  und Text ohne Schrift (headless) prüfbar sind.

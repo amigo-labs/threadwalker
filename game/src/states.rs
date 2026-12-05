@@ -198,6 +198,16 @@ impl Threadwalker {
         }
     }
 
+    /// Der gewählte Eintrag im Journal-Overlay.
+    pub fn journal_selected(&self) -> usize {
+        self.journal_selected
+    }
+
+    /// Ob das Journal-Overlay offen ist.
+    pub fn journal_open(&self) -> bool {
+        self.show_journal
+    }
+
     /// Verarbeitet Input, solange ein Overlay (Journal/Inventar) offen ist.
     /// Gibt true zurück, wenn ein Overlay den Input konsumiert hat.
     fn handle_overlay_input(&mut self, ctx: &mut GameContext) -> bool {
