@@ -87,4 +87,5 @@ der Code der Welt bleibt.
 ## Decisions
 
 - 2026-12-05: Fortsetzung von „Bessere Sprites erzeugen“ der Nutzerin bzw. des Nutzers.
+- 2026-12-05: `amboss_dialog_neu.png` nach der Abnahme mit dem endgültigen Hintergrund neu aufgenommen (vorher zeigte sie den ersten Entwurf mit großen Glutfenstern).
 - 2026-12-05: AC-01 bis AC-03 halten schon die alten Dateien (Leitplanken); rot vor dem Erzeugen waren AC-04 (alter Schlot: 7 Farben) und AC-05 (an 0,34, aus 0,24).
