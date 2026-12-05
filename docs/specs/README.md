@@ -27,6 +27,7 @@ nicht in dieser Tabelle.
 | 19 | [parlament](parlament.md) – Welt 10: Taktik auf dem Raster | todo | knochenhain |
 | 20 | [glaszeit](glaszeit.md) – Welt 11: Rätsel mit drei Zeitebenen | todo | parlament |
 | 21 | [inverser-meridian](inverser-meridian.md) – Welt 12: Lügen durchschauen, Orin vergeben | todo | glaszeit |
+| 22 | [archiv](archiv.md) – Welt 13: Roguelike-Finale, Vela und die Enden | todo | inverser-meridian |
 
 ## Backlog
 
@@ -34,6 +35,4 @@ Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
 
 - Grists Rezept-Crafting über alle Welten (`cross_world/crafting.rs`, Rezeptdaten)
 - Symbionten-Fähigkeiten über Welten hinweg (Spielstandformat)
-- Inverser Meridian (Welt 12): Dark Mirror des Hubs, nutzt den Iso-Kern wieder
-- Archiv (Welt 13): Procgen-Kern aus dem Kabinett
 - Verdrahtung der `TODO(M3)`-Systeme (Licht, Spatial Audio, Post-Processing je Welt)
