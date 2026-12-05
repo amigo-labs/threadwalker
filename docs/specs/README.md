@@ -28,6 +28,7 @@ nicht in dieser Tabelle.
 | 20 | [glaszeit](glaszeit.md) – Welt 11: Rätsel mit drei Zeitebenen | todo | parlament |
 | 21 | [inverser-meridian](inverser-meridian.md) – Welt 12: Lügen durchschauen, Orin vergeben | todo | glaszeit |
 | 22 | [archiv](archiv.md) – Welt 13: Roguelike-Finale, Vela und die Enden | todo | inverser-meridian |
+| 23 | [orins-tagebuch](orins-tagebuch.md) – Orins sieben Tagebucheinträge im Journal | todo | glaszeit |
 
 ## Backlog
 
