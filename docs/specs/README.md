@@ -23,13 +23,13 @@ nicht in dieser Tabelle.
 | 15 | [rostgarten-level-daten](rostgarten-level-daten.md) – ADR-003: Gitter und Creep-Weg aus `.amigo`-Datei | todo | kippfels-level-daten |
 | 16 | [feste-ebenen](feste-ebenen.md) – ADR-003: Das Level kennzeichnet feste Ebenen, die Welten fragen die Engine | todo | rostgarten-level-daten |
 | 17 | [weitere-ebenen](weitere-ebenen.md) – ADR-003: Ebenen, die eine Welt nicht kennt, zeichnet die Engine | todo | feste-ebenen |
+| 18 | [knochenhain](knochenhain.md) – Welt 9: Survival mit Tag und Nacht | todo | frequenz |
 
 ## Backlog
 
 Lücken, für die es noch keine Spec gibt (M3-Reihenfolge nach Scope-Plan §4):
 
 - Grists Rezept-Crafting über alle Welten (`cross_world/crafting.rs`, Rezeptdaten)
-- Knochenhain (Welt 9, Survival): braucht den Rhythmus-Splitter aus der Frequenz
 - Symbionten-Fähigkeiten über Welten hinweg (Spielstandformat)
 - Inverser Meridian (Welt 12): Dark Mirror des Hubs, nutzt den Iso-Kern wieder
 - Archiv (Welt 13): Procgen-Kern aus dem Kabinett
