@@ -1,5 +1,5 @@
 ---
-status: todo
+status: implemented
 created: 2026-12-05
 size: S
 design: [../adrs/002-aufloesung-und-sprites.md, threadwalker-spec.md Welt 6, sprites-kippfels-frequenz.md]
@@ -29,18 +29,18 @@ der Code der Welt bleibt.
 
 ## Acceptance criteria
 
-- [ ] AC-01 (always): Die Dateien behalten Namen, Bildgröße und Bildzahl.
-- [ ] AC-02 (always): Der Hintergrund hat Tiefe: mindestens 24 Farben, keine Farbe deckt mehr
+- [x] AC-01 (always): Die Dateien behalten Namen, Bildgröße und Bildzahl.
+- [x] AC-02 (always): Der Hintergrund hat Tiefe: mindestens 24 Farben, keine Farbe deckt mehr
   als 35 %.
-- [ ] AC-03 (always): Das HUD bleibt lesbar und der Boden liegt vorn: Die Decke (Zeilen 0–67)
+- [x] AC-03 (always): Das HUD bleibt lesbar und der Boden liegt vorn: Die Decke (Zeilen 0–67)
   hat eine mittlere Helligkeit unter 0,2, und die Hallenwand (Zeilen 68–246) ist im Mittel
   dunkler als der Boden (Zeilen 247–359).
-- [ ] AC-04 (always): Amboss und beide Schlote haben einen dunklen Umriss (mindestens 85 % der
+- [x] AC-04 (always): Amboss und beide Schlote haben einen dunklen Umriss (mindestens 85 % der
   deckenden Randpixel dunkel) und mindestens 10 Farben.
-- [ ] AC-05 (always): Der brennende Schlot ist oben sichtbar heller als der kalte (mittlere
+- [x] AC-05 (always): Der brennende Schlot ist oben sichtbar heller als der kalte (mittlere
   Helligkeit der deckenden Pixel in den Zeilen 0–13 mindestens 0,1 höher).
-- [ ] AC-06 (always): Der Generator erzeugt bei erneutem Lauf dieselben Pixel.
-- [ ] AC-07 (state, manual: braucht ein Fenster): Im Fenster wirkt der Amboss wie eine
+- [x] AC-06 (always): Der Generator erzeugt bei erneutem Lauf dieselben Pixel.
+- [x] AC-07 (state, manual: braucht ein Fenster): Im Fenster wirkt der Amboss wie eine
   Schmiedehalle mit Glut; Grist, Amigo, Amboss, Schlote und HUD sind gut zu erkennen;
   Vorher-/Nachher-Aufnahmen.
 
@@ -68,13 +68,21 @@ der Code der Welt bleibt.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 | `amboss_sprites_keep_their_size` (game/tests/consistency.rs) | built |        |
-| AC-02 | `amboss_background_has_depth_and_readable_ceiling` (game/tests/consistency.rs) | built |        |
-| AC-03 | `amboss_background_has_depth_and_readable_ceiling` (game/tests/consistency.rs) | built |        |
-| AC-04 | `amboss_objects_have_outlines` (game/tests/consistency.rs) | built |        |
-| AC-05 | `burning_chimney_glows_on_top` (game/tests/consistency.rs) | built |        |
-| AC-06 | `docs/art/generator/amboss.py` (feste Seeds); zweiter Lauf: gleiche Prüfsummen der vier Dateien | built |        |
-| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: genietete Eisendecke, auf der HUD-Text gut lesbar ist; Hallenwand mit fernen Schloten in zwei Tiefen, Glutfenstern und Funken; Steinboden mit Glutschein unter dem Amboss. Grist, Amigo, der schattierte Amboss mit glühender Kante und die gemauerten Schlote heben sich klar ab, ebenso Rhythmus-Quadrate und Dialogkasten. Die Glutfenster waren im ersten Versuch zu groß und zu viele (wirkten wie ein Punktmuster) und sind jetzt kleiner und seltener. Brennende Schlote kamen im Fenster nicht vor (sie zünden erst im Spielverlauf); dass der brennende oben heller ist, prüft AC-05, und die Vorschau `amboss_vorschau.png` zeigt beide. Vorher: `amboss.png`, `amboss_sprites.png`; nachher: `amboss_neu.png`, `amboss_dialog_neu.png` | built |        |
+| AC-01 | `amboss_sprites_keep_their_size` (game/tests/consistency.rs) | verified | f4c82cd |
+| AC-02 | `amboss_background_has_depth_and_readable_ceiling` (game/tests/consistency.rs) | verified | f4c82cd |
+| AC-03 | `amboss_background_has_depth_and_readable_ceiling` (game/tests/consistency.rs) | verified | f4c82cd |
+| AC-04 | `amboss_objects_have_outlines` (game/tests/consistency.rs) | verified | f4c82cd |
+| AC-05 | `burning_chimney_glows_on_top` (game/tests/consistency.rs) | verified | f4c82cd |
+| AC-06 | `docs/art/generator/amboss.py` (feste Seeds); Abnahme: erneuter Lauf, danach `git status` sauber (alle vier Sprites und beide Vorschauen unverändert), 2026-12-05 | verified | f4c82cd |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: genietete Eisendecke, auf der HUD-Text gut lesbar ist; Hallenwand mit fernen Schloten in zwei Tiefen, Glutfenstern und Funken; Steinboden mit Glutschein unter dem Amboss. Grist, Amigo, der schattierte Amboss mit glühender Kante und die gemauerten Schlote heben sich klar ab, ebenso Rhythmus-Quadrate und Dialogkasten. Die Glutfenster waren im ersten Versuch zu groß und zu viele (wirkten wie ein Punktmuster) und sind jetzt kleiner und seltener. Brennende Schlote kamen im Fenster nicht vor (sie zünden erst im Spielverlauf); dass der brennende oben heller ist, prüft AC-05, und die Vorschau `amboss_vorschau.png` zeigt beide. Vorher: `amboss.png`, `amboss_sprites.png`; nachher: `amboss_neu.png`, `amboss_dialog_neu.png`; manual: Claude (Abnahme) checked die Vorher-Aufnahmen `amboss.png`/`amboss_sprites.png`, die Nachher-Aufnahme `amboss_neu.png` sowie `amboss_vorschau.png` und `amboss_hintergrund_vorschau.png`: Eisendecke mit gut lesbarem HUD, dunkle Hallenwand mit Schloten und Funken, Steinboden mit Glutschein unter dem Amboss; Grist, Amigo, Amboss, Schlote und Rhythmus-Quadrate klar erkennbar; brennender Schlot in der Vorschau oben hell. `amboss_neu.png` stimmt Pixel für Pixel mit dem jetzigen Hintergrund überein; `amboss_dialog_neu.png` zeigt dagegen noch den ersten Entwurf mit den großen Glutfenstern, 2026-12-05 | verified | f4c82cd |
+
+## Summary
+
+> Completed: 2026-12-05
+
+- `docs/art/generator/amboss.py` erzeugt den Hintergrund des Amboss neu: genietete Eisendecke (Zeilen 0–67, dunkel für das HUD), Hallenwand mit fernen Schloten in zwei Tiefen, Glutfenstern und Funken, Steinboden mit Glutschein unter dem Amboss.
+- Amboss (schattiert, glühende Kante, Holzklotz) und die gemauerten Schlote (brennend mit Glut oben, kalt mit Asche) haben dunkle Umrisse; Größen und Bildzahl bleiben, der Code der Welt ist unverändert.
+- Vier Tests in `game/tests/consistency.rs` sichern Größe, Farbtiefe, Helligkeit von Decke, Wand und Boden, Umrisse und die Glut des brennenden Schlots.
 
 ## Decisions
 
