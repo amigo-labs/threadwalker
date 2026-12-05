@@ -1928,6 +1928,38 @@ mod tests {
     }
 
     #[test]
+    fn ac06_the_flight_shard_is_gone_after_nine_seconds() {
+        let mut p = PlayerData::default();
+        let mut w = in_room(Room::Flucht);
+        while room(&w).t < FLUCHT_SPLITTER.1 {
+            w.step(idle(), &mut p);
+            w.lives = 1000;
+        }
+        (room_mut(&mut w).px, room_mut(&mut w).py) = FLUCHT_SPLITTER_POS;
+        w.step(idle(), &mut p);
+        assert!(!p.has_flag("archiv_splitter_flucht"), "zu spät");
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.register_sprite_texture("archiv/splitter".into(), TextureId(995), 32, 32);
+        let mut sprites: Vec<SpriteInstance> = Vec::new();
+        {
+            let mut d = DrawContext::new(
+                &mut sprites,
+                &ctx,
+                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                crate::SCREEN_W,
+                crate::SCREEN_H,
+                1.0,
+                TextureId(0),
+            );
+            w.draw(&mut d, &p, &GameLocale::load_embedded());
+        }
+        assert!(
+            sprites.iter().all(|s| s.texture_id != TextureId(995)),
+            "nicht mehr gezeichnet"
+        );
+    }
+
+    #[test]
     fn ac06_the_leap_shard_is_reachable_by_keys() {
         let mut p = PlayerData::default();
         let mut w = in_room(Room::Sprung);
@@ -2076,6 +2108,17 @@ mod tests {
         assert_eq!((fight(&mut w).hp, fight(&mut w).vela_hp), (5, 8));
         p.set_flag("four_worlds_lost");
         assert_eq!(fight(&mut in_fight(&p)).vela_hp, 10);
+        // Vela feuert selbst: ohne Kugeln im Feld entstehen binnen gut einer
+        // Sekunde neue an ihr.
+        let mut w = in_fight(&p);
+        fight(&mut w).orbs.clear();
+        let mut most = 0;
+        for _ in 0..80 {
+            fight(&mut w).hp = 1000;
+            w.step(idle(), &mut p);
+            most = most.max(fight(&mut w).orbs.len());
+        }
+        assert!(most >= 8, "ein Ring aus Kugeln, waren {most}");
     }
 
     #[test]
@@ -2458,6 +2501,12 @@ mod tests {
 
         let mut w = in_room(Room::Sprung);
         assert!(uses(&draw(&w, &ctx), 8), "Ausgang");
+        let l = draw(&w, &ctx);
+        assert!(
+            l.iter().filter(|s| s.texture_id == TextureId(991)).count() >= 15 * 8,
+            "Kacheln aus archiv/tiles"
+        );
+        assert!(uses(&l, 0), "Amigo als Sprite");
         assert!(uses(&draw(&w, &ctx), 5), "Splitter");
         w = in_room(Room::Wacht);
         room_mut(&mut w).shadows.push(Shadow {

@@ -141,11 +141,11 @@ Fragment-Räume mit je einer Mechanik früherer Welten, dazu Gespräch, Wahl und
 | AC-03 | `ac03_leap_walks_jumps_falls_and_exits`, `ac03_a_short_tap_jumps` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-04 | `ac04_flight_hits_cost_a_life_and_twelve_seconds_clear` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-05 | `ac05_watch_shadows_cost_lives_and_strikes_erase_them` (game/src/worlds/archiv/mod.rs) | built |        |
-| AC-06 | `ac06_each_room_holds_a_shard_that_stays`, `ac06_the_leap_shard_is_reachable_by_keys` (game/src/worlds/archiv/mod.rs) | built |        |
+| AC-06 | `ac06_each_room_holds_a_shard_that_stays`, `ac06_the_leap_shard_is_reachable_by_keys`, `ac06_the_flight_shard_is_gone_after_nine_seconds` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-07 | `ac07_the_scene_before_the_core_depends_on_earlier_choices` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-08 | `ac08_ac09_weaving_needs_every_item_and_every_shard` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-09 | `ac08_ac09_weaving_needs_every_item_and_every_shard`, `ac12_weaving_transforms_without_a_fight` (game/src/worlds/archiv/mod.rs), `archiv_secret_items_are_the_world_chain` (game/tests/consistency.rs) | built |        |
-| AC-10 | `ac10_vela_takes_hits_from_pulled_threads_and_a_lost_fight_restarts` (game/src/worlds/archiv/mod.rs) | built |        |
+| AC-10 | `ac10_vela_takes_hits_from_pulled_threads_and_a_lost_fight_restarts` (game/src/worlds/archiv/mod.rs; auch: Vela feuert selbst Kugeln) | built |        |
 | AC-11 | `ac11_helpers_are_one_moment_each` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-12 | `ac12_weaving_transforms_without_a_fight`, `ac12_the_secret_ending_plays_through_with_real_keys` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-13 | `ac13_ac14_the_last_hit_leads_through_the_epilogue_to_the_end` (game/src/worlds/archiv/mod.rs), `archiv_completion_sets_flag_and_its_flags_are_registered` (game/tests/consistency.rs) | built |        |
@@ -153,7 +153,7 @@ Fragment-Räume mit je einer Mechanik früherer Welten, dazu Gespräch, Wahl und
 | AC-15 | `ac15_a_reference_player_clears_a_run_and_wins_the_fight` (drei Flag-Kombinationen), `ac15_the_bot_survives_every_order_of_rooms`, `ac15_the_whole_archive_plays_through_with_real_keys` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-16 | `archiv_runs_headless_with_keys_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-17 | `ac17_the_level_file_is_valid_and_bad_ones_are_rejected` (game/src/worlds/archiv/mod.rs) | built |        |
-| AC-18 | `ac18_ac19_every_phase_draws_and_falls_back_to_rectangles`, `ac18_line_keys_exist_in_both_languages` (game/src/worlds/archiv/mod.rs), `archiv_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
+| AC-18 | `ac18_ac19_every_phase_draws_and_falls_back_to_rectangles` (auch Kacheln aus `archiv/tiles` und Amigo-Sprite), `ac18_line_keys_exist_in_both_languages` (game/src/worlds/archiv/mod.rs), `archiv_sprites_exist_as_aseprite_files` (game/tests/consistency.rs) | built |        |
 | AC-19 | `archiv_runs_headless_with_keys_and_escape` (game/tests/smoke.rs), Bessi in `ac18_ac19_every_phase_draws_and_falls_back_to_rectangles` (game/src/worlds/archiv/mod.rs) | built |        |
 | AC-20 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Sprung (Flickwerk-Fels, Splitter auf dem Sims, Portal), Flucht (blaues Datenraster, rote Kugeln), Wacht (Kern, Schatten) klar verschieden; Vela, Kugeln und Fadenknoten im Kampf gut zu sehen; Gespräch, Epilog A/B und Abspann lesbar. Phasen nach dem ersten Raum über einen lokalen Startschalter aufgenommen, der nicht eingecheckt ist. Aufnahmen `docs/art/fenster-1080p/archiv_*.png`. Den Sprung-Raum per Tasten im Fenster ohne Lebensverlust geschafft (dabei der Fehler mit kurzen Tipps aufgefallen); beide Enden laufen in `ac15_the_whole_archive_plays_through_with_real_keys` und `ac12_the_secret_ending_plays_through_with_real_keys` mit echten Tastenereignissen über `update` vom Betreten bis zum Abschluss | built |        |
 
