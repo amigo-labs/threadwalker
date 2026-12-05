@@ -12,6 +12,7 @@ gezeichnet; die Skripte halten fest, wie sie entsteht, und erzeugen bei jedem La
 | `frequenz.py` | `assets/sprites/frequenz/` (Hintergrund, Lichtpunkt, Dissonanz, Static, Schüsse) |
 | `kacheln.py` | Kachelblätter `rostgarten/tiles`, `kabinett/tiles`, `meridian/tiles` (auch im Inversen Meridian) |
 | `objekte.py` | `rostgarten/` Creep, Kern, Türme; `kabinett/erinnerung` (mit Animationen) |
+| `sporen_meer.py` | `sporenwolke/tiles`, `sporenwolke/pilz_0..2`, Wasser in `meer/tiles` (übrige Meer-Bilder unverändert übernommen) |
 | `pixel.py` | gemeinsame Helfer: Schattierung, Umriss, Rauschen, Schein, Speichern |
 | `mcp.py` | kleiner MCP-Client für `pincel-mcp` |
 

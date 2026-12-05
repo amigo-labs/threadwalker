@@ -2064,3 +2064,100 @@ fn creep_and_memory_frames_differ() {
         assert!(s <= 0.9, "{name}: {:.0} % gleich", s * 100.0);
     }
 }
+
+/// FNV-1a über die Bilder `range` einer Sprite-Datei.
+fn frames_checksum(name: &str, range: std::ops::Range<usize>) -> u64 {
+    let data = sprite_frames(name);
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for i in range {
+        for b in data.frames[i].as_raw() {
+            h ^= *b as u64;
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    h
+}
+
+/// sprites-sporenwolke-meer AC-01: Größe und Bildzahl bleiben.
+#[test]
+fn sporenwolke_and_meer_sprites_keep_their_size() {
+    for (name, w, h, frames) in [
+        ("sporenwolke/tiles", 32, 32, 8),
+        ("meer/tiles", 32, 32, 10),
+        ("sporenwolke/pilz_0", 32, 48, 1),
+        ("sporenwolke/pilz_1", 32, 48, 1),
+        ("sporenwolke/pilz_2", 32, 48, 1),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for f in &data.frames {
+            assert_eq!((f.width(), f.height()), (w, h), "{name}");
+        }
+    }
+}
+
+/// sprites-sporenwolke-meer AC-02: Moos und Wasser haben Struktur.
+#[test]
+fn moss_and_water_have_texture() {
+    for name in ["sporenwolke/tiles", "meer/tiles"] {
+        let data = sprite_frames(name);
+        for i in 0..4 {
+            let (colours, share) = colour_stats(&frame_raw(&data, i));
+            assert!(
+                colours >= 8 && share <= 0.6,
+                "{name} Bild {i}: {colours} Farben, {:.0} %",
+                share * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-sporenwolke-meer AC-03: Dunkel bleibt dunkel, Licht hellt auf.
+#[test]
+fn sporenwolke_dark_and_lit_tiles() {
+    let data = sprite_frames("sporenwolke/tiles");
+    let moss = (0..4)
+        .map(|i| mean_luminance(&frame_raw(&data, i)))
+        .sum::<f32>()
+        / 4.0;
+    let dark = mean_luminance(&frame_raw(&data, 5));
+    let lit = mean_luminance(&frame_raw(&data, 6));
+    assert!(dark < 0.05, "dunkel {dark:.3}");
+    assert!(lit >= moss + 0.05, "beleuchtet {lit:.3}, Moos {moss:.3}");
+}
+
+/// sprites-sporenwolke-meer AC-04: drei Pilze, drei Formen, mit Umriss.
+#[test]
+fn sporenwolke_mushrooms_differ_and_have_outlines() {
+    let caps: Vec<_> = (0..3)
+        .map(|i| frame_raw(&sprite_frames(&format!("sporenwolke/pilz_{i}")), 0))
+        .collect();
+    for (i, c) in caps.iter().enumerate() {
+        let (dark, colours) = outline_stats(c);
+        assert!(
+            dark >= 0.85 && colours >= 10,
+            "Pilz {i}: {:.0} % Umriss, {colours} Farben",
+            dark * 100.0
+        );
+    }
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        let (pa, pb) = (&caps[a].2, &caps[b].2);
+        let (mut both, mut any) = (0usize, 0usize);
+        for (p, q) in pa.chunks(4).zip(pb.chunks(4)) {
+            let (x, y) = (p[3] >= 200, q[3] >= 200);
+            both += (x && y) as usize;
+            any += (x || y) as usize;
+        }
+        let share = both as f32 / any.max(1) as f32;
+        assert!(share <= 0.75, "Pilz {a}/{b}: {:.0} % gleich", share * 100.0);
+    }
+}
+
+/// sprites-sporenwolke-meer AC-05: Planken, Geisterplanken und Dach des Meers bleiben.
+#[test]
+fn meer_planks_and_roof_are_unchanged() {
+    assert_eq!(frames_checksum("meer/tiles", 4..10), MEER_PLANKS_CHECKSUM);
+}
+
+/// Prüfsumme der Meer-Bilder 4–9 vor sprites-sporenwolke-meer.
+const MEER_PLANKS_CHECKSUM: u64 = 6_442_017_128_570_801_419;

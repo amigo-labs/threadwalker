@@ -234,3 +234,25 @@ def save_all(groups):
     for name, frames, *tags in groups:
         w.save(name, frames, tags[0] if tags else ())
     w.close()
+
+
+def read_frames(name):
+    """Liest die Bilder einer vorhandenen `.aseprite`-Datei (für Bilder, die ein Generator unverändert
+    übernimmt)."""
+    import json
+    import shutil
+    from PIL import Image
+    from mcp import Mcp
+    m = Mcp(PINCEL, SPRITES)
+    tmp = "_lesen"
+    try:
+        d = json.loads(m.tool("doc.open", path=name + ".aseprite")["content"][0]["text"])
+        out = []
+        for i in range(d["frames"]):
+            p = f"{tmp}/{i}.png"
+            m.tool("export.png", doc=d["doc"], frame=i, path=p)
+            out.append(np.array(Image.open(os.path.join(SPRITES, p)).convert("RGBA")))
+        return out
+    finally:
+        m.close()
+        shutil.rmtree(os.path.join(SPRITES, tmp), ignore_errors=True)
