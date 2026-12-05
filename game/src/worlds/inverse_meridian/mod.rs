@@ -441,6 +441,17 @@ impl InverseMeridianWorld {
 
     /// Die Zeilen im Kasten: Ende, Aussage (mit summenden Knochen), Orin,
     /// Meldung (AC-03, AC-04, AC-06).
+    /// Die zwei HUD-Zeilen: Schlüssel und Fehler (AC-14).
+    fn hud_lines(&self, locale: &GameLocale) -> [String; 2] {
+        let key = if self.has_key {
+            locale.get("inverse_has_key")
+        } else {
+            locale.get("inverse_find_key")
+        };
+        let mistakes = locale.get_fmt("inverse_mistakes", &[("count", &self.mistakes.to_string())]);
+        [key, mistakes]
+    }
+
     fn box_lines(&self, player: &PlayerData, locale: &GameLocale) -> Vec<(String, Color)> {
         let mut lines: Vec<(String, Color)> = Vec::new();
         let plain = Color::new(0.95, 0.92, 0.98, 1.0);
@@ -703,14 +714,10 @@ impl World for InverseMeridianWorld {
         );
         draw_hud(ctx, player, "Inverser Meridian", &Genre::StoryRPG, locale);
         let text = Color::new(0.9, 0.86, 0.95, 0.95);
-        let key = if self.has_key {
-            locale.get("inverse_has_key")
-        } else {
-            locale.get("inverse_find_key")
-        };
+        let [key, mistakes] = self.hud_lines(locale);
         ctx.draw_text(&key, 140.0, crate::HUD_ROW1, text);
         ctx.draw_text(
-            &locale.get_fmt("inverse_mistakes", &[("count", &self.mistakes.to_string())]),
+            &mistakes,
             140.0,
             crate::HUD_ROW2,
             Color::new(0.8, 0.75, 0.85, 0.9),
@@ -900,6 +907,87 @@ mod tests {
             assert_eq!(result, WorldAction::Complete { stars: 3 });
             assert!(p.inventory.has("inverse_thread"));
         }
+    }
+
+    #[test]
+    fn ac03_ac05_reach_is_one_and_a_half_fields_and_the_box_names_the_chest() {
+        let locale = GameLocale::load_embedded();
+        let mut p = PlayerData::default();
+        for i in 0..5 {
+            for (dist, heard) in [(1.4, true), (1.6, false)] {
+                let mut w = InverseMeridianWorld::new();
+                w.step(idle(), &mut p);
+                let f = w.folk[i].clone();
+                (w.px, w.py) = (f.x, f.y + dist * TILE);
+                w.step(act(), &mut p);
+                assert_eq!(
+                    w.speech == Some(Speech::Townsperson(i)),
+                    heard,
+                    "Bewohner {i} bei {dist} Feldern"
+                );
+                if heard {
+                    let chest = match f.points_to {
+                        0 => locale.get("inverse_chest_a"),
+                        1 => locale.get("inverse_chest_b"),
+                        _ => locale.get("inverse_chest_c"),
+                    };
+                    let name = InverseMeridianWorld::folk_name(f.kind, &locale);
+                    let says =
+                        locale.get_fmt("inverse_says", &[("name", &name), ("chest", &chest)]);
+                    let lines = w.box_lines(&p, &locale);
+                    assert_eq!(lines[0].0, says, "der Kasten nennt die Truhe");
+                    assert!(says.contains(&chest) && says.contains(&name));
+                }
+            }
+        }
+        // Truhen: 1,4 Felder öffnen, 1,6 Felder nicht.
+        for (dist, opens) in [(1.4, true), (1.6, false)] {
+            let mut w = InverseMeridianWorld::new();
+            w.step(idle(), &mut p);
+            let (x, y) = w.chests[w.real_chest];
+            (w.px, w.py) = (x, y + dist * TILE);
+            w.step(act(), &mut p);
+            assert_eq!(w.has_key, opens, "echte Truhe bei {dist} Feldern");
+            let mut w = InverseMeridianWorld::new();
+            w.step(idle(), &mut p);
+            let (x, y) = w.chests[(w.real_chest + 1) % 3];
+            (w.px, w.py) = (x, y + dist * TILE);
+            w.step(act(), &mut p);
+            assert_eq!(
+                w.mistakes,
+                u32::from(opens),
+                "falsche Truhe bei {dist} Feldern"
+            );
+        }
+    }
+
+    #[test]
+    fn ac07_the_world_completes_three_seconds_after_the_choice_with_its_line() {
+        let locale = GameLocale::load_embedded();
+        for (forgive, key) in [(true, "inverse_forgive"), (false, "inverse_leave")] {
+            let mut w = InverseMeridianWorld::new();
+            let mut p = PlayerData::default();
+            w.step(idle(), &mut p);
+            w.truth_heard = true;
+            let spot = if forgive { w.bench } else { w.door };
+            (w.px, w.py) = ((spot.0 as f32 + 0.5) * TILE, (spot.1 as f32 + 0.5) * TILE);
+            let first = w.step(if forgive { act() } else { idle() }, &mut p);
+            assert_eq!(first, WorldAction::Continue);
+            assert!(w.decision.is_some(), "entschieden");
+            assert_eq!(w.box_lines(&p, &locale)[0].0, locale.get(key));
+            for tick in 1..END_TICKS {
+                assert_eq!(
+                    w.step(idle(), &mut p),
+                    WorldAction::Continue,
+                    "noch nicht nach {tick} Ticks"
+                );
+            }
+            assert!(matches!(
+                w.step(idle(), &mut p),
+                WorldAction::Complete { .. }
+            ));
+        }
+        assert_eq!(END_TICKS, 3 * 60, "drei Sekunden");
     }
 
     #[test]
@@ -1107,6 +1195,34 @@ mod tests {
                 .any(|s| s.texture_id == TextureId(1106)),
             "die Bank als Sprite"
         );
+        // HUD: Schlüssel und Fehler.
+        let locale = GameLocale::load_embedded();
+        let mut h = InverseMeridianWorld::new();
+        assert_eq!(h.hud_lines(&locale)[0], locale.get("inverse_find_key"));
+        h.has_key = true;
+        h.mistakes = 2;
+        let [key, mistakes] = h.hud_lines(&locale);
+        assert_eq!(key, locale.get("inverse_has_key"));
+        assert_eq!(
+            mistakes,
+            locale.get_fmt("inverse_mistakes", &[("count", "2")])
+        );
+        assert!(mistakes.contains('2'));
+        // Aussagen und Orins Worte stehen in einem Kasten.
+        let boxed = |l: &[SpriteInstance]| {
+            l.iter().any(|s| {
+                s.texture_id == TextureId(0)
+                    && (s.x - 10.0).abs() < 0.5
+                    && (s.y - 200.0).abs() < 0.5
+                    && (s.width - 460.0).abs() < 0.5
+            })
+        };
+        assert!(!boxed(&draw(&w, &ctx)), "ohne Rede kein Kasten");
+        for speech in [Speech::Townsperson(0), Speech::OrinWait, Speech::OrinTruth] {
+            w.speech = Some(speech);
+            assert!(boxed(&draw(&w, &ctx)), "{speech:?} im Kasten");
+        }
+        w.speech = None;
         // Ohne Sprites nur Rechtecke.
         let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         let fallback = draw(&w, &bare);
