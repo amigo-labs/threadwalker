@@ -49,7 +49,7 @@ pub fn draw_journal(
     // Panel-Hintergrund
     ctx.draw_rect(
         Rect::new(60.0, 30.0, 360.0, 210.0),
-        Color::new(0.06, 0.05, 0.03, 0.95),
+        Color::new(0.06, 0.05, 0.03, 1.0),
     );
     ctx.draw_rect(
         Rect::new(60.0, 30.0, 360.0, 1.0),

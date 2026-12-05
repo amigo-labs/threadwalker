@@ -1,5 +1,7 @@
 use amigo_engine::prelude::*;
 
+use crate::ui::journal_ui::{first_visible, wrap};
+
 use crate::cross_world::items::ItemCatalog;
 use crate::player::inventory::Inventory;
 use crate::systems::localization::GameLocale;
@@ -17,6 +19,13 @@ pub fn sorted_items(inventory: &Inventory, catalog: &ItemCatalog) -> Vec<(String
     items
 }
 
+/// Sichtbare Namen der Liste.
+pub const LIST_ROWS: usize = 7;
+/// Zeichen je Beschreibungszeile (Panel 320 Pixel, etwa 6 Pixel je Zeichen).
+pub const TEXT_COLS: usize = 48;
+/// Beschreibungszeilen unter der Liste.
+pub const TEXT_ROWS: usize = 5;
+
 /// Zeichnet das Inventar-Overlay mit Auswahl-Cursor.
 pub fn draw_inventory(
     ctx: &mut DrawContext,
@@ -28,7 +37,7 @@ pub fn draw_inventory(
     // Panel-Hintergrund
     ctx.draw_rect(
         Rect::new(80.0, 40.0, 320.0, 190.0),
-        Color::new(0.05, 0.05, 0.1, 0.95),
+        Color::new(0.05, 0.05, 0.1, 1.0),
     );
     ctx.draw_rect(
         Rect::new(80.0, 40.0, 320.0, 1.0),
@@ -55,9 +64,17 @@ pub fn draw_inventory(
         return;
     }
 
+    // Oben die Namen (die Liste rollt mit der Auswahl), darunter die
+    // umbrochene Beschreibung des gewählten Gegenstands.
     let selected = selected.min(items.len() - 1);
-    let mut y = 64.0;
-    for (i, (item_id, count)) in items.iter().enumerate() {
+    let first = first_visible(items.len(), selected, LIST_ROWS);
+    for (row, (i, (item_id, count))) in items
+        .iter()
+        .enumerate()
+        .skip(first)
+        .take(LIST_ROWS)
+        .enumerate()
+    {
         let name = catalog.name(item_id);
         let text = if *count > 1 {
             format!("{} x{}", name, count)
@@ -71,21 +88,30 @@ pub fn draw_inventory(
             Color::new(0.8, 0.8, 0.8, 1.0)
         };
         let prefix = if is_selected { "> " } else { "  " };
-        ctx.draw_text(&format!("{}{}", prefix, text), 90.0, y, color);
-
-        // Beschreibung
-        if let Some(item) = catalog.get(item_id) {
+        ctx.draw_text(
+            &format!("{}{}", prefix, text),
+            90.0,
+            62.0 + row as f32 * 11.0,
+            color,
+        );
+    }
+    let line_y = 62.0 + LIST_ROWS as f32 * 11.0 + 2.0;
+    ctx.draw_rect(
+        Rect::new(90.0, line_y, 300.0, 1.0),
+        Color::new(0.4, 0.5, 0.7, 0.5),
+    );
+    if let Some(item) = catalog.get(&items[selected].0) {
+        for (row, line) in wrap(&item.description, TEXT_COLS)
+            .iter()
+            .take(TEXT_ROWS)
+            .enumerate()
+        {
             ctx.draw_text(
-                &item.description,
+                line,
                 96.0,
-                y + 10.0,
-                Color::new(0.5, 0.5, 0.5, 0.8),
+                line_y + 6.0 + row as f32 * 11.0,
+                Color::new(0.65, 0.65, 0.7, 0.9),
             );
-        }
-
-        y += 24.0;
-        if y > 210.0 {
-            break;
         }
     }
 
@@ -101,5 +127,37 @@ pub fn draw_inventory(
             218.0,
             Color::new(0.5, 0.8, 0.5, 0.9),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_item_fits_the_panel() {
+        let catalog = ItemCatalog::load_embedded();
+        let ids = [
+            "health_potion",
+            "gravitit_crystal",
+            "living_seed",
+            "shadow_key",
+            "deep_coral",
+            "iron_bloom",
+            "spore_echo",
+            "rhythm_shard",
+            "bone_marrow",
+            "voting_seal",
+            "glass_memory",
+            "inverse_thread",
+        ];
+        for id in ids {
+            let item = catalog.get(id).expect("Gegenstand im Katalog");
+            let rows = wrap(&item.description, TEXT_COLS);
+            assert!(rows.len() <= TEXT_ROWS, "{id}: {} Zeilen", rows.len());
+            assert!(rows.iter().all(|r| r.chars().count() <= TEXT_COLS), "{id}");
+            // "> " + Name + " x99"
+            assert!(item.name.chars().count() + 6 <= TEXT_COLS + 2, "{id}");
+        }
     }
 }
