@@ -717,6 +717,35 @@ fn control_hints_sit_in_the_bottom_margin() {
     }
 }
 
+/// Fenster-Befund: Texte von Loom und Welt schienen durch Journal und
+/// Inventar, weil die Engine Schrift auf Ebene 100 zeichnet und die Panels auf
+/// Ebene 0 lagen. Das Panel muss nach dem Sortieren über allem Früheren und
+/// unter seiner eigenen Schrift liegen.
+#[test]
+fn overlays_cover_the_text_beneath_them() {
+    let mut h = loom_with_all_keys();
+    h.game.player.set_flag("bessi_found");
+    for (key, w, hgt) in [(KeyCode::KeyJ, 360.0, 210.0), (KeyCode::KeyI, 320.0, 190.0)] {
+        h.press(key);
+        let sprites = h.drawn();
+        let at = sprites
+            .iter()
+            .position(|s| s.width == w && s.height == hgt)
+            .expect("Overlay-Panel");
+        let panel = sprites[at].z_order;
+        let beneath = sprites[..at].iter().map(|s| s.z_order).max().unwrap_or(0);
+        assert!(
+            panel >= beneath,
+            "{key:?}: Panel {panel} unter Ebene {beneath}"
+        );
+        assert!(
+            sprites[at + 1..].iter().all(|s| s.z_order >= panel),
+            "{key:?}: Overlay-Inhalt unter dem Panel"
+        );
+        h.press(key);
+    }
+}
+
 /// AC-08 (kabinett-sprites): Das Kabinett läuft headless mit Bewegung und
 /// Schnitt, zeichnet etwas und führt mit Escape zurück zum Loom.
 #[test]

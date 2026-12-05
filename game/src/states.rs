@@ -288,6 +288,9 @@ impl Threadwalker {
 
 /// Die Spielschrift: AmigoPixel der Engine, erweitert um Umlaute, ß und
 /// Gedankenstriche (`assets/fonts/erweitern.py`).
+/// Zeichenebene der Overlays: die der Engine-Schrift (`draw_text`).
+const OVERLAY_Z: i32 = 100;
+
 const GAME_FONT: &[u8] = include_bytes!("../../assets/fonts/threadwalker_pixel.ttf");
 /// Native Größe der 5×7-Schrift, wie die eingebaute Schrift der Engine.
 const GAME_FONT_PX: f32 = 7.0;
@@ -633,8 +636,13 @@ impl Game for Threadwalker {
             }
         }
 
-        // Overlays über Loom/Welt.
-        if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
+        // Overlays über Loom/Welt. Die Engine zeichnet Schrift auf Ebene 100
+        // (`draw_text`); auf derselben Ebene deckt das später gezeichnete
+        // Panel die Schrift darunter ab, seine eigene Schrift liegt darüber.
+        if matches!(self.state, GameState::Loom | GameState::InWorld(_))
+            && (self.show_journal || self.show_inventory)
+        {
+            ctx.set_z(OVERLAY_Z);
             if self.show_journal {
                 journal_ui::draw_journal(
                     ctx,
@@ -654,7 +662,10 @@ impl Game for Threadwalker {
             }
         }
 
+        // Toasts liegen über allem, auch über offenen Overlays.
+        ctx.set_z(OVERLAY_Z);
         self.draw_toasts(ctx);
+        ctx.set_z(0);
     }
 }
 
