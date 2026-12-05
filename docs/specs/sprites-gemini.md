@@ -92,11 +92,30 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
   Generators überschreibt sie; danach `gemini.py` erneut laufen lassen.
 - Die Parlament-Einheiten sind bei Gemini Menschen statt Krähen. Übernommen auf ausdrücklichen
   Wunsch („nimm die Sprites“); die Texte sprechen weiter von Krähen.
+- Nach der Sichtprüfung im Fenster: Der Rostgarten-Pfad wird auf 62 % abgedunkelt (Geminis
+  Schotter war kaum vom Boden zu unterscheiden). Sporenwolke-Moos 0–3 und Knochenhain-Boden 0–2
+  nehmen nur eine bzw. zwei gleichfarbige Gemini-Kacheln und deren Spiegelungen; Geminis
+  verschiedenfarbige Böden im Wechsel ergaben ein Schachbrett. Die dunkle Sporenwolke-Kachel 5
+  ist auf 30 % abgedunkelt (Vorgabe: fast schwarz).
 - Nicht nahtlose Kacheln (Geminis Kacheln haben eigene Fugen) werden nicht nachbearbeitet.
 
 ## Evidence
 
 | AC | Test / Beleg | Status | Commit |
 | -- | ------------ | ------ | ------ |
+| AC-01 | `gemini_sprites_keep_size_frames_and_tags` (game/tests/consistency.rs); Liste aus den Dateien vor dem Import | built | dc2ec5c |
+| AC-02 | `gemini_sprites_have_no_magenta_left` | built | dc2ec5c |
+| AC-03 | `gemini_sheets_and_backgrounds_are_opaque` | built | dc2ec5c |
+| AC-04 | `gemini_figures_have_a_dark_edge`; dazu die Eigenschafts-Tests der älteren Sprite-Specs | built | dc2ec5c |
+| AC-05 | `sprites_not_taken_from_gemini_stay` (Prüfsummen; `knochenhain/tiles` 3–4 mit der Datei aus `229a845` gegengeprüft) | built | dc2ec5c |
+| AC-06 | `meer_planks_are_warm_and_water_is_cool` | built | dc2ec5c |
+| AC-07 | `amboss_background_has_no_painted_anvil`; Gegenprobe ohne Ausbessern: Fleck 0,153 gegen 0,091 daneben (rot), mit Ausbessern 0,097 | built | dc2ec5c |
+| AC-08 | zweiter Lauf von `gemini.py`: md5 aller 65 Dateien gleich | built | dc2ec5c |
+| AC-09 | `docs/art/fenster-1080p/*_gemini.png` (Meridian, Kippfels, Rostgarten, Kabinett, Meer, Amboss, Sporenwolke, Frequenz, Knochenhain, Glaszeit, Archiv); Parlament-Einheiten im Kampf noch nicht im Bild; Abnahme durch einen Menschen offen | open | |
 
 ## Log
+
+- 2026-12-05: AC-01–AC-06 und AC-08 sind Eigenschafts-Leitplanken, die schon die alten Dateien
+  hielten; rot vor den Korrekturen waren mit Geminis Rohausschnitten 11 ältere Eigenschafts-Tests
+  (Umriss, Turm-Leuchten, dunkle Kachel, Static-Flackern, Tags `stand`/`lauf`) und AC-07 ohne
+  Ausbessern des gemalten Ambosses.

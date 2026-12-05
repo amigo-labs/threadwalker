@@ -328,7 +328,9 @@ def frequenz():
 def knochenhain():
     K = "knochenhain"
     old = read_frames("knochenhain/tiles")
-    t = [tile(K, (464, 88, 848, 404)), tile(K, (40, 88, 424, 404)), tile(K, (888, 88, 1268, 404)),
+    # Boden: die Moos-Kachel und Spiegelungen; Geminis drei Böden im Wechsel ergaben ein Schachbrett.
+    moss = tile(K, (464, 88, 848, 404))
+    t = [moss, np.ascontiguousarray(moss[:, ::-1]), np.ascontiguousarray(moss[::-1]),
          old[3], old[4], tile(K, (1308, 88, 1692, 404))]
     return [("knochenhain/tiles", t),
             ("knochenhain/barrikade", sprite(K, [(1388, 532, 2136, 956)], 32, 32)),
