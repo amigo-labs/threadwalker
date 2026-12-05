@@ -32,6 +32,17 @@ pub struct PlayerData {
     pub save_slot: u8,
 }
 
+/// Welt, deren Abschluss einen Eintrag aus Orins Tagebuch freilegt.
+pub const ORIN_JOURNAL: [(&str, &str); 7] = [
+    ("kippfels", "orin_journal_1"),
+    ("kabinett", "orin_journal_2"),
+    ("amboss", "orin_journal_3"),
+    ("frequenz", "orin_journal_4"),
+    ("knochenhain", "orin_journal_5"),
+    ("parlament", "orin_journal_6"),
+    ("glaszeit", "orin_journal_7"),
+];
+
 impl PlayerData {
     /// Setzt ein Story-Flag und validiert es (Debug) gegen die FlagRegistry.
     pub fn set_flag(&mut self, flag: &str) {
@@ -68,7 +79,19 @@ impl PlayerData {
         if first {
             self.set_flag(&format!("{}_complete", world_id));
         }
+        self.sync_orin_journal();
         first
+    }
+
+    /// Setzt die Flags für Orins Tagebuch-Einträge aller abgeschlossenen
+    /// Welten (Drehbuch-Umsetzung §1.2). Idempotent; holt sie auch für
+    /// Spielstände nach, die die Welt schon vorher abgeschlossen hatten.
+    pub fn sync_orin_journal(&mut self) {
+        for (world, flag) in ORIN_JOURNAL {
+            if self.worlds_completed.contains(world) && !self.story_flags.contains(flag) {
+                self.set_flag(flag);
+            }
+        }
     }
 }
 

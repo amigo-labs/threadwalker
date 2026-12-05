@@ -901,6 +901,72 @@ fn journal_unlocks_via_flags() {
     );
 }
 
+/// Spec orins-tagebuch AC-01, AC-03: Der Erstabschluss der sieben Welten legt
+/// je einen Eintrag aus Orins Tagebuch frei, in der Reihenfolge des Drehbuchs.
+#[test]
+fn orin_journal_entries_follow_world_completion() {
+    let worlds = [
+        "kippfels",
+        "kabinett",
+        "amboss",
+        "frequenz",
+        "knochenhain",
+        "parlament",
+        "glaszeit",
+    ];
+    let mut player = PlayerData::default();
+    assert!(player.record_world_completion("meridian", 3));
+    assert!(!player
+        .story_flags
+        .iter()
+        .any(|f| f.starts_with("orin_journal")));
+    for (i, world) in worlds.iter().enumerate() {
+        assert!(player.record_world_completion(world, 2));
+        let flag = format!("orin_journal_{}", i + 1);
+        assert!(player.has_flag(&flag), "{world} → {flag}");
+        player.journal.sync_with_flags(&player.story_flags);
+        let entry = player
+            .journal
+            .entries
+            .iter()
+            .find(|e| e.id == format!("journal_orin_{}", i + 1))
+            .expect("Eintrag existiert");
+        assert!(entry.discovered, "{}", entry.id);
+        assert_eq!(entry.title, format!("Orins Tagebuch #{}", i + 1));
+    }
+    let orin = player
+        .journal
+        .entries
+        .iter()
+        .filter(|e| e.id.starts_with("journal_orin") && e.discovered)
+        .count();
+    assert_eq!(orin, 7);
+}
+
+/// Spec orins-tagebuch AC-02: Ein alter Spielstand mit abgeschlossenen Welten
+/// bekommt die Flags beim nächsten Tick.
+#[test]
+fn orin_journal_flags_reach_old_saves() {
+    use amigo_engine::prelude::{Game, GameContext};
+    use threadwalker::states::Threadwalker;
+
+    let mut ctx = GameContext::new(threadwalker::SCREEN_W, threadwalker::SCREEN_H, "assets");
+    let mut game = Threadwalker::new();
+    game.init(&mut ctx);
+    game.player.worlds_completed.insert("amboss".into());
+    game.player.worlds_completed.insert("glaszeit".into());
+    game.update(&mut ctx);
+    assert!(game.player.has_flag("orin_journal_3"));
+    assert!(game.player.has_flag("orin_journal_7"));
+    assert!(!game.player.has_flag("orin_journal_1"));
+    assert!(game
+        .player
+        .journal
+        .entries
+        .iter()
+        .any(|e| e.id == "journal_orin_7" && e.discovered));
+}
+
 #[test]
 fn journal_saves_only_ids_and_reads_legacy_saves() {
     // Neue Form: nur entdeckte IDs, keine Texte im Save.
@@ -1381,8 +1447,16 @@ fn default_font_has_a_glyph_for_every_character_in_texts_and_data() {
         include_str!("../../assets/data/arm_progression.ron"),
         include_str!("../../assets/data/story_flags.ron"),
     ];
+    // Die Journal-Texte stehen im Code (orins-tagebuch AC-03).
+    let journal: String = threadwalker::player::journal::Journal::with_default_entries()
+        .entries
+        .iter()
+        .map(|e| format!("{}{}", e.title, e.text))
+        .collect();
     let mut missing: Vec<char> = sources
         .iter()
+        .copied()
+        .chain([journal.as_str()])
         .flat_map(|s| s.chars())
         .filter(|c| !c.is_whitespace() && !c.is_control())
         .filter(|c| font.glyph(*c).is_none_or(|g| g.width <= 0.0))

@@ -60,6 +60,8 @@ pub struct Threadwalker {
 
     // UI-Overlays (Journal/Inventar) + Toast-Hinweise.
     show_journal: bool,
+    /// Gewählter Eintrag im Journal-Overlay (UI-Zustand, nicht gespeichert).
+    journal_selected: usize,
     show_inventory: bool,
     inventory_selected: usize,
     toasts: Vec<(String, f32)>,
@@ -95,6 +97,7 @@ impl Threadwalker {
             arm_progression: ArmProgression::load_embedded(),
             item_catalog: ItemCatalog::load_embedded(),
             show_journal: false,
+            journal_selected: 0,
             show_inventory: false,
             inventory_selected: 0,
             toasts: Vec::new(),
@@ -168,6 +171,7 @@ impl Threadwalker {
         update_bessi_form(&mut self.bessi, &mut self.player, &self.finale_worlds);
 
         // Journal-Einträge folgen den Story-Flags.
+        self.player.sync_orin_journal();
         self.player
             .journal
             .sync_with_flags(&self.player.story_flags);
@@ -200,6 +204,19 @@ impl Threadwalker {
         if self.show_journal {
             if ctx.input.pressed(KeyCode::Escape) {
                 self.show_journal = false;
+            }
+            let count = self
+                .player
+                .journal
+                .entries
+                .iter()
+                .filter(|e| e.discovered)
+                .count();
+            if ctx.input.pressed(KeyCode::ArrowUp) {
+                self.journal_selected = self.journal_selected.saturating_sub(1);
+            }
+            if ctx.input.pressed(KeyCode::ArrowDown) && self.journal_selected + 1 < count {
+                self.journal_selected += 1;
             }
             return true;
         }
@@ -447,6 +464,7 @@ impl Game for Threadwalker {
             if ctx.input.pressed(KeyCode::KeyJ) {
                 self.show_journal = !self.show_journal;
                 self.show_inventory = false;
+                self.journal_selected = 0;
             }
             if ctx.input.pressed(KeyCode::KeyI) {
                 let open = !self.show_inventory;
@@ -618,7 +636,12 @@ impl Game for Threadwalker {
         // Overlays über Loom/Welt.
         if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
             if self.show_journal {
-                journal_ui::draw_journal(ctx, &self.player.journal, &self.locale);
+                journal_ui::draw_journal(
+                    ctx,
+                    &self.player.journal,
+                    self.journal_selected,
+                    &self.locale,
+                );
             }
             if self.show_inventory {
                 inventory_ui::draw_inventory(
