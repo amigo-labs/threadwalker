@@ -30,7 +30,7 @@ nicht in dieser Tabelle.
 | 22 | [archiv](archiv.md) – Welt 13: Roguelike-Finale, Vela und die Enden | implemented | inverser-meridian |
 | 23 | [orins-tagebuch](orins-tagebuch.md) – Orins sieben Tagebucheinträge im Journal | implemented | glaszeit |
 | 24 | [mark-salbe](mark-salbe.md) – Heilmittel aus dem Knochenhain, wirkt in jeder Welt | implemented | knochenhain |
-| 25 | [sprites-glaszeit-archiv](sprites-glaszeit-archiv.md) – Bessere Sprites für Welt 11 und 13 | todo | glaszeit, archiv |
+| 25 | [sprites-glaszeit-archiv](sprites-glaszeit-archiv.md) – Bessere Sprites für Welt 11 und 13 | implemented | glaszeit, archiv |
 
 ## Backlog
 
