@@ -439,8 +439,6 @@ impl InverseMeridianWorld {
         }
     }
 
-    /// Die Zeilen im Kasten: Ende, Aussage (mit summenden Knochen), Orin,
-    /// Meldung (AC-03, AC-04, AC-06).
     /// Die zwei HUD-Zeilen: Schlüssel und Fehler (AC-14).
     fn hud_lines(&self, locale: &GameLocale) -> [String; 2] {
         let key = if self.has_key {
@@ -452,6 +450,8 @@ impl InverseMeridianWorld {
         [key, mistakes]
     }
 
+    /// Die Zeilen im Kasten: Ende, Aussage (mit summenden Knochen), Orin,
+    /// Meldung (AC-03, AC-04, AC-06).
     fn box_lines(&self, player: &PlayerData, locale: &GameLocale) -> Vec<(String, Color)> {
         let mut lines: Vec<(String, Color)> = Vec::new();
         let plain = Color::new(0.95, 0.92, 0.98, 1.0);
