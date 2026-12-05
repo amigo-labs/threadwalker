@@ -124,8 +124,8 @@ Begriffe:
 | AC-02 | `ac02_each_faction_brings_its_crows_and_sevra_and_sets_its_flag` (game/src/worlds/parlament/mod.rs) | built |        |
 | AC-03 | `ac03_stats_damage_and_capped_healing` (game/src/worlds/parlament/mod.rs) | built |        |
 | AC-04 | `ac04_reach_respects_moves_walls_foes_and_occupied_fields` (game/src/worlds/parlament/mod.rs) | built |        |
-| AC-05 | `ac05_select_move_target_wait_and_take_back` (game/src/worlds/parlament/mod.rs) | built |        |
-| AC-06 | `ac06_shadows_hit_the_weakest_in_reach_or_close_in` (game/src/worlds/parlament/mod.rs) | built |        |
+| AC-05 | `ac05_select_move_target_wait_and_take_back`, `ac05_the_healer_heals_a_wounded_ally_by_keys` (game/src/worlds/parlament/mod.rs) | built |        |
+| AC-06 | `ac06_shadows_hit_the_weakest_in_reach_or_close_in`, `ac06_the_enemy_turn_starts_by_itself_and_a_shadow_strikes_after_closing_in` (game/src/worlds/parlament/mod.rs) | built |        |
 | AC-07 | `ac07_ac08_a_won_battle_completes_with_stars_by_losses` (game/src/worlds/parlament/mod.rs) | built |        |
 | AC-08 | `ac07_ac08_a_won_battle_completes_with_stars_by_losses` (game/src/worlds/parlament/mod.rs) | built |        |
 | AC-09 | `ac09_a_lost_battle_starts_over_with_the_same_faction` (game/src/worlds/parlament/mod.rs) | built |        |
@@ -133,9 +133,9 @@ Begriffe:
 | AC-11 | `ac11_every_faction_can_win_without_a_loss`, `ac11_only_ending_turns_loses` (game/src/worlds/parlament/mod.rs) | built |        |
 | AC-12 | `parlament_runs_headless_with_choice_moves_and_escape` (game/tests/smoke.rs) | built |        |
 | AC-13 | `ac13_the_level_file_is_valid_and_bad_ones_are_rejected` (game/src/worlds/parlament/mod.rs) | built |        |
-| AC-14 | `ac14_grid_units_marks_and_cursor_are_drawn` (game/src/worlds/parlament/mod.rs) | built |        |
+| AC-14 | `ac14_grid_units_marks_and_cursor_are_drawn` (game/src/worlds/parlament/mod.rs; auch rote Ziele, LP-Balken, Cursor-Rahmen) | built |        |
 | AC-15 | `parlament_runs_headless_with_choice_moves_and_escape` (game/tests/smoke.rs, 3000 Ticks), Bessi in `ac14_grid_units_marks_and_cursor_are_drawn` | built |        |
-| AC-16 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Wahl und Schlacht lesbar; nach dem Ziehen fehlte ein Hinweis aufs Warten, das eigene Feld ist jetzt gelb markiert. Aufnahmen `docs/art/fenster-1080p/parlament_wahl.png`, `parlament_schlacht.png`. Spielgefühl offen | built |        |
+| AC-16 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Wahl und Schlacht lesbar; nach dem Ziehen fehlte ein Hinweis aufs Warten, das eigene Feld ist jetzt gelb markiert. Aufnahmen `docs/art/fenster-1080p/parlament_wahl.png`, `parlament_schlacht.png`. Nachtrag Claude, 2026-12-05, Schlacht mit den Dohlen: Wer am Zug ist, steht oben im Rand („Dein Zug“ bzw. „Velas Schatten ziehen“, ohne Cursor im Zug der Schatten). Was eine Einheit kann, zeigt die zweite Zeile für die Einheit unter dem Cursor (Name, LP, Angriff), dazu die LP-Balken; Ziele in Reichweite sind rot, das eigene Feld (warten) gelb. Wohin sie darf, zeigen die blauen Felder nach der Wahl. Aufnahmen `parlament_reichweite.png`, `parlament_ziel.png`, `parlament_schatten_zug.png`. Die Bewegungsweite steht nicht als Zahl im HUD, die blauen Felder zeigen sie. Spielgefühl offen | built |        |
 
 ## Decisions
 

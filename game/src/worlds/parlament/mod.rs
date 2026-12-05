@@ -1093,6 +1093,68 @@ mod tests {
         assert_eq!(w.mode, Mode::Browse);
     }
 
+    /// Eine Schlacht auf freiem Feld mit diesen Einheiten, eigener Zug.
+    fn skirmish(units: Vec<Unit>) -> (ParlamentWorld, PlayerData) {
+        let mut w = ParlamentWorld::new();
+        w.solid.iter_mut().for_each(|s| *s = false);
+        w.cursor = units[0].cell;
+        w.units = units;
+        w.stage = Stage::Battle;
+        w.player_turn = true;
+        w.mode = Mode::Browse;
+        w.action_armed = true;
+        (w, PlayerData::default())
+    }
+
+    #[test]
+    fn ac05_the_healer_heals_a_wounded_ally_by_keys() {
+        let mut hurt = unit(Kind::Sturm, (6, 4));
+        hurt.hp = 3;
+        let (mut w, mut p) = skirmish(vec![
+            unit(Kind::Heiler, (4, 4)),
+            hurt,
+            unit(Kind::Schatten, (11, 7)),
+        ]);
+        w.step(act(), &mut p);
+        assert_eq!(w.mode, Mode::Move(0));
+        w.step(ParlamentInput { dx: 1, ..idle() }, &mut p);
+        w.step(act(), &mut p);
+        assert_eq!(w.units[0].cell, (5, 4));
+        assert_eq!(w.targets(0), vec![1], "die verwundete Verbündete ist Ziel");
+        w.step(ParlamentInput { dx: 1, ..idle() }, &mut p);
+        w.step(act(), &mut p);
+        assert_eq!(w.units[1].hp, 7, "3 + 4 LP");
+        assert!(w.units[0].acted && w.mode == Mode::Browse);
+        assert!(w.player_turn, "die Stürmerin hat noch nicht gehandelt");
+    }
+
+    #[test]
+    fn ac06_the_enemy_turn_starts_by_itself_and_a_shadow_strikes_after_closing_in() {
+        let mut done = unit(Kind::Spaeher, (2, 0));
+        done.acted = true;
+        let (mut w, mut p) = skirmish(vec![
+            unit(Kind::Sturm, (2, 4)),
+            done,
+            unit(Kind::Schatten, (6, 4)),
+        ]);
+        // Die letzte eigene Einheit wartet: kein Enter nötig.
+        w.step(act(), &mut p);
+        w.step(idle(), &mut p);
+        w.step(act(), &mut p);
+        w.step(idle(), &mut p);
+        w.step(act(), &mut p);
+        assert!(!w.player_turn, "der Zug der Schatten beginnt von selbst");
+        let mut ticks = 0;
+        while !w.player_turn {
+            w.step(idle(), &mut p);
+            ticks += 1;
+            assert!(ticks < 600, "der Zug der Schatten endet");
+        }
+        assert_eq!(w.units[2].cell, (3, 4), "zur nächsten Einheit gezogen");
+        assert_eq!(w.units[0].hp, 10 - 3, "und danach angegriffen");
+        assert_eq!(w.units[1].hp, 6, "die fernere Einheit bleibt heil");
+    }
+
     #[test]
     fn ac06_shadows_hit_the_weakest_in_reach_or_close_in() {
         let mut w = ParlamentWorld::new();
@@ -1408,6 +1470,59 @@ mod tests {
             .find(|s| s.texture_id == tex("parlament/heiler"))
             .unwrap();
         assert!(heiler.tint.r < 0.6);
+        // Ziele rot, LP-Balken je Einheit, Cursor als Rahmen.
+        let mut foe = unit(Kind::Schatten, (6, 4));
+        foe.hp = 4;
+        let (mut t, _) = skirmish(vec![unit(Kind::Sturm, (5, 4)), foe]);
+        t.mode = Mode::Act {
+            unit: 0,
+            from: (5, 4),
+        };
+        let marks = draw_list(&t, &ctx);
+        let plain = |l: &[SpriteInstance]| -> Vec<SpriteInstance> {
+            l.iter()
+                .filter(|s| s.texture_id == TextureId(0))
+                .cloned()
+                .collect()
+        };
+        let rects = plain(&marks);
+        let (fx, fy) = ParlamentWorld::cell_px((6, 4));
+        let red: Vec<_> = rects
+            .iter()
+            .filter(|s| s.tint.r > 0.9 && s.tint.g < 0.3 && s.tint.a < 0.5)
+            .collect();
+        assert_eq!(red.len(), 1, "ein rotes Ziel");
+        assert!((red[0].x - fx - 1.0).abs() < 0.5 && (red[0].y - fy - 1.0).abs() < 0.5);
+        let bars: Vec<_> = rects
+            .iter()
+            .filter(|s| (s.height - 2.0).abs() < 0.01 && s.width <= 24.0)
+            .collect();
+        assert_eq!(
+            bars.iter()
+                .filter(|s| (s.width - 24.0).abs() < 0.01)
+                .count(),
+            3,
+            "zwei Hintergründe und ein voller Balken"
+        );
+        assert!(
+            bars.iter().any(|s| (s.width - 12.0).abs() < 0.01),
+            "halbe LP, halber Balken"
+        );
+        let frame = rects
+            .iter()
+            .filter(|s| {
+                (s.width - TILE).abs() < 0.01 && (s.height - 2.0).abs() < 0.01
+                    || (s.width - 2.0).abs() < 0.01 && (s.height - TILE).abs() < 0.01
+            })
+            .count();
+        assert_eq!(frame, 4, "der Cursor als Rahmen aus vier Kanten");
+        t.player_turn = false;
+        let enemy_turn = plain(&draw_list(&t, &ctx));
+        assert!(
+            enemy_turn.len() < rects.len(),
+            "im Zug der Schatten kein Cursor und keine Ziele"
+        );
+
         let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
         assert!(draw_list(&w, &bare)
             .iter()
