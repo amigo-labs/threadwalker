@@ -1901,3 +1901,100 @@ fn static_and_dissonance_frames_differ() {
     let s = same_share(&frame_raw(&di, 0), &frame_raw(&di, 1));
     assert!(s <= 0.7, "Dissonanz: {:.0} % gleich", s * 100.0);
 }
+
+/// Mittlere Farbe (RGB 0–1) der deckenden Pixel.
+fn mean_colour((_, _, raw): &(u32, u32, Vec<u8>)) -> [f32; 3] {
+    let px: Vec<&[u8]> = raw.chunks(4).filter(|p| p[3] >= 200).collect();
+    let n = px.len().max(1) as f32;
+    let mut c = [0.0; 3];
+    for p in &px {
+        for (k, v) in c.iter_mut().enumerate() {
+            *v += p[k] as f32 / 255.0 / n;
+        }
+    }
+    c
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-01: Namen, Bildgröße und Bildzahl bleiben.
+#[test]
+fn world_tile_sheets_keep_their_size() {
+    for (name, frames) in [
+        ("rostgarten/tiles", 6),
+        ("kabinett/tiles", 7),
+        ("meridian/tiles", 6),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for (i, f) in data.frames.iter().enumerate() {
+            assert_eq!((f.width(), f.height()), (32, 32), "{name} Bild {i}");
+        }
+    }
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-02: Böden haben Struktur.
+#[test]
+fn world_floor_tiles_have_texture() {
+    for (name, range) in [
+        ("rostgarten/tiles", 0..6),
+        ("kabinett/tiles", 0..4),
+        ("meridian/tiles", 0..3),
+    ] {
+        let data = sprite_frames(name);
+        for i in range {
+            let (colours, share) = colour_stats(&frame_raw(&data, i));
+            assert!(
+                colours >= 8 && share <= 0.6,
+                "{name} Bild {i}: {colours} Farben, {:.0} %",
+                share * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-03: Der Pfad ist dunkler als der Boden.
+#[test]
+fn rostgarten_path_stands_out() {
+    let data = sprite_frames("rostgarten/tiles");
+    let mean = |r: std::ops::Range<usize>| {
+        let n = r.len() as f32;
+        r.map(|i| mean_luminance(&frame_raw(&data, i))).sum::<f32>() / n
+    };
+    let (ground, path) = (mean(0..4), mean(4..6));
+    assert!(path <= ground - 0.05, "Pfad {path:.2}, Boden {ground:.2}");
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-04: Der offene Ausgang leuchtet.
+#[test]
+fn kabinett_open_exit_is_brighter() {
+    let data = sprite_frames("kabinett/tiles");
+    let closed = mean_luminance(&frame_raw(&data, 5));
+    let open = mean_luminance(&frame_raw(&data, 6));
+    assert!(open >= closed + 0.1, "offen {open:.2}, zu {closed:.2}");
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-05: Mauern und Dach sind kein Pflaster.
+#[test]
+fn meridian_walls_and_roof_differ_from_cobbles() {
+    let data = sprite_frames("meridian/tiles");
+    let cobble_l = (0..3)
+        .map(|i| mean_luminance(&frame_raw(&data, i)))
+        .sum::<f32>()
+        / 3.0;
+    let mut cobble_c = [0.0f32; 3];
+    for i in 0..3 {
+        let c = mean_colour(&frame_raw(&data, i));
+        for k in 0..3 {
+            cobble_c[k] += c[k] / 3.0;
+        }
+    }
+    for i in [3, 4, 5] {
+        let f = frame_raw(&data, i);
+        let dl = (mean_luminance(&f) - cobble_l).abs();
+        let c = mean_colour(&f);
+        let dc = ((0..3).map(|k| (c[k] - cobble_c[k]).powi(2)).sum::<f32>()).sqrt();
+        assert!(
+            dl >= 0.1 || dc >= 0.1,
+            "Bild {i}: Helligkeit {dl:.2}, Farbe {dc:.2} vom Pflaster"
+        );
+    }
+}

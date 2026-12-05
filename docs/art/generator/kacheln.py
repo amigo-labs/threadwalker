@@ -2,7 +2,7 @@
 
 `rostgarten/tiles`: 0–3 Boden, 4–5 Pfad.
 `kabinett/tiles`: 0–3 Boden, 4 Wand (Schrank), 5 Ausgang zu, 6 Ausgang offen.
-`meridian/tiles`: 0–2 Pflaster, 3–4 Mauer, 5 Dach (auch im Inversen Meridian, dort getönt).
+`meridian/tiles`: 0–2 Pflaster, 3–4 Stadtmauer (Rand, zwei Varianten), 5 Dach (auch im Inversen Meridian, dort getönt).
 Aufruf: `python3 kacheln.py` (schreibt nach assets/sprites, Vorschau nach docs/art).
 """
 import os
@@ -127,42 +127,50 @@ def door(open_):
 # --- Meridian -------------------------------------------------------------------
 
 def cobbles(seed):
-    a = canvas(T, T, (52, 50, 50, 255))
+    a = canvas(T, T, (66, 58, 52, 255))
     r = rng(seed)
     for row, y in enumerate(range(0, 32, 8)):
-        x = -4 if row % 2 else 0
+        x = -5 if row % 2 else 0
         while x < 32:
-            w = int(r.integers(7, 11))
+            w = int(r.integers(9, 13))
             stone = canvas(T, T)
             d = draw(stone)
-            v = 142 + int(r.integers(-14, 14))
-            base = (v, v - 3, v - 8, 255)
+            v = 126 + int(r.integers(-10, 10))
+            base = (v, v - 8, v - 20, 255)
             d.rounded_rectangle([x + 1, y + 1, x + w - 1, y + 7], radius=2, fill=base)
-            stone = shade(d.done(), strength=0.45)
-            stone = rim_light(stone, tone(base, 1.15))
+            stone = shade(d.done(), strength=0.28)
+            stone = rim_light(stone, tone(base, 1.08))
             m = stone[:, :, 3] > 0
             a[m] = stone[m]
             x += w
+    n = value_noise(T, T, 8, seed + 7)
+    a[:, :, :3] = np.clip(a[:, :, :3] * (0.94 + 0.12 * n[:, :, None]), 0, 255).astype(np.uint8)
     return a
 
 
-def wall(seed, beam):
-    a = ground((222, 206, 172, 255), seed, (0.84, 0.9, 0.95, 1.0, 1.04))
+def border_wall(seed, shift):
+    """Stadtmauer am Rand: dunkle Quader, damit die HUD-Schrift darauf lesbar bleibt."""
+    a = canvas(T, T, (34, 32, 38, 255))
+    r = rng(seed)
+    for row, y in enumerate(range(0, 32, 16)):
+        x = (-8 if row % 2 else 0) + shift
+        x -= 16 if x > 0 else 0
+        while x < 32:
+            sh = canvas(T, T)
+            d = draw(sh)
+            v = 72 + int(r.integers(-8, 8))
+            base = (v, v - 2, v + 6, 255)
+            d.rectangle([x + 1, y + 1, x + 14, y + 14], fill=base)
+            sh = shade(d.done(), strength=0.4)
+            m = sh[:, :, 3] > 0
+            a[m] = sh[m]
+            x += 16
+    n = value_noise(T, T, 6, seed + 3)
+    a[:, :, :3] = np.clip(a[:, :, :3] * (0.9 + 0.2 * n[:, :, None]), 0, 255).astype(np.uint8)
     d = draw(a)
-    r = rng(seed + 1)
-    for _ in range(4):
+    for _ in range(3):
         x, y = int(r.integers(2, 28)), int(r.integers(2, 28))
-        d.line([(x, y), (x + 2, y + 1)], fill=(150, 136, 112, 255))
-    beamc = (92, 62, 40, 255)
-    d.rectangle([0, 0, 31, 3], fill=beamc)
-    d.line([(0, 0), (31, 0)], fill=(132, 92, 60, 255))
-    if beam:
-        d.rectangle([14, 4, 17, 31], fill=beamc)
-        d.line([(14, 4), (14, 31)], fill=(132, 92, 60, 255))
-        d.line([(0, 31), (13, 18)], fill=beamc, width=3)
-    else:
-        d.rectangle([0, 28, 31, 31], fill=(120, 110, 100, 255))
-        d.line([(0, 28), (31, 28)], fill=(150, 140, 128, 255))
+        d.point([(x, y), (x + 1, y)], fill=(56, 72, 52, 255))
     return d.done()
 
 
@@ -190,7 +198,7 @@ def build():
             rust_path(411), rust_path(412)]
     kab = [floorboards(421), floorboards(422), floorboards(423), floorboards(424), cabinet(), door(False),
            door(True)]
-    mer = [cobbles(441), cobbles(442), cobbles(443), wall(451, False), wall(452, True), roof()]
+    mer = [cobbles(441), cobbles(442), cobbles(443), border_wall(451, 0), border_wall(452, 8), roof()]
     return [("rostgarten/tiles", rost), ("kabinett/tiles", kab), ("meridian/tiles", mer)]
 
 
