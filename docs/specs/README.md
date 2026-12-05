@@ -26,6 +26,7 @@ nicht in dieser Tabelle.
 | 18 | [knochenhain](knochenhain.md) – Welt 9: Survival mit Tag und Nacht | todo | frequenz |
 | 19 | [parlament](parlament.md) – Welt 10: Taktik auf dem Raster | todo | knochenhain |
 | 20 | [glaszeit](glaszeit.md) – Welt 11: Rätsel mit drei Zeitebenen | todo | parlament |
+| 21 | [inverser-meridian](inverser-meridian.md) – Welt 12: Lügen durchschauen, Orin vergeben | todo | glaszeit |
 
 ## Backlog
 
