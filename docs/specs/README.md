@@ -36,7 +36,7 @@ nicht in dieser Tabelle.
 | 28 | [sprites-objekte-rostgarten-kabinett](sprites-objekte-rostgarten-kabinett.md) – Bessere Figuren und Objekte für Rostgarten und Kabinett | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 | 29 | [sprites-sporenwolke-meer](sprites-sporenwolke-meer.md) – Bessere Kacheln und Pilze für die Sporenwolke, Wasser für das Meer | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 | 30 | [sprites-amboss](sprites-amboss.md) – Bessere Schmiedehalle für den Amboss | implemented | sprites-kippfels-frequenz |
-| 31 | [sprites-meridian](sprites-meridian.md) – Unterscheidbare Figuren, Brunnen und Portal im Meridian | todo | sprites-kacheln-rostgarten-kabinett-meridian |
+| 31 | [sprites-meridian](sprites-meridian.md) – Unterscheidbare Figuren, Brunnen und Portal im Meridian | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 
 ## Backlog
 
