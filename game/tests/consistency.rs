@@ -1241,6 +1241,32 @@ fn glaszeit_sprites_exist_as_aseprite_files() {
     }
 }
 
+/// Spec inverser-meridian AC-09: Der Erstabschluss setzt
+/// `inverse_meridian_complete` und entsperrt mit dem Inversen Faden das Archiv.
+#[test]
+fn inverse_meridian_completion_sets_flag_and_unlocks_archiv() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let archiv = |l: &LoomState| l.nodes.iter().find(|n| n.id == "archiv").unwrap().locked;
+    assert!(archiv(&loom), "Archiv ohne Inversen Faden gesperrt");
+    player.inventory.add("inverse_thread", 1);
+    assert!(player.record_world_completion("inverse_meridian", 3));
+    assert!(player.has_flag("inverse_meridian_complete"));
+    loom.sync_with_player(&player);
+    assert!(!archiv(&loom), "Inverser Faden entsperrt das Archiv");
+}
+
+/// Spec inverser-meridian AC-14: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn inverse_meridian_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::inverse_meridian::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------

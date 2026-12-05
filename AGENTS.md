@@ -38,7 +38,8 @@ Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
 Spielgefühl-Abnahme offen). Auf „mach das Spiel fertig“ folgen Welt 9–13; gebaut sind der
 Knochenhain (Welt 9, `knochenhain.md`) das Parlament (Welt 10, `parlament.md`) und die
-Glaszeit (Welt 11, `glaszeit.md`). Die Item-Kette reicht damit bis zum Inversen Meridian.
+Glaszeit (Welt 11, `glaszeit.md`) und der Inverse Meridian (Welt 12, `inverser-meridian.md`). Die
+Item-Kette reicht damit bis zum Archiv.
 ADR-002 Schritt 3 ist durch: Das Spiel rendert in 640×360, alle acht gebauten Welten zeichnen mit
 geladenen Sprites auf 32-Pixel-Feldern mit 64-Pixel-Figuren (Ausnahme: Amigo ist in der Frequenz
 ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und Decke müssen

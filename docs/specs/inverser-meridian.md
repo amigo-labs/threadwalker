@@ -102,23 +102,24 @@ von Meridian wieder (Kern „Iso-Tilemap + Dialog“).
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
-| AC-16 |      | open   |        |
+| AC-01 | `ac01_ac02_start_and_walk_five_fields_a_second` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-02 | `ac01_ac02_start_and_walk_five_fields_a_second` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-03 | `ac03_ac04_ac10_statements_majority_and_humming_bones` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-04 | `ac03_ac04_ac10_statements_majority_and_humming_bones` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-05 | `ac05_wrong_chest_traps_right_chest_gives_the_key` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-06 | `ac06_ac07_orin_tells_the_truth_with_the_key_then_the_choice` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-07 | `ac06_ac07_orin_tells_the_truth_with_the_key_then_the_choice` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-08 | `ac08_ac09_stars_by_mistakes_and_the_thread_once` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-09 | `ac08_ac09_stars_by_mistakes_and_the_thread_once` (game/src/worlds/inverse_meridian/mod.rs), `inverse_meridian_completion_sets_flag_and_unlocks_archiv` (game/tests/consistency.rs) | built |        |
+| AC-10 | `ac03_ac04_ac10_statements_majority_and_humming_bones` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-11 | `ac11_a_reference_player_follows_the_majority_and_forgives` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-12 | `inverse_meridian_runs_headless_with_talk_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-13 | `ac13_the_level_file_is_valid_and_bad_ones_are_rejected` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-14 | `ac14_town_figures_and_props_are_drawn_tinted` (game/src/worlds/inverse_meridian/mod.rs) | built |        |
+| AC-15 | `inverse_meridian_runs_headless_with_talk_and_escape` (game/tests/smoke.rs), Bessi in `ac14_town_figures_and_props_are_drawn_tinted` | built |        |
+| AC-16 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Stadt dunkel getönt, Aussage im Kasten lesbar (mit Anführungszeichen); Händler und Wirtin sahen gleich aus, die Bewohner tragen jetzt Namen über dem Kopf. Aufnahme `docs/art/fenster-1080p/inverser_meridian.png` | built |        |
 
 ## Decisions
 
 - 2026-12-05: Auf „mach das Spiel fertig“ der Nutzerin bzw. des Nutzers.
+- 2026-12-05 (spec-build): Der Referenzspieler hatte zuerst einen eigenen Fehler (legte sein Truhen-Ziel jeden Tick neu an); die Welt selbst war richtig.
