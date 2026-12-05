@@ -154,7 +154,7 @@ Fragment-Räume mit je einer Mechanik früherer Welten, dazu Gespräch, Wahl und
 | AC-07 | `ac07_the_scene_before_the_core_depends_on_earlier_choices` (game/src/worlds/archiv/mod.rs) | verified | b80d61d |
 | AC-08 | `ac08_ac09_weaving_needs_every_item_and_every_shard` (game/src/worlds/archiv/mod.rs) | verified | b80d61d |
 | AC-09 | `ac08_ac09_weaving_needs_every_item_and_every_shard`, `ac12_weaving_transforms_without_a_fight` (game/src/worlds/archiv/mod.rs), `archiv_secret_items_are_the_world_chain` (game/tests/consistency.rs) | verified | b80d61d |
-| AC-10 | `ac10_vela_takes_hits_from_pulled_threads_and_a_lost_fight_restarts` (game/src/worlds/archiv/mod.rs; auch: Vela feuert selbst Kugeln) | verified | b80d61d |
+| AC-10 | `ac10_vela_takes_hits_from_pulled_threads_and_a_lost_fight_restarts` (game/src/worlds/archiv/mod.rs; auch: Vela feuert selbst Kugeln), `ac10_a_knot_at_amigos_body_can_be_pulled_not_only_at_his_feet` | verified | b80d61d |
 | AC-11 | `ac11_helpers_are_one_moment_each` (game/src/worlds/archiv/mod.rs) | verified | b80d61d |
 | AC-12 | `ac12_weaving_transforms_without_a_fight`, `ac12_the_secret_ending_plays_through_with_real_keys` (game/src/worlds/archiv/mod.rs) | verified | b80d61d |
 | AC-13 | `ac13_ac14_the_last_hit_leads_through_the_epilogue_to_the_end` (game/src/worlds/archiv/mod.rs), `archiv_completion_sets_flag_and_its_flags_are_registered` (game/tests/consistency.rs) | verified | b80d61d |
@@ -174,3 +174,7 @@ Fragment-Räume mit je einer Mechanik früherer Welten, dazu Gespräch, Wahl und
 - 2026-12-05: Ende A heißt im Spiel „Vela öffnen“, Ende B „Weben“, wie im Drehbuch. Die GDD-Option
   „eigene Welt wiederherstellen, alle anderen zerstören“ steht im Drehbuch nicht mehr und kommt
   nicht.
+- 2026-12-05 (Handprobe im Fenster): Ein Fadenknoten zählte nur in 24 Pixeln um Amigos Füße. Wer
+  ihn mit dem Körper berührte, zog nichts und lief weiter ins Kugelfeuer. Jetzt zählt der Abstand
+  zur ganzen Figur, von den Füßen bis zum Kopf. Treffer durch Kugeln zählen weiter nur an den
+  Füßen (kleine Trefferzone, wie im Genre üblich).

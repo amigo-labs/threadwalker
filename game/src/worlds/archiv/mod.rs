@@ -338,6 +338,15 @@ impl Default for ArchivWorld {
     }
 }
 
+/// Abstand von `p` zu Amigos Figur: der Strecke von den Füßen (`me`) bis zum
+/// Kopf. So zählt ein Knoten, den der Körper berührt, nicht nur einer an den
+/// Füßen (im Fenster gefunden).
+fn body_dist(me: (f32, f32), p: (f32, f32)) -> f32 {
+    let head = me.1 + PLAYER_HALF - FIGURE + 16.0;
+    let y = p.1.clamp(head, me.1);
+    dist((me.0, y), p)
+}
+
 fn dist((ax, ay): (f32, f32), (bx, by): (f32, f32)) -> f32 {
     (ax - bx).hypot(ay - by)
 }
@@ -1008,7 +1017,7 @@ impl ArchivWorld {
             }
         }
         if let Some(k) = f.knot {
-            if action && dist(me, k) <= KNOT_REACH {
+            if action && body_dist(me, k) <= KNOT_REACH {
                 f.knot = None;
                 f.knot_wait = KNOT_DELAY;
                 f.vela_hp = f.vela_hp.saturating_sub(1);
@@ -2134,6 +2143,26 @@ mod tests {
             most = most.max(fight(&mut w).orbs.len());
         }
         assert!(most >= 8, "ein Ring aus Kugeln, waren {most}");
+    }
+
+    #[test]
+    fn ac10_a_knot_at_amigos_body_can_be_pulled_not_only_at_his_feet() {
+        // Im Fenster gefunden: Wer den Knoten mit Amigos Körper berührt (die
+        // Figur steht über dem Bezugspunkt an den Füßen), zog vorher nichts.
+        let mut p = PlayerData::default();
+        for (above, pulls) in [(0.0, true), (22.0, true), (44.0, true), (80.0, false)] {
+            let mut w = in_fight(&p);
+            let f = fight(&mut w);
+            f.orbs.clear();
+            f.invuln = 1000;
+            f.knot = Some((f.px, f.py - above));
+            w.step(act(), &mut p);
+            assert_eq!(
+                fight(&mut w).vela_hp < 8,
+                pulls,
+                "Knoten {above} Pixel über den Füßen"
+            );
+        }
     }
 
     #[test]
