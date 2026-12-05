@@ -776,6 +776,18 @@ mod tests {
         }
         assert!((w.px - x0 - 2.5 * TILE).abs() < 0.5);
         assert!(w.is_solid((5, 4)), "Orins Haus ist fest");
+        // Eine feste Ebene hält Amigo beim Laufen auf.
+        let w0 = InverseMeridianWorld::new();
+        let cell = (0..w0.height)
+            .flat_map(|r| (0..w0.width).map(move |c| (c, r)))
+            .find(|&(c, r)| !w0.is_solid((c, r)) && w0.is_solid((c + 1, r)))
+            .expect("ein freies Feld vor einer Wand");
+        let mut w = InverseMeridianWorld::new();
+        (w.px, w.py) = ((cell.0 as f32 + 0.5) * TILE, (cell.1 as f32 + 0.5) * TILE);
+        for _ in 0..60 {
+            w.step(InverseInput { dx: 1.0, ..idle() }, &mut p);
+        }
+        assert_eq!(cell_of(w.px, w.py), cell, "die Wand hält");
     }
 
     #[test]
@@ -869,6 +881,18 @@ mod tests {
                 w.step(idle(), &mut p);
                 assert!(p.has_flag("orin_not_forgiven") && !p.has_flag("orin_forgiven"));
             }
+            // Nur die erste Entscheidung zählt: Bank und Tür danach setzen nichts mehr.
+            for spot in [w.bench, w.door] {
+                (w.px, w.py) = ((spot.0 as f32 + 0.5) * TILE, (spot.1 as f32 + 0.5) * TILE);
+                w.step(idle(), &mut p);
+                w.step(act(), &mut p);
+            }
+            assert_ne!(
+                p.has_flag("orin_forgiven"),
+                p.has_flag("orin_not_forgiven"),
+                "genau eine Entscheidung"
+            );
+            assert_eq!(p.has_flag("orin_forgiven"), forgive);
             let mut result = WorldAction::Continue;
             for _ in 0..END_TICKS {
                 result = w.step(act(), &mut p);
@@ -1004,6 +1028,21 @@ mod tests {
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "kein-ordner");
         InverseMeridianWorld::new().init(&mut ctx);
         assert_eq!(ctx.editor_hints().level.as_deref(), Some(LEVEL_NAME));
+        let types = &ctx.editor_hints().entity_types;
+        for kind in [
+            "player_spawn",
+            "haendler",
+            "wirtin",
+            "waechter",
+            "dieb",
+            "bettler",
+            "truhe",
+            "orin",
+            "bank",
+            "tuer",
+        ] {
+            assert!(types.iter().any(|t| t == kind), "{kind}");
+        }
     }
 
     #[test]
@@ -1015,19 +1054,23 @@ mod tests {
         let mut w = InverseMeridianWorld::new();
         (w.px, w.py) = (15.0 * TILE, 8.0 * TILE);
         (w.camera_x, w.camera_y) = (w.px, w.py);
-        let mut sprites: Vec<SpriteInstance> = Vec::new();
-        {
-            let mut d = DrawContext::new(
-                &mut sprites,
-                &ctx,
-                RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
-                crate::SCREEN_W,
-                crate::SCREEN_H,
-                1.0,
-                TextureId(0),
-            );
-            w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
-        }
+        let draw = |w: &InverseMeridianWorld, ctx: &GameContext| {
+            let mut sprites: Vec<SpriteInstance> = Vec::new();
+            {
+                let mut d = DrawContext::new(
+                    &mut sprites,
+                    ctx,
+                    RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY),
+                    crate::SCREEN_W,
+                    crate::SCREEN_H,
+                    1.0,
+                    TextureId(0),
+                );
+                w.draw(&mut d, &PlayerData::default(), &GameLocale::load_embedded());
+            }
+            sprites
+        };
+        let sprites = draw(&w, &ctx);
         let tiles: Vec<_> = sprites
             .iter()
             .filter(|s| s.texture_id == TextureId(1101))
@@ -1042,9 +1085,33 @@ mod tests {
             .count();
         assert!(figures >= 3);
         assert!(
+            sprites
+                .iter()
+                .filter(|s| (1102..=1104).contains(&s.texture_id.0))
+                .all(|s| s.tint.r < 1.0 || s.tint.g < 1.0 || s.tint.b < 1.0),
+            "Figuren getönt"
+        );
+        assert!(
             sprites.iter().any(|s| s.texture_id == TextureId(1105)),
             "eine Truhe im Bild"
         );
+        // Die Bank, wenn sie im Bild ist.
+        (w.px, w.py) = (
+            (w.bench.0 as f32 + 0.5) * TILE,
+            (w.bench.1 as f32 + 0.5) * TILE,
+        );
+        (w.camera_x, w.camera_y) = (w.px, w.py);
+        assert!(
+            draw(&w, &ctx)
+                .iter()
+                .any(|s| s.texture_id == TextureId(1106)),
+            "die Bank als Sprite"
+        );
+        // Ohne Sprites nur Rechtecke.
+        let bare = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        let fallback = draw(&w, &bare);
+        assert!(fallback.len() > 150);
+        assert!(fallback.iter().all(|s| s.texture_id == TextureId(0)));
         assert!(w.companion_pos(&PlayerData::default()).is_some());
     }
 }
