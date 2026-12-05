@@ -10,6 +10,7 @@ gezeichnet; die Skripte halten fest, wie sie entsteht, und erzeugen bei jedem La
 | `archiv.py` | `assets/sprites/archiv/` (Kacheln der Fragment-Räume, Schatten, Kern, Splitter, Kugel, Knoten, Ausgang, Vela) |
 | `kippfels.py` | `assets/sprites/kippfels/` (Fels, Dornen, Abgrund-Hintergrund, Wegpunkt, Kristall, Anker) |
 | `frequenz.py` | `assets/sprites/frequenz/` (Hintergrund, Lichtpunkt, Dissonanz, Static, Schüsse) |
+| `kacheln.py` | Kachelblätter `rostgarten/tiles`, `kabinett/tiles`, `meridian/tiles` (auch im Inversen Meridian) |
 | `pixel.py` | gemeinsame Helfer: Schattierung, Umriss, Rauschen, Schein, Speichern |
 | `mcp.py` | kleiner MCP-Client für `pincel-mcp` |
 
