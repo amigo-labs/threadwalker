@@ -29,10 +29,10 @@ class Mcp:
                     raise RuntimeError(msg["error"])
                 return msg["result"]
 
-    def tool(self, name, **args):
-        r = self.rpc("tools/call", {"name": name, "arguments": args})
+    def tool(self, tool_name, **args):
+        r = self.rpc("tools/call", {"name": tool_name, "arguments": args})
         if r.get("isError"):
-            raise RuntimeError(f"{name}: {r['content']}")
+            raise RuntimeError(f"{tool_name}: {r['content']}")
         return r
 
     def close(self):

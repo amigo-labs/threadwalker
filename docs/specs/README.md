@@ -31,7 +31,12 @@ nicht in dieser Tabelle.
 | 23 | [orins-tagebuch](orins-tagebuch.md) – Orins sieben Tagebucheinträge im Journal | implemented | glaszeit |
 | 24 | [mark-salbe](mark-salbe.md) – Heilmittel aus dem Knochenhain, wirkt in jeder Welt | implemented | knochenhain |
 | 25 | [sprites-glaszeit-archiv](sprites-glaszeit-archiv.md) – Bessere Sprites für Welt 11 und 13 | implemented | glaszeit, archiv |
-| 26 | [sprites-kippfels-frequenz](sprites-kippfels-frequenz.md) – Bessere Sprites für Welt 2 und 8 | todo | sprites-glaszeit-archiv |
+| 26 | [sprites-kippfels-frequenz](sprites-kippfels-frequenz.md) – Bessere Sprites für Welt 2 und 8 | implemented | sprites-glaszeit-archiv |
+| 27 | [sprites-kacheln-rostgarten-kabinett-meridian](sprites-kacheln-rostgarten-kabinett-meridian.md) – Bessere Kacheln für Rostgarten, Kabinett, Meridian | implemented | sprites-kippfels-frequenz |
+| 28 | [sprites-objekte-rostgarten-kabinett](sprites-objekte-rostgarten-kabinett.md) – Bessere Figuren und Objekte für Rostgarten und Kabinett | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
+| 29 | [sprites-sporenwolke-meer](sprites-sporenwolke-meer.md) – Bessere Kacheln und Pilze für die Sporenwolke, Wasser für das Meer | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
+| 30 | [sprites-amboss](sprites-amboss.md) – Bessere Schmiedehalle für den Amboss | implemented | sprites-kippfels-frequenz |
+| 31 | [sprites-meridian](sprites-meridian.md) – Unterscheidbare Figuren, Brunnen und Portal im Meridian | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 
 ## Backlog
 

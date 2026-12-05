@@ -1901,3 +1901,405 @@ fn static_and_dissonance_frames_differ() {
     let s = same_share(&frame_raw(&di, 0), &frame_raw(&di, 1));
     assert!(s <= 0.7, "Dissonanz: {:.0} % gleich", s * 100.0);
 }
+
+/// Mittlere Farbe (RGB 0–1) der deckenden Pixel.
+fn mean_colour((_, _, raw): &(u32, u32, Vec<u8>)) -> [f32; 3] {
+    let px: Vec<&[u8]> = raw.chunks(4).filter(|p| p[3] >= 200).collect();
+    let n = px.len().max(1) as f32;
+    let mut c = [0.0; 3];
+    for p in &px {
+        for (k, v) in c.iter_mut().enumerate() {
+            *v += p[k] as f32 / 255.0 / n;
+        }
+    }
+    c
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-01: Namen, Bildgröße und Bildzahl bleiben.
+#[test]
+fn world_tile_sheets_keep_their_size() {
+    for (name, frames) in [
+        ("rostgarten/tiles", 6),
+        ("kabinett/tiles", 7),
+        ("meridian/tiles", 6),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for (i, f) in data.frames.iter().enumerate() {
+            assert_eq!((f.width(), f.height()), (32, 32), "{name} Bild {i}");
+        }
+    }
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-02: Böden haben Struktur.
+#[test]
+fn world_floor_tiles_have_texture() {
+    for (name, range) in [
+        ("rostgarten/tiles", 0..6),
+        ("kabinett/tiles", 0..4),
+        ("meridian/tiles", 0..3),
+    ] {
+        let data = sprite_frames(name);
+        for i in range {
+            let (colours, share) = colour_stats(&frame_raw(&data, i));
+            assert!(
+                colours >= 8 && share <= 0.6,
+                "{name} Bild {i}: {colours} Farben, {:.0} %",
+                share * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-03: Der Pfad ist dunkler als der Boden.
+#[test]
+fn rostgarten_path_stands_out() {
+    let data = sprite_frames("rostgarten/tiles");
+    let mean = |r: std::ops::Range<usize>| {
+        let n = r.len() as f32;
+        r.map(|i| mean_luminance(&frame_raw(&data, i))).sum::<f32>() / n
+    };
+    let (ground, path) = (mean(0..4), mean(4..6));
+    assert!(path <= ground - 0.05, "Pfad {path:.2}, Boden {ground:.2}");
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-04: Der offene Ausgang leuchtet.
+#[test]
+fn kabinett_open_exit_is_brighter() {
+    let data = sprite_frames("kabinett/tiles");
+    let closed = mean_luminance(&frame_raw(&data, 5));
+    let open = mean_luminance(&frame_raw(&data, 6));
+    assert!(open >= closed + 0.1, "offen {open:.2}, zu {closed:.2}");
+}
+
+/// sprites-kacheln-rostgarten-kabinett-meridian AC-05: Mauern und Dach sind kein Pflaster.
+#[test]
+fn meridian_walls_and_roof_differ_from_cobbles() {
+    let data = sprite_frames("meridian/tiles");
+    let cobble_l = (0..3)
+        .map(|i| mean_luminance(&frame_raw(&data, i)))
+        .sum::<f32>()
+        / 3.0;
+    let mut cobble_c = [0.0f32; 3];
+    for i in 0..3 {
+        let c = mean_colour(&frame_raw(&data, i));
+        for k in 0..3 {
+            cobble_c[k] += c[k] / 3.0;
+        }
+    }
+    for i in [3, 4, 5] {
+        let f = frame_raw(&data, i);
+        let dl = (mean_luminance(&f) - cobble_l).abs();
+        let c = mean_colour(&f);
+        let dc = ((0..3).map(|k| (c[k] - cobble_c[k]).powi(2)).sum::<f32>()).sqrt();
+        assert!(
+            dl >= 0.1 || dc >= 0.1,
+            "Bild {i}: Helligkeit {dl:.2}, Farbe {dc:.2} vom Pflaster"
+        );
+    }
+}
+
+/// Die Objekte von Rostgarten und Kabinett mit Größe, Bildzahl und Animation.
+const WORLD_OBJECTS: [(&str, u32, u32, usize, Option<&str>); 5] = [
+    ("rostgarten/creep", 24, 24, 2, Some("lauf")),
+    ("rostgarten/kern", 32, 48, 1, None),
+    ("rostgarten/turm", 32, 40, 1, None),
+    ("rostgarten/turm_verbunden", 32, 40, 1, None),
+    ("kabinett/erinnerung", 32, 32, 2, Some("zucken")),
+];
+
+/// sprites-objekte-rostgarten-kabinett AC-01: Größe, Bildzahl, Animation bleiben.
+#[test]
+fn world_objects_keep_size_and_animation() {
+    for (name, w, h, frames, tag) in WORLD_OBJECTS {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for f in &data.frames {
+            assert_eq!((f.width(), f.height()), (w, h), "{name}");
+        }
+        if let Some(tag) = tag {
+            assert!(
+                data.animations
+                    .iter()
+                    .any(|a| a.name.ends_with(&format!("/{tag}"))),
+                "{name}: Animation {tag} fehlt"
+            );
+        }
+    }
+}
+
+/// sprites-objekte-rostgarten-kabinett AC-02: Umriss und Schattierung.
+#[test]
+fn world_objects_have_outlines_and_shading() {
+    for (name, _, _, frames, _) in WORLD_OBJECTS {
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            let (dark, colours) = outline_stats(&frame_raw(&data, i));
+            assert!(
+                dark >= 0.85 && colours >= 12,
+                "{name} Bild {i}: {:.0} % Umriss, {colours} Farben",
+                dark * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-objekte-rostgarten-kabinett AC-03: Der verbundene Turm leuchtet.
+#[test]
+fn linked_tower_is_brighter() {
+    let free = mean_luminance(&frame_raw(&sprite_frames("rostgarten/turm"), 0));
+    let linked = mean_luminance(&frame_raw(&sprite_frames("rostgarten/turm_verbunden"), 0));
+    assert!(
+        linked >= free + 0.03,
+        "verbunden {linked:.3}, frei {free:.3}"
+    );
+}
+
+/// sprites-objekte-rostgarten-kabinett AC-04: Laufen und Zucken sind zu sehen.
+#[test]
+fn creep_and_memory_frames_differ() {
+    for name in ["rostgarten/creep", "kabinett/erinnerung"] {
+        let data = sprite_frames(name);
+        let s = same_share(&frame_raw(&data, 0), &frame_raw(&data, 1));
+        assert!(s <= 0.9, "{name}: {:.0} % gleich", s * 100.0);
+    }
+}
+
+/// FNV-1a über die Bilder `range` einer Sprite-Datei.
+fn frames_checksum(name: &str, range: std::ops::Range<usize>) -> u64 {
+    let data = sprite_frames(name);
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for i in range {
+        for b in data.frames[i].as_raw() {
+            h ^= *b as u64;
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    h
+}
+
+/// sprites-sporenwolke-meer AC-01: Größe und Bildzahl bleiben.
+#[test]
+fn sporenwolke_and_meer_sprites_keep_their_size() {
+    for (name, w, h, frames) in [
+        ("sporenwolke/tiles", 32, 32, 8),
+        ("meer/tiles", 32, 32, 10),
+        ("sporenwolke/pilz_0", 32, 48, 1),
+        ("sporenwolke/pilz_1", 32, 48, 1),
+        ("sporenwolke/pilz_2", 32, 48, 1),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for f in &data.frames {
+            assert_eq!((f.width(), f.height()), (w, h), "{name}");
+        }
+    }
+}
+
+/// sprites-sporenwolke-meer AC-02: Moos und Wasser haben Struktur.
+#[test]
+fn moss_and_water_have_texture() {
+    for name in ["sporenwolke/tiles", "meer/tiles"] {
+        let data = sprite_frames(name);
+        for i in 0..4 {
+            let (colours, share) = colour_stats(&frame_raw(&data, i));
+            assert!(
+                colours >= 8 && share <= 0.6,
+                "{name} Bild {i}: {colours} Farben, {:.0} %",
+                share * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-sporenwolke-meer AC-03: Dunkel bleibt dunkel, Licht hellt auf.
+#[test]
+fn sporenwolke_dark_and_lit_tiles() {
+    let data = sprite_frames("sporenwolke/tiles");
+    let moss = (0..4)
+        .map(|i| mean_luminance(&frame_raw(&data, i)))
+        .sum::<f32>()
+        / 4.0;
+    let dark = mean_luminance(&frame_raw(&data, 5));
+    let lit = mean_luminance(&frame_raw(&data, 6));
+    assert!(dark < 0.05, "dunkel {dark:.3}");
+    assert!(lit >= moss + 0.05, "beleuchtet {lit:.3}, Moos {moss:.3}");
+}
+
+/// sprites-sporenwolke-meer AC-04: drei Pilze, drei Formen, mit Umriss.
+#[test]
+fn sporenwolke_mushrooms_differ_and_have_outlines() {
+    let caps: Vec<_> = (0..3)
+        .map(|i| frame_raw(&sprite_frames(&format!("sporenwolke/pilz_{i}")), 0))
+        .collect();
+    for (i, c) in caps.iter().enumerate() {
+        let (dark, colours) = outline_stats(c);
+        assert!(
+            dark >= 0.85 && colours >= 10,
+            "Pilz {i}: {:.0} % Umriss, {colours} Farben",
+            dark * 100.0
+        );
+    }
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        let (pa, pb) = (&caps[a].2, &caps[b].2);
+        let (mut both, mut any) = (0usize, 0usize);
+        for (p, q) in pa.chunks(4).zip(pb.chunks(4)) {
+            let (x, y) = (p[3] >= 200, q[3] >= 200);
+            both += (x && y) as usize;
+            any += (x || y) as usize;
+        }
+        let share = both as f32 / any.max(1) as f32;
+        assert!(share <= 0.75, "Pilz {a}/{b}: {:.0} % gleich", share * 100.0);
+    }
+}
+
+/// sprites-sporenwolke-meer AC-05: Planken, Geisterplanken und Dach des Meers bleiben.
+#[test]
+fn meer_planks_and_roof_are_unchanged() {
+    assert_eq!(frames_checksum("meer/tiles", 4..10), MEER_PLANKS_CHECKSUM);
+}
+
+/// Prüfsumme der Meer-Bilder 4–9 vor sprites-sporenwolke-meer.
+const MEER_PLANKS_CHECKSUM: u64 = 6_442_017_128_570_801_419;
+
+/// Mittlere Helligkeit der deckenden Pixel in den Zeilen `rows`.
+fn rows_luminance((w, _, raw): &(u32, u32, Vec<u8>), rows: std::ops::Range<u32>) -> f32 {
+    let row_bytes = (*w * 4) as usize;
+    let px: Vec<&[u8]> = raw[rows.start as usize * row_bytes..rows.end as usize * row_bytes]
+        .chunks(4)
+        .filter(|p| p[3] >= 200)
+        .collect();
+    px.iter().map(|p| luminance(p)).sum::<f32>() / px.len().max(1) as f32
+}
+
+/// sprites-amboss AC-01: Größe und Bildzahl bleiben.
+#[test]
+fn amboss_sprites_keep_their_size() {
+    for (name, w, h) in [
+        ("amboss/hintergrund", 640, 360),
+        ("amboss/amboss", 56, 46),
+        ("amboss/schlot_an", 20, 96),
+        ("amboss/schlot_aus", 20, 96),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), 1, "{name}: Bildzahl");
+        assert_eq!((data.width, data.height), (w, h), "{name}");
+    }
+}
+
+/// sprites-amboss AC-02 und AC-03: Tiefe, lesbare Decke, Boden vorn.
+#[test]
+fn amboss_background_has_depth_and_readable_ceiling() {
+    let bg = frame_raw(&sprite_frames("amboss/hintergrund"), 0);
+    let (colours, _) = colour_stats(&bg);
+    let mut counts: std::collections::HashMap<&[u8], usize> = std::collections::HashMap::new();
+    for p in bg.2.chunks(4) {
+        *counts.entry(p).or_default() += 1;
+    }
+    let share = *counts.values().max().unwrap_or(&0) as f32 / (640.0 * 360.0);
+    assert!(
+        colours >= 24 && share <= 0.35,
+        "{colours} Farben, {:.0} %",
+        share * 100.0
+    );
+    let ceiling = rows_luminance(&bg, 0..68);
+    let wall = rows_luminance(&bg, 68..247);
+    let floor = rows_luminance(&bg, 247..360);
+    assert!(ceiling < 0.2, "Decke {ceiling:.3}");
+    assert!(wall < floor, "Wand {wall:.3}, Boden {floor:.3}");
+}
+
+/// sprites-amboss AC-04: Umriss und Schattierung.
+#[test]
+fn amboss_objects_have_outlines() {
+    for name in ["amboss/amboss", "amboss/schlot_an", "amboss/schlot_aus"] {
+        let (dark, colours) = outline_stats(&frame_raw(&sprite_frames(name), 0));
+        assert!(
+            dark >= 0.85 && colours >= 10,
+            "{name}: {:.0} % Umriss, {colours} Farben",
+            dark * 100.0
+        );
+    }
+}
+
+/// sprites-amboss AC-05: Der brennende Schlot glüht oben.
+#[test]
+fn burning_chimney_glows_on_top() {
+    let on = rows_luminance(&frame_raw(&sprite_frames("amboss/schlot_an"), 0), 0..14);
+    let off = rows_luminance(&frame_raw(&sprite_frames("amboss/schlot_aus"), 0), 0..14);
+    assert!(on >= off + 0.1, "an {on:.3}, aus {off:.3}");
+}
+
+/// Grundfigur des Meridians: rohe RGBA-Bytes (64 x 64) unter `docs/art/generator/basis/`.
+fn meridian_basis(name: &str) -> Vec<u8> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../docs/art/generator/basis")
+        .join(format!("meridian_{name}.rgba"));
+    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
+    assert_eq!(bytes.len(), 64 * 64 * 4, "{name}: Größe");
+    bytes
+}
+
+/// sprites-meridian AC-01: Größe und Bildzahl bleiben.
+#[test]
+fn meridian_sprites_keep_their_size() {
+    for (name, w, h) in [
+        ("meridian/orin", 64, 64),
+        ("meridian/haendlerin", 64, 64),
+        ("meridian/waechter", 64, 64),
+        ("meridian/brunnen", 128, 96),
+        ("meridian/portal", 96, 96),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), 1, "{name}: Bildzahl");
+        assert_eq!((data.width, data.height), (w, h), "{name}");
+    }
+}
+
+/// sprites-meridian AC-02: drei Figuren, drei Formen.
+#[test]
+fn meridian_figures_differ_in_shape() {
+    let figs: Vec<_> = ["orin", "haendlerin", "waechter"]
+        .iter()
+        .map(|n| frame_raw(&sprite_frames(&format!("meridian/{n}")), 0))
+        .collect();
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        let differ = figs[a]
+            .2
+            .chunks(4)
+            .zip(figs[b].2.chunks(4))
+            .filter(|(p, q)| (p[3] >= 200) != (q[3] >= 200))
+            .count();
+        assert!(differ >= 60, "Figur {a}/{b}: {differ} Pixel");
+    }
+}
+
+/// sprites-meridian AC-03: Die Grundfigur bleibt erhalten.
+#[test]
+fn meridian_figures_keep_their_base() {
+    for name in ["orin", "haendlerin", "waechter"] {
+        let base = meridian_basis(name);
+        let (_, _, fig) = frame_raw(&sprite_frames(&format!("meridian/{name}")), 0);
+        let opaque: Vec<_> = base
+            .chunks(4)
+            .zip(fig.chunks(4))
+            .filter(|(b, _)| b[3] >= 200)
+            .collect();
+        let kept = opaque.iter().filter(|(b, f)| b == f).count();
+        let share = kept as f32 / opaque.len().max(1) as f32;
+        assert!(share >= 0.7, "{name}: {:.0} % erhalten", share * 100.0);
+    }
+}
+
+/// sprites-meridian AC-04: Brunnen und Portal mit Umriss und Tiefe.
+#[test]
+fn meridian_fountain_and_portal_are_shaded() {
+    for name in ["meridian/brunnen", "meridian/portal"] {
+        let (dark, colours) = outline_stats(&frame_raw(&sprite_frames(name), 0));
+        assert!(
+            dark >= 0.85 && colours >= 24,
+            "{name}: {:.0} % Umriss, {colours} Farben",
+            dark * 100.0
+        );
+    }
+}

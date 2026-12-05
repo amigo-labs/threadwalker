@@ -166,7 +166,8 @@ class Writer:
         from mcp import Mcp
         self.m = Mcp(PINCEL, SPRITES)
 
-    def save(self, name, frames):
+    def save(self, name, frames, tags=()):
+        """`tags`: Animationen als (Name, erstes Bild, letztes Bild)."""
         h, w = frames[0].shape[:2]
         self.m.tool("doc.new", mode="pixel", width=w, height=h)
         for i, f in enumerate(frames):
@@ -176,6 +177,8 @@ class Writer:
                   for y in range(h) for x in range(w) if f[y, x, 3] > 0]
             for j in range(0, len(px), 4000):
                 self.m.tool("draw.pixels", frame=i, pixels=px[j:j + 4000])
+        for tag, first, last in tags:
+            self.m.tool("tag.add", name=tag, **{"from": first, "to": last})
         os.makedirs(os.path.join(SPRITES, os.path.dirname(name)), exist_ok=True)
         self.m.tool("doc.save", path=name + ".aseprite")
         self.m.tool("doc.close")
@@ -228,6 +231,28 @@ def noise_fast(w, h, cell, seed):
 def save_all(groups):
     """Schreibt mehrere Sprites in einem Lauf: Liste von (Name, [Bilder])."""
     w = Writer()
-    for name, frames in groups:
-        w.save(name, frames)
+    for name, frames, *tags in groups:
+        w.save(name, frames, tags[0] if tags else ())
     w.close()
+
+
+def read_frames(name):
+    """Liest die Bilder einer vorhandenen `.aseprite`-Datei (für Bilder, die ein Generator unverändert
+    übernimmt)."""
+    import json
+    import shutil
+    from PIL import Image
+    from mcp import Mcp
+    m = Mcp(PINCEL, SPRITES)
+    tmp = "_lesen"
+    try:
+        d = json.loads(m.tool("doc.open", path=name + ".aseprite")["content"][0]["text"])
+        out = []
+        for i in range(d["frames"]):
+            p = f"{tmp}/{i}.png"
+            m.tool("export.png", doc=d["doc"], frame=i, path=p)
+            out.append(np.array(Image.open(os.path.join(SPRITES, p)).convert("RGBA")))
+        return out
+    finally:
+        m.close()
+        shutil.rmtree(os.path.join(SPRITES, tmp), ignore_errors=True)

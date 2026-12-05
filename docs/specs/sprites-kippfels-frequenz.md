@@ -1,5 +1,5 @@
 ---
-status: todo
+status: implemented
 created: 2026-12-05
 size: M
 design: [../adrs/002-aufloesung-und-sprites.md, threadwalker-spec.md Welt 2 und Welt 8, sprites-glaszeit-archiv.md]
@@ -35,21 +35,21 @@ neu erzeugt; der Code der Welten bleibt.
 
 ## Acceptance criteria
 
-- [ ] AC-01 (always): Jede neu erzeugte Datei behält Namen, Bildgröße und Bildzahl.
-- [ ] AC-02 (always): Die Felskacheln des Kippfels (Bilder 0–2) haben Struktur: mindestens 8
+- [x] AC-01 (always): Jede neu erzeugte Datei behält Namen, Bildgröße und Bildzahl.
+- [x] AC-02 (always): Die Felskacheln des Kippfels (Bilder 0–2) haben Struktur: mindestens 8
   Farben, keine Farbe deckt mehr als 60 %.
-- [ ] AC-03 (always): Wegpunkt, Kristall, beide Anker, beide Dissonanz-Bilder und alle drei
+- [x] AC-03 (always): Wegpunkt, Kristall, beide Anker, beide Dissonanz-Bilder und alle drei
   Static-Bilder haben einen dunklen Umriss (mindestens 85 % der deckenden Randpixel dunkel) und
   mindestens 6 Farben.
-- [ ] AC-04 (always): Beide Hintergründe haben Tiefe und bleiben dunkel: mindestens 24 Farben,
+- [x] AC-04 (always): Beide Hintergründe haben Tiefe und bleiben dunkel: mindestens 24 Farben,
   keine Farbe deckt mehr als 35 %, mittlere Helligkeit unter 0,3.
-- [ ] AC-05 (always): Der Anker in Reichweite ist sichtbar heller als der ferne (mittlere
+- [x] AC-05 (always): Der Anker in Reichweite ist sichtbar heller als der ferne (mittlere
   Helligkeit der deckenden Pixel mindestens 0,1 höher).
-- [ ] AC-06 (always): Die drei Static-Bilder und die zwei Dissonanz-Bilder unterscheiden sich
+- [x] AC-06 (always): Die drei Static-Bilder und die zwei Dissonanz-Bilder unterscheiden sich
   (je Paar höchstens 70 % gleiche Pixel), damit das Flackern zu sehen ist.
-- [ ] AC-07 (always): Die Generator-Skripte liegen unter `docs/art/generator/` und erzeugen bei
+- [x] AC-07 (always): Die Generator-Skripte liegen unter `docs/art/generator/` und erzeugen bei
   erneutem Lauf dieselben Pixel.
-- [ ] AC-08 (state, manual: braucht ein Fenster): Im Fenster wirkt der Kippfels wie schwebende
+- [x] AC-08 (state, manual: braucht ein Fenster): Im Fenster wirkt der Kippfels wie schwebende
   Inseln über einem Abgrund und die Frequenz wie eine Welt aus Schall; Dornen, Anker, Kristall,
   Lichtpunkt, Schüsse, Dissonanzen und Static sind gut zu erkennen; Vorher-/Nachher-Aufnahmen.
 
@@ -76,18 +76,27 @@ neu erzeugt; der Code der Welten bleibt.
 
 - keine
 
+## Summary
+
+> Completed: 2026-12-05
+
+- Kippfels neu erzeugt: Felskacheln mit Schichten und Gravitit-Funken, Kristalldornen, Abgrund-Hintergrund mit schwebenden Inseln, Wegpunkt, Kristall, ferner und naher Anker.
+- Frequenz neu erzeugt: Hintergrund mit Wellenbändern und Schallringen, Lichtpunkt, Dissonanz (2 Bilder), Static als flackerndes Fraktal (3 Bilder), starker und schwacher Schuss.
+- Generatoren `docs/art/generator/kippfels.py` und `frequenz.py` mit festen Seeds; Bildtests in `game/tests/consistency.rs`.
+- Abnahme 2026-12-05 (spec-check): Gate `full` grün, AC-01–AC-07 per Testlauf, AC-08 anhand der Fensteraufnahmen unter `docs/art/fenster-1080p/` geprüft.
+
 ## Evidence
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 | `kippfels_and_frequenz_sprites_keep_their_size` (game/tests/consistency.rs) | built |        |
-| AC-02 | `kippfels_rock_tiles_have_texture` (game/tests/consistency.rs) | built |        |
-| AC-03 | `kippfels_and_frequenz_figures_have_outlines` (game/tests/consistency.rs) | built |        |
-| AC-04 | `kippfels_and_frequenz_backgrounds_have_depth` (game/tests/consistency.rs) | built |        |
-| AC-05 | `the_near_anchor_is_brighter` (game/tests/consistency.rs) | built |        |
-| AC-06 | `static_and_dissonance_frames_differ` (game/tests/consistency.rs) | built |        |
-| AC-07 | `docs/art/generator/kippfels.py`, `frequenz.py` (feste Seeds); zweiter Lauf ändert keine Datei | built |        |
-| AC-08 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Kippfels – schattierte Inseln mit zerklüfteter Unterseite schweben im dunklen Abgrund (zuerst zu hell, sie drängten sich vor die Plattformen; jetzt abgedunkelt), Felskacheln mit Schichten und Gravitit-Funken, rote Kristalldornen an Boden und Decke, Anker golden in Reichweite, Wegpunkt als Steinmännchen mit Wimpel. Frequenz – Wellenbänder im Feld, Schallringe im Rand, Dissonanzen als rote Zackensterne, Lichtpunkt und Schüsse leuchten. Den Boss Static habe ich im Fenster nicht erreicht (ohne Takt bleibt man in Phase 1); er ist als Montage seiner drei Bilder auf dem echten Hintergrund an der Boss-Position geprüft (`frequenz_static_montage.png`) und dort klar zu sehen. Den Kristall habe ich im Fenster nicht angesteuert, nur in der Vorschau. Vorher: `kippfels.png`, `kippfels_sprites_flug.png`, `frequenz.png`, `frequenz_sprites.png`; nachher: `kippfels_neu.png`, `kippfels_start_neu.png`, `frequenz_neu.png` | built |        |
+| AC-01 | `kippfels_and_frequenz_sprites_keep_their_size` (game/tests/consistency.rs) | verified | e416882 |
+| AC-02 | `kippfels_rock_tiles_have_texture` (game/tests/consistency.rs) | verified | e416882 |
+| AC-03 | `kippfels_and_frequenz_figures_have_outlines` (game/tests/consistency.rs) | verified | e416882 |
+| AC-04 | `kippfels_and_frequenz_backgrounds_have_depth` (game/tests/consistency.rs) | verified | e416882 |
+| AC-05 | `the_near_anchor_is_brighter` (game/tests/consistency.rs) | verified | e416882 |
+| AC-06 | `static_and_dissonance_frames_differ` (game/tests/consistency.rs) | verified | e416882 |
+| AC-07 | `docs/art/generator/kippfels.py`, `frequenz.py` (feste Seeds); zweiter Lauf ändert keine Datei | verified | e416882 |
+| AC-08 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Kippfels – schattierte Inseln mit zerklüfteter Unterseite schweben im dunklen Abgrund (zuerst zu hell, sie drängten sich vor die Plattformen; jetzt abgedunkelt), Felskacheln mit Schichten und Gravitit-Funken, rote Kristalldornen an Boden und Decke, Anker golden in Reichweite, Wegpunkt als Steinmännchen mit Wimpel. Frequenz – Wellenbänder im Feld, Schallringe im Rand, Dissonanzen als rote Zackensterne, Lichtpunkt und Schüsse leuchten. Nachtrag 2026-12-05 (nach spec-check): Für die fehlenden Stellen habe ich das echte Spiel im Fenster mit einer lokalen, nicht eingecheckten Startänderung gestartet (Frequenz direkt in Phase 3, Kippfels mit anderem Start-x); gezeichnet wird unverändert. Static ist über dem Feld klar zu sehen – grauer Zackenstern mit Auge und Störstreifen, zwischen zwei Aufnahmen sichtbar ein anderes Bild (`frequenz_static_neu.png`, `frequenz_schuesse_neu.png`); starke Schüsse als türkise, schwache als kleine violette Lichtspindeln gut zu unterscheiden (`frequenz_schuesse_neu.png`). Kippfels: blauer Kristall am Boden und der nahe Anker golden in Reichweite (`kippfels_kristall_anker_neu.png`), Wegpunkt als graues Steinmännchen mit türkisem Wimpel, der ferne Anker matt (`kippfels_wegpunkt_neu.png`). Die Montage `frequenz_static_montage.png` bleibt als Zusatz. Vorher: `kippfels.png`, `kippfels_sprites_flug.png`, `frequenz.png`, `frequenz_sprites.png`; nachher: `kippfels_neu.png`, `kippfels_start_neu.png`, `kippfels_kristall_anker_neu.png`, `kippfels_wegpunkt_neu.png`, `frequenz_neu.png`, `frequenz_static_neu.png`, `frequenz_schuesse_neu.png` | verified | e416882 |
 
 ## Decisions
 
