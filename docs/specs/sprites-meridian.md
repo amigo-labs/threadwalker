@@ -34,8 +34,11 @@ die Grundfiguren liegen unter `docs/art/generator/basis/`.
 - [x] AC-02 (always): Die drei Figuren sind an ihrer Form zu unterscheiden: Je zwei Figuren
   unterscheiden sich in mindestens 60 Pixeln der Deckung (deckend in der einen, durchsichtig in
   der anderen).
-- [x] AC-03 (always): Die ausgearbeitete Grundfigur bleibt: In jeder Figur sind mindestens 70 %
-  der deckenden Pixel ihrer Grundfigur (`basis/meridian_<name>.rgba`, rohe RGBA-Bytes der Dateien vor dieser Spec) unverändert.
+- [x] AC-03 (always): ~~Die ausgearbeitete Grundfigur bleibt: In jeder Figur sind mindestens 70 %
+  der deckenden Pixel ihrer Grundfigur (`basis/meridian_<name>.rgba`, rohe RGBA-Bytes der Dateien vor dieser Spec) unverändert.~~
+  Entfällt seit [sprites-gemini](sprites-gemini.md) (2026-12-05): Die drei Figuren sind jetzt
+  Geminis drei verschiedene Menschen; `meridian.py` mit den Grundfiguren bleibt als Quelle der
+  früheren Fassung.
 - [x] AC-04 (always): Brunnen und Portal haben einen dunklen Umriss (mindestens 85 % der
   deckenden Randpixel dunkel) und mindestens 24 Farben.
 - [x] AC-05 (always): Der Generator erzeugt bei erneutem Lauf dieselben Pixel.
@@ -70,7 +73,7 @@ die Grundfiguren liegen unter `docs/art/generator/basis/`.
 | ----- | ---- | ------ | ------ |
 | AC-01 | `meridian_sprites_keep_their_size` (game/tests/consistency.rs) | verified | fd4dca7 |
 | AC-02 | `meridian_figures_differ_in_shape` (game/tests/consistency.rs) | verified | fd4dca7 |
-| AC-03 | `meridian_figures_keep_their_base` (game/tests/consistency.rs); Abnahme: `basis/*.rgba` pixelgleich mit den Dateien aus `fd4dca7^` (pincel-Export) | verified | fd4dca7 |
+| AC-03 | entfällt (sprites-gemini); bis dahin `meridian_figures_keep_their_base` (game/tests/consistency.rs); Abnahme: `basis/*.rgba` pixelgleich mit den Dateien aus `fd4dca7^` (pincel-Export) | verified | fd4dca7 |
 | AC-04 | `meridian_fountain_and_portal_are_shaded` (game/tests/consistency.rs) | verified | fd4dca7 |
 | AC-05 | `docs/art/generator/meridian.py` (Grundlage `basis/*.rgba`); zweiter Lauf: gleiche Prüfsummen der fünf Dateien | verified | fd4dca7 |
 | AC-06 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Meridian – die Händlerin mit rotem Kopftuch und Kiepe voller Waren, der Wächter mit Helm, rotem Busch und Speer, beide auf einen Blick zu unterscheiden; Brunnen mit Steinrand, Wellenringen und Strahl; Portal mit goldenen Nieten und leuchtendem Wirbel. Inverser Meridian – Dieb (Orin-Figur mit Schal und Buch), Händler und Wirtin (Kopftuch, Kiepe) bleiben getönt lesbar. Orin selbst stand nicht im Bildausschnitt; seine Merkmale zeigt `meridian_vorschau.png`, und im Inversen Meridian trägt der Dieb dieselbe Figur. Vorher: `meridian_level_spiel.png`, `meridian_sprites_platz.png`, `inverser_meridian.png`; nachher: `meridian_figuren_neu.png`, `meridian_portal_neu.png`, `inverser_meridian_figuren_neu.png` | verified | fd4dca7 |
