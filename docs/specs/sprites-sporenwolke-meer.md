@@ -1,5 +1,5 @@
 ---
-status: todo
+status: implemented
 created: 2026-12-05
 size: M
 design: [../adrs/002-aufloesung-und-sprites.md, threadwalker-spec.md Welt 5 und Welt 7, sprites-kacheln-rostgarten-kabinett-meridian.md]
@@ -30,19 +30,19 @@ bleiben. Erzeugt wird mit `docs/art/generator/sporen_meer.py`; der Code der Welt
 
 ## Acceptance criteria
 
-- [ ] AC-01 (always): Die Dateien behalten Namen, Bildgröße und Bildzahl (Sporenwolke-Kacheln 8,
+- [x] AC-01 (always): Die Dateien behalten Namen, Bildgröße und Bildzahl (Sporenwolke-Kacheln 8,
   Meer-Kacheln 10, je 32 × 32; Pilze 32 × 48).
-- [ ] AC-02 (always): Moosboden (Sporenwolke 0–3) und Wasser (Meer 0–3) haben Struktur: mindestens
+- [x] AC-02 (always): Moosboden (Sporenwolke 0–3) und Wasser (Meer 0–3) haben Struktur: mindestens
   8 Farben, keine Farbe deckt mehr als 60 %.
-- [ ] AC-03 (always): Die dunkle Kachel bleibt dunkel (mittlere Helligkeit unter 0,05), die
+- [x] AC-03 (always): Die dunkle Kachel bleibt dunkel (mittlere Helligkeit unter 0,05), die
   beleuchtete ist mindestens 0,05 heller als der mittlere Moosboden.
-- [ ] AC-04 (always): Die drei Pilze haben einen dunklen Umriss (mindestens 85 % der deckenden
+- [x] AC-04 (always): Die drei Pilze haben einen dunklen Umriss (mindestens 85 % der deckenden
   Randpixel dunkel), mindestens 10 Farben, und ihre Umrisse unterscheiden sich: Je zwei Pilze
   decken höchstens 75 % derselben Pixel (gemessen an der Vereinigung der deckenden Pixel).
-- [ ] AC-05 (always): Die Meer-Bilder 4–9 (Planken, Geisterplanken, Dach) sind unverändert
+- [x] AC-05 (always): Die Meer-Bilder 4–9 (Planken, Geisterplanken, Dach) sind unverändert
   (gleiche Prüfsumme wie vor dieser Spec).
-- [ ] AC-06 (always): Der Generator erzeugt bei erneutem Lauf dieselben Pixel.
-- [ ] AC-07 (state, manual: braucht ein Fenster): Im Fenster wirkt die Sporenwolke wie ein
+- [x] AC-06 (always): Der Generator erzeugt bei erneutem Lauf dieselben Pixel.
+- [x] AC-07 (state, manual: braucht ein Fenster): Im Fenster wirkt die Sporenwolke wie ein
   Pilzwald, die Dickicht-Wände sind abwechslungsreich, Figuren und Köder heben sich vom Boden ab;
   das Meer zeigt bewegt wirkendes Wasser, Stege bleiben klar; Vorher-/Nachher-Aufnahmen.
 
@@ -71,13 +71,21 @@ bleiben. Erzeugt wird mit `docs/art/generator/sporen_meer.py`; der Code der Welt
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 | `sporenwolke_and_meer_sprites_keep_their_size` (game/tests/consistency.rs) | built |        |
-| AC-02 | `moss_and_water_have_texture` (game/tests/consistency.rs) | built |        |
-| AC-03 | `sporenwolke_dark_and_lit_tiles` (game/tests/consistency.rs) | built |        |
-| AC-04 | `sporenwolke_mushrooms_differ_and_have_outlines` (game/tests/consistency.rs) | built |        |
-| AC-05 | `meer_planks_and_roof_are_unchanged` (Prüfsumme aus der Datei vor dieser Spec) (game/tests/consistency.rs) | built |        |
-| AC-06 | `docs/art/generator/sporen_meer.py` (feste Seeds); zweiter Lauf: gleiche Prüfsummen der fünf Dateien | built |        |
-| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Sporenwolke – Moosboden mit Wurzeln, Laub und leuchtenden Sporen; die Dickicht-Wände wechseln Kuppel, Spitzhut und Büschel und wirken nicht mehr gestempelt; Amigo und der Köder-Hinweis heben sich ab. Meer – dunkelblaues Wasser mit hellen Wellenkämmen und Glitzern, Stege, Wache und Laterne klar. Vorher: `sporenwolke_sprites_koeder.png`, `meer_level_spiel.png`; nachher: `sporenwolke_kacheln_neu.png`, `meer_wasser_neu.png` | built |        |
+| AC-01 | `sporenwolke_and_meer_sprites_keep_their_size` (game/tests/consistency.rs) | verified | f8dd6d5 |
+| AC-02 | `moss_and_water_have_texture` (game/tests/consistency.rs); Gegenprobe: mit der alten Meer-Datei rot (4 Farben, 93 %) | verified | f8dd6d5 |
+| AC-03 | `sporenwolke_dark_and_lit_tiles` (game/tests/consistency.rs) | verified | f8dd6d5 |
+| AC-04 | `sporenwolke_mushrooms_differ_and_have_outlines` (game/tests/consistency.rs); nachgerechnet 93 / 94 / 98 % dunkle Randpixel | verified | f8dd6d5 |
+| AC-05 | `meer_planks_and_roof_are_unchanged` (game/tests/consistency.rs); Gegenprobe: mit `f8dd6d5~1:assets/sprites/meer/tiles.aseprite` ebenfalls grün, also dieselbe Prüfsumme der Bilder 4–9 | verified | f8dd6d5 |
+| AC-06 | `docs/art/generator/sporen_meer.py` (feste Seeds); erneuter Lauf bei der Abnahme: alle fünf Dateien geschrieben, `git status` sauber | verified | f8dd6d5 |
+| AC-07 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Sporenwolke – Moosboden mit Wurzeln, Laub und leuchtenden Sporen; die Dickicht-Wände wechseln Kuppel, Spitzhut und Büschel und wirken nicht mehr gestempelt; Amigo und der Köder-Hinweis heben sich ab. Meer – dunkelblaues Wasser mit hellen Wellenkämmen und Glitzern, Stege, Wache und Laterne klar. Vorher: `sporenwolke_sprites_koeder.png`, `meer_level_spiel.png`; nachher: `sporenwolke_kacheln_neu.png`, `meer_wasser_neu.png`; manual: Claude (Abnahme) checked die Vorher-/Nachher-Aufnahmen und `sporen_meer_vorschau.png`: Pilzwald mit abwechselnden Kuppel-, Spitzhut- und Büschel-Wänden, Amigo hebt sich ab, Meer mit Wellenkämmen, Stege klar; da die Nachher-Aufnahme keinen gelegten Köder zeigt, zusätzlich alle drei Köder auf die neuen Moos-Kacheln gelegt: rot, blau und gelb heben sich klar ab, 2026-12-05 | verified | f8dd6d5 |
+
+## Summary
+
+> Completed: 2026-12-05
+
+- `docs/art/generator/sporen_meer.py` erzeugt den Moosboden der Sporenwolke (Wurzeln, Laub, leuchtende Sporen), Dunkel, beleuchtete Kachel und Geröll neu, dazu drei Pilzformen (Kuppel, Spitzhut, Büschel) für die Dickicht-Wände.
+- Das Wasser des Meers (Bilder 0–3) hat Rauschen, Wellenkämme und Glitzern; Planken, Geisterplanken und Dach (Bilder 4–9) übernimmt der Generator über `pixel.read_frames` Pixel für Pixel.
+- Fünf Tests in `game/tests/consistency.rs` sichern Größe, Struktur, Helligkeit, Pilz-Umrisse und -Formen sowie die Prüfsumme der unveränderten Meer-Bilder; der Code der Welten ist unverändert.
 
 ## Decisions
 
