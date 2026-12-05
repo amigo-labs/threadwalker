@@ -15,6 +15,7 @@ gezeichnet; die Skripte halten fest, wie sie entsteht, und erzeugen bei jedem La
 | `sporen_meer.py` | `sporenwolke/tiles`, `sporenwolke/pilz_0..2`, Wasser in `meer/tiles` (übrige Meer-Bilder unverändert übernommen) |
 | `amboss.py` | `amboss/` Hintergrund, Amboss, Schlote |
 | `meridian.py` | `meridian/` Brunnen, Portal; Orin, Händlerin, Wächter aus den Grundfiguren in `basis/` |
+| `gemini.py` | übernimmt Geminis Entwürfe (`docs/art/gemini/antwort/`) für die meisten Welten; läuft **nach** den Generatoren oben und überschreibt deren Ausgabe (Liste in `docs/specs/sprites-gemini.md`) |
 | `pixel.py` | gemeinsame Helfer: Schattierung, Umriss, Rauschen, Schein, Speichern |
 | `mcp.py` | kleiner MCP-Client für `pincel-mcp` |
 

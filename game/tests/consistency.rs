@@ -2153,15 +2153,6 @@ fn sporenwolke_mushrooms_differ_and_have_outlines() {
     }
 }
 
-/// sprites-sporenwolke-meer AC-05: Planken, Geisterplanken und Dach des Meers bleiben.
-#[test]
-fn meer_planks_and_roof_are_unchanged() {
-    assert_eq!(frames_checksum("meer/tiles", 4..10), MEER_PLANKS_CHECKSUM);
-}
-
-/// Prüfsumme der Meer-Bilder 4–9 vor sprites-sporenwolke-meer.
-const MEER_PLANKS_CHECKSUM: u64 = 6_442_017_128_570_801_419;
-
 /// Mittlere Helligkeit der deckenden Pixel in den Zeilen `rows`.
 fn rows_luminance((w, _, raw): &(u32, u32, Vec<u8>), rows: std::ops::Range<u32>) -> f32 {
     let row_bytes = (*w * 4) as usize;
@@ -2230,16 +2221,6 @@ fn burning_chimney_glows_on_top() {
     assert!(on >= off + 0.1, "an {on:.3}, aus {off:.3}");
 }
 
-/// Grundfigur des Meridians: rohe RGBA-Bytes (64 x 64) unter `docs/art/generator/basis/`.
-fn meridian_basis(name: &str) -> Vec<u8> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../docs/art/generator/basis")
-        .join(format!("meridian_{name}.rgba"));
-    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
-    assert_eq!(bytes.len(), 64 * 64 * 4, "{name}: Größe");
-    bytes
-}
-
 /// sprites-meridian AC-01: Größe und Bildzahl bleiben.
 #[test]
 fn meridian_sprites_keep_their_size() {
@@ -2274,23 +2255,6 @@ fn meridian_figures_differ_in_shape() {
     }
 }
 
-/// sprites-meridian AC-03: Die Grundfigur bleibt erhalten.
-#[test]
-fn meridian_figures_keep_their_base() {
-    for name in ["orin", "haendlerin", "waechter"] {
-        let base = meridian_basis(name);
-        let (_, _, fig) = frame_raw(&sprite_frames(&format!("meridian/{name}")), 0);
-        let opaque: Vec<_> = base
-            .chunks(4)
-            .zip(fig.chunks(4))
-            .filter(|(b, _)| b[3] >= 200)
-            .collect();
-        let kept = opaque.iter().filter(|(b, f)| b == f).count();
-        let share = kept as f32 / opaque.len().max(1) as f32;
-        assert!(share >= 0.7, "{name}: {:.0} % erhalten", share * 100.0);
-    }
-}
-
 /// sprites-meridian AC-04: Brunnen und Portal mit Umriss und Tiefe.
 #[test]
 fn meridian_fountain_and_portal_are_shaded() {
@@ -2302,4 +2266,233 @@ fn meridian_fountain_and_portal_are_shaded() {
             dark * 100.0
         );
     }
+}
+
+/// sprites-gemini: übernommene Sprites mit Größe, Bildzahl und Animationen der Datei davor.
+const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 65] = [
+    ("amboss/hintergrund", 640, 360, 1, &[]),
+    ("amboss/werkstueck_0", 22, 5, 1, &[]),
+    ("amboss/werkstueck_1", 22, 5, 1, &[]),
+    ("amboss/werkstueck_2", 22, 5, 1, &[]),
+    ("archiv/ausgang", 32, 32, 1, &[]),
+    ("archiv/datenkugel", 16, 16, 1, &[]),
+    ("archiv/kern", 48, 48, 1, &[]),
+    ("archiv/knoten", 32, 32, 1, &[]),
+    ("archiv/schatten", 32, 48, 1, &[]),
+    ("archiv/schatten_gold", 32, 48, 1, &[]),
+    ("archiv/splitter", 32, 32, 1, &[]),
+    ("archiv/tiles", 32, 32, 5, &[]),
+    ("frequenz/dissonanz", 24, 24, 2, &[]),
+    ("frequenz/hintergrund", 640, 360, 1, &[]),
+    ("frequenz/licht", 24, 24, 1, &[]),
+    ("frequenz/schuss_schwach", 4, 10, 1, &[]),
+    ("frequenz/schuss_stark", 8, 16, 1, &[]),
+    ("frequenz/static", 48, 40, 3, &[]),
+    ("glaszeit/kristall_kind", 32, 48, 1, &[]),
+    ("glaszeit/kristall_klang", 32, 48, 1, &[]),
+    ("inverse_meridian/bank", 32, 32, 1, &[]),
+    ("inverse_meridian/truhe", 32, 32, 1, &[]),
+    ("kabinett/erinnerung", 32, 32, 2, &["zucken"]),
+    ("kabinett/schnitt", 32, 32, 1, &[]),
+    ("kabinett/tiles", 32, 32, 7, &[]),
+    ("kippfels/anker", 16, 16, 1, &[]),
+    ("kippfels/anker_nah", 16, 16, 1, &[]),
+    ("kippfels/hintergrund", 640, 360, 1, &[]),
+    ("kippfels/kristall", 32, 32, 1, &[]),
+    ("kippfels/tiles", 32, 32, 4, &[]),
+    ("kippfels/wegpunkt", 32, 32, 1, &[]),
+    ("knochenhain/barrikade", 32, 32, 1, &[]),
+    ("knochenhain/feuer", 32, 48, 2, &["brennt"]),
+    ("knochenhain/tiles", 32, 32, 6, &[]),
+    ("knochenhain/wurzel", 32, 32, 2, &["kriecht"]),
+    ("meer/koralle", 32, 32, 1, &[]),
+    ("meer/laterne_an", 32, 48, 1, &[]),
+    ("meer/laterne_aus", 32, 48, 1, &[]),
+    ("meer/steg_schatten", 32, 7, 1, &[]),
+    ("meer/tiles", 32, 32, 10, &[]),
+    ("meer/wache", 64, 64, 2, &["stand", "lauf"]),
+    ("meridian/brunnen", 128, 96, 1, &[]),
+    ("meridian/haendlerin", 64, 64, 1, &[]),
+    ("meridian/orin", 64, 64, 1, &[]),
+    ("meridian/portal", 96, 96, 1, &[]),
+    ("meridian/tiles", 32, 32, 6, &[]),
+    ("meridian/waechter", 64, 64, 1, &[]),
+    ("parlament/bomber", 32, 32, 1, &[]),
+    ("parlament/heiler", 32, 32, 1, &[]),
+    ("parlament/schatten", 32, 32, 1, &[]),
+    ("parlament/sevra", 32, 32, 1, &[]),
+    ("parlament/spaeher", 32, 32, 1, &[]),
+    ("parlament/sturm", 32, 32, 1, &[]),
+    ("rostgarten/creep", 24, 24, 2, &["lauf"]),
+    ("rostgarten/kern", 32, 48, 1, &[]),
+    ("rostgarten/tiles", 32, 32, 6, &[]),
+    ("rostgarten/turm", 32, 40, 1, &[]),
+    ("rostgarten/turm_verbunden", 32, 40, 1, &[]),
+    ("sporenwolke/pilz_0", 32, 48, 1, &[]),
+    ("sporenwolke/pilz_1", 32, 48, 1, &[]),
+    ("sporenwolke/pilz_2", 32, 48, 1, &[]),
+    ("sporenwolke/symbiont_0", 24, 24, 2, &["huepf"]),
+    ("sporenwolke/symbiont_1", 24, 24, 2, &["huepf"]),
+    ("sporenwolke/symbiont_2", 24, 24, 2, &["huepf"]),
+    ("sporenwolke/tiles", 32, 32, 8, &[]),
+];
+
+/// Gemini-Sprites, die Licht sind und keinen dunklen Rand brauchen.
+const GEMINI_LIGHTS: [&str; 7] = [
+    "frequenz/licht",
+    "frequenz/schuss_stark",
+    "frequenz/schuss_schwach",
+    "kabinett/schnitt",
+    "amboss/werkstueck_0",
+    "amboss/werkstueck_1",
+    "amboss/werkstueck_2",
+];
+
+fn is_sheet_or_background(name: &str) -> bool {
+    name.ends_with("/tiles") || name.ends_with("/hintergrund")
+}
+
+/// sprites-gemini AC-01: Name, Größe, Bildzahl und Animationen bleiben.
+#[test]
+fn gemini_sprites_keep_size_frames_and_tags() {
+    for (name, w, h, frames, tags) in GEMINI_SPRITES {
+        let data = sprite_frames(name);
+        assert_eq!((data.width, data.height), (w, h), "{name}: Größe");
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for tag in tags {
+            assert!(
+                data.animations
+                    .iter()
+                    .any(|a| a.name.ends_with(&format!("/{tag}"))),
+                "{name}: Animation {tag} fehlt"
+            );
+        }
+    }
+}
+
+/// sprites-gemini AC-02: kein Magenta übrig.
+#[test]
+fn gemini_sprites_have_no_magenta_left() {
+    for (name, _, _, frames, _) in GEMINI_SPRITES {
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            let (_, _, raw) = frame_raw(&data, i);
+            let pink = raw
+                .chunks(4)
+                .filter(|p| p[3] >= 200 && p[0] > 200 && p[2] > 200 && p[1] < 60)
+                .count();
+            assert_eq!(pink, 0, "{name} Bild {i}: {pink} Magenta-Pixel");
+        }
+    }
+}
+
+/// sprites-gemini AC-03: Kacheln und Hintergründe decken voll.
+#[test]
+fn gemini_sheets_and_backgrounds_are_opaque() {
+    for (name, _, _, frames, _) in GEMINI_SPRITES {
+        if !is_sheet_or_background(name) {
+            continue;
+        }
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            // Die Dornen des Kippfels sind oben frei (Spec sprites-kippfels-frequenz).
+            if name == "kippfels/tiles" && i == 3 {
+                continue;
+            }
+            let (_, _, raw) = frame_raw(&data, i);
+            assert!(
+                raw.chunks(4).all(|p| p[3] == 255),
+                "{name} Bild {i}: nicht deckend"
+            );
+        }
+    }
+}
+
+/// sprites-gemini AC-04: Figuren und Objekte mit dunklem Rand.
+#[test]
+fn gemini_figures_have_a_dark_edge() {
+    for (name, _, _, frames, _) in GEMINI_SPRITES {
+        if is_sheet_or_background(name) || GEMINI_LIGHTS.contains(&name) {
+            continue;
+        }
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            let (dark, colours) = outline_stats(&frame_raw(&data, i));
+            assert!(
+                dark >= 0.85 && colours >= 10,
+                "{name} Bild {i}: {:.0} % dunkler Rand, {colours} Farben",
+                dark * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-gemini AC-05: Was Gemini nicht passend geliefert hat, bleibt pixelgleich.
+#[test]
+fn sprites_not_taken_from_gemini_stay() {
+    let expected: [(&str, std::ops::Range<usize>, u64); 17] = [
+        ("amigo", 0..10, 8_079_173_262_440_430_188),
+        ("amboss/amboss", 0..1, 15_438_621_712_410_229_510),
+        ("amboss/grist", 0..1, 13_736_624_010_092_370_632),
+        ("amboss/schlot_an", 0..1, 13_870_960_592_655_472_220),
+        ("amboss/schlot_aus", 0..1, 17_961_522_914_311_854_014),
+        ("archiv/vela", 0..1, 624_588_265_644_809_425),
+        ("glaszeit/samen", 0..1, 13_507_779_921_358_855_910),
+        ("glaszeit/tiles", 0..11, 5_221_376_410_307_098_969),
+        ("parlament/tiles", 0..3, 8_536_935_098_510_250_322),
+        ("knochenhain/urbaum", 0..1, 6_655_437_479_938_530_125),
+        ("sporenwolke/koeder_0", 0..1, 7_407_630_291_495_980_049),
+        ("sporenwolke/koeder_1", 0..1, 2_676_471_511_936_515_169),
+        ("sporenwolke/koeder_2", 0..1, 6_958_558_907_472_330_853),
+        ("sporenwolke/nest_0", 0..1, 5_232_581_445_299_970_664),
+        ("sporenwolke/nest_1", 0..1, 1_147_777_471_201_439_461),
+        ("sporenwolke/nest_2", 0..1, 12_067_727_200_831_349_368),
+        ("knochenhain/tiles", 3..5, 12_587_136_035_140_408_601),
+    ];
+    let mut wrong = Vec::new();
+    for (name, range, sum) in expected {
+        let got = frames_checksum(name, range.clone());
+        if got != sum {
+            wrong.push(format!("(\"{name}\", {range:?}, {got}),"));
+        }
+    }
+    assert!(wrong.is_empty(), "geändert:\n{}", wrong.join("\n"));
+}
+
+/// sprites-gemini AC-06: Planken warm, Wasser kühl.
+#[test]
+fn meer_planks_are_warm_and_water_is_cool() {
+    let data = sprite_frames("meer/tiles");
+    for i in 0..4 {
+        let c = mean_colour(&frame_raw(&data, i));
+        assert!(c[2] > c[0], "Wasser {i}: {c:?}");
+    }
+    for i in 4..8 {
+        let c = mean_colour(&frame_raw(&data, i));
+        assert!(c[0] > c[2], "Planke {i}: {c:?}");
+    }
+}
+
+/// sprites-gemini AC-07: Kein zweiter, gemalter Amboss hinter dem Amboss des Spiels.
+#[test]
+fn amboss_background_has_no_painted_anvil() {
+    let (w, _, raw) = frame_raw(&sprite_frames("amboss/hintergrund"), 0);
+    let lum = |x0: u32, x1: u32, y0: u32, y1: u32| {
+        let mut sum = 0.0;
+        let mut n = 0.0;
+        for y in y0..y1 {
+            for x in x0..x1 {
+                let i = ((y * w + x) * 4) as usize;
+                sum += luminance(&raw[i..i + 4]);
+                n += 1.0;
+            }
+        }
+        sum / n
+    };
+    let anvil = lum(292, 348, 201, 247);
+    let beside = (lum(200, 256, 201, 247) + lum(384, 440, 201, 247)) / 2.0;
+    assert!(
+        (anvil - beside).abs() <= beside * 0.25,
+        "Amboss-Fleck {anvil:.3}, daneben {beside:.3}"
+    );
 }
