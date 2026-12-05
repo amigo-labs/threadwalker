@@ -1,5 +1,5 @@
 ---
-status: todo
+status: implemented
 created: 2026-12-05
 size: S
 design: [drehbuch-umsetzung.md §1.2, ../scripts/threadwalker-drehbuch.md Orin-Tagebuch #1–#7]
@@ -7,6 +7,14 @@ worlds: [kippfels, kabinett, amboss, frequenz, knochenhain, parlament, glaszeit]
 ---
 
 # Orins Tagebuch: sieben Einträge über das Spiel verteilt
+
+## Summary
+
+> Completed: 2026-12-05
+
+- Der Erstabschluss von Kippfels, Kabinett, Amboss, Frequenz, Knochenhain, Parlament und Glaszeit setzt `orin_journal_1` bis `orin_journal_7`, alte Spielstände bekommen die Flags beim nächsten Tick ohne neue Save-Version.
+- Sieben Journal-Einträge „Orins Tagebuch #1–#7“ mit gekürzten Drehbuch-Texten.
+- Journal-Overlay mit Auswahl per ↑/↓, rollender Liste und umbrochenem Text im Panel.
 
 ## Context
 
@@ -33,14 +41,14 @@ sechs Einträge.
 
 ## Acceptance criteria
 
-- [ ] AC-01 (event): Wenn Kippfels, Kabinett, Amboss, Frequenz, Knochenhain, Parlament oder Glaszeit
+- [x] AC-01 (event): Wenn Kippfels, Kabinett, Amboss, Frequenz, Knochenhain, Parlament oder Glaszeit
   zum ersten Mal abgeschlossen wird, dann wird `orin_journal_1` … `orin_journal_7` (in dieser
   Reihenfolge) gesetzt.
-- [ ] AC-02 (always): Ein Spielstand, in dem eine dieser Welten schon abgeschlossen ist, bekommt
+- [x] AC-02 (always): Ein Spielstand, in dem eine dieser Welten schon abgeschlossen ist, bekommt
   den Flag beim nächsten Tick, ohne neue Spielstand-Version.
-- [ ] AC-03 (always): Das Journal hat sieben Einträge „Orins Tagebuch #1“ … „#7“, freigeschaltet
+- [x] AC-03 (always): Das Journal hat sieben Einträge „Orins Tagebuch #1“ … „#7“, freigeschaltet
   durch die Flags, mit Texten nach dem Drehbuch.
-- [ ] AC-04 (always): Das Journal-Overlay listet die entdeckten Titel; ↑/↓ wählt einen, sein Text
+- [x] AC-04 (always): Das Journal-Overlay listet die entdeckten Titel; ↑/↓ wählt einen, sein Text
   steht umbrochen darunter, nichts ragt aus dem Panel. Sind mehr Titel da als Platz, rollt die
   Liste mit der Auswahl.
 
@@ -71,10 +79,10 @@ sechs Einträge.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 | `orin_journal_entries_follow_world_completion` (game/tests/consistency.rs) | built |        |
-| AC-02 | `orin_journal_flags_reach_old_saves` (game/tests/consistency.rs); im Fenster mit einem alten Spielstand (sieben Welten abgeschlossen, keine Flags) erschienen #1–#5 sofort | built |        |
-| AC-03 | `orin_journal_entries_follow_world_completion`, `default_font_has_a_glyph_for_every_character_in_texts_and_data` (game/tests/consistency.rs) | built |        |
-| AC-04 | `the_list_scrolls_with_the_selection`, `every_entry_fits_the_panel`, `the_overlay_lists_titles_and_shows_the_selected_text_inside_the_panel` (game/src/ui/journal_ui.rs), `the_journal_selection_follows_the_arrow_keys` (game/tests/smoke.rs); Fenster-Aufnahme `docs/art/fenster-1080p/journal_orin.png` | built |        |
+| AC-01 | `orin_journal_entries_follow_world_completion` (game/tests/consistency.rs) | verified | 02a9aee |
+| AC-02 | `orin_journal_flags_reach_old_saves` (game/tests/consistency.rs); im Fenster mit einem alten Spielstand (sieben Welten abgeschlossen, keine Flags) erschienen #1–#5 sofort | verified | 02a9aee |
+| AC-03 | `orin_journal_entries_follow_world_completion`, `default_font_has_a_glyph_for_every_character_in_texts_and_data` (game/tests/consistency.rs) | verified | 02a9aee |
+| AC-04 | `the_list_scrolls_with_the_selection`, `every_entry_fits_the_panel`, `the_overlay_lists_titles_and_shows_the_selected_text_inside_the_panel` (game/src/ui/journal_ui.rs), `the_journal_selection_follows_the_arrow_keys` (game/tests/smoke.rs); Fenster-Aufnahme `docs/art/fenster-1080p/journal_orin.png` | verified | 02a9aee |
 
 ## Decisions
 

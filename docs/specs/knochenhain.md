@@ -1,5 +1,5 @@
 ---
-status: todo
+status: implemented
 created: 2026-12-05
 size: L
 design: [threadwalker-spec.md Welt 9, scope-vertical-slice-plan.md §2 §4 §6, ../adrs/003-spiellogik-aus-der-engine.md]
@@ -7,6 +7,15 @@ worlds: [knochenhain]
 ---
 
 # Welt 9: Knochenhain (Survival mit Tag und Nacht)
+
+## Summary
+
+> Completed: 2026-12-05
+
+- Welt 9 als Survival mit Tag und Nacht: Holz hacken, Barrikaden auf Wurzelwegen bauen, nachts das Lagerfeuer gegen Wurzeln halten; drei Nächte öffnen die Sperre zum Ur-Baum.
+- Karte, Wurzelwege und Entities aus `assets/levels/knochenhain.amigo`, im Editor bearbeitbar, mit Ablehnung unbrauchbarer Level.
+- Abschluss mit Sternen nach erloschenen Feuern, Knochenmark, `knochenhain_complete` und `vela_question_3`; Referenzspieler beweist drei Nächte ohne erloschenes Feuer.
+- Sprites aus `knochenhain/tiles` und eigenen `.aseprite`-Dateien, Nachtschleier unter den Figuren, Flamme schrumpft mit der Glut.
 
 ## Context
 
@@ -52,54 +61,54 @@ Begriffe:
 
 ## Acceptance criteria
 
-- [ ] AC-01 (event): Wenn das Spiel den Knochenhain betritt, dann beginnt Tag 1 mit Amigo auf dem
+- [x] AC-01 (event): Wenn das Spiel den Knochenhain betritt, dann beginnt Tag 1 mit Amigo auf dem
   Feld von `player_spawn`, 0 Holz und einem Feuer mit 10 Glut.
-- [ ] AC-02 (always): Amigo läuft mit 4 Feldern pro Sekunde; Knochenbäume, das Feuer und die Sperre
+- [x] AC-02 (always): Amigo läuft mit 4 Feldern pro Sekunde; Knochenbäume, das Feuer und die Sperre
   halten ihn auf (Kachel-Kollision der Engine).
-- [ ] AC-03 (event): Wenn am Tag Aktion gedrückt wird und ein Knochenbaum auf einem der acht Felder
+- [x] AC-03 (event): Wenn am Tag Aktion gedrückt wird und ein Knochenbaum auf einem der acht Felder
   um Amigo steht, dann gibt es 1 Holz (2 mit der Eisenblüte aus dem Amboss); danach ruht Hacken
   0,3 Sekunden.
-- [ ] AC-04 (event): Wenn Bauen gedrückt wird und ein freies Feld eines Wurzelwegs (nicht Anfang,
+- [x] AC-04 (event): Wenn Bauen gedrückt wird und ein freies Feld eines Wurzelwegs (nicht Anfang,
   nicht Ende) höchstens 1,5 Felder entfernt liegt und Amigo 3 Holz hat, dann steht dort eine
   Barrikade mit 8 Haltbarkeit, und das Holz sinkt um 3. Sonst geschieht nichts.
-- [ ] AC-05 (event): Wenn der Tag 45 Sekunden alt ist oder am Tag „Nacht rufen“ gedrückt wird, dann
+- [x] AC-05 (event): Wenn der Tag 45 Sekunden alt ist oder am Tag „Nacht rufen“ gedrückt wird, dann
   beginnt die Nacht mit 10 Glut.
-- [ ] AC-06 (state): Solange die ersten 30 Sekunden einer Nacht laufen, erscheint am Anfang jedes
+- [x] AC-06 (state): Solange die ersten 30 Sekunden einer Nacht laufen, erscheint am Anfang jedes
   Wurzelwegs eine Wurzel, sobald die vorige dort 6 (Nacht 1), 4,5 (Nacht 2) oder 3 Sekunden
   (Nacht 3) her ist; die erste sofort.
-- [ ] AC-07 (state): Eine Wurzel folgt ihrem Weg mit 1,25 Feldern pro Sekunde. Liegt das nächste
+- [x] AC-07 (state): Eine Wurzel folgt ihrem Weg mit 1,25 Feldern pro Sekunde. Liegt das nächste
   Feld ihres Wegs unter einer Barrikade, bleibt sie stehen, und die Barrikade verliert 1 Haltbarkeit
   pro Sekunde, gleich wie viele Wurzeln davor warten; bei 0 verschwindet sie.
-- [ ] AC-08 (state): Solange eine Wurzel am Ende ihres Wegs steht, verliert das Feuer 1 Glut pro
+- [x] AC-08 (state): Solange eine Wurzel am Ende ihres Wegs steht, verliert das Feuer 1 Glut pro
   Sekunde.
-- [ ] AC-09 (event): Wenn nachts Aktion gedrückt wird, dann verschwindet die nächste Wurzel, deren
+- [x] AC-09 (event): Wenn nachts Aktion gedrückt wird, dann verschwindet die nächste Wurzel, deren
   Mitte höchstens 36 Pixel von Amigos Mitte entfernt ist; danach ruht der Schlag 0,4 Sekunden.
   Nachts hackt Aktion kein Holz.
-- [ ] AC-10 (event): Wenn das Feuer auf 0 fällt, dann beginnt dieselbe Nacht von vorn: alle Wurzeln
+- [x] AC-10 (event): Wenn das Feuer auf 0 fällt, dann beginnt dieselbe Nacht von vorn: alle Wurzeln
   verschwinden, das Feuer hat 10 Glut, Barrikaden und Holz bleiben, der Zähler der erloschenen Feuer
   steigt um 1, und eine Meldung sagt es.
-- [ ] AC-11 (event): Wenn eine Nacht 40 Sekunden alt ist, dann verdorren alle Wurzeln und der
+- [x] AC-11 (event): Wenn eine Nacht 40 Sekunden alt ist, dann verdorren alle Wurzeln und der
   nächste Tag beginnt; nach der dritten Nacht öffnet sich stattdessen die Sperre und bleibt offen.
-- [ ] AC-12 (event): Wenn Amigo bei offener Sperre das Feld des Ur-Baums erreicht, dann ist die
+- [x] AC-12 (event): Wenn Amigo bei offener Sperre das Feld des Ur-Baums erreicht, dann ist die
   Welt abgeschlossen; Sterne nach erloschenen Feuern: 0 → 3, 1–2 → 2, mehr → 1.
-- [ ] AC-13 (event): Wenn der Knochenhain zum ersten Mal abgeschlossen wird, dann kommt einmal
+- [x] AC-13 (event): Wenn der Knochenhain zum ersten Mal abgeschlossen wird, dann kommt einmal
   Knochenmark (`bone_marrow`) ins Inventar und `knochenhain_complete` wird gesetzt, was das Parlament
   entsperrt; zusätzlich wird `vela_question_3` gesetzt. Bei Wiederholung gibt es kein zweites
   Knochenmark.
-- [ ] AC-14 (always): Ein Referenzspieler, der nur Tasten drückt (tags hacken und je zwei
+- [x] AC-14 (always): Ein Referenzspieler, der nur Tasten drückt (tags hacken und je zwei
   Barrikaden auf zwei Wegen bauen, nachts Wurzeln am Feuer erschlagen), übersteht alle drei Nächte,
   ohne dass das Feuer erlischt, und schließt mit 3 Sternen ab. Ein Spieler, der nichts tut, verliert
   das Feuer in Nacht 1.
-- [ ] AC-15 (event): Wenn Escape gedrückt wird, dann geht es ohne Abschluss zum Loom.
-- [ ] AC-16 (always): Die Level-Datei ist gültig (Editor und Spiel), die Welt meldet dem Editor ihr
+- [x] AC-15 (event): Wenn Escape gedrückt wird, dann geht es ohne Abschluss zum Loom.
+- [x] AC-16 (always): Die Level-Datei ist gültig (Editor und Spiel), die Welt meldet dem Editor ihr
   Level und ihre Entity-Typen, eine geänderte Datei baut die Welt neu; ein Level ohne `lager`,
   `urbaum`, `player_spawn`, feste Ebene oder Wurzelweg wird mit Grund abgelehnt.
-- [ ] AC-17 (always): Das Spiel zeichnet Boden, Knochenbäume und Sperre aus `knochenhain/tiles`,
+- [x] AC-17 (always): Das Spiel zeichnet Boden, Knochenbäume und Sperre aus `knochenhain/tiles`,
   Feuer, Barrikaden, Wurzeln, Ur-Baum und Amigo als Sprites (Rechtecke, wenn sie fehlen), nachts
   mit dunkler Tönung; HUD in den Rand: Tag/Nacht mit Restzeit, Holz, Glut.
-- [ ] AC-18 (always): Mindestens 3000 Ticks Update und Draw mit Bewegung und Tasten laufen headless
+- [x] AC-18 (always): Mindestens 3000 Ticks Update und Draw mit Bewegung und Tasten laufen headless
   ohne Panic; Bessi wird neben Amigo gezeichnet.
-- [ ] AC-19 (state, manual: braucht ein Fenster): Tag und Nacht sind auf einen Blick zu
+- [x] AC-19 (state, manual: braucht ein Fenster): Tag und Nacht sind auf einen Blick zu
   unterscheiden, Wurzeln und Barrikaden sind gut zu sehen, das Feuer wirkt bedroht.
 
 ## Technical notes
@@ -135,25 +144,25 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 | `ac01_day_one_starts_at_the_spawn_with_no_wood_and_full_fire` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-02 | `ac02_amigo_walks_four_fields_a_second_and_trees_stop_him` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-03 | `ac03_chopping_needs_a_tree_nearby_and_rests_afterwards`, `held_action_from_the_loom_does_nothing_until_released` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-04 | `ac04_barricades_go_on_the_nearest_inner_path_field_for_three_wood` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-05 | `ac05_the_night_comes_after_45_seconds_or_when_called` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-06 | `ac06_roots_spawn_on_every_path_at_the_night_interval` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-07 | `ac07_roots_crawl_and_chew_barricades_once_per_second_however_many` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-08 | `ac08_each_root_at_the_end_burns_one_ember_a_second` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-09 | `ac09_strikes_reach_36_pixels_and_rest_afterwards_and_never_chop` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-10 | `ac10_a_dead_fire_restarts_the_same_night_keeping_wood_and_barricades` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-11 | `ac11_dawn_withers_the_roots_and_the_third_opens_the_gate` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-12 | `ac12_ac13_the_first_tree_completes_with_stars_and_marrow_once` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-13 | `ac12_ac13_the_first_tree_completes_with_stars_and_marrow_once` (game/src/worlds/knochenhain/mod.rs), `knochenhain_completion_sets_flag_and_unlocks_parlament` (game/tests/consistency.rs) | built |        |
-| AC-14 | `ac14_a_reference_player_holds_three_nights_and_reaches_the_tree`, `ac14_doing_nothing_loses_the_fire_in_night_one` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-15 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs) | built |        |
-| AC-16 | `ac16_the_level_file_is_valid_for_editor_and_game`, `ac16_unusable_levels_are_rejected_with_a_reason`, `ac16_disk_file_wins_and_editor_hints_are_set` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-17 | `ac17_sprites_when_loaded_and_rectangles_otherwise_darker_at_night` (auch: kleinere Flamme bei wenig Glut) (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-18 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs, 3200 Ticks), `ac18_bessi_floats_next_to_amigo` (game/src/worlds/knochenhain/mod.rs) | built |        |
-| AC-19 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Tag und Nacht unterscheiden sich deutlich; Wurzeln waren zuerst dunkel auf dunklem Grund schwer zu sehen, der Schleier liegt jetzt unter den Figuren. Aufnahmen `docs/art/fenster-1080p/knochenhain_tag.png`, `knochenhain_nacht.png`. Nachtrag Claude, 2026-12-05: In Nacht 1 mit vier Barrikaden sind die Barrikaden (helle Zäune mit LP-Balken) auf dem dunklen Weg gut zu sehen. Das Feuer wirkte zuerst nicht bedroht, nur der Glut-Balken sank. Jetzt wird die Flamme mit sinkender Glut kleiner und röter; neben einer Wurzel am Feuer und dem halben Balken wirkt es bedroht. Aufnahme `knochenhain_bedroht.png`. Spielgefühl (Balance der Nächte) offen; echter Monitor nicht geprüft | built |        |
+| AC-01 | `ac01_day_one_starts_at_the_spawn_with_no_wood_and_full_fire` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-02 | `ac02_amigo_walks_four_fields_a_second_and_trees_stop_him` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-03 | `ac03_chopping_needs_a_tree_nearby_and_rests_afterwards`, `held_action_from_the_loom_does_nothing_until_released` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-04 | `ac04_barricades_go_on_the_nearest_inner_path_field_for_three_wood` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-05 | `ac05_the_night_comes_after_45_seconds_or_when_called` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-06 | `ac06_roots_spawn_on_every_path_at_the_night_interval` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-07 | `ac07_roots_crawl_and_chew_barricades_once_per_second_however_many` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-08 | `ac08_each_root_at_the_end_burns_one_ember_a_second` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-09 | `ac09_strikes_reach_36_pixels_and_rest_afterwards_and_never_chop` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-10 | `ac10_a_dead_fire_restarts_the_same_night_keeping_wood_and_barricades` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-11 | `ac11_dawn_withers_the_roots_and_the_third_opens_the_gate` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-12 | `ac12_ac13_the_first_tree_completes_with_stars_and_marrow_once` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-13 | `ac12_ac13_the_first_tree_completes_with_stars_and_marrow_once` (game/src/worlds/knochenhain/mod.rs), `knochenhain_completion_sets_flag_and_unlocks_parlament` (game/tests/consistency.rs) | verified | c3834c6 |
+| AC-14 | `ac14_a_reference_player_holds_three_nights_and_reaches_the_tree`, `ac14_doing_nothing_loses_the_fire_in_night_one` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-15 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs) | verified | c3834c6 |
+| AC-16 | `ac16_the_level_file_is_valid_for_editor_and_game`, `ac16_unusable_levels_are_rejected_with_a_reason`, `ac16_disk_file_wins_and_editor_hints_are_set` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-17 | `ac17_sprites_when_loaded_and_rectangles_otherwise_darker_at_night` (auch: kleinere Flamme bei wenig Glut) (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-18 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs, 3200 Ticks), `ac18_bessi_floats_next_to_amigo` (game/src/worlds/knochenhain/mod.rs) | verified | c3834c6 |
+| AC-19 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Tag und Nacht unterscheiden sich deutlich; Wurzeln waren zuerst dunkel auf dunklem Grund schwer zu sehen, der Schleier liegt jetzt unter den Figuren. Aufnahmen `docs/art/fenster-1080p/knochenhain_tag.png`, `knochenhain_nacht.png`. Nachtrag Claude, 2026-12-05: In Nacht 1 mit vier Barrikaden sind die Barrikaden (helle Zäune mit LP-Balken) auf dem dunklen Weg gut zu sehen. Das Feuer wirkte zuerst nicht bedroht, nur der Glut-Balken sank. Jetzt wird die Flamme mit sinkender Glut kleiner und röter; neben einer Wurzel am Feuer und dem halben Balken wirkt es bedroht. Aufnahme `knochenhain_bedroht.png`. Spielgefühl (Balance der Nächte) offen; echter Monitor nicht geprüft | verified | c3834c6 |
 
 ## Decisions
 
