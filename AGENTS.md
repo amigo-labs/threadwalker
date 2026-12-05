@@ -36,7 +36,8 @@ M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
 Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5),
 Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
-Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
+Spielgefühl-Abnahme offen). Auf „mach das Spiel fertig“ folgen Welt 9–13; gebaut ist der
+Knochenhain (Welt 9, `knochenhain.md`). Die Item-Kette reicht damit bis zum Parlament.
 ADR-002 Schritt 3 ist durch: Das Spiel rendert in 640×360, alle acht gebauten Welten zeichnen mit
 geladenen Sprites auf 32-Pixel-Feldern mit 64-Pixel-Figuren (Ausnahme: Amigo ist in der Frequenz
 ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und Decke müssen

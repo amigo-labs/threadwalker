@@ -1150,6 +1150,34 @@ fn frequenz_completion_sets_flag_and_unlocks_knochenhain() {
     assert!(!hain(&loom), "Rhythmus-Splitter entsperrt den Knochenhain");
 }
 
+/// Spec knochenhain AC-13: Der Erstabschluss des Knochenhains (Knochenmark im
+/// Inventar, Abschluss verbucht) setzt `knochenhain_complete` und entsperrt
+/// das Parlament.
+#[test]
+fn knochenhain_completion_sets_flag_and_unlocks_parlament() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let parlament = |l: &LoomState| l.nodes.iter().find(|n| n.id == "parlament").unwrap().locked;
+    assert!(parlament(&loom), "Parlament ohne Knochenmark gesperrt");
+
+    player.inventory.add("bone_marrow", 1);
+    assert!(player.record_world_completion("knochenhain", 3));
+    assert!(player.has_flag("knochenhain_complete"));
+    loom.sync_with_player(&player);
+    assert!(!parlament(&loom), "Knochenmark entsperrt das Parlament");
+}
+
+/// Spec knochenhain AC-17: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn knochenhain_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::knochenhain::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------

@@ -303,6 +303,7 @@ impl ActiveWorld {
             "amboss" => Box::new(amboss::AmbossWorld::new()),
             "sporenwolke" => Box::new(sporenwolke::SporenwolkeWorld::new()),
             "frequenz" => Box::new(frequenz::FrequenzWorld::new()),
+            "knochenhain" => Box::new(knochenhain::KnochenhainWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 

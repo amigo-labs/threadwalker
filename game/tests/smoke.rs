@@ -375,6 +375,45 @@ fn frequenz_runs_headless_with_shots_and_escape() {
     assert!(!h.game.player.inventory.has("rhythm_shard"));
 }
 
+/// Spec knochenhain: AC-15 (Escape ohne Abschluss), AC-18 (mindestens 3000
+/// Ticks Update/Draw mit Bewegung und Tasten ohne Panic, Bessi dabei).
+#[test]
+fn knochenhain_runs_headless_with_chopping_building_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("rhythm_shard", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("knochenhain");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(
+        world.companion_pos(&h.game.player).is_some(),
+        "echter Knochenhain mit Bessi statt Coming-soon-Platzhalter"
+    );
+    let mut ticks = 0;
+    for i in 0..60 {
+        let dir = [KeyCode::KeyA, KeyCode::KeyW, KeyCode::KeyD, KeyCode::KeyS][i % 4];
+        h.hold(&[dir], 20);
+        h.press(KeyCode::Space);
+        h.press(if i % 3 == 0 {
+            KeyCode::KeyB
+        } else {
+            KeyCode::KeyE
+        });
+        if i == 20 {
+            h.press(KeyCode::KeyN);
+        }
+        ticks += 23;
+    }
+    h.idle(3200 - ticks);
+    assert_eq!(h.game.state, GameState::InWorld("knochenhain".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.worlds_completed.contains("knochenhain"));
+    assert!(!h.game.player.inventory.has("bone_marrow"));
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
@@ -401,6 +440,10 @@ fn loom_with_all_keys() -> Harness {
         "iron_bloom",
         "spore_echo",
         "rhythm_shard",
+        "bone_marrow",
+        "voting_seal",
+        "glass_memory",
+        "inverse_thread",
     ] {
         h.game.player.inventory.add(item, 1);
     }
@@ -471,8 +514,9 @@ fn every_screen_fills_the_whole_view() {
         "amboss",
         "sporenwolke",
         "frequenz",
-        // noch Platzhalter:
         "knochenhain",
+        // noch Platzhalter:
+        "parlament",
     ] {
         assert_eq!(h.game.state, GameState::Loom, "vor {world}");
         h.enter_world(world);
@@ -528,6 +572,7 @@ fn control_hints_sit_in_the_bottom_margin() {
         "amboss",
         "sporenwolke",
         "frequenz",
+        "knochenhain",
     ] {
         h.enter_world(world);
         h.idle(20);

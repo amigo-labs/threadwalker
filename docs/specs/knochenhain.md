@@ -135,27 +135,32 @@ Begriffe:
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
-| AC-15 |      | open   |        |
-| AC-16 |      | open   |        |
-| AC-17 |      | open   |        |
-| AC-18 |      | open   |        |
-| AC-19 |      | open   |        |
+| AC-01 | `ac01_day_one_starts_at_the_spawn_with_no_wood_and_full_fire` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-02 | `ac02_amigo_walks_four_fields_a_second_and_trees_stop_him` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-03 | `ac03_chopping_needs_a_tree_nearby_and_rests_afterwards`, `held_action_from_the_loom_does_nothing_until_released` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-04 | `ac04_barricades_go_on_the_nearest_inner_path_field_for_three_wood` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-05 | `ac05_the_night_comes_after_45_seconds_or_when_called` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-06 | `ac06_roots_spawn_on_every_path_at_the_night_interval` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-07 | `ac07_roots_crawl_and_chew_barricades_once_per_second_however_many` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-08 | `ac08_each_root_at_the_end_burns_one_ember_a_second` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-09 | `ac09_strikes_reach_36_pixels_and_rest_afterwards_and_never_chop` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-10 | `ac10_a_dead_fire_restarts_the_same_night_keeping_wood_and_barricades` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-11 | `ac11_dawn_withers_the_roots_and_the_third_opens_the_gate` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-12 | `ac12_ac13_the_first_tree_completes_with_stars_and_marrow_once` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-13 | `ac12_ac13_the_first_tree_completes_with_stars_and_marrow_once` (game/src/worlds/knochenhain/mod.rs), `knochenhain_completion_sets_flag_and_unlocks_parlament` (game/tests/consistency.rs) | built |        |
+| AC-14 | `ac14_a_reference_player_holds_three_nights_and_reaches_the_tree`, `ac14_doing_nothing_loses_the_fire_in_night_one` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-15 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-16 | `ac16_the_level_file_is_valid_for_editor_and_game`, `ac16_unusable_levels_are_rejected_with_a_reason`, `ac16_disk_file_wins_and_editor_hints_are_set` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-17 | `ac17_sprites_when_loaded_and_rectangles_otherwise_darker_at_night` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-18 | `knochenhain_runs_headless_with_chopping_building_and_escape` (game/tests/smoke.rs, 3200 Ticks), `ac18_bessi_floats_next_to_amigo` (game/src/worlds/knochenhain/mod.rs) | built |        |
+| AC-19 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Tag und Nacht unterscheiden sich deutlich; Wurzeln waren zuerst dunkel auf dunklem Grund schwer zu sehen, der Schleier liegt jetzt unter den Figuren. Aufnahmen `docs/art/fenster-1080p/knochenhain_tag.png`, `knochenhain_nacht.png`. Spielgefühl (Balance der Nächte) offen; echter Monitor nicht geprüft | built |        |
 
 ## Decisions
 
 - 2026-12-05: Auf „mach das Spiel fertig“ der Nutzerin bzw. des Nutzers; Reihenfolge der Item-Kette
   aus `worlds.ron`.
+- 2026-12-05 (spec-build): Tests und Code entstanden in einem Schritt, ohne eigenen roten Lauf. Der
+  Referenzspieler bestand beim ersten Lauf; zwei Tests hatten falsche Erwartungen (die zweite Wurzel
+  erscheint genau nach 6 Sekunden).
+- 2026-12-05 (Fenster-Prüfung): Der Nachtschleier liegt unter Feuer, Wurzeln und Figuren, damit sie
+  nachts zu sehen sind.
