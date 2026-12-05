@@ -29,6 +29,7 @@ nicht in dieser Tabelle.
 | 21 | [inverser-meridian](inverser-meridian.md) – Welt 12: Lügen durchschauen, Orin vergeben | implemented | glaszeit |
 | 22 | [archiv](archiv.md) – Welt 13: Roguelike-Finale, Vela und die Enden | implemented | inverser-meridian |
 | 23 | [orins-tagebuch](orins-tagebuch.md) – Orins sieben Tagebucheinträge im Journal | implemented | glaszeit |
+| 24 | [mark-salbe](mark-salbe.md) – Heilmittel aus dem Knochenhain, wirkt in jeder Welt | todo | knochenhain |
 
 ## Backlog
 

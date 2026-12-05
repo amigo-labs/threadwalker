@@ -798,6 +798,39 @@ fn the_journal_selection_follows_the_arrow_keys() {
     assert_eq!(h.game.journal_selected(), 0, "neu geöffnet steht sie oben");
 }
 
+/// Spec mark-salbe AC-03, AC-04: Im Inventar heilt Enter auf der Mark-Salbe
+/// Amigo ganz und verbraucht eine; ohne Verletzung bleibt sie.
+#[test]
+fn the_marrow_salve_heals_from_the_inventory() {
+    let mut h = loom_with_all_keys();
+    h.game.player.record_world_completion("knochenhain", 3);
+    h.idle(1);
+    assert_eq!(h.game.player.inventory.count("marrow_salve"), 3);
+    h.game.player.hp = 40;
+    h.press(KeyCode::KeyI);
+    let items = threadwalker::ui::inventory_ui::sorted_items(
+        &h.game.player.inventory,
+        &h.game.item_catalog,
+    );
+    let at = items
+        .iter()
+        .position(|(id, _)| id == "marrow_salve")
+        .expect("Salbe in der Liste");
+    for _ in 0..at {
+        h.press(KeyCode::ArrowDown);
+    }
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.player.hp, h.game.player.max_hp, "ganz geheilt");
+    assert_eq!(h.game.player.inventory.count("marrow_salve"), 2);
+    let used = h.game.locale.get("salve_used");
+    assert!(h.game.toast_texts().contains(&used), "Hinweis bestätigt");
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.player.inventory.count("marrow_salve"), 2, "bleibt");
+    let not_needed = h.game.locale.get("salve_not_needed");
+    assert!(h.game.toast_texts().contains(&not_needed));
+    assert!(!h.drawn().is_empty());
+}
+
 /// AC-08 (kabinett-sprites): Das Kabinett läuft headless mit Bewegung und
 /// Schnitt, zeichnet etwas und führt mit Escape zurück zum Loom.
 #[test]

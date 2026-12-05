@@ -172,6 +172,7 @@ impl Threadwalker {
 
         // Journal-Einträge folgen den Story-Flags.
         self.player.sync_orin_journal();
+        self.player.sync_marrow_salve();
         self.player
             .journal
             .sync_with_flags(&self.player.story_flags);
@@ -196,6 +197,11 @@ impl Threadwalker {
             );
             self.push_toast(text);
         }
+    }
+
+    /// Die Texte der wartenden Hinweise (Toasts), älteste zuerst.
+    pub fn toast_texts(&self) -> Vec<String> {
+        self.toasts.iter().map(|(t, _)| t.clone()).collect()
     }
 
     /// Der gewählte Eintrag im Journal-Overlay.
@@ -254,6 +260,18 @@ impl Threadwalker {
                         && self.player.inventory.remove("health_potion", 1)
                     {
                         self.player.hp = (self.player.hp + POTION_HEAL).min(self.player.max_hp);
+                    }
+                    if item_id == "marrow_salve" {
+                        let healed = crate::worlds::apply_marrow_salve(
+                            &mut self.player,
+                            self.active_world.as_mut(),
+                        );
+                        let text = if healed {
+                            self.locale.get("salve_used")
+                        } else {
+                            self.locale.get("salve_not_needed")
+                        };
+                        self.push_toast(text);
                     }
                 }
             }

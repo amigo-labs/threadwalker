@@ -57,7 +57,7 @@ Begriffe:
 ### Out of scope
 
 - Hunger, Durst, Kälte; ein Inventar über Holz hinaus; Gegner außer Wurzeln.
-- Die Mark-Salbe, die in allen Welten heilt (GDD) — braucht ein weltübergreifendes Heilsystem.
+- Die Mark-Salbe, die in allen Welten heilt (GDD) — eigene Spec `mark-salbe.md`.
 
 ## Acceptance criteria
 

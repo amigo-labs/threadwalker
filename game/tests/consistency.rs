@@ -1605,3 +1605,32 @@ fn level_files_flag_exactly_their_wall_layers_as_solid() {
             .unwrap_or_else(|e| panic!("{} im Editor: {e}", path.display()));
     }
 }
+
+/// Spec mark-salbe AC-01, AC-02: drei Salben beim ersten Abschluss des
+/// Knochenhains, einmal, auch für alte Spielstände.
+#[test]
+fn marrow_salves_come_once_with_the_knochenhain() {
+    use threadwalker::player::amigo::MARROW_SALVES;
+    let mut p = PlayerData::default();
+    p.record_world_completion("knochenhain", 2);
+    assert_eq!(p.inventory.count("marrow_salve"), MARROW_SALVES);
+    assert_eq!(MARROW_SALVES, 3);
+    assert!(p.has_flag("marrow_salve_given"));
+    p.inventory.remove("marrow_salve", 2);
+    p.record_world_completion("knochenhain", 3);
+    p.sync_marrow_salve();
+    assert_eq!(p.inventory.count("marrow_salve"), 1, "kein zweites Mal");
+
+    // Alter Spielstand: Welt abgeschlossen, Flag fehlt.
+    let mut old = PlayerData::default();
+    old.worlds_completed.insert("knochenhain".into());
+    old.sync_marrow_salve();
+    old.sync_marrow_salve();
+    assert_eq!(old.inventory.count("marrow_salve"), 3);
+    let catalog = ItemCatalog::load_embedded();
+    let salve = catalog.get("marrow_salve").expect("im Katalog");
+    assert_eq!(salve.source_world, "knochenhain");
+    assert_eq!(catalog.name("marrow_salve"), "Mark-Salbe");
+    let flags = threadwalker::story::flags::FlagRegistry::load_embedded();
+    assert!(flags.is_known("marrow_salve_given"));
+}

@@ -115,18 +115,14 @@ pub fn draw_inventory(
         }
     }
 
-    // Verwenden-Hinweis (aktuell nur Heiltrank)
-    if items
-        .get(selected)
-        .map(|(id, _)| id == "health_potion")
-        .unwrap_or(false)
-    {
-        ctx.draw_text(
-            &locale.get("inventory_use_hint"),
-            90.0,
-            218.0,
-            Color::new(0.5, 0.8, 0.5, 0.9),
-        );
+    // Verwenden-Hinweis (Heiltrank, Mark-Salbe)
+    let hint = match items.get(selected).map(|(id, _)| id.as_str()) {
+        Some("health_potion") => Some(locale.get("inventory_use_hint")),
+        Some("marrow_salve") => Some(locale.get("salve_use_hint")),
+        _ => None,
+    };
+    if let Some(hint) = hint {
+        ctx.draw_text(&hint, 90.0, 218.0, Color::new(0.5, 0.8, 0.5, 0.9));
     }
 }
 
@@ -147,6 +143,7 @@ mod tests {
             "spore_echo",
             "rhythm_shard",
             "bone_marrow",
+            "marrow_salve",
             "voting_seal",
             "glass_memory",
             "inverse_thread",

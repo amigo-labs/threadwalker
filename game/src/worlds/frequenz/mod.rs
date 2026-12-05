@@ -676,6 +676,16 @@ impl World for FrequenzWorld {
         );
     }
 
+    fn heal_with_salve(&mut self, _player: &PlayerData) -> bool {
+        // Die Resonanz ist Amigos Leben hier (Spec mark-salbe, AC-05).
+        if self.resonance < RESONANCE_MAX {
+            self.resonance = RESONANCE_MAX;
+            true
+        } else {
+            false
+        }
+    }
+
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         Some((
             (self.px - 12.0).clamp(4.0, FIELD_W - 4.0),
@@ -1389,5 +1399,15 @@ mod tests {
             (0..20).map(static_frame).collect::<Vec<_>>(),
             [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0]
         );
+    }
+
+    #[test]
+    fn marrow_salve_refills_the_resonance() {
+        let p = PlayerData::default();
+        let mut w = FrequenzWorld::new();
+        w.resonance = 40;
+        assert!(w.heal_with_salve(&p));
+        assert_eq!(w.resonance, RESONANCE_MAX);
+        assert!(!w.heal_with_salve(&p));
     }
 }

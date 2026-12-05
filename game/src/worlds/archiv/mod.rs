@@ -1539,6 +1539,21 @@ impl World for ArchivWorld {
         }
     }
 
+    fn heal_with_salve(&mut self, _player: &PlayerData) -> bool {
+        // Leben des Laufs bzw. im Kampf (Spec mark-salbe, AC-05).
+        match &mut self.phase {
+            Phase::Run { .. } if self.lives < self.max_lives => {
+                self.lives = self.max_lives;
+                true
+            }
+            Phase::Fight(f) if f.hp < FIGHT_LIVES => {
+                f.hp = FIGHT_LIVES;
+                true
+            }
+            _ => false,
+        }
+    }
+
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         match &self.phase {
             Phase::Epilogue {
@@ -2566,5 +2581,60 @@ mod tests {
         assert!(w.companion_pos(&p).is_none(), "Bessi löst sich auf");
         w.phase = Phase::Credits { ending: Ending::A };
         assert!(w.companion_pos(&p).is_none());
+    }
+
+    // --- Spec mark-salbe -----------------------------------------------------
+
+    #[test]
+    fn marrow_salve_refills_the_runs_lives_and_the_fight() {
+        let p = PlayerData::default();
+        let mut w = in_room(Room::Flucht);
+        w.lives = 1;
+        assert!(w.heal_with_salve(&p));
+        assert_eq!(w.lives, w.max_lives);
+        assert!(!w.heal_with_salve(&p), "volle Leben: nichts zu heilen");
+        let mut w = in_fight(&p);
+        fight(&mut w).hp = 2;
+        assert!(w.heal_with_salve(&p));
+        assert_eq!(fight(&mut w).hp, FIGHT_LIVES);
+        w.phase = Phase::Talk {
+            lines: VELA_LINES.to_vec(),
+            line: 0,
+        };
+        assert!(!w.heal_with_salve(&p), "im Gespräch kein Leben zu füllen");
+    }
+
+    #[test]
+    fn marrow_salve_is_used_only_when_amigo_is_hurt() {
+        let mut p = PlayerData::default();
+        p.inventory.add("marrow_salve", 3);
+        let mut w = in_room(Room::Wacht);
+        w.lives = 1;
+        let max = w.max_lives;
+        let mut active = crate::worlds::ActiveWorld {
+            world_id: "archiv".into(),
+            genre: Genre::Roguelike,
+            inner: Box::new(w),
+        };
+        // Volle Lebenspunkte, aber ein Leben fehlt: die Welt heilt.
+        assert!(crate::worlds::apply_marrow_salve(&mut p, Some(&mut active)));
+        assert_eq!(p.inventory.count("marrow_salve"), 2);
+        assert!(!crate::worlds::apply_marrow_salve(
+            &mut p,
+            Some(&mut active)
+        ));
+        assert_eq!(p.inventory.count("marrow_salve"), 2, "nichts zu heilen");
+        // Lebenspunkte unter dem Maximum, ohne Welt (Loom).
+        p.hp = 30;
+        assert!(crate::worlds::apply_marrow_salve(&mut p, None));
+        assert_eq!((p.hp, p.inventory.count("marrow_salve")), (p.max_hp, 1));
+        p.inventory.remove("marrow_salve", 1);
+        p.hp = 30;
+        assert!(
+            !crate::worlds::apply_marrow_salve(&mut p, None),
+            "keine Salbe"
+        );
+        assert_eq!(p.hp, 30);
+        assert!(max > 1);
     }
 }

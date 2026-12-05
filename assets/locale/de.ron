@@ -42,6 +42,9 @@
     "inventory_title": Simple("Inventar"),
     "inventory_empty": Simple("Leer"),
     "inventory_use_hint": Simple("[ENTER] Trinken (+25 LP)"),
+    "salve_use_hint": Simple("[ENTER] Auftragen (heilt ganz)"),
+    "salve_used": Simple("Mark-Salbe aufgetragen – Amigo ist geheilt"),
+    "salve_not_needed": Simple("Amigo ist nicht verletzt – die Salbe bleibt"),
     "overlay_close_hint": Simple("[ESC] Schließen"),
     // --- Stub-Welten ---
     "stub_coming_soon": Simple("In Arbeit..."),
@@ -340,6 +343,10 @@
     "item_bone_marrow": Plural(
         one: "{count} Knochenmark",
         other: "{count} Knochenmark",
+    ),
+    "item_marrow_salve": Plural(
+        one: "{count} Mark-Salbe",
+        other: "{count} Mark-Salben",
     ),
     "item_voting_seal": Plural(
         one: "{count} Stimmsiegel",

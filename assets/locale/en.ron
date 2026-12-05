@@ -42,6 +42,9 @@
     "inventory_title": Simple("Inventory"),
     "inventory_empty": Simple("Empty"),
     "inventory_use_hint": Simple("[ENTER] Drink (+25 HP)"),
+    "salve_use_hint": Simple("[ENTER] Apply (heals fully)"),
+    "salve_used": Simple("Marrow salve applied – Amigo is healed"),
+    "salve_not_needed": Simple("Amigo is not hurt – the salve stays"),
     "overlay_close_hint": Simple("[ESC] Close"),
     // --- Stub Worlds ---
     "stub_coming_soon": Simple("Coming soon..."),
@@ -340,6 +343,10 @@
     "item_bone_marrow": Plural(
         one: "{count} Bone Marrow",
         other: "{count} Bone Marrows",
+    ),
+    "item_marrow_salve": Plural(
+        one: "{count} marrow salve",
+        other: "{count} marrow salves",
     ),
     "item_voting_seal": Plural(
         one: "{count} Voting Seal",

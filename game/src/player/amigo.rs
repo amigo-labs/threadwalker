@@ -43,6 +43,9 @@ pub const ORIN_JOURNAL: [(&str, &str); 7] = [
     ("glaszeit", "orin_journal_7"),
 ];
 
+/// Mark-Salben aus dem Knochenhain (Spec mark-salbe).
+pub const MARROW_SALVES: u32 = 3;
+
 impl PlayerData {
     /// Setzt ein Story-Flag und validiert es (Debug) gegen die FlagRegistry.
     pub fn set_flag(&mut self, flag: &str) {
@@ -80,12 +83,24 @@ impl PlayerData {
             self.set_flag(&format!("{}_complete", world_id));
         }
         self.sync_orin_journal();
+        self.sync_marrow_salve();
         first
     }
 
     /// Setzt die Flags für Orins Tagebuch-Einträge aller abgeschlossenen
     /// Welten (Drehbuch-Umsetzung §1.2). Idempotent; holt sie auch für
     /// Spielstände nach, die die Welt schon vorher abgeschlossen hatten.
+    /// Gibt einmal die Mark-Salben, sobald der Knochenhain abgeschlossen ist,
+    /// auch in alten Spielständen (Spec mark-salbe, AC-01, AC-02).
+    pub fn sync_marrow_salve(&mut self) {
+        if self.worlds_completed.contains("knochenhain")
+            && !self.story_flags.contains("marrow_salve_given")
+        {
+            self.inventory.add("marrow_salve", MARROW_SALVES);
+            self.set_flag("marrow_salve_given");
+        }
+    }
+
     pub fn sync_orin_journal(&mut self) {
         for (world, flag) in ORIN_JOURNAL {
             if self.worlds_completed.contains(world) && !self.story_flags.contains(flag) {
