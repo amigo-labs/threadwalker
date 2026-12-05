@@ -32,7 +32,7 @@ nicht in dieser Tabelle.
 | 24 | [mark-salbe](mark-salbe.md) – Heilmittel aus dem Knochenhain, wirkt in jeder Welt | implemented | knochenhain |
 | 25 | [sprites-glaszeit-archiv](sprites-glaszeit-archiv.md) – Bessere Sprites für Welt 11 und 13 | implemented | glaszeit, archiv |
 | 26 | [sprites-kippfels-frequenz](sprites-kippfels-frequenz.md) – Bessere Sprites für Welt 2 und 8 | implemented | sprites-glaszeit-archiv |
-| 27 | [sprites-kacheln-rostgarten-kabinett-meridian](sprites-kacheln-rostgarten-kabinett-meridian.md) – Bessere Kacheln für Rostgarten, Kabinett, Meridian | todo | sprites-kippfels-frequenz |
+| 27 | [sprites-kacheln-rostgarten-kabinett-meridian](sprites-kacheln-rostgarten-kabinett-meridian.md) – Bessere Kacheln für Rostgarten, Kabinett, Meridian | implemented | sprites-kippfels-frequenz |
 
 ## Backlog
 
