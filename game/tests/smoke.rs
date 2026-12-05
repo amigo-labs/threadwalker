@@ -450,6 +450,37 @@ fn parlament_runs_headless_with_choice_moves_and_escape() {
     assert!(!h.game.player.inventory.has("voting_seal"));
 }
 
+/// Spec glaszeit: AC-10 (Escape ohne Abschluss), AC-13 (mindestens 2000
+/// Ticks Update/Draw mit Tasten ohne Panic, Bessi dabei).
+#[test]
+fn glaszeit_runs_headless_with_time_shifts_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("voting_seal", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("glaszeit");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    let keys = [KeyCode::KeyD, KeyCode::KeyS, KeyCode::KeyA, KeyCode::KeyW];
+    let eras = [
+        KeyCode::Digit1,
+        KeyCode::Digit3,
+        KeyCode::Tab,
+        KeyCode::Digit2,
+    ];
+    for i in 0..80 {
+        h.hold(&[keys[i % 4]], 20);
+        h.press(eras[i % 4]);
+        h.press(KeyCode::Space);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("glaszeit".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.inventory.has("glass_memory"));
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
@@ -552,8 +583,9 @@ fn every_screen_fills_the_whole_view() {
         "frequenz",
         "knochenhain",
         "parlament",
-        // noch Platzhalter:
         "glaszeit",
+        // noch Platzhalter:
+        "inverse_meridian",
     ] {
         assert_eq!(h.game.state, GameState::Loom, "vor {world}");
         h.enter_world(world);
@@ -611,6 +643,7 @@ fn control_hints_sit_in_the_bottom_margin() {
         "frequenz",
         "knochenhain",
         "parlament",
+        "glaszeit",
     ] {
         h.enter_world(world);
         h.idle(20);

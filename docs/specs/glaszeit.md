@@ -100,20 +100,20 @@ Mechanik: Zeitebenen wechseln, um einen Raum zu durchqueren.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
-| AC-09 |      | open   |        |
-| AC-10 |      | open   |        |
-| AC-11 |      | open   |        |
-| AC-12 |      | open   |        |
-| AC-13 |      | open   |        |
-| AC-14 |      | open   |        |
+| AC-01 | `ac01_start_in_the_present_on_the_spawn` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-02 | `ac02_each_era_has_its_own_obstacles` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-03 | `ac03_switching_needs_a_free_box_and_counts` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-04 | `ac04_ac05_the_seed_lies_in_the_past_and_grows_into_a_bridge` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-05 | `ac04_ac05_the_seed_lies_in_the_past_and_grows_into_a_bridge` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-06 | `ac06_ac07_ac08_the_choice_sets_flags_and_completes_with_stars` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-07 | `ac06_ac07_ac08_the_choice_sets_flags_and_completes_with_stars` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-08 | `ac06_ac07_ac08_the_choice_sets_flags_and_completes_with_stars` (game/src/worlds/glaszeit/mod.rs), `glaszeit_completion_sets_flag_and_unlocks_inverse_meridian` (game/tests/consistency.rs) | built |        |
+| AC-09 | `ac09_a_reference_player_solves_the_room_with_four_shifts`, `ac09_without_shifting_the_pedestals_stay_out_of_reach` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-10 | `glaszeit_runs_headless_with_time_shifts_and_escape` (game/tests/smoke.rs) | built |        |
+| AC-11 | `ac11_the_level_file_is_valid_and_bad_ones_are_rejected` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-12 | `ac12_eras_draw_differently_and_fall_back_to_rectangles` (game/src/worlds/glaszeit/mod.rs) | built |        |
+| AC-13 | `glaszeit_runs_headless_with_time_shifts_and_escape` (game/tests/smoke.rs), Bessi in `ac12_eras_draw_differently_and_fall_back_to_rectangles` | built |        |
+| AC-14 | manual: Claude checked im virtuellen 1080p-Fenster (Xvfb, lavapipe), 2026-12-05: Vergangenheit (warm), Gegenwart, Zukunft (kalt, Risse) klar verschieden; Fluss, Hecke, Tür, Geröll und Kluft sind zu erkennen. Aufnahmen `docs/art/fenster-1080p/glaszeit_*.png`. Rätsel nicht von Hand gelöst | built |        |
 
 ## Decisions
 

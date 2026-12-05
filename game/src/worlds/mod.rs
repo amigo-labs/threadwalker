@@ -305,6 +305,7 @@ impl ActiveWorld {
             "frequenz" => Box::new(frequenz::FrequenzWorld::new()),
             "knochenhain" => Box::new(knochenhain::KnochenhainWorld::new()),
             "parlament" => Box::new(parlament::ParlamentWorld::new()),
+            "glaszeit" => Box::new(glaszeit::GlaszeitWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 

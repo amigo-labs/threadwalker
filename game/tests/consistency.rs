@@ -1205,6 +1205,42 @@ fn parlament_sprites_exist_as_aseprite_files() {
     }
 }
 
+/// Spec glaszeit AC-08: Der Erstabschluss der Glaszeit setzt
+/// `glaszeit_complete` und entsperrt mit der Glaserinnerung den Inversen
+/// Meridian.
+#[test]
+fn glaszeit_completion_sets_flag_and_unlocks_inverse_meridian() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let inv = |l: &LoomState| {
+        l.nodes
+            .iter()
+            .find(|n| n.id == "inverse_meridian")
+            .unwrap()
+            .locked
+    };
+    assert!(inv(&loom), "Inverser Meridian ohne Glaserinnerung gesperrt");
+    player.inventory.add("glass_memory", 1);
+    assert!(player.record_world_completion("glaszeit", 3));
+    assert!(player.has_flag("glaszeit_complete"));
+    loom.sync_with_player(&player);
+    assert!(
+        !inv(&loom),
+        "Glaserinnerung entsperrt den Inversen Meridian"
+    );
+}
+
+/// Spec glaszeit AC-12: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn glaszeit_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::glaszeit::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
