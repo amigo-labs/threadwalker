@@ -1634,3 +1634,152 @@ fn marrow_salves_come_once_with_the_knochenhain() {
     let flags = threadwalker::story::flags::FlagRegistry::load_embedded();
     assert!(flags.is_known("marrow_salve_given"));
 }
+
+// --- Spec sprites-glaszeit-archiv -------------------------------------------
+
+fn sprite_frames(name: &str) -> amigo_engine::amigo_assets::AsepriteData {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../assets/sprites")
+        .join(format!("{name}.aseprite"));
+    amigo_engine::amigo_assets::load_aseprite(&path).unwrap_or_else(|e| panic!("{name}: {e:?}"))
+}
+
+fn luminance(p: &[u8]) -> f32 {
+    (0.2126 * p[0] as f32 + 0.7152 * p[1] as f32 + 0.0722 * p[2] as f32) / 255.0
+}
+
+/// Ein Bild als Breite, Höhe und RGBA-Bytes.
+fn frame_raw(data: &amigo_engine::amigo_assets::AsepriteData, i: usize) -> (u32, u32, Vec<u8>) {
+    let f = &data.frames[i];
+    (f.width(), f.height(), f.as_raw().clone())
+}
+
+/// Farben einer Kachel und der größte Anteil einer Farbe.
+fn colour_stats((w, h, raw): &(u32, u32, Vec<u8>)) -> (usize, f32) {
+    let mut counts: std::collections::HashMap<&[u8], usize> = std::collections::HashMap::new();
+    for p in raw.chunks(4) {
+        *counts.entry(p).or_default() += 1;
+    }
+    let max = counts.values().copied().max().unwrap_or(0) as f32;
+    (counts.len(), max / (*w * *h) as f32)
+}
+
+/// Anteil dunkler Pixel unter den deckenden Randpixeln (deckend, mit
+/// durchsichtigem oder fehlendem Nachbarn) und die Zahl der Farben.
+fn outline_stats((w, h, raw): &(u32, u32, Vec<u8>)) -> (f32, usize) {
+    let (w, h) = (*w as i32, *h as i32);
+    let px = |x: i32, y: i32| &raw[((y * w + x) * 4) as usize..((y * w + x) * 4 + 4) as usize];
+    let opaque = |x: i32, y: i32| x >= 0 && y >= 0 && x < w && y < h && px(x, y)[3] >= 200;
+    let (mut edge, mut dark) = (0, 0);
+    let mut colours = std::collections::HashSet::new();
+    for y in 0..h {
+        for x in 0..w {
+            if !opaque(x, y) {
+                continue;
+            }
+            colours.insert(px(x, y));
+            if !(opaque(x - 1, y) && opaque(x + 1, y) && opaque(x, y - 1) && opaque(x, y + 1)) {
+                edge += 1;
+                if luminance(px(x, y)) < 0.3 {
+                    dark += 1;
+                }
+            }
+        }
+    }
+    (dark as f32 / edge.max(1) as f32, colours.len())
+}
+
+const NEW_SPRITES: [(&str, u32, u32, usize); 13] = [
+    ("glaszeit/tiles", 32, 32, 11),
+    ("glaszeit/samen", 32, 32, 1),
+    ("glaszeit/kristall_kind", 32, 48, 1),
+    ("glaszeit/kristall_klang", 32, 48, 1),
+    ("archiv/tiles", 32, 32, 5),
+    ("archiv/schatten", 32, 48, 1),
+    ("archiv/schatten_gold", 32, 48, 1),
+    ("archiv/kern", 48, 48, 1),
+    ("archiv/splitter", 32, 32, 1),
+    ("archiv/datenkugel", 16, 16, 1),
+    ("archiv/knoten", 32, 32, 1),
+    ("archiv/ausgang", 32, 32, 1),
+    ("archiv/vela", 96, 96, 1),
+];
+
+/// sprites-glaszeit-archiv AC-01: Namen, Bildgröße und Bildzahl bleiben.
+#[test]
+fn renewed_sprites_keep_their_size_and_frame_count() {
+    for (name, w, h, frames) in NEW_SPRITES {
+        let data = sprite_frames(name);
+        assert_eq!((data.width, data.height), (w, h), "{name}");
+        assert_eq!(data.frames.len(), frames, "{name}");
+    }
+}
+
+/// sprites-glaszeit-archiv AC-02: Bodenkacheln haben Struktur.
+#[test]
+fn floor_tiles_have_texture() {
+    for (name, frames) in [
+        ("glaszeit/tiles", &[0, 1, 2][..]),
+        ("archiv/tiles", &[0, 2, 3, 4][..]),
+    ] {
+        let data = sprite_frames(name);
+        for &i in frames {
+            let (colours, share) = colour_stats(&frame_raw(&data, i));
+            assert!(colours >= 8, "{name} Bild {i}: nur {colours} Farben");
+            assert!(
+                share <= 0.6,
+                "{name} Bild {i}: eine Farbe deckt {:.0} %",
+                share * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-glaszeit-archiv AC-03: Figuren und Objekte haben Umriss und Schattierung.
+#[test]
+fn figures_have_a_dark_outline_and_shading() {
+    for name in [
+        "archiv/schatten",
+        "archiv/schatten_gold",
+        "archiv/kern",
+        "archiv/splitter",
+        "archiv/datenkugel",
+        "archiv/knoten",
+        "archiv/ausgang",
+        "archiv/vela",
+        "glaszeit/samen",
+        "glaszeit/kristall_kind",
+        "glaszeit/kristall_klang",
+    ] {
+        let data = sprite_frames(name);
+        let (dark, colours) = outline_stats(&frame_raw(&data, 0));
+        assert!(
+            dark >= 0.85,
+            "{name}: nur {:.0} % dunkler Rand",
+            dark * 100.0
+        );
+        assert!(colours >= 6, "{name}: nur {colours} Farben");
+    }
+}
+
+/// sprites-glaszeit-archiv AC-04: Hindernisse der Glaszeit unterscheiden sich.
+#[test]
+fn glaszeit_obstacles_look_different() {
+    let data = sprite_frames("glaszeit/tiles");
+    for a in 3..=10 {
+        for b in (a + 1)..=10 {
+            let (fa, fb) = (frame_raw(&data, a).2, frame_raw(&data, b).2);
+            let same = fa
+                .chunks(4)
+                .zip(fb.chunks(4))
+                .filter(|(p, q)| p == q)
+                .count();
+            let share = same as f32 / (32.0 * 32.0);
+            assert!(
+                share <= 0.7,
+                "Bilder {a} und {b} zu {:.0} % gleich",
+                share * 100.0
+            );
+        }
+    }
+}
