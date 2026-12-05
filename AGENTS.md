@@ -36,7 +36,11 @@ M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
 Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5),
 Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
 `docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
-Spielgefühl-Abnahme offen). Die Item-Kette reicht damit bis zum Knochenhain.
+Spielgefühl-Abnahme offen). Auf „mach das Spiel fertig“ folgten Welt 9–13: Knochenhain
+(`knochenhain.md`), Parlament (`parlament.md`), Glaszeit (`glaszeit.md`), Inverser Meridian
+(`inverser-meridian.md`) und das Archiv (`archiv.md`: Roguelike-Lauf durch drei Fragment-Räume,
+Gespräch mit Vela, Ende A mit Kampf oder geheimes Ende B, Epilog, Abspann). Alle 13 Welten sind
+damit spielbar, die Geschichte hat ihr Ende.
 ADR-002 Schritt 3 ist durch: Das Spiel rendert in 640×360, alle acht gebauten Welten zeichnen mit
 geladenen Sprites auf 32-Pixel-Feldern mit 64-Pixel-Figuren (Ausnahme: Amigo ist in der Frequenz
 ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und Decke müssen
@@ -106,6 +110,8 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 - **Die Kante eines festen Felds gehört zum Fels.** Eine Box, deren Unterkante genau auf
   `Reihe * TILE` liegt, steckt für die Kollision schon drin und bewegt sich nicht mehr. Start- und
   Testpositionen brauchen eine Haaresbreite Abstand (Kippfels: 0,1 Pixel).
+- **Ein Spielstand trägt eine CRC32-Prüfsumme in `meta.json`.** Wer `data.json` für eine Prüfung im
+  Fenster von Hand ändert, muss `checksum` neu berechnen (`zlib.crc32`), sonst lädt F9 nichts.
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 

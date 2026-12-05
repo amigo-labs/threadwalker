@@ -80,6 +80,28 @@ pub trait World {
 
     /// Stellt einen mit `snapshot` erzeugten Zustand wieder her.
     fn restore(&mut self, _data: &[u8]) {}
+
+    /// Die Mark-Salbe füllt Amigos eigenes Leben in dieser Welt auf (Leben,
+    /// Resonanz …). `true`, wenn etwas fehlte und aufgefüllt wurde. Welten
+    /// ohne eigenes Leben behalten die Vorgabe (Spec mark-salbe, AC-05).
+    fn heal_with_salve(&mut self, _player: &PlayerData) -> bool {
+        false
+    }
+}
+
+/// Trägt eine Mark-Salbe auf, wenn Amigo verletzt ist: Lebenspunkte aufs
+/// Maximum, die aktive Welt füllt ihr Leben auf, eine Salbe wird verbraucht.
+/// Ohne Verletzung bleibt sie (Spec mark-salbe, AC-03, AC-04).
+pub fn apply_marrow_salve(player: &mut PlayerData, world: Option<&mut ActiveWorld>) -> bool {
+    if !player.inventory.has("marrow_salve") {
+        return false;
+    }
+    let world_healed = world.is_some_and(|w| w.inner.heal_with_salve(player));
+    if !world_healed && player.hp >= player.max_hp {
+        return false;
+    }
+    player.hp = player.max_hp;
+    player.inventory.remove("marrow_salve", 1)
 }
 
 /// Rückgabewert von World::update – steuert Zustandsübergänge.
@@ -303,6 +325,11 @@ impl ActiveWorld {
             "amboss" => Box::new(amboss::AmbossWorld::new()),
             "sporenwolke" => Box::new(sporenwolke::SporenwolkeWorld::new()),
             "frequenz" => Box::new(frequenz::FrequenzWorld::new()),
+            "knochenhain" => Box::new(knochenhain::KnochenhainWorld::new()),
+            "parlament" => Box::new(parlament::ParlamentWorld::new()),
+            "glaszeit" => Box::new(glaszeit::GlaszeitWorld::new()),
+            "inverse_meridian" => Box::new(inverse_meridian::InverseMeridianWorld::new()),
+            "archiv" => Box::new(archiv::ArchivWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 

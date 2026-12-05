@@ -79,8 +79,8 @@ pub enum JournalCategory {
 }
 
 impl Journal {
-    /// Journal mit den Einträgen des Vertical Slice (M1).
-    /// TODO(M4): Journal-Pacing laut Drehbuch (7 Orin-Einträge) datengetrieben.
+    /// Journal mit den Einträgen des Vertical Slice (M1) und Orins sieben
+    /// Tagebucheinträgen (Spec orins-tagebuch).
     pub fn with_default_entries() -> Self {
         let entry =
             |id: &str, title: &str, text: &str, cat: JournalCategory, flag: &str| JournalEntry {
@@ -127,6 +127,55 @@ impl Journal {
                     "Erinnerungen einer sterbenden Gottheit, in Schubladen sortiert. Nur lebendes Licht hilft.",
                     JournalCategory::World,
                     "kabinett_complete",
+                ),
+                entry(
+                    "journal_orin_1",
+                    "Orins Tagebuch #1",
+                    "Gefunden auf einem schwebenden Fels: Tag 12. Er hat mir heute seinen Arm gezeigt, wie ein Kind eine Zeichnung zeigt. „Guck mal, Orin. Er leuchtet, wenn ich traurig bin.“ Ich konnte ihn nicht ansehen. Nicht den Arm – den Jungen. Aber er hat gelacht. Für heute reicht das.",
+                    JournalCategory::Lore,
+                    "orin_journal_1",
+                ),
+                entry(
+                    "journal_orin_2",
+                    "Orins Tagebuch #2",
+                    "In einer verschlossenen Schublade: Tag 89. Er hat gefragt, ob er eine Familie hatte. Ich habe gelogen und „wahrscheinlich“ gesagt. Die Wahrheit ist: Ich weiß es. Ich habe sie gesehen. Kurz bevor ich den Befehl ausgeführt habe.",
+                    JournalCategory::Lore,
+                    "orin_journal_2",
+                ),
+                entry(
+                    "journal_orin_3",
+                    "Orins Tagebuch #3",
+                    "In einen Amboss graviert: Tag 154. Ich wollte ihm beibringen, die Fäden zu sehen. Er hat den Kupferarm ausgestreckt: „Da! Ein Faden!“ Es war eine Wäscheleine. Ich habe gelacht. Zum ersten Mal seit Jahren.",
+                    JournalCategory::Lore,
+                    "orin_journal_3",
+                ),
+                entry(
+                    "journal_orin_4",
+                    "Orins Tagebuch #4",
+                    "Eine Audiobotschaft, Orins Stimme bricht: Ich war ein Archivar. Ich habe Welten gelöscht und es Wartung genannt. Deine Welt war mein erster Auftrag. Du warst drei. Alles außer dir – dein Arm hat sich am Riss festgekrallt. Vergib mir. Oder nicht. Beides ist mehr, als ich verdiene.",
+                    JournalCategory::Lore,
+                    "orin_journal_4",
+                ),
+                entry(
+                    "journal_orin_5",
+                    "Orins Tagebuch #5",
+                    "Auf einen Knochen geritzt: Deine Welt war die erste, die ich gelöscht habe. Du hattest ein Stofftier. Blau, mit einem Ohr. Ich habe es behalten. Es liegt in der Höhle, wo die Knochen singen. Es hieß „Nori“. Ich weiß nicht, warum mir das das Herz bricht.",
+                    JournalCategory::Lore,
+                    "orin_journal_5",
+                ),
+                entry(
+                    "journal_orin_6",
+                    "Orins Tagebuch #6",
+                    "In den Sockel einer Krähenstatue geritzt: Tag 78. Der Rat fragte, ob die Löschungen notwendig seien. Ich sagte ja. Ab wann wird eine Lüge, die man oft genug erzählt, zur Wahrheit? Bei dreiunddreißig. So viele habe ich gelöscht, bevor ich aufhörte, es eine Lüge zu nennen.",
+                    JournalCategory::Lore,
+                    "orin_journal_6",
+                ),
+                entry(
+                    "journal_orin_7",
+                    "Orins Tagebuch #7",
+                    "In einem Zeitkristall: Ich habe Amigo heute zum letzten Mal gesehen, in einem Zeitfragment. Er war älter, der Arm bedeckte seinen halben Körper. Und er lächelte – sein echtes Lächeln. Entweder hat er gewonnen. Oder er hat aufgehört zu kämpfen. Beides bricht mir das Herz.",
+                    JournalCategory::Lore,
+                    "orin_journal_7",
                 ),
             ],
         }

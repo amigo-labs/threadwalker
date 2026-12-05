@@ -375,6 +375,163 @@ fn frequenz_runs_headless_with_shots_and_escape() {
     assert!(!h.game.player.inventory.has("rhythm_shard"));
 }
 
+/// Spec knochenhain: AC-15 (Escape ohne Abschluss), AC-18 (mindestens 3000
+/// Ticks Update/Draw mit Bewegung und Tasten ohne Panic, Bessi dabei).
+#[test]
+fn knochenhain_runs_headless_with_chopping_building_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("rhythm_shard", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("knochenhain");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(
+        world.companion_pos(&h.game.player).is_some(),
+        "echter Knochenhain mit Bessi statt Coming-soon-Platzhalter"
+    );
+    let mut ticks = 0;
+    for i in 0..60 {
+        let dir = [KeyCode::KeyA, KeyCode::KeyW, KeyCode::KeyD, KeyCode::KeyS][i % 4];
+        h.hold(&[dir], 20);
+        h.press(KeyCode::Space);
+        h.press(if i % 3 == 0 {
+            KeyCode::KeyB
+        } else {
+            KeyCode::KeyE
+        });
+        if i == 20 {
+            h.press(KeyCode::KeyN);
+        }
+        ticks += 23;
+    }
+    h.idle(3200 - ticks);
+    assert_eq!(h.game.state, GameState::InWorld("knochenhain".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.worlds_completed.contains("knochenhain"));
+    assert!(!h.game.player.inventory.has("bone_marrow"));
+}
+
+/// Spec parlament: AC-12 (Escape ohne Abschluss), AC-15 (mindestens 3000
+/// Ticks Update/Draw mit Tasten ohne Panic, Bessi dabei).
+#[test]
+fn parlament_runs_headless_with_choice_moves_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("bone_marrow", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("parlament");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    h.idle(2);
+    h.press(KeyCode::KeyS);
+    h.press(KeyCode::Space);
+    let keys = [
+        KeyCode::KeyD,
+        KeyCode::Space,
+        KeyCode::KeyD,
+        KeyCode::Space,
+        KeyCode::Space,
+        KeyCode::KeyS,
+        KeyCode::KeyX,
+        KeyCode::Enter,
+    ];
+    for i in 0..300 {
+        h.press(keys[i % keys.len()]);
+        h.idle(9);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("parlament".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.inventory.has("voting_seal"));
+}
+
+/// Spec glaszeit: AC-10 (Escape ohne Abschluss), AC-13 (mindestens 2000
+/// Ticks Update/Draw mit Tasten ohne Panic, Bessi dabei).
+#[test]
+fn glaszeit_runs_headless_with_time_shifts_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("voting_seal", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("glaszeit");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    let keys = [KeyCode::KeyD, KeyCode::KeyS, KeyCode::KeyA, KeyCode::KeyW];
+    let eras = [
+        KeyCode::Digit1,
+        KeyCode::Digit3,
+        KeyCode::Tab,
+        KeyCode::Digit2,
+    ];
+    for i in 0..100 {
+        h.hold(&[keys[i % 4]], 20);
+        h.press(eras[i % 4]);
+        h.press(KeyCode::Space);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("glaszeit".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.inventory.has("glass_memory"));
+}
+
+/// Spec inverser-meridian: AC-12 (Escape ohne Abschluss), AC-15 (mindestens
+/// 2000 Ticks Update/Draw ohne Panic, Bessi dabei).
+#[test]
+fn inverse_meridian_runs_headless_with_talk_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("glass_memory", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("inverse_meridian");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    let keys = [KeyCode::KeyA, KeyCode::KeyW, KeyCode::KeyD, KeyCode::KeyS];
+    for i in 0..80 {
+        h.hold(&[keys[i % 4]], 24);
+        h.press(KeyCode::Space);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("inverse_meridian".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.inventory.has("inverse_thread"));
+}
+
+/// Spec archiv: AC-16 (Escape ohne Abschluss, Splitter bleiben), AC-19
+/// (mindestens 3000 Ticks Update/Draw ohne Panic, Bessi dabei).
+#[test]
+fn archiv_runs_headless_with_keys_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("inverse_thread", 1);
+    h.game.player.set_flag("bessi_found");
+    h.game.player.set_flag("archiv_splitter_flucht");
+    h.idle(1);
+    h.enter_world("archiv");
+    h.idle(1);
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    let keys = [KeyCode::KeyD, KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS];
+    for i in 0..120 {
+        h.hold(&[keys[i % 4]], 24);
+        h.press(KeyCode::Space);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("archiv".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.has_flag("archiv_complete"));
+    assert!(h.game.player.has_flag("archiv_splitter_flucht"));
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
@@ -401,6 +558,10 @@ fn loom_with_all_keys() -> Harness {
         "iron_bloom",
         "spore_echo",
         "rhythm_shard",
+        "bone_marrow",
+        "voting_seal",
+        "glass_memory",
+        "inverse_thread",
     ] {
         h.game.player.inventory.add(item, 1);
     }
@@ -471,8 +632,11 @@ fn every_screen_fills_the_whole_view() {
         "amboss",
         "sporenwolke",
         "frequenz",
-        // noch Platzhalter:
         "knochenhain",
+        "parlament",
+        "glaszeit",
+        "inverse_meridian",
+        "archiv",
     ] {
         assert_eq!(h.game.state, GameState::Loom, "vor {world}");
         h.enter_world(world);
@@ -528,6 +692,11 @@ fn control_hints_sit_in_the_bottom_margin() {
         "amboss",
         "sporenwolke",
         "frequenz",
+        "knochenhain",
+        "parlament",
+        "glaszeit",
+        "inverse_meridian",
+        "archiv",
     ] {
         h.enter_world(world);
         h.idle(20);
@@ -546,6 +715,120 @@ fn control_hints_sit_in_the_bottom_margin() {
         assert!(glyphs_below >= 10, "{world}: Hinweis nicht im unteren Rand");
         h.press(KeyCode::Escape);
     }
+}
+
+/// Fenster-Befund: Texte von Loom und Welt schienen durch Journal und
+/// Inventar, weil die Engine Schrift auf Ebene 100 zeichnet und die Panels auf
+/// Ebene 0 lagen. Das Panel muss nach dem Sortieren über allem Früheren und
+/// unter seiner eigenen Schrift liegen.
+#[test]
+fn overlays_cover_the_text_beneath_them() {
+    let mut h = loom_with_all_keys();
+    h.game.player.set_flag("bessi_found");
+    for (key, w, hgt) in [(KeyCode::KeyJ, 360.0, 210.0), (KeyCode::KeyI, 320.0, 190.0)] {
+        h.press(key);
+        let sprites = h.drawn();
+        let at = sprites
+            .iter()
+            .position(|s| s.width == w && s.height == hgt)
+            .expect("Overlay-Panel");
+        let panel = sprites[at].z_order;
+        let beneath = sprites[..at].iter().map(|s| s.z_order).max().unwrap_or(0);
+        assert!(
+            panel >= beneath,
+            "{key:?}: Panel {panel} unter Ebene {beneath}"
+        );
+        assert!(
+            sprites[at + 1..].iter().all(|s| s.z_order >= panel),
+            "{key:?}: Overlay-Inhalt unter dem Panel"
+        );
+        h.press(key);
+    }
+}
+
+/// Spec orins-tagebuch AC-04: Im offenen Journal wählt ↑/↓ einen Eintrag,
+/// die Auswahl bleibt an den Grenzen stehen und tut bei leerem Journal nichts.
+#[test]
+fn the_journal_selection_follows_the_arrow_keys() {
+    let mut h = loom_with_all_keys();
+    for e in &mut h.game.player.journal.entries {
+        e.discovered = false;
+    }
+    h.press(KeyCode::KeyJ);
+    assert!(h.game.journal_open());
+    h.press(KeyCode::ArrowDown);
+    assert_eq!(h.game.journal_selected(), 0, "leeres Journal: nichts");
+    h.press(KeyCode::KeyJ);
+
+    for k in 1..=7 {
+        h.game.player.set_flag(&format!("orin_journal_{k}"));
+    }
+    h.idle(1);
+    let count = h
+        .game
+        .player
+        .journal
+        .entries
+        .iter()
+        .filter(|e| e.discovered)
+        .count();
+    assert!(count >= 7, "die sieben Tagebuch-Einträge sind entdeckt");
+    h.press(KeyCode::KeyJ);
+    assert!(h.game.journal_open());
+    h.press(KeyCode::ArrowUp);
+    assert_eq!(h.game.journal_selected(), 0, "oben bleibt sie stehen");
+    for _ in 0..3 {
+        h.press(KeyCode::ArrowDown);
+    }
+    assert_eq!(h.game.journal_selected(), 3);
+    h.press(KeyCode::ArrowUp);
+    assert_eq!(h.game.journal_selected(), 2);
+    for _ in 0..count + 5 {
+        h.press(KeyCode::ArrowDown);
+    }
+    assert_eq!(
+        h.game.journal_selected(),
+        count - 1,
+        "unten bleibt sie stehen"
+    );
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::KeyJ);
+    assert!(!h.game.journal_open());
+    h.press(KeyCode::KeyJ);
+    assert_eq!(h.game.journal_selected(), 0, "neu geöffnet steht sie oben");
+}
+
+/// Spec mark-salbe AC-03, AC-04: Im Inventar heilt Enter auf der Mark-Salbe
+/// Amigo ganz und verbraucht eine; ohne Verletzung bleibt sie.
+#[test]
+fn the_marrow_salve_heals_from_the_inventory() {
+    let mut h = loom_with_all_keys();
+    h.game.player.record_world_completion("knochenhain", 3);
+    h.idle(1);
+    assert_eq!(h.game.player.inventory.count("marrow_salve"), 3);
+    h.game.player.hp = 40;
+    h.press(KeyCode::KeyI);
+    let items = threadwalker::ui::inventory_ui::sorted_items(
+        &h.game.player.inventory,
+        &h.game.item_catalog,
+    );
+    let at = items
+        .iter()
+        .position(|(id, _)| id == "marrow_salve")
+        .expect("Salbe in der Liste");
+    for _ in 0..at {
+        h.press(KeyCode::ArrowDown);
+    }
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.player.hp, h.game.player.max_hp, "ganz geheilt");
+    assert_eq!(h.game.player.inventory.count("marrow_salve"), 2);
+    let used = h.game.locale.get("salve_used");
+    assert!(h.game.toast_texts().contains(&used), "Hinweis bestätigt");
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.player.inventory.count("marrow_salve"), 2, "bleibt");
+    let not_needed = h.game.locale.get("salve_not_needed");
+    assert!(h.game.toast_texts().contains(&not_needed));
+    assert!(!h.drawn().is_empty());
 }
 
 /// AC-08 (kabinett-sprites): Das Kabinett läuft headless mit Bewegung und

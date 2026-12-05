@@ -64,6 +64,13 @@
             stackable: true,
         ),
         (
+            id: "marrow_salve",
+            name: "Mark-Salbe",
+            description: "Heilt Amigo in jeder Welt ganz. Aus dem Mark des Knochenhains.",
+            source_world: "knochenhain",
+            stackable: true,
+        ),
+        (
             id: "voting_seal",
             name: "Stimmsiegel",
             description: "Verleiht das Recht, gehört zu werden. Aus dem Parlament.",

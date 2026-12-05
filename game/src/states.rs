@@ -60,6 +60,8 @@ pub struct Threadwalker {
 
     // UI-Overlays (Journal/Inventar) + Toast-Hinweise.
     show_journal: bool,
+    /// Gewählter Eintrag im Journal-Overlay (UI-Zustand, nicht gespeichert).
+    journal_selected: usize,
     show_inventory: bool,
     inventory_selected: usize,
     toasts: Vec<(String, f32)>,
@@ -95,6 +97,7 @@ impl Threadwalker {
             arm_progression: ArmProgression::load_embedded(),
             item_catalog: ItemCatalog::load_embedded(),
             show_journal: false,
+            journal_selected: 0,
             show_inventory: false,
             inventory_selected: 0,
             toasts: Vec::new(),
@@ -168,6 +171,8 @@ impl Threadwalker {
         update_bessi_form(&mut self.bessi, &mut self.player, &self.finale_worlds);
 
         // Journal-Einträge folgen den Story-Flags.
+        self.player.sync_orin_journal();
+        self.player.sync_marrow_salve();
         self.player
             .journal
             .sync_with_flags(&self.player.story_flags);
@@ -194,12 +199,40 @@ impl Threadwalker {
         }
     }
 
+    /// Die Texte der wartenden Hinweise (Toasts), älteste zuerst.
+    pub fn toast_texts(&self) -> Vec<String> {
+        self.toasts.iter().map(|(t, _)| t.clone()).collect()
+    }
+
+    /// Der gewählte Eintrag im Journal-Overlay.
+    pub fn journal_selected(&self) -> usize {
+        self.journal_selected
+    }
+
+    /// Ob das Journal-Overlay offen ist.
+    pub fn journal_open(&self) -> bool {
+        self.show_journal
+    }
+
     /// Verarbeitet Input, solange ein Overlay (Journal/Inventar) offen ist.
     /// Gibt true zurück, wenn ein Overlay den Input konsumiert hat.
     fn handle_overlay_input(&mut self, ctx: &mut GameContext) -> bool {
         if self.show_journal {
             if ctx.input.pressed(KeyCode::Escape) {
                 self.show_journal = false;
+            }
+            let count = self
+                .player
+                .journal
+                .entries
+                .iter()
+                .filter(|e| e.discovered)
+                .count();
+            if ctx.input.pressed(KeyCode::ArrowUp) {
+                self.journal_selected = self.journal_selected.saturating_sub(1);
+            }
+            if ctx.input.pressed(KeyCode::ArrowDown) && self.journal_selected + 1 < count {
+                self.journal_selected += 1;
             }
             return true;
         }
@@ -227,6 +260,18 @@ impl Threadwalker {
                         && self.player.inventory.remove("health_potion", 1)
                     {
                         self.player.hp = (self.player.hp + POTION_HEAL).min(self.player.max_hp);
+                    }
+                    if item_id == "marrow_salve" {
+                        let healed = crate::worlds::apply_marrow_salve(
+                            &mut self.player,
+                            self.active_world.as_mut(),
+                        );
+                        let text = if healed {
+                            self.locale.get("salve_used")
+                        } else {
+                            self.locale.get("salve_not_needed")
+                        };
+                        self.push_toast(text);
                     }
                 }
             }
@@ -271,6 +316,9 @@ impl Threadwalker {
 
 /// Die Spielschrift: AmigoPixel der Engine, erweitert um Umlaute, ß und
 /// Gedankenstriche (`assets/fonts/erweitern.py`).
+/// Zeichenebene der Overlays: die der Engine-Schrift (`draw_text`).
+const OVERLAY_Z: i32 = 100;
+
 const GAME_FONT: &[u8] = include_bytes!("../../assets/fonts/threadwalker_pixel.ttf");
 /// Native Größe der 5×7-Schrift, wie die eingebaute Schrift der Engine.
 const GAME_FONT_PX: f32 = 7.0;
@@ -447,6 +495,7 @@ impl Game for Threadwalker {
             if ctx.input.pressed(KeyCode::KeyJ) {
                 self.show_journal = !self.show_journal;
                 self.show_inventory = false;
+                self.journal_selected = 0;
             }
             if ctx.input.pressed(KeyCode::KeyI) {
                 let open = !self.show_inventory;
@@ -615,10 +664,20 @@ impl Game for Threadwalker {
             }
         }
 
-        // Overlays über Loom/Welt.
-        if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
+        // Overlays über Loom/Welt. Die Engine zeichnet Schrift auf Ebene 100
+        // (`draw_text`); auf derselben Ebene deckt das später gezeichnete
+        // Panel die Schrift darunter ab, seine eigene Schrift liegt darüber.
+        if matches!(self.state, GameState::Loom | GameState::InWorld(_))
+            && (self.show_journal || self.show_inventory)
+        {
+            ctx.set_z(OVERLAY_Z);
             if self.show_journal {
-                journal_ui::draw_journal(ctx, &self.player.journal, &self.locale);
+                journal_ui::draw_journal(
+                    ctx,
+                    &self.player.journal,
+                    self.journal_selected,
+                    &self.locale,
+                );
             }
             if self.show_inventory {
                 inventory_ui::draw_inventory(
@@ -631,7 +690,10 @@ impl Game for Threadwalker {
             }
         }
 
+        // Toasts liegen über allem, auch über offenen Overlays.
+        ctx.set_z(OVERLAY_Z);
         self.draw_toasts(ctx);
+        ctx.set_z(0);
     }
 }
 

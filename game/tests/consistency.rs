@@ -901,6 +901,72 @@ fn journal_unlocks_via_flags() {
     );
 }
 
+/// Spec orins-tagebuch AC-01, AC-03: Der Erstabschluss der sieben Welten legt
+/// je einen Eintrag aus Orins Tagebuch frei, in der Reihenfolge des Drehbuchs.
+#[test]
+fn orin_journal_entries_follow_world_completion() {
+    let worlds = [
+        "kippfels",
+        "kabinett",
+        "amboss",
+        "frequenz",
+        "knochenhain",
+        "parlament",
+        "glaszeit",
+    ];
+    let mut player = PlayerData::default();
+    assert!(player.record_world_completion("meridian", 3));
+    assert!(!player
+        .story_flags
+        .iter()
+        .any(|f| f.starts_with("orin_journal")));
+    for (i, world) in worlds.iter().enumerate() {
+        assert!(player.record_world_completion(world, 2));
+        let flag = format!("orin_journal_{}", i + 1);
+        assert!(player.has_flag(&flag), "{world} → {flag}");
+        player.journal.sync_with_flags(&player.story_flags);
+        let entry = player
+            .journal
+            .entries
+            .iter()
+            .find(|e| e.id == format!("journal_orin_{}", i + 1))
+            .expect("Eintrag existiert");
+        assert!(entry.discovered, "{}", entry.id);
+        assert_eq!(entry.title, format!("Orins Tagebuch #{}", i + 1));
+    }
+    let orin = player
+        .journal
+        .entries
+        .iter()
+        .filter(|e| e.id.starts_with("journal_orin") && e.discovered)
+        .count();
+    assert_eq!(orin, 7);
+}
+
+/// Spec orins-tagebuch AC-02: Ein alter Spielstand mit abgeschlossenen Welten
+/// bekommt die Flags beim nächsten Tick.
+#[test]
+fn orin_journal_flags_reach_old_saves() {
+    use amigo_engine::prelude::{Game, GameContext};
+    use threadwalker::states::Threadwalker;
+
+    let mut ctx = GameContext::new(threadwalker::SCREEN_W, threadwalker::SCREEN_H, "assets");
+    let mut game = Threadwalker::new();
+    game.init(&mut ctx);
+    game.player.worlds_completed.insert("amboss".into());
+    game.player.worlds_completed.insert("glaszeit".into());
+    game.update(&mut ctx);
+    assert!(game.player.has_flag("orin_journal_3"));
+    assert!(game.player.has_flag("orin_journal_7"));
+    assert!(!game.player.has_flag("orin_journal_1"));
+    assert!(game
+        .player
+        .journal
+        .entries
+        .iter()
+        .any(|e| e.id == "journal_orin_7" && e.discovered));
+}
+
 #[test]
 fn journal_saves_only_ids_and_reads_legacy_saves() {
     // Neue Form: nur entdeckte IDs, keine Texte im Save.
@@ -1150,6 +1216,168 @@ fn frequenz_completion_sets_flag_and_unlocks_knochenhain() {
     assert!(!hain(&loom), "Rhythmus-Splitter entsperrt den Knochenhain");
 }
 
+/// Spec knochenhain AC-13: Der Erstabschluss des Knochenhains (Knochenmark im
+/// Inventar, Abschluss verbucht) setzt `knochenhain_complete` und entsperrt
+/// das Parlament.
+#[test]
+fn knochenhain_completion_sets_flag_and_unlocks_parlament() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let parlament = |l: &LoomState| l.nodes.iter().find(|n| n.id == "parlament").unwrap().locked;
+    assert!(parlament(&loom), "Parlament ohne Knochenmark gesperrt");
+
+    player.inventory.add("bone_marrow", 1);
+    assert!(player.record_world_completion("knochenhain", 3));
+    assert!(player.has_flag("knochenhain_complete"));
+    loom.sync_with_player(&player);
+    assert!(!parlament(&loom), "Knochenmark entsperrt das Parlament");
+}
+
+/// Spec knochenhain AC-17: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn knochenhain_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::knochenhain::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
+/// Spec parlament AC-10: Der Erstabschluss des Parlaments (Stimmsiegel im
+/// Inventar, Abschluss verbucht) setzt `parlament_complete` und entsperrt die
+/// Glaszeit.
+#[test]
+fn parlament_completion_sets_flag_and_unlocks_glaszeit() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let glas = |l: &LoomState| l.nodes.iter().find(|n| n.id == "glaszeit").unwrap().locked;
+    assert!(glas(&loom), "Glaszeit ohne Stimmsiegel gesperrt");
+    player.inventory.add("voting_seal", 1);
+    assert!(player.record_world_completion("parlament", 3));
+    assert!(player.has_flag("parlament_complete"));
+    loom.sync_with_player(&player);
+    assert!(!glas(&loom), "Stimmsiegel entsperrt die Glaszeit");
+}
+
+/// Spec parlament AC-14: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn parlament_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::parlament::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
+/// Spec glaszeit AC-08: Der Erstabschluss der Glaszeit setzt
+/// `glaszeit_complete` und entsperrt mit der Glaserinnerung den Inversen
+/// Meridian.
+#[test]
+fn glaszeit_completion_sets_flag_and_unlocks_inverse_meridian() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let inv = |l: &LoomState| {
+        l.nodes
+            .iter()
+            .find(|n| n.id == "inverse_meridian")
+            .unwrap()
+            .locked
+    };
+    assert!(inv(&loom), "Inverser Meridian ohne Glaserinnerung gesperrt");
+    player.inventory.add("glass_memory", 1);
+    assert!(player.record_world_completion("glaszeit", 3));
+    assert!(player.has_flag("glaszeit_complete"));
+    loom.sync_with_player(&player);
+    assert!(
+        !inv(&loom),
+        "Glaserinnerung entsperrt den Inversen Meridian"
+    );
+}
+
+/// Spec glaszeit AC-12: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn glaszeit_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::glaszeit::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
+/// Spec inverser-meridian AC-09: Der Erstabschluss setzt
+/// `inverse_meridian_complete` und entsperrt mit dem Inversen Faden das Archiv.
+#[test]
+fn inverse_meridian_completion_sets_flag_and_unlocks_archiv() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let archiv = |l: &LoomState| l.nodes.iter().find(|n| n.id == "archiv").unwrap().locked;
+    assert!(archiv(&loom), "Archiv ohne Inversen Faden gesperrt");
+    player.inventory.add("inverse_thread", 1);
+    assert!(player.record_world_completion("inverse_meridian", 3));
+    assert!(player.has_flag("inverse_meridian_complete"));
+    loom.sync_with_player(&player);
+    assert!(!archiv(&loom), "Inverser Faden entsperrt das Archiv");
+}
+
+/// Spec inverser-meridian AC-14: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn inverse_meridian_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::inverse_meridian::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
+/// Spec archiv AC-13: Der Erstabschluss setzt `archiv_complete`; die Splitter-
+/// und Ende-Flags sind registriert.
+#[test]
+fn archiv_completion_sets_flag_and_its_flags_are_registered() {
+    let mut player = PlayerData::default();
+    assert!(player.record_world_completion("archiv", 3));
+    assert!(player.has_flag("archiv_complete"));
+    let flags = include_str!("../../assets/data/story_flags.ron");
+    for flag in [
+        "archiv_splitter_sprung",
+        "archiv_splitter_flucht",
+        "archiv_splitter_wacht",
+        "secret_ending_available",
+        "ending_a_chosen",
+        "ending_b_chosen",
+        "all_worlds_complete",
+        "vela_first_seen",
+    ] {
+        assert!(flags.contains(&format!("\"{flag}\"")), "{flag} fehlt");
+    }
+}
+
+/// Spec archiv AC-09: Die Gegenstände des geheimen Endes sind genau die der
+/// Welten 2–12 aus `worlds.ron`.
+#[test]
+fn archiv_secret_items_are_the_world_chain() {
+    let worlds = include_str!("../../assets/data/worlds.ron");
+    for item in threadwalker::worlds::archiv::CHAIN_ITEMS {
+        assert!(
+            worlds.contains(&format!("required_items: [\"{item}\"]")),
+            "{item} ist kein Schlüssel der Item-Kette"
+        );
+    }
+}
+
+/// Spec archiv AC-18: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn archiv_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::archiv::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
@@ -1219,8 +1447,16 @@ fn default_font_has_a_glyph_for_every_character_in_texts_and_data() {
         include_str!("../../assets/data/arm_progression.ron"),
         include_str!("../../assets/data/story_flags.ron"),
     ];
+    // Die Journal-Texte stehen im Code (orins-tagebuch AC-03).
+    let journal: String = threadwalker::player::journal::Journal::with_default_entries()
+        .entries
+        .iter()
+        .map(|e| format!("{}{}", e.title, e.text))
+        .collect();
     let mut missing: Vec<char> = sources
         .iter()
+        .copied()
+        .chain([journal.as_str()])
         .flat_map(|s| s.chars())
         .filter(|c| !c.is_whitespace() && !c.is_control())
         .filter(|c| font.glyph(*c).is_none_or(|g| g.width <= 0.0))
@@ -1368,4 +1604,300 @@ fn level_files_flag_exactly_their_wall_layers_as_solid() {
         amigo_engine::amigo_core::level::load_level(&path)
             .unwrap_or_else(|e| panic!("{} im Editor: {e}", path.display()));
     }
+}
+
+/// Spec mark-salbe AC-01, AC-02: drei Salben beim ersten Abschluss des
+/// Knochenhains, einmal, auch für alte Spielstände.
+#[test]
+fn marrow_salves_come_once_with_the_knochenhain() {
+    use threadwalker::player::amigo::MARROW_SALVES;
+    let mut p = PlayerData::default();
+    p.record_world_completion("knochenhain", 2);
+    assert_eq!(p.inventory.count("marrow_salve"), MARROW_SALVES);
+    assert_eq!(MARROW_SALVES, 3);
+    assert!(p.has_flag("marrow_salve_given"));
+    p.inventory.remove("marrow_salve", 2);
+    p.record_world_completion("knochenhain", 3);
+    p.sync_marrow_salve();
+    assert_eq!(p.inventory.count("marrow_salve"), 1, "kein zweites Mal");
+
+    // Alter Spielstand: Welt abgeschlossen, Flag fehlt.
+    let mut old = PlayerData::default();
+    old.worlds_completed.insert("knochenhain".into());
+    old.sync_marrow_salve();
+    old.sync_marrow_salve();
+    assert_eq!(old.inventory.count("marrow_salve"), 3);
+    let catalog = ItemCatalog::load_embedded();
+    let salve = catalog.get("marrow_salve").expect("im Katalog");
+    assert_eq!(salve.source_world, "knochenhain");
+    assert_eq!(catalog.name("marrow_salve"), "Mark-Salbe");
+    let flags = threadwalker::story::flags::FlagRegistry::load_embedded();
+    assert!(flags.is_known("marrow_salve_given"));
+}
+
+// --- Spec sprites-glaszeit-archiv -------------------------------------------
+
+fn sprite_frames(name: &str) -> amigo_engine::amigo_assets::AsepriteData {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../assets/sprites")
+        .join(format!("{name}.aseprite"));
+    amigo_engine::amigo_assets::load_aseprite(&path).unwrap_or_else(|e| panic!("{name}: {e:?}"))
+}
+
+fn luminance(p: &[u8]) -> f32 {
+    (0.2126 * p[0] as f32 + 0.7152 * p[1] as f32 + 0.0722 * p[2] as f32) / 255.0
+}
+
+/// Ein Bild als Breite, Höhe und RGBA-Bytes.
+fn frame_raw(data: &amigo_engine::amigo_assets::AsepriteData, i: usize) -> (u32, u32, Vec<u8>) {
+    let f = &data.frames[i];
+    (f.width(), f.height(), f.as_raw().clone())
+}
+
+/// Farben einer Kachel und der größte Anteil einer Farbe.
+fn colour_stats((w, h, raw): &(u32, u32, Vec<u8>)) -> (usize, f32) {
+    let mut counts: std::collections::HashMap<&[u8], usize> = std::collections::HashMap::new();
+    for p in raw.chunks(4) {
+        *counts.entry(p).or_default() += 1;
+    }
+    let max = counts.values().copied().max().unwrap_or(0) as f32;
+    (counts.len(), max / (*w * *h) as f32)
+}
+
+/// Anteil dunkler Pixel unter den deckenden Randpixeln (deckend, mit
+/// durchsichtigem oder fehlendem Nachbarn) und die Zahl der Farben.
+fn outline_stats((w, h, raw): &(u32, u32, Vec<u8>)) -> (f32, usize) {
+    let (w, h) = (*w as i32, *h as i32);
+    let px = |x: i32, y: i32| &raw[((y * w + x) * 4) as usize..((y * w + x) * 4 + 4) as usize];
+    let opaque = |x: i32, y: i32| x >= 0 && y >= 0 && x < w && y < h && px(x, y)[3] >= 200;
+    let (mut edge, mut dark) = (0, 0);
+    let mut colours = std::collections::HashSet::new();
+    for y in 0..h {
+        for x in 0..w {
+            if !opaque(x, y) {
+                continue;
+            }
+            colours.insert(px(x, y));
+            if !(opaque(x - 1, y) && opaque(x + 1, y) && opaque(x, y - 1) && opaque(x, y + 1)) {
+                edge += 1;
+                if luminance(px(x, y)) < 0.3 {
+                    dark += 1;
+                }
+            }
+        }
+    }
+    (dark as f32 / edge.max(1) as f32, colours.len())
+}
+
+const NEW_SPRITES: [(&str, u32, u32, usize); 13] = [
+    ("glaszeit/tiles", 32, 32, 11),
+    ("glaszeit/samen", 32, 32, 1),
+    ("glaszeit/kristall_kind", 32, 48, 1),
+    ("glaszeit/kristall_klang", 32, 48, 1),
+    ("archiv/tiles", 32, 32, 5),
+    ("archiv/schatten", 32, 48, 1),
+    ("archiv/schatten_gold", 32, 48, 1),
+    ("archiv/kern", 48, 48, 1),
+    ("archiv/splitter", 32, 32, 1),
+    ("archiv/datenkugel", 16, 16, 1),
+    ("archiv/knoten", 32, 32, 1),
+    ("archiv/ausgang", 32, 32, 1),
+    ("archiv/vela", 96, 96, 1),
+];
+
+/// sprites-glaszeit-archiv AC-01: Namen, Bildgröße und Bildzahl bleiben.
+#[test]
+fn renewed_sprites_keep_their_size_and_frame_count() {
+    for (name, w, h, frames) in NEW_SPRITES {
+        let data = sprite_frames(name);
+        assert_eq!((data.width, data.height), (w, h), "{name}");
+        assert_eq!(data.frames.len(), frames, "{name}");
+    }
+}
+
+/// sprites-glaszeit-archiv AC-02: Bodenkacheln haben Struktur.
+#[test]
+fn floor_tiles_have_texture() {
+    for (name, frames) in [
+        ("glaszeit/tiles", &[0, 1, 2][..]),
+        ("archiv/tiles", &[0, 2, 3, 4][..]),
+    ] {
+        let data = sprite_frames(name);
+        for &i in frames {
+            let (colours, share) = colour_stats(&frame_raw(&data, i));
+            assert!(colours >= 8, "{name} Bild {i}: nur {colours} Farben");
+            assert!(
+                share <= 0.6,
+                "{name} Bild {i}: eine Farbe deckt {:.0} %",
+                share * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-glaszeit-archiv AC-03: Figuren und Objekte haben Umriss und Schattierung.
+#[test]
+fn figures_have_a_dark_outline_and_shading() {
+    for name in [
+        "archiv/schatten",
+        "archiv/schatten_gold",
+        "archiv/kern",
+        "archiv/splitter",
+        "archiv/datenkugel",
+        "archiv/knoten",
+        "archiv/ausgang",
+        "archiv/vela",
+        "glaszeit/samen",
+        "glaszeit/kristall_kind",
+        "glaszeit/kristall_klang",
+    ] {
+        let data = sprite_frames(name);
+        let (dark, colours) = outline_stats(&frame_raw(&data, 0));
+        assert!(
+            dark >= 0.85,
+            "{name}: nur {:.0} % dunkler Rand",
+            dark * 100.0
+        );
+        assert!(colours >= 6, "{name}: nur {colours} Farben");
+    }
+}
+
+/// sprites-glaszeit-archiv AC-04: Hindernisse der Glaszeit unterscheiden sich.
+#[test]
+fn glaszeit_obstacles_look_different() {
+    let data = sprite_frames("glaszeit/tiles");
+    for a in 3..=10 {
+        for b in (a + 1)..=10 {
+            let (fa, fb) = (frame_raw(&data, a).2, frame_raw(&data, b).2);
+            let same = fa
+                .chunks(4)
+                .zip(fb.chunks(4))
+                .filter(|(p, q)| p == q)
+                .count();
+            let share = same as f32 / (32.0 * 32.0);
+            assert!(
+                share <= 0.7,
+                "Bilder {a} und {b} zu {:.0} % gleich",
+                share * 100.0
+            );
+        }
+    }
+}
+
+// --- Spec sprites-kippfels-frequenz -----------------------------------------
+
+/// Mittlere Helligkeit der deckenden Pixel.
+fn mean_luminance((_, _, raw): &(u32, u32, Vec<u8>)) -> f32 {
+    let px: Vec<&[u8]> = raw.chunks(4).filter(|p| p[3] >= 200).collect();
+    px.iter().map(|p| luminance(p)).sum::<f32>() / px.len().max(1) as f32
+}
+
+fn same_share(a: &(u32, u32, Vec<u8>), b: &(u32, u32, Vec<u8>)) -> f32 {
+    let same =
+        a.2.chunks(4)
+            .zip(b.2.chunks(4))
+            .filter(|(p, q)| p == q)
+            .count();
+    same as f32 / (a.0 * a.1) as f32
+}
+
+/// sprites-kippfels-frequenz AC-01: Namen, Bildgröße und Bildzahl bleiben.
+#[test]
+fn kippfels_and_frequenz_sprites_keep_their_size() {
+    for (name, w, h, frames) in [
+        ("kippfels/tiles", 32, 32, 4),
+        ("kippfels/hintergrund", 640, 360, 1),
+        ("kippfels/wegpunkt", 32, 32, 1),
+        ("kippfels/kristall", 32, 32, 1),
+        ("kippfels/anker", 16, 16, 1),
+        ("kippfels/anker_nah", 16, 16, 1),
+        ("frequenz/hintergrund", 640, 360, 1),
+        ("frequenz/licht", 24, 24, 1),
+        ("frequenz/dissonanz", 24, 24, 2),
+        ("frequenz/static", 48, 40, 3),
+        ("frequenz/schuss_stark", 8, 16, 1),
+        ("frequenz/schuss_schwach", 4, 10, 1),
+    ] {
+        let data = sprite_frames(name);
+        assert_eq!(
+            (data.width, data.height, data.frames.len()),
+            (w, h, frames),
+            "{name}"
+        );
+    }
+}
+
+/// sprites-kippfels-frequenz AC-02: Felskacheln mit Struktur.
+#[test]
+fn kippfels_rock_tiles_have_texture() {
+    let data = sprite_frames("kippfels/tiles");
+    for i in 0..3 {
+        let (colours, share) = colour_stats(&frame_raw(&data, i));
+        assert!(
+            colours >= 8 && share <= 0.6,
+            "Bild {i}: {colours} Farben, {:.0} %",
+            share * 100.0
+        );
+    }
+}
+
+/// sprites-kippfels-frequenz AC-03: Umriss und Schattierung.
+#[test]
+fn kippfels_and_frequenz_figures_have_outlines() {
+    for (name, frames) in [
+        ("kippfels/wegpunkt", 1),
+        ("kippfels/kristall", 1),
+        ("kippfels/anker", 1),
+        ("kippfels/anker_nah", 1),
+        ("frequenz/dissonanz", 2),
+        ("frequenz/static", 3),
+    ] {
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            let (dark, colours) = outline_stats(&frame_raw(&data, i));
+            assert!(
+                dark >= 0.85,
+                "{name} Bild {i}: {:.0} % dunkler Rand",
+                dark * 100.0
+            );
+            assert!(colours >= 6, "{name} Bild {i}: {colours} Farben");
+        }
+    }
+}
+
+/// sprites-kippfels-frequenz AC-04: Hintergründe mit Tiefe, dunkel.
+#[test]
+fn kippfels_and_frequenz_backgrounds_have_depth() {
+    for name in ["kippfels/hintergrund", "frequenz/hintergrund"] {
+        let f = frame_raw(&sprite_frames(name), 0);
+        let (colours, share) = colour_stats(&f);
+        assert!(colours >= 24, "{name}: {colours} Farben");
+        assert!(
+            share <= 0.35,
+            "{name}: eine Farbe deckt {:.0} %",
+            share * 100.0
+        );
+        assert!(mean_luminance(&f) < 0.3, "{name}: zu hell");
+    }
+}
+
+/// sprites-kippfels-frequenz AC-05: Anker in Reichweite heller.
+#[test]
+fn the_near_anchor_is_brighter() {
+    let far = mean_luminance(&frame_raw(&sprite_frames("kippfels/anker"), 0));
+    let near = mean_luminance(&frame_raw(&sprite_frames("kippfels/anker_nah"), 0));
+    assert!(near >= far + 0.1, "nah {near:.2}, fern {far:.2}");
+}
+
+/// sprites-kippfels-frequenz AC-06: Flackerbilder unterscheiden sich.
+#[test]
+fn static_and_dissonance_frames_differ() {
+    let st = sprite_frames("frequenz/static");
+    for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+        let s = same_share(&frame_raw(&st, a), &frame_raw(&st, b));
+        assert!(s <= 0.7, "Static {a}/{b}: {:.0} % gleich", s * 100.0);
+    }
+    let di = sprite_frames("frequenz/dissonanz");
+    let s = same_share(&frame_raw(&di, 0), &frame_raw(&di, 1));
+    assert!(s <= 0.7, "Dissonanz: {:.0} % gleich", s * 100.0);
 }

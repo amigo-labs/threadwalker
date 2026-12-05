@@ -21,3 +21,4 @@ assets/audio/**/*.wav
 
 # Secrets
 .env
+__pycache__/
