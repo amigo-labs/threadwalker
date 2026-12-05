@@ -414,6 +414,42 @@ fn knochenhain_runs_headless_with_chopping_building_and_escape() {
     assert!(!h.game.player.inventory.has("bone_marrow"));
 }
 
+/// Spec parlament: AC-12 (Escape ohne Abschluss), AC-15 (mindestens 3000
+/// Ticks Update/Draw mit Tasten ohne Panic, Bessi dabei).
+#[test]
+fn parlament_runs_headless_with_choice_moves_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("bone_marrow", 1);
+    h.game.player.set_flag("bessi_found");
+    h.idle(1);
+    h.enter_world("parlament");
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    h.idle(2);
+    h.press(KeyCode::KeyS);
+    h.press(KeyCode::Space);
+    let keys = [
+        KeyCode::KeyD,
+        KeyCode::Space,
+        KeyCode::KeyD,
+        KeyCode::Space,
+        KeyCode::Space,
+        KeyCode::KeyS,
+        KeyCode::KeyX,
+        KeyCode::Enter,
+    ];
+    for i in 0..300 {
+        h.press(keys[i % keys.len()]);
+        h.idle(9);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("parlament".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.inventory.has("voting_seal"));
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
@@ -515,8 +551,9 @@ fn every_screen_fills_the_whole_view() {
         "sporenwolke",
         "frequenz",
         "knochenhain",
-        // noch Platzhalter:
         "parlament",
+        // noch Platzhalter:
+        "glaszeit",
     ] {
         assert_eq!(h.game.state, GameState::Loom, "vor {world}");
         h.enter_world(world);
@@ -573,6 +610,7 @@ fn control_hints_sit_in_the_bottom_margin() {
         "sporenwolke",
         "frequenz",
         "knochenhain",
+        "parlament",
     ] {
         h.enter_world(world);
         h.idle(20);

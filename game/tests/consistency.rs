@@ -1178,6 +1178,33 @@ fn knochenhain_sprites_exist_as_aseprite_files() {
     }
 }
 
+/// Spec parlament AC-10: Der Erstabschluss des Parlaments (Stimmsiegel im
+/// Inventar, Abschluss verbucht) setzt `parlament_complete` und entsperrt die
+/// Glaszeit.
+#[test]
+fn parlament_completion_sets_flag_and_unlocks_glaszeit() {
+    let mut player = PlayerData::default();
+    let mut loom = LoomState::from_registry();
+    loom.sync_with_player(&player);
+    let glas = |l: &LoomState| l.nodes.iter().find(|n| n.id == "glaszeit").unwrap().locked;
+    assert!(glas(&loom), "Glaszeit ohne Stimmsiegel gesperrt");
+    player.inventory.add("voting_seal", 1);
+    assert!(player.record_world_completion("parlament", 3));
+    assert!(player.has_flag("parlament_complete"));
+    loom.sync_with_player(&player);
+    assert!(!glas(&loom), "Stimmsiegel entsperrt die Glaszeit");
+}
+
+/// Spec parlament AC-14: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn parlament_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::parlament::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------

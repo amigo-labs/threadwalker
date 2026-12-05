@@ -1,0 +1,92 @@
+(
+    name: "parlament",
+    width: 12,
+    height: 8,
+    tile_size: 32,
+    layers: [
+        (
+            name: "boden",
+            tiles: [
+                1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+                2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+                1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+                2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+                1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+                2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+                1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+                2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+            ],
+            visible: true,
+        ),
+        (
+            name: "aeste",
+            tiles: [
+                0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 3, 0, 0, 3, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 3, 0, 0, 3, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            ],
+            visible: true,
+            solid: true,
+        ),
+    ],
+    entities: [
+        (
+            entity_type: "kraehe",
+            x: 48.0,
+            y: 80.0,
+            properties: {},
+        ),
+        (
+            entity_type: "kraehe",
+            x: 48.0,
+            y: 144.0,
+            properties: {},
+        ),
+        (
+            entity_type: "kraehe",
+            x: 48.0,
+            y: 208.0,
+            properties: {},
+        ),
+        (
+            entity_type: "sevra",
+            x: 80.0,
+            y: 112.0,
+            properties: {},
+        ),
+        (
+            entity_type: "schatten",
+            x: 336.0,
+            y: 48.0,
+            properties: {},
+        ),
+        (
+            entity_type: "schatten",
+            x: 336.0,
+            y: 112.0,
+            properties: {},
+        ),
+        (
+            entity_type: "schatten",
+            x: 336.0,
+            y: 176.0,
+            properties: {},
+        ),
+        (
+            entity_type: "schatten",
+            x: 368.0,
+            y: 144.0,
+            properties: {},
+        ),
+    ],
+    paths: [],
+    zones: [],
+    metadata: {
+        "tileset": "parlament/tiles",
+    },
+)

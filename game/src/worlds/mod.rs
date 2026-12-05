@@ -304,6 +304,7 @@ impl ActiveWorld {
             "sporenwolke" => Box::new(sporenwolke::SporenwolkeWorld::new()),
             "frequenz" => Box::new(frequenz::FrequenzWorld::new()),
             "knochenhain" => Box::new(knochenhain::KnochenhainWorld::new()),
+            "parlament" => Box::new(parlament::ParlamentWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 
