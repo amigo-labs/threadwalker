@@ -307,6 +307,7 @@ impl ActiveWorld {
             "parlament" => Box::new(parlament::ParlamentWorld::new()),
             "glaszeit" => Box::new(glaszeit::GlaszeitWorld::new()),
             "inverse_meridian" => Box::new(inverse_meridian::InverseMeridianWorld::new()),
+            "archiv" => Box::new(archiv::ArchivWorld::new()),
             _ => Box::new(StubWorld::new(world_id, &genre)),
         };
 

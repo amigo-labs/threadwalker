@@ -505,6 +505,33 @@ fn inverse_meridian_runs_headless_with_talk_and_escape() {
     assert!(!h.game.player.inventory.has("inverse_thread"));
 }
 
+/// Spec archiv: AC-16 (Escape ohne Abschluss, Splitter bleiben), AC-19
+/// (mindestens 3000 Ticks Update/Draw ohne Panic, Bessi dabei).
+#[test]
+fn archiv_runs_headless_with_keys_and_escape() {
+    let mut h = Harness::new();
+    h.press(KeyCode::Enter);
+    h.game.player.inventory.add("inverse_thread", 1);
+    h.game.player.set_flag("bessi_found");
+    h.game.player.set_flag("archiv_splitter_flucht");
+    h.idle(1);
+    h.enter_world("archiv");
+    h.idle(1);
+    let world = h.game.active_world.as_ref().expect("aktive Welt");
+    assert!(world.companion_pos(&h.game.player).is_some());
+    let keys = [KeyCode::KeyD, KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS];
+    for i in 0..120 {
+        h.hold(&[keys[i % 4]], 24);
+        h.press(KeyCode::Space);
+    }
+    assert_eq!(h.game.state, GameState::InWorld("archiv".into()));
+    assert!(!h.drawn().is_empty());
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(!h.game.player.has_flag("archiv_complete"));
+    assert!(h.game.player.has_flag("archiv_splitter_flucht"));
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------
@@ -609,7 +636,6 @@ fn every_screen_fills_the_whole_view() {
         "parlament",
         "glaszeit",
         "inverse_meridian",
-        // noch Platzhalter:
         "archiv",
     ] {
         assert_eq!(h.game.state, GameState::Loom, "vor {world}");
@@ -670,6 +696,7 @@ fn control_hints_sit_in_the_bottom_margin() {
         "parlament",
         "glaszeit",
         "inverse_meridian",
+        "archiv",
     ] {
         h.enter_world(world);
         h.idle(20);

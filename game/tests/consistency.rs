@@ -1267,6 +1267,51 @@ fn inverse_meridian_sprites_exist_as_aseprite_files() {
     }
 }
 
+/// Spec archiv AC-13: Der Erstabschluss setzt `archiv_complete`; die Splitter-
+/// und Ende-Flags sind registriert.
+#[test]
+fn archiv_completion_sets_flag_and_its_flags_are_registered() {
+    let mut player = PlayerData::default();
+    assert!(player.record_world_completion("archiv", 3));
+    assert!(player.has_flag("archiv_complete"));
+    let flags = include_str!("../../assets/data/story_flags.ron");
+    for flag in [
+        "archiv_splitter_sprung",
+        "archiv_splitter_flucht",
+        "archiv_splitter_wacht",
+        "secret_ending_available",
+        "ending_a_chosen",
+        "ending_b_chosen",
+        "all_worlds_complete",
+        "vela_first_seen",
+    ] {
+        assert!(flags.contains(&format!("\"{flag}\"")), "{flag} fehlt");
+    }
+}
+
+/// Spec archiv AC-09: Die Gegenstände des geheimen Endes sind genau die der
+/// Welten 2–12 aus `worlds.ron`.
+#[test]
+fn archiv_secret_items_are_the_world_chain() {
+    let worlds = include_str!("../../assets/data/worlds.ron");
+    for item in threadwalker::worlds::archiv::CHAIN_ITEMS {
+        assert!(
+            worlds.contains(&format!("required_items: [\"{item}\"]")),
+            "{item} ist kein Schlüssel der Item-Kette"
+        );
+    }
+}
+
+/// Spec archiv AC-18: Für jeden Sprite-Namen liegt eine `.aseprite`-Datei vor.
+#[test]
+fn archiv_sprites_exist_as_aseprite_files() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/sprites");
+    for (name, _, _) in threadwalker::worlds::archiv::SPRITES {
+        let path = dir.join(format!("{name}.aseprite"));
+        assert!(path.is_file(), "{} fehlt", path.display());
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Spec aufloesung-640x360
 // ---------------------------------------------------------------------------

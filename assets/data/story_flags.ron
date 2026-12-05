@@ -19,6 +19,9 @@
         (id: "glaszeit_complete", description: "Glaszeit abgeschlossen"),
         (id: "inverse_meridian_complete", description: "Inverser Meridian abgeschlossen"),
         (id: "archiv_complete", description: "Das Archiv der Gelöschten abgeschlossen"),
+        (id: "archiv_splitter_sprung", description: "Archiv-Splitter aus dem Sprung-Fragment gefunden"),
+        (id: "archiv_splitter_flucht", description: "Archiv-Splitter aus dem Flucht-Fragment gefunden"),
+        (id: "archiv_splitter_wacht", description: "Archiv-Splitter aus dem Wacht-Fragment gefunden"),
 
         // === Bessi ===
         (id: "bessi_found", description: "Bessi im Rostgarten gefunden (Welt 3)"),
