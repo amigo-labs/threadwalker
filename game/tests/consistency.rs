@@ -1998,3 +1998,69 @@ fn meridian_walls_and_roof_differ_from_cobbles() {
         );
     }
 }
+
+/// Die Objekte von Rostgarten und Kabinett mit Größe, Bildzahl und Animation.
+const WORLD_OBJECTS: [(&str, u32, u32, usize, Option<&str>); 5] = [
+    ("rostgarten/creep", 24, 24, 2, Some("lauf")),
+    ("rostgarten/kern", 32, 48, 1, None),
+    ("rostgarten/turm", 32, 40, 1, None),
+    ("rostgarten/turm_verbunden", 32, 40, 1, None),
+    ("kabinett/erinnerung", 32, 32, 2, Some("zucken")),
+];
+
+/// sprites-objekte-rostgarten-kabinett AC-01: Größe, Bildzahl, Animation bleiben.
+#[test]
+fn world_objects_keep_size_and_animation() {
+    for (name, w, h, frames, tag) in WORLD_OBJECTS {
+        let data = sprite_frames(name);
+        assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
+        for f in &data.frames {
+            assert_eq!((f.width(), f.height()), (w, h), "{name}");
+        }
+        if let Some(tag) = tag {
+            assert!(
+                data.animations
+                    .iter()
+                    .any(|a| a.name.ends_with(&format!("/{tag}"))),
+                "{name}: Animation {tag} fehlt"
+            );
+        }
+    }
+}
+
+/// sprites-objekte-rostgarten-kabinett AC-02: Umriss und Schattierung.
+#[test]
+fn world_objects_have_outlines_and_shading() {
+    for (name, _, _, frames, _) in WORLD_OBJECTS {
+        let data = sprite_frames(name);
+        for i in 0..frames {
+            let (dark, colours) = outline_stats(&frame_raw(&data, i));
+            assert!(
+                dark >= 0.85 && colours >= 12,
+                "{name} Bild {i}: {:.0} % Umriss, {colours} Farben",
+                dark * 100.0
+            );
+        }
+    }
+}
+
+/// sprites-objekte-rostgarten-kabinett AC-03: Der verbundene Turm leuchtet.
+#[test]
+fn linked_tower_is_brighter() {
+    let free = mean_luminance(&frame_raw(&sprite_frames("rostgarten/turm"), 0));
+    let linked = mean_luminance(&frame_raw(&sprite_frames("rostgarten/turm_verbunden"), 0));
+    assert!(
+        linked >= free + 0.03,
+        "verbunden {linked:.3}, frei {free:.3}"
+    );
+}
+
+/// sprites-objekte-rostgarten-kabinett AC-04: Laufen und Zucken sind zu sehen.
+#[test]
+fn creep_and_memory_frames_differ() {
+    for name in ["rostgarten/creep", "kabinett/erinnerung"] {
+        let data = sprite_frames(name);
+        let s = same_share(&frame_raw(&data, 0), &frame_raw(&data, 1));
+        assert!(s <= 0.9, "{name}: {:.0} % gleich", s * 100.0);
+    }
+}

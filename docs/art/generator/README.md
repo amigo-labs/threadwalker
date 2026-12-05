@@ -11,6 +11,7 @@ gezeichnet; die Skripte halten fest, wie sie entsteht, und erzeugen bei jedem La
 | `kippfels.py` | `assets/sprites/kippfels/` (Fels, Dornen, Abgrund-Hintergrund, Wegpunkt, Kristall, Anker) |
 | `frequenz.py` | `assets/sprites/frequenz/` (Hintergrund, Lichtpunkt, Dissonanz, Static, Schüsse) |
 | `kacheln.py` | Kachelblätter `rostgarten/tiles`, `kabinett/tiles`, `meridian/tiles` (auch im Inversen Meridian) |
+| `objekte.py` | `rostgarten/` Creep, Kern, Türme; `kabinett/erinnerung` (mit Animationen) |
 | `pixel.py` | gemeinsame Helfer: Schattierung, Umriss, Rauschen, Schein, Speichern |
 | `mcp.py` | kleiner MCP-Client für `pincel-mcp` |
 
