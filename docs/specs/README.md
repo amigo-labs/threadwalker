@@ -37,6 +37,7 @@ nicht in dieser Tabelle.
 | 29 | [sprites-sporenwolke-meer](sprites-sporenwolke-meer.md) – Bessere Kacheln und Pilze für die Sporenwolke, Wasser für das Meer | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 | 30 | [sprites-amboss](sprites-amboss.md) – Bessere Schmiedehalle für den Amboss | implemented | sprites-kippfels-frequenz |
 | 31 | [sprites-meridian](sprites-meridian.md) – Unterscheidbare Figuren, Brunnen und Portal im Meridian | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
+| 32 | [sprites-gemini](sprites-gemini.md) – Gemini-Entwürfe als Sprites übernehmen | todo | sprites-meridian, sprites-amboss, sprites-sporenwolke-meer |
 
 ## Backlog
 
