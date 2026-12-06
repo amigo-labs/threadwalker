@@ -2269,7 +2269,10 @@ fn meridian_fountain_and_portal_are_shaded() {
 }
 
 /// sprites-gemini: übernommene Sprites mit Größe, Bildzahl und Animationen der Datei davor.
-const GEMINI_SPRITES: [(&str, u32, u32, usize, &[(&str, usize, usize)]); 74] = [
+/// Tag mit erstem und letztem Bild.
+type TagRange = (&'static str, usize, usize);
+
+const GEMINI_SPRITES: [(&str, u32, u32, usize, &[TagRange]); 74] = [
     ("archiv/vela", 96, 96, 1, &[]),
     ("knochenhain/urbaum", 64, 96, 1, &[]),
     ("parlament/tiles", 32, 32, 3, &[]),
