@@ -271,7 +271,7 @@ def meer():
     t = [tile(M, (x0, 508, x1, 748), inset=4) for x0, x1 in xs]
     return [("meer/tiles", t),
             ("meer/wache", sprite(M, [(156, 860, 348, 1364), (616, 876, 828, 1364)], 64, 64),
-             [("stand", 0, 0), ("lauf", 1, 1)]),
+             [("stand", 0, 0), ("lauf", 0, 1)]),
             ("meer/laterne_an", sprite(M, [(488, 80, 636, 404)], 32, 48)),
             ("meer/laterne_aus", sprite(M, [(872, 80, 960, 404)], 32, 48)),
             ("meer/koralle", sprite(M, [(80, 88, 220, 276)], 32, 32)),

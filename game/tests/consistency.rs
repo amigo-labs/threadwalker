@@ -2269,7 +2269,7 @@ fn meridian_fountain_and_portal_are_shaded() {
 }
 
 /// sprites-gemini: übernommene Sprites mit Größe, Bildzahl und Animationen der Datei davor.
-const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 74] = [
+const GEMINI_SPRITES: [(&str, u32, u32, usize, &[(&str, usize, usize)]); 74] = [
     ("archiv/vela", 96, 96, 1, &[]),
     ("knochenhain/urbaum", 64, 96, 1, &[]),
     ("parlament/tiles", 32, 32, 3, &[]),
@@ -2301,7 +2301,7 @@ const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 74] = [
     ("glaszeit/kristall_klang", 32, 48, 1, &[]),
     ("inverse_meridian/bank", 32, 32, 1, &[]),
     ("inverse_meridian/truhe", 32, 32, 1, &[]),
-    ("kabinett/erinnerung", 32, 32, 2, &["zucken"]),
+    ("kabinett/erinnerung", 32, 32, 2, &[("zucken", 0, 1)]),
     ("kabinett/schnitt", 32, 32, 1, &[]),
     ("kabinett/tiles", 32, 32, 7, &[]),
     ("kippfels/anker", 16, 16, 1, &[]),
@@ -2311,15 +2311,15 @@ const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 74] = [
     ("kippfels/tiles", 32, 32, 4, &[]),
     ("kippfels/wegpunkt", 32, 32, 1, &[]),
     ("knochenhain/barrikade", 32, 32, 1, &[]),
-    ("knochenhain/feuer", 32, 48, 2, &["brennt"]),
+    ("knochenhain/feuer", 32, 48, 2, &[("brennt", 0, 1)]),
     ("knochenhain/tiles", 32, 32, 6, &[]),
-    ("knochenhain/wurzel", 32, 32, 2, &["kriecht"]),
+    ("knochenhain/wurzel", 32, 32, 2, &[("kriecht", 0, 1)]),
     ("meer/koralle", 32, 32, 1, &[]),
     ("meer/laterne_an", 32, 48, 1, &[]),
     ("meer/laterne_aus", 32, 48, 1, &[]),
     ("meer/steg_schatten", 32, 7, 1, &[]),
     ("meer/tiles", 32, 32, 10, &[]),
-    ("meer/wache", 64, 64, 2, &["stand", "lauf"]),
+    ("meer/wache", 64, 64, 2, &[("stand", 0, 0), ("lauf", 0, 1)]),
     ("meridian/brunnen", 128, 96, 1, &[]),
     ("meridian/haendlerin", 64, 64, 1, &[]),
     ("meridian/orin", 64, 64, 1, &[]),
@@ -2332,7 +2332,7 @@ const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 74] = [
     ("parlament/sevra", 32, 32, 1, &[]),
     ("parlament/spaeher", 32, 32, 1, &[]),
     ("parlament/sturm", 32, 32, 1, &[]),
-    ("rostgarten/creep", 24, 24, 2, &["lauf"]),
+    ("rostgarten/creep", 24, 24, 2, &[("lauf", 0, 1)]),
     ("rostgarten/kern", 32, 48, 1, &[]),
     ("rostgarten/tiles", 32, 32, 6, &[]),
     ("rostgarten/turm", 32, 40, 1, &[]),
@@ -2340,9 +2340,9 @@ const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 74] = [
     ("sporenwolke/pilz_0", 32, 48, 1, &[]),
     ("sporenwolke/pilz_1", 32, 48, 1, &[]),
     ("sporenwolke/pilz_2", 32, 48, 1, &[]),
-    ("sporenwolke/symbiont_0", 24, 24, 2, &["huepf"]),
-    ("sporenwolke/symbiont_1", 24, 24, 2, &["huepf"]),
-    ("sporenwolke/symbiont_2", 24, 24, 2, &["huepf"]),
+    ("sporenwolke/symbiont_0", 24, 24, 2, &[("huepf", 0, 1)]),
+    ("sporenwolke/symbiont_1", 24, 24, 2, &[("huepf", 0, 1)]),
+    ("sporenwolke/symbiont_2", 24, 24, 2, &[("huepf", 0, 1)]),
     ("sporenwolke/tiles", 32, 32, 8, &[]),
 ];
 
@@ -2368,12 +2368,22 @@ fn gemini_sprites_keep_size_frames_and_tags() {
         let data = sprite_frames(name);
         assert_eq!((data.width, data.height), (w, h), "{name}: Größe");
         assert_eq!(data.frames.len(), frames, "{name}: Bildzahl");
-        for tag in tags {
-            assert!(
-                data.animations
-                    .iter()
-                    .any(|a| a.name.ends_with(&format!("/{tag}"))),
-                "{name}: Animation {tag} fehlt"
+        // Bildbereich jedes Tags wie vorher: das Spiel spielt die Animation über diese Bilder ab.
+        for &(tag, first, last) in tags {
+            let anim = data
+                .animations
+                .iter()
+                .find(|a| a.name.ends_with(&format!("/{tag}")))
+                .unwrap_or_else(|| panic!("{name}: Animation {tag} fehlt"));
+            let shown: Vec<usize> = anim
+                .frames
+                .iter()
+                .map(|f| (f.uv.x * frames as f32).round() as usize)
+                .collect();
+            assert_eq!(
+                shown,
+                (first..=last).collect::<Vec<_>>(),
+                "{name}/{tag}: Bilder"
             );
         }
     }

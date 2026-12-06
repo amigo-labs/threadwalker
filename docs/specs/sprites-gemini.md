@@ -80,8 +80,9 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
   der Randpixel mit Helligkeit unter 0,3) und mindestens 10 Farben; Licht (`frequenz/licht`,
   Schüsse, `kabinett/schnitt`, Werkstücke, die Dornenkachel) ist davon ausgenommen.
 - [ ] AC-05 (always): Was nicht übernommen wird (Liste „Out“), bleibt pixelgleich.
-- [ ] AC-10 (always): Angeglichene Sprites (Liste „Angeglichen“) behalten Größe und Bildzahl, haben
-  einen dunklen Rand wie AC-04; Köder und Nester behalten ihre Farbe: Nest und Köder 0 rot, 1 blau,
+- [ ] AC-10 (always): Angeglichene Sprites (Liste „Angeglichen“) behalten Größe und Bildzahl;
+  Figuren und Objekte darunter (nicht die voll deckenden Kachelblätter) haben einen dunklen Rand
+  wie AC-04; Köder und Nester behalten ihre Farbe: Nest und Köder 0 rot, 1 blau,
   2 gelb (mittlere Farbe der farbigen Pixel).
 - [ ] AC-06 (always): Die Meer-Planken 4–7 sind warm (Rot über Blau), das Wasser 0–3 kühl
   (Blau über Rot); ersetzt sprites-sporenwolke-meer AC-05.
@@ -119,11 +120,11 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
 
 | AC | Test / Beleg | Status | Commit |
 | -- | ------------ | ------ | ------ |
-| AC-01 | `gemini_sprites_keep_size_frames_and_tags` (game/tests/consistency.rs); Liste aus den Dateien vor dem Import | built | dc2ec5c |
+| AC-01 | `gemini_sprites_keep_size_frames_and_tags` (game/tests/consistency.rs); Liste aus den Dateien vor dem Import, prüft auch den Bildbereich jedes Tags (Gegenprobe: mit `meer/wache` `lauf` = Bild 1 rot, Fund des spec-check) | built | dc2ec5c |
 | AC-02 | `gemini_sprites_have_no_magenta_left` | built | dc2ec5c |
 | AC-03 | `gemini_sheets_and_backgrounds_are_opaque` | built | dc2ec5c |
 | AC-04 | `gemini_figures_have_a_dark_edge`; dazu die Eigenschafts-Tests der älteren Sprite-Specs | built | dc2ec5c |
-| AC-05 | `sprites_not_taken_from_gemini_stay` (Prüfsummen; `knochenhain/tiles` 3–4 mit der Datei aus `229a845` gegengeprüft) | built | dc2ec5c |
+| AC-05 | `sprites_not_taken_from_gemini_stay` (Prüfsummen der 7 Dateien der Liste „Out“; gegengeprüft: byte-gleich mit `229a845`) | built | dc2ec5c |
 | AC-06 | `meer_planks_are_warm_and_water_is_cool` | built | dc2ec5c |
 | AC-07 | `amboss_background_has_no_painted_anvil`; Gegenprobe ohne Ausbessern: Fleck 0,153 gegen 0,091 daneben (rot), mit Ausbessern 0,097 | built | dc2ec5c |
 | AC-08 | zweiter Lauf von `gemini.py`: md5 aller 65 Dateien gleich | built | dc2ec5c |
@@ -131,6 +132,8 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
 | AC-09 | `docs/art/fenster-1080p/*_gemini.png` (Meridian, Kippfels, Rostgarten, Kabinett, Meer, Amboss, Sporenwolke, Frequenz, Knochenhain, Parlament im Kampf, Glaszeit, Archiv); Abnahme durch einen Menschen offen | open | |
 
 ## Log
+
+- 2026-12-06: spec-check NOT READY: Tag `lauf` der Meer-Wache umfasste nur noch Bild 1 (Wache lief starr); behoben, AC-01-Test prüft jetzt Bildbereiche. AC-09 wartet auf menschliche Abnahme.
 
 - 2026-12-05: AC-01–AC-06 und AC-08 sind Eigenschafts-Leitplanken, die schon die alten Dateien
   hielten; rot vor den Korrekturen waren mit Geminis Rohausschnitten 11 ältere Eigenschafts-Tests
