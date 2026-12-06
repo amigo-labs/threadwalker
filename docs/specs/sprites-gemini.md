@@ -47,16 +47,26 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
   - Archiv: `tiles`, `ausgang`, `datenkugel`, `kern`, `knoten`, `schatten`, `schatten_gold`,
     `splitter`.
 
+- Angeglichen (keine passende Gemini-Vorlage, aber im Gemini-Stil nachgezogen, damit jede Welt in
+  sich stimmig ist):
+  - `sporenwolke/koeder_0..2`: Geminis roter Pilz, für Blau und Gelb im Farbton gedreht.
+  - `sporenwolke/nest_0..2`: Geminis Glutnest, Glut im Farbton Rot/Blau/Gelb (spielwichtige
+    Zuordnung bleibt).
+  - `parlament/tiles`: Geminis Dielen aus dem Kabinett, wärmer, Lichtverlauf geglättet; das Nest ist
+    Geminis Erdnest aus der Sporenwolke auf diesen Dielen.
+  - `knochenhain/tiles` 3–4 (Knochenbaum, Tor) und `knochenhain/urbaum`: die alte Form
+    (`docs/art/generator/basis/knochenhain_*.rgba`) auf Geminis Moos bzw. mit schattierten,
+    gemaserten Knochen und dunklem Rand.
+  - `archiv/vela`: Gemini zeichnete eine Laterne; Velas alte Form (`basis/archiv_vela.rgba`) mit
+    gemasertem, schattiertem Mantel.
+
 **Out (bleibt unverändert, mit Grund):**
 - `amigo`: Referenz, laut Prompt nicht neu zu zeichnen; Geminis Bögen zeigen ihn fast gleich.
 - `amboss/amboss`, `amboss/grist`, `amboss/schlot_an`, `amboss/schlot_aus`: auf ein gemaltes
-  Szenenbild gesetzt, nicht freistellbar.
-- `sporenwolke/koeder_0..2`, `nest_0..2`: Farben Bernstein/Braun/Orange statt der spielwichtigen
-  Rot/Blau/Gelb.
-- `archiv/vela`: Gemini zeichnete eine Laterne statt der Archivarin.
-- `glaszeit/samen`, `glaszeit/tiles`: Gemini lieferte Sanduhren, die keinem Sprite entsprechen.
-- `parlament/tiles`, `knochenhain/urbaum`, `knochenhain/tiles` 3–4 (Knochenbaum, Tor): nicht
-  geliefert bzw. als breites Bild mit Boden, das nicht ins 64 x 96-Feld passt.
+  Szenenbild gesetzt, nicht freistellbar; im Fenster passen sie zu Geminis Halle.
+- `glaszeit/samen`, `glaszeit/tiles`: Gemini lieferte Sanduhren, die keinem Sprite entsprechen; die
+  Glaszeit-Kacheln sind unter sich stimmig und gut lesbar, eine Mischung aus Kacheln anderer Welten
+  würde die Bedeutung (Fluss, Kluft, Brücke, Beet) verwischen.
 
 ## Acceptance criteria
 
@@ -70,6 +80,9 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
   der Randpixel mit Helligkeit unter 0,3) und mindestens 10 Farben; Licht (`frequenz/licht`,
   Schüsse, `kabinett/schnitt`, Werkstücke, die Dornenkachel) ist davon ausgenommen.
 - [ ] AC-05 (always): Was nicht übernommen wird (Liste „Out“), bleibt pixelgleich.
+- [ ] AC-10 (always): Angeglichene Sprites (Liste „Angeglichen“) behalten Größe und Bildzahl, haben
+  einen dunklen Rand wie AC-04; Köder und Nester behalten ihre Farbe: Nest und Köder 0 rot, 1 blau,
+  2 gelb (mittlere Farbe der farbigen Pixel).
 - [ ] AC-06 (always): Die Meer-Planken 4–7 sind warm (Rot über Blau), das Wasser 0–3 kühl
   (Blau über Rot); ersetzt sprites-sporenwolke-meer AC-05.
 - [ ] AC-07 (always): Der Amboss-Hintergrund zeigt keinen zweiten Amboss: Um die Spielposition des
@@ -97,6 +110,9 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
   nehmen nur eine bzw. zwei gleichfarbige Gemini-Kacheln und deren Spiegelungen; Geminis
   verschiedenfarbige Böden im Wechsel ergaben ein Schachbrett. Die dunkle Sporenwolke-Kachel 5
   ist auf 30 % abgedunkelt (Vorgabe: fast schwarz).
+- Auf Wunsch „alle Assets in sich stimmig“: Sprites ohne passende Vorlage werden im Gemini-Stil
+  angeglichen statt alt gelassen (Liste „Angeglichen“). Die alten Formen liegen als rohe Bytes in
+  `basis/`, damit ein zweiter Lauf nicht auf schon angeglichenen Dateien aufbaut (AC-08).
 - Nicht nahtlose Kacheln (Geminis Kacheln haben eigene Fugen) werden nicht nachbearbeitet.
 
 ## Evidence
@@ -111,7 +127,8 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
 | AC-06 | `meer_planks_are_warm_and_water_is_cool` | built | dc2ec5c |
 | AC-07 | `amboss_background_has_no_painted_anvil`; Gegenprobe ohne Ausbessern: Fleck 0,153 gegen 0,091 daneben (rot), mit Ausbessern 0,097 | built | dc2ec5c |
 | AC-08 | zweiter Lauf von `gemini.py`: md5 aller 65 Dateien gleich | built | dc2ec5c |
-| AC-09 | `docs/art/fenster-1080p/*_gemini.png` (Meridian, Kippfels, Rostgarten, Kabinett, Meer, Amboss, Sporenwolke, Frequenz, Knochenhain, Glaszeit, Archiv); Parlament-Einheiten im Kampf noch nicht im Bild; Abnahme durch einen Menschen offen | open | |
+| AC-10 | `gemini_sprites_keep_size_frames_and_tags`, `gemini_figures_have_a_dark_edge` (Liste enthält die angeglichenen), `koeder_and_nests_keep_their_colours` | built | |
+| AC-09 | `docs/art/fenster-1080p/*_gemini.png` (Meridian, Kippfels, Rostgarten, Kabinett, Meer, Amboss, Sporenwolke, Frequenz, Knochenhain, Parlament im Kampf, Glaszeit, Archiv); Abnahme durch einen Menschen offen | open | |
 
 ## Log
 

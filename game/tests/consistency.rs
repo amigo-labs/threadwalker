@@ -2269,7 +2269,16 @@ fn meridian_fountain_and_portal_are_shaded() {
 }
 
 /// sprites-gemini: übernommene Sprites mit Größe, Bildzahl und Animationen der Datei davor.
-const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 65] = [
+const GEMINI_SPRITES: [(&str, u32, u32, usize, &[&str]); 74] = [
+    ("archiv/vela", 96, 96, 1, &[]),
+    ("knochenhain/urbaum", 64, 96, 1, &[]),
+    ("parlament/tiles", 32, 32, 3, &[]),
+    ("sporenwolke/koeder_0", 16, 16, 1, &[]),
+    ("sporenwolke/koeder_1", 16, 16, 1, &[]),
+    ("sporenwolke/koeder_2", 16, 16, 1, &[]),
+    ("sporenwolke/nest_0", 32, 32, 1, &[]),
+    ("sporenwolke/nest_1", 32, 32, 1, &[]),
+    ("sporenwolke/nest_2", 32, 32, 1, &[]),
     ("amboss/hintergrund", 640, 360, 1, &[]),
     ("amboss/werkstueck_0", 22, 5, 1, &[]),
     ("amboss/werkstueck_1", 22, 5, 1, &[]),
@@ -2430,24 +2439,14 @@ fn gemini_figures_have_a_dark_edge() {
 /// sprites-gemini AC-05: Was Gemini nicht passend geliefert hat, bleibt pixelgleich.
 #[test]
 fn sprites_not_taken_from_gemini_stay() {
-    let expected: [(&str, std::ops::Range<usize>, u64); 17] = [
+    let expected: [(&str, std::ops::Range<usize>, u64); 7] = [
         ("amigo", 0..10, 8_079_173_262_440_430_188),
         ("amboss/amboss", 0..1, 15_438_621_712_410_229_510),
         ("amboss/grist", 0..1, 13_736_624_010_092_370_632),
         ("amboss/schlot_an", 0..1, 13_870_960_592_655_472_220),
         ("amboss/schlot_aus", 0..1, 17_961_522_914_311_854_014),
-        ("archiv/vela", 0..1, 624_588_265_644_809_425),
         ("glaszeit/samen", 0..1, 13_507_779_921_358_855_910),
         ("glaszeit/tiles", 0..11, 5_221_376_410_307_098_969),
-        ("parlament/tiles", 0..3, 8_536_935_098_510_250_322),
-        ("knochenhain/urbaum", 0..1, 6_655_437_479_938_530_125),
-        ("sporenwolke/koeder_0", 0..1, 7_407_630_291_495_980_049),
-        ("sporenwolke/koeder_1", 0..1, 2_676_471_511_936_515_169),
-        ("sporenwolke/koeder_2", 0..1, 6_958_558_907_472_330_853),
-        ("sporenwolke/nest_0", 0..1, 5_232_581_445_299_970_664),
-        ("sporenwolke/nest_1", 0..1, 1_147_777_471_201_439_461),
-        ("sporenwolke/nest_2", 0..1, 12_067_727_200_831_349_368),
-        ("knochenhain/tiles", 3..5, 12_587_136_035_140_408_601),
     ];
     let mut wrong = Vec::new();
     for (name, range, sum) in expected {
@@ -2495,4 +2494,31 @@ fn amboss_background_has_no_painted_anvil() {
         (anvil - beside).abs() <= beside * 0.25,
         "Amboss-Fleck {anvil:.3}, daneben {beside:.3}"
     );
+}
+
+/// sprites-gemini AC-10: Köder und Nester behalten Rot, Blau, Gelb.
+#[test]
+fn koeder_and_nests_keep_their_colours() {
+    for kind in ["koeder", "nest"] {
+        for i in 0..3 {
+            let (_, _, raw) = frame_raw(&sprite_frames(&format!("sporenwolke/{kind}_{i}")), 0);
+            let (mut sum, mut n) = ([0.0f32; 3], 0.0f32);
+            for p in raw.chunks(4).filter(|p| p[3] >= 200) {
+                let (mx, mn) = (p[0].max(p[1]).max(p[2]), p[0].min(p[1]).min(p[2]));
+                if mx > 60 && (mx - mn) as f32 / mx as f32 >= 0.35 {
+                    for c in 0..3 {
+                        sum[c] += p[c] as f32;
+                    }
+                    n += 1.0;
+                }
+            }
+            let [r, g, b] = sum.map(|v| v / n.max(1.0));
+            let ok = match i {
+                0 => r > g * 1.3 && r > b * 1.3,
+                1 => b > r * 1.3 && b > g,
+                _ => r > b * 1.3 && g > b * 1.3,
+            };
+            assert!(ok, "{kind}_{i}: Farbe {r:.0}/{g:.0}/{b:.0}");
+        }
+    }
 }

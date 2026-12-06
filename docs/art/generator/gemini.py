@@ -10,7 +10,7 @@ Aufruf: `python3 gemini.py` (schreibt nach assets/sprites, Vorschau nach docs/ar
 import os
 import numpy as np
 from PIL import Image
-from pixel import save_all, read_frames, sheet, OUTLINE, HERE
+from pixel import save_all, sheet, OUTLINE, HERE
 
 SRC = os.path.normpath(os.path.join(HERE, "../gemini/antwort"))
 COLOURS = 32
@@ -309,7 +309,7 @@ def sporenwolke():
             ("sporenwolke/pilz_2", sprite(S, [(576, 300, 720, 488)], 32, 48)),
             hop("sporenwolke/symbiont_0", (100, 900, 220, 990)),
             hop("sporenwolke/symbiont_1", (455, 845, 545, 955)),
-            hop("sporenwolke/symbiont_2", (795, 880, 925, 985))]
+            hop("sporenwolke/symbiont_2", (795, 880, 925, 985))] + koeder_and_nester()
 
 
 def frequenz():
@@ -327,12 +327,12 @@ def frequenz():
 
 def knochenhain():
     K = "knochenhain"
-    old = read_frames("knochenhain/tiles")
     # Boden: die Moos-Kachel und Spiegelungen; Geminis drei Böden im Wechsel ergaben ein Schachbrett.
     moss = tile(K, (464, 88, 848, 404))
+    tree, gate = knochenhain_old_tiles(moss)
     t = [moss, np.ascontiguousarray(moss[:, ::-1]), np.ascontiguousarray(moss[::-1]),
-         old[3], old[4], tile(K, (1308, 88, 1692, 404))]
-    return [("knochenhain/tiles", t),
+         tree, gate, tile(K, (1308, 88, 1692, 404))]
+    return [("knochenhain/tiles", t), ("knochenhain/urbaum", [urbaum()]),
             ("knochenhain/barrikade", sprite(K, [(1388, 532, 2136, 956)], 32, 32)),
             ("knochenhain/feuer", sprite(K, [(100, 1180, 280, 1420), (408, 1180, 584, 1420)], 32, 48),
              [("brennt", 0, 1)]),
@@ -345,7 +345,7 @@ def parlament():
     boxes = {"bomber": (318, 174, 662, 618), "heiler": (1150, 166, 1438, 614),
              "schatten": (1918, 166, 2238, 618), "sevra": (302, 818, 710, 1262),
              "spaeher": (1150, 818, 1486, 1266), "sturm": (1922, 818, 2346, 1262)}
-    return [(f"parlament/{n}", sprite(P, [b], 32, 32)) for n, b in boxes.items()]
+    return [(f"parlament/{n}", sprite(P, [b], 32, 32)) for n, b in boxes.items()] + parlament_tiles()
 
 
 def glaszeit():
@@ -365,7 +365,131 @@ def archiv():
             ("archiv/knoten", sprite(A, [(1576, 448, 1968, 844)], 32, 32, anchor="center")),
             ("archiv/schatten", sprite(A, [(144, 984, 424, 1352)], 32, 48)),
             ("archiv/schatten_gold", sprite(A, [(676, 984, 952, 1352)], 32, 48)),
-            ("archiv/splitter", sprite(A, [(1336, 984, 1488, 1332)], 32, 32))]
+            ("archiv/splitter", sprite(A, [(1336, 984, 1488, 1332)], 32, 32)),
+            ("archiv/vela", [vela()])]
+
+
+# --- Angleichen: Sprites ohne passende Gemini-Vorlage im Gemini-Stil ---------------------------
+
+def hue_shift(f, hue, min_sat=0.35):
+    """Farbige Pixel (Sättigung ab `min_sat`) auf den Farbton `hue` (0–1) drehen, Helligkeit bleibt."""
+    rgb = f[:, :, :3].astype(float) / 255
+    mx, mn = rgb.max(2), rgb.min(2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    sel = (f[:, :, 3] > 0) & (sat >= min_sat)
+    hsv = np.array(Image.fromarray(np.ascontiguousarray(f[:, :, :3]), "RGB").convert("HSV")).astype(int)
+    hsv[sel, 0] = int(hue * 255)
+    out = f.copy()
+    out[:, :, :3] = np.array(Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB"))
+    out[~sel, :3] = f[~sel, :3]
+    return out
+
+
+BONE = np.array([214, 200, 168])
+
+
+def boneify(frame, mask):
+    """Flache Knochenformen der alten Sprites wie Geminis Knochen: Grundton Elfenbein, Licht von oben
+    links in vier Stufen, Maserung, dunkler Rand."""
+    from pixel import shade, value_noise
+    h, w = mask.shape
+    out = frame.copy()
+    n = value_noise(w, h, 3, 990)
+    tone = BONE[None, None, :] * (0.88 + 0.2 * n[:, :, None])
+    out[mask, :3] = np.clip(tone[mask], 0, 255).astype(np.uint8)
+    out[mask, 3] = 255
+    out = shade(out, mask=mask, strength=0.5)
+    edge = mask & ~(np.pad(mask, 1)[:-2, 1:-1] & np.pad(mask, 1)[2:, 1:-1] & np.pad(mask, 1)[1:-1, :-2]
+                    & np.pad(mask, 1)[1:-1, 2:])
+    out[edge] = (58, 46, 34, 255)
+    return out
+
+
+def basis(name, w, h):
+    """Alte Form als rohe RGBA-Bytes aus `basis/` (Stand vor sprites-gemini), damit ein erneuter Lauf
+    nicht auf schon angeglichenen Dateien aufbaut."""
+    raw = open(os.path.join(HERE, "basis", f"{name}.rgba"), "rb").read()
+    return np.frombuffer(raw, np.uint8).reshape(h, w, 4).copy()
+
+
+def vela():
+    """Gemini zeichnete statt Vela eine Laterne. Velas alte Form bleibt, ihr Mantel bekommt Geminis
+    Machart: Stoffmaserung, Licht von oben links, Falten."""
+    from pixel import shade, value_noise
+    v = basis("archiv_vela", 96, 96)
+    rgb = v[:, :, :3].astype(float)
+    lum = rgb @ np.array([0.2126, 0.7152, 0.0722]) / 255
+    mx, mn = rgb.max(2), rgb.min(2)
+    sat = (mx - mn) / np.maximum(mx, 1)
+    cand = (v[:, :, 3] > 0) & (lum > 0.1) & (lum < 0.45) & (sat < 0.6)
+    base = np.median(rgb[cand], axis=0)
+    robe = cand & (np.abs(rgb - base).sum(2) < 50)  # nur der Mantelstoff, nicht Fragmente und Kristall
+    n = value_noise(96, 96, 4, 991) * 0.6 + value_noise(96, 96, 2, 992) * 0.4
+    yy, xx = np.mgrid[0:96, 0:96]
+    folds = 0.5 + 0.5 * np.sin(xx / 3.2 + n * 3)
+    f = 0.78 + 0.22 * n + 0.14 * folds
+    out = v.copy()
+    out[robe, :3] = np.clip(rgb[robe] * f[robe][:, None], 0, 255).astype(np.uint8)
+    out = shade(out, mask=robe, strength=0.45)
+    return quantize(out, 48)
+
+
+def knochenhain_old_tiles(moss):
+    """Knochenbaum (3) und Tor (4): die alte Form auf Geminis Moos, die Knochen schattiert."""
+    out = []
+    for t in (basis("knochenhain_baum", 32, 32), basis("knochenhain_tor", 32, 32)):
+        bg = np.median(t[:, :, :3].reshape(-1, 3), axis=0)
+        diff = np.abs(t[:, :, :3].astype(int) - bg).sum(2) > 40
+        lum = t[:, :, :3].astype(float) @ np.array([0.2126, 0.7152, 0.0722]) / 255
+        bone = diff & (lum > 0.5)
+        f = moss.copy()
+        other = diff & ~bone
+        f[other] = t[other]
+        out.append(boneify(f, bone))
+    return out
+
+
+def urbaum():
+    old = basis("knochenhain_urbaum", 64, 96)
+    lum = old[:, :, :3].astype(float) @ np.array([0.2126, 0.7152, 0.0722]) / 255
+    bone = (old[:, :, 3] > 0) & (lum > 0.6) & (np.abs(old[:, :, 0].astype(int) - old[:, :, 2]) < 60)
+    out = boneify(old, bone)
+    return darken_edge(out)
+
+
+def koeder_and_nester():
+    S = "sporenwolke"
+    red = sprite(S, [(328, 336, 460, 484)], 16, 16)[0]
+    nest = sprite(S, [(16, 540, 288, 768)], 32, 32, anchor="center")[0]
+    out = []
+    for i, hue in enumerate((0.0, 0.6, 0.14)):
+        k = red if i == 0 else hue_shift(red, hue)
+        if i == 2:  # Gelb aus dunklem Rot wird oliv; aufhellen, ohne den Rand anzutasten
+            lit = (k[:, :, 3] > 0) & (k[:, :, :3].sum(2) > 120)
+            k = k.copy()
+            k[lit, :3] = np.clip(k[lit, :3].astype(float) * 1.5 + 20, 0, 255).astype(np.uint8)
+        out.append((f"sporenwolke/koeder_{i}", [k]))
+        out.append((f"sporenwolke/nest_{i}", [hue_shift(nest, hue)]))
+    return out
+
+
+def parlament_tiles():
+    """Geminis Dielen aus dem Kabinett, wärmer und heller (Rindenbretter der Baumkrone), das Nest
+    ist Geminis Erdnest aus der Sporenwolke auf diesen Brettern."""
+    K = "kabinett"
+    # Nur die waagerechten Dielen (Bild 1 gespiegelt); quer und längs im Wechsel ergab ein Schachbrett.
+    t = tile(K, (1256, 160, 1560, 556))
+    # Geminis Diele hat einen Lichtverlauf, der sich gekachelt zum Rautenmuster wiederholt: glätten.
+    rgb = t[:, :, :3].astype(float)
+    low = np.array(Image.fromarray(t[:, :, :3]).resize((2, 2), Image.BOX).resize((32, 32), Image.BILINEAR)).astype(float)
+    rgb = rgb / np.maximum(low, 1) * low.mean(axis=(0, 1))
+    t[:, :, :3] = np.clip(rgb * [1.35, 1.2, 1.0] + 6, 0, 255).astype(np.uint8)
+    planks = [t, np.ascontiguousarray(t[:, ::-1])]
+    nest = sprite("sporenwolke", [(396, 616, 620, 764)], 30, 30, anchor="center")[0]
+    n = planks[0].copy()
+    m = nest[:, :, 3] > 0
+    n[1:31, 1:31][m] = nest[m]
+    return [("parlament/tiles", planks + [n])]
 
 
 WORLDS = [meridian, inverse_meridian, kippfels, rostgarten, kabinett, meer, amboss, sporenwolke, frequenz,
