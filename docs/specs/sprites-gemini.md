@@ -127,7 +127,7 @@ in Originalgröße. Was nicht passt, bleibt beim bisherigen Sprite.
 | AC-06 | `meer_planks_are_warm_and_water_is_cool` | built | dc2ec5c |
 | AC-07 | `amboss_background_has_no_painted_anvil`; Gegenprobe ohne Ausbessern: Fleck 0,153 gegen 0,091 daneben (rot), mit Ausbessern 0,097 | built | dc2ec5c |
 | AC-08 | zweiter Lauf von `gemini.py`: md5 aller 65 Dateien gleich | built | dc2ec5c |
-| AC-10 | `gemini_sprites_keep_size_frames_and_tags`, `gemini_figures_have_a_dark_edge` (Liste enthält die angeglichenen), `koeder_and_nests_keep_their_colours` | built | |
+| AC-10 | `gemini_sprites_keep_size_frames_and_tags`, `gemini_figures_have_a_dark_edge` (Liste enthält die angeglichenen), `koeder_and_nests_keep_their_colours` | built | ea9b6b0 |
 | AC-09 | `docs/art/fenster-1080p/*_gemini.png` (Meridian, Kippfels, Rostgarten, Kabinett, Meer, Amboss, Sporenwolke, Frequenz, Knochenhain, Parlament im Kampf, Glaszeit, Archiv); Abnahme durch einen Menschen offen | open | |
 
 ## Log
