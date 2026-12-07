@@ -28,7 +28,7 @@ NUR_VORSCHAU=1 python3 archiv.py   # nur die Vorschau, ohne Dateien zu ändern
 ```
 
 Nötig sind Python 3 mit `numpy` und `Pillow` und der MCP-Server von
-[amigo-pincel](https://github.com/amigo-labs/amigo-pincel) (`pincel-mcp`), der die
+[amigo-pincel](https://github.com/amigo-labs/pincel) (`pincel-mcp`), der die
 `.aseprite`-Dateien schreibt. Sein Pfad kommt aus `PINCEL_MCP`, Vorgabe
 `/home/user/amigo-labs/amigo-pincel/target/release/pincel-mcp`.
 

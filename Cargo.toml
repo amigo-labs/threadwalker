@@ -3,7 +3,7 @@ members = ["game"]
 resolver = "2"
 
 # Nur für lokale Entwicklung, entfernen vor Push:
-# [patch."https://github.com/amigo-labs/amigo-engine.git"]
+# [patch."https://github.com/amigo-labs/werft.git"]
 # amigo_engine = { path = "../amigo-engine" }
 
 [profile.dev]
