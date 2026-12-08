@@ -81,8 +81,8 @@ pub enum Decision {
     Leave,
 }
 
-#[derive(Debug, Clone, Copy, Default)]
-struct InverseInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct InverseInput {
     dx: f32,
     dy: f32,
     action: bool,
@@ -516,6 +516,23 @@ impl InverseMeridianWorld {
 }
 
 impl World for InverseMeridianWorld {
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        h.f(self.px)
+            .f(self.py)
+            .f(self.camera_x)
+            .f(self.camera_y)
+            .b(self.facing_left)
+            .b(self.has_key)
+            .b(self.truth_heard)
+            .u(u64::from(self.mistakes))
+            .dbg(&self.speech)
+            .dbg(&self.notice)
+            .dbg(&self.decision)
+            .b(self.action_armed);
+        Some(h.finish())
+    }
+
     fn init(&mut self, ctx: &mut GameContext) {
         ctx.set_editor_level(LEVEL_NAME);
         ctx.set_editor_entity_types(&[
@@ -1038,10 +1055,20 @@ mod tests {
         )
     }
 
-    #[test]
-    fn ac11_a_reference_player_follows_the_majority_and_forgives() {
+    impl crate::replay::ReplayWorld for InverseMeridianWorld {
+        type Input = InverseInput;
+
+        fn replay_step(&mut self, input: InverseInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    /// AC-11: Der Referenzspieler; seine Eingaben laufen über das Band
+    /// (Spec replays).
+    fn reference_run() -> crate::replay::Recording<InverseInput> {
         let mut w = InverseMeridianWorld::new();
         let mut p = PlayerData::default();
+        let mut tape = crate::replay::Tape::new(&p);
         let below = |(x, y): (f32, f32)| cell_of(x, y + TILE);
         let mut heard: Vec<usize> = Vec::new();
         let mut chest: Option<usize> = None;
@@ -1068,11 +1095,11 @@ mod tests {
                 dy,
                 action: arrived && tick % 2 == 0,
             };
-            if let WorldAction::Complete { stars } = w.step(input, &mut p) {
+            if let WorldAction::Complete { stars } = tape.step(&mut w, input, &mut p) {
                 assert_eq!((stars, w.mistakes), (3, 0));
                 assert!(p.has_flag("orin_forgiven") && p.inventory.has("inverse_thread"));
                 assert_eq!(heard.len(), 5);
-                return;
+                return tape.finish();
             }
             match (step, w.speech) {
                 (0..=4, Some(Speech::Townsperson(i))) if i == step => {
@@ -1088,6 +1115,19 @@ mod tests {
             "nicht fertig: Schritt {step}, Schlüssel {}, Fehler {}",
             w.has_key, w.mistakes
         );
+    }
+
+    #[test]
+    fn ac11_a_reference_player_follows_the_majority_and_forgives() {
+        reference_run();
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_inverse_meridian_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("inverse_meridian", &fresh, InverseMeridianWorld::new);
     }
 
     #[test]

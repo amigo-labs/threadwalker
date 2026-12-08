@@ -91,14 +91,14 @@ auf der Ebene der Welten, wo die Referenzspieler leben.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
-| AC-04 |      | open   |        |
-| AC-05 |      | open   |        |
-| AC-06 |      | open   |        |
-| AC-07 |      | open   |        |
-| AC-08 |      | open   |        |
+| AC-01 | `replay_ac01_ac02_ac03_<welt>_golden` in den sechs Welten (game/src/worlds/<welt>/mod.rs), Dateien `game/tests/replays/<welt>.ron` | built |        |
+| AC-02 | `replay_ac01_ac02_ac03_<welt>_golden` (spielt die Datei zweimal ab, `replay::check_golden`) | built |        |
+| AC-03 | `replay_ac01_ac02_ac03_<welt>_golden` (Vergleich frische Aufnahme gegen Datei) | built |        |
+| AC-04 | `replay_ac04_rewinding_and_replaying_ends_in_the_same_state` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-05 | `replay_ac05_the_hash_sees_single_bits_and_text_boundaries` (game/src/replay.rs), `replay_ac05_a_changed_input_changes_the_hash` (Kippfels) | built |        |
+| AC-06 | `replay_ac06_the_player_hash_ignores_insertion_order` (game/src/replay.rs) | built |        |
+| AC-07 | `replay_ac07_two_identical_sessions_hash_the_same_every_tick` (game/tests/smoke.rs) | built |        |
+| AC-08 | `replay_ac01_ac02_ac03_<welt>_golden`: roter Lauf ohne Dateien, siehe Decisions | built |        |
 
 ## Decisions
 
@@ -109,3 +109,16 @@ auf der Ebene der Welten, wo die Referenzspieler leben.
   Engine; das Spiel liefert ihr über `Game::state_hash` den Hash.
 - 2026-12-08: Eigener FNV-1a statt des Hashers der Engine, damit ein Engine-Update die
   hinterlegten Hashes nicht verschiebt.
+- 2026-12-08: Die Referenzspieler-Tests der sechs Welten laufen jetzt über ein Band (`Tape`), das
+  jede Eingabe weiterreicht und mitschreibt; ihre Prüfungen sind unverändert. Die Eingabe-Typen der
+  sechs Welten sind dafür im Crate sichtbar und serialisierbar.
+- 2026-12-08: Im Archiv ist die Sitzung mit beiden Helfern aufgezeichnet (`sevra_allied`,
+  `orin_forgiven`, `glaszeit_saved_child`); die beiden anderen Flag-Sätze prüft weiter der
+  bestehende Test.
+- 2026-12-08 (roter Lauf): `cargo test -p threadwalker --lib replay_` vor dem Aufzeichnen: 7 von 7
+  rot, sechs mit „…/tests/replays/<welt>.ron: No such file or directory … Aufzeichnen mit
+  THREADWALKER_REPLAY_UPDATE=1 …“ (zugleich der Beleg für AC-08), die Rewind-Prüfung mit einem zu
+  spät gewählten Tick (die Sitzung hat 633 Ticks; korrigiert auf 200, 400, 600 und das Ende).
+- 2026-12-08 (Befund): Alle sechs Welten sind deterministisch. Zwei getrennte Prozesse und das
+  doppelte Abspielen ergeben dieselben Hashes; es gibt keine Uhr und keinen Zufall ohne festen
+  Startwert im Tick (das Archiv würfelt mit einem eigenen, aus der Laufnummer gesetzten Generator).

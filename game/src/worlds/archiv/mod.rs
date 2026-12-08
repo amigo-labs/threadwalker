@@ -211,7 +211,7 @@ pub fn order_for_run(run: u32) -> [Room; 3] {
     ORDERS[(run.saturating_sub(1) % 6) as usize]
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Ending {
     A,
     B,
@@ -290,8 +290,8 @@ enum Phase {
     Credits { ending: Ending },
 }
 
-#[derive(Debug, Clone, Copy, Default)]
-struct ArchivInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ArchivInput {
     dx: f32,
     dy: f32,
     jump: bool,
@@ -1178,6 +1178,23 @@ impl ArchivWorld {
 }
 
 impl World for ArchivWorld {
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        // Die Phase trägt Lauf, Kampf und Gespräch samt ihren Zufallszahlen.
+        h.u(u64::from(self.run))
+            .u(u64::from(self.lives))
+            .u(u64::from(self.max_lives))
+            .u(u64::from(self.runs_lost))
+            .u(u64::from(self.fight_fails))
+            .dbg(&self.phase)
+            .b(self.facing_left)
+            .dbg(&self.notice)
+            .b(self.action_armed)
+            .b(self.needs_start)
+            .dbg(&self.rng);
+        Some(h.finish())
+    }
+
     fn init(&mut self, ctx: &mut GameContext) {
         ctx.set_editor_level(LEVEL_NAME);
         ctx.set_editor_entity_types(&ENTITIES);
@@ -2331,38 +2348,69 @@ mod tests {
 
     // --- AC-15 -------------------------------------------------------------
 
+    impl crate::replay::ReplayWorld for ArchivWorld {
+        type Input = ArchivInput;
+
+        fn replay_step(&mut self, input: ArchivInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    const REFERENCE_FLAGS: [&[&str]; 3] = [
+        &["orin_not_forgiven"],
+        &["sevra_allied", "orin_forgiven", "glaszeit_saved_child"],
+        &["four_worlds_lost", "glaszeit_saved_klangwesen"],
+    ];
+
+    /// AC-15: Der Bot spielt mit diesen Story-Flags vom Lauf bis zum Ende;
+    /// seine Eingaben laufen über das Band (Spec replays).
+    fn reference_run_with(flags: &[&str]) -> crate::replay::Recording<ArchivInput> {
+        let mut p = PlayerData::default();
+        for f in flags {
+            p.set_flag(f);
+        }
+        let mut tape = crate::replay::Tape::new(&p);
+        let mut w = ArchivWorld::new();
+        let mut result = None;
+        let mut fewest_lives = w.lives;
+        for _ in 0..20_000 {
+            let input = bot(&w);
+            if let Phase::Run { .. } = &w.phase {
+                fewest_lives = fewest_lives.min(w.lives);
+            }
+            if let WorldAction::Complete { stars } = tape.step(&mut w, input, &mut p) {
+                result = Some(stars);
+                break;
+            }
+        }
+        assert_eq!(
+            (w.runs_lost, w.fight_fails, fewest_lives),
+            (0, 0, 3),
+            "ohne Verlust mit {flags:?}"
+        );
+        assert_eq!(result, Some(3), "{flags:?}");
+        assert!(p.has_flag("ending_a_chosen"));
+        tape.finish()
+    }
+
+    /// Die aufgezeichnete Sitzung: mit beiden Helfern im Kampf.
+    fn reference_run() -> crate::replay::Recording<ArchivInput> {
+        reference_run_with(REFERENCE_FLAGS[1])
+    }
+
     #[test]
     fn ac15_a_reference_player_clears_a_run_and_wins_the_fight() {
-        for flags in [
-            &["orin_not_forgiven"][..],
-            &["sevra_allied", "orin_forgiven", "glaszeit_saved_child"],
-            &["four_worlds_lost", "glaszeit_saved_klangwesen"],
-        ] {
-            let mut p = PlayerData::default();
-            for f in flags {
-                p.set_flag(f);
-            }
-            let mut w = ArchivWorld::new();
-            let mut result = None;
-            let mut fewest_lives = w.lives;
-            for _ in 0..20_000 {
-                let input = bot(&w);
-                if let Phase::Run { .. } = &w.phase {
-                    fewest_lives = fewest_lives.min(w.lives);
-                }
-                if let WorldAction::Complete { stars } = w.step(input, &mut p) {
-                    result = Some(stars);
-                    break;
-                }
-            }
-            assert_eq!(
-                (w.runs_lost, w.fight_fails, fewest_lives),
-                (0, 0, 3),
-                "ohne Verlust mit {flags:?}"
-            );
-            assert_eq!(result, Some(3), "{flags:?}");
-            assert!(p.has_flag("ending_a_chosen"));
+        for flags in REFERENCE_FLAGS {
+            reference_run_with(flags);
         }
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_archiv_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("archiv", &fresh, ArchivWorld::new);
     }
 
     /// Spielt das Archiv vom Betreten bis zum Abschluss nur über echte

@@ -81,6 +81,13 @@ pub trait World {
     /// Stellt einen mit `snapshot` erzeugten Zustand wieder her.
     fn restore(&mut self, _data: &[u8]) {}
 
+    /// Hash über alles, was sich in der Welt im Spielverlauf ändert (Spec
+    /// `replays`): gleiche Eingaben, gleicher Hash. `None` = die Welt bietet
+    /// noch keinen. Darstellung (Animationen) gehört nicht hinein.
+    fn state_hash(&self) -> Option<u64> {
+        None
+    }
+
     /// Die Mark-Salbe füllt Amigos eigenes Leben in dieser Welt auf (Leben,
     /// Resonanz …). `true`, wenn etwas fehlte und aufgefüllt wurde. Welten
     /// ohne eigenes Leben behalten die Vorgabe (Spec mark-salbe, AC-05).
@@ -358,6 +365,11 @@ impl ActiveWorld {
     /// Rewind-Snapshot der aktiven Welt (None = nicht unterstützt).
     pub fn snapshot(&self) -> Option<Vec<u8>> {
         self.inner.snapshot()
+    }
+
+    /// Zustands-Hash der aktiven Welt (None = nicht unterstützt).
+    pub fn state_hash(&self) -> Option<u64> {
+        self.inner.state_hash()
     }
 
     /// Rewind-Restore der aktiven Welt.

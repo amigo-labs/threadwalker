@@ -565,6 +565,21 @@ impl Game for Threadwalker {
         SceneAction::Continue
     }
 
+    /// Zustands-Hash für die Replays der Engine (`amigo run --record` /
+    /// `--replay`) und die Tests der Spec `replays`: Spielzustand, Amigo,
+    /// Bessi, Loom-Auswahl und die aktive Welt.
+    fn state_hash(&self, _ctx: &GameContext) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        h.dbg(&self.state)
+            .u(self.tick)
+            .u(self.loom.selected_node as u64)
+            .dbg(&self.bessi)
+            .u(u64::from(self.rewind.total_rewinds))
+            .dbg(&self.active_world.as_ref().and_then(|w| w.state_hash()));
+        crate::replay::hash_player(&mut h, &self.player);
+        Some(h.finish())
+    }
+
     fn draw(&self, ctx: &mut DrawContext) {
         match &self.state {
             GameState::Loading => {

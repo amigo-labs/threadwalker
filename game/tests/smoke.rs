@@ -851,3 +851,41 @@ fn kabinett_runs_headless_with_movement_cut_and_escape() {
     h.idle(2);
     assert_eq!(h.game.state, GameState::Loom);
 }
+
+/// Spec replays AC-07: Zwei Sitzungen mit denselben Tasten haben nach jedem
+/// Tick denselben Zustands-Hash, und der Hash bewegt sich mit dem Spiel.
+#[test]
+fn replay_ac07_two_identical_sessions_hash_the_same_every_tick() {
+    fn session() -> Vec<u64> {
+        let mut h = loom_with_all_keys();
+        let mut hashes = Vec::new();
+        let mut run = |h: &mut Harness, pressed: &[KeyCode], held: &[KeyCode], ticks: usize| {
+            for i in 0..ticks {
+                h.tick(if i == 0 { pressed } else { &[] }, held);
+                hashes.push(h.game.state_hash(&h.ctx).expect("das Spiel hasht"));
+            }
+            for &k in held {
+                h.ctx
+                    .input
+                    .handle_key_event(PhysicalKey::Code(k), ElementState::Released);
+            }
+            h.ctx.input.begin_frame();
+        };
+        for world in ["kippfels", "rostgarten", "knochenhain", "archiv"] {
+            h.enter_world(world);
+            run(&mut h, &[], &[KeyCode::KeyD], 120);
+            run(&mut h, &[KeyCode::Space], &[], 40);
+            run(&mut h, &[KeyCode::KeyE], &[KeyCode::KeyW], 60);
+            run(&mut h, &[], &[KeyCode::KeyQ], 30);
+            run(&mut h, &[KeyCode::Escape], &[], 2);
+        }
+        hashes
+    }
+    let (a, b) = (session(), session());
+    assert_eq!(a.len(), b.len());
+    if let Some(tick) = a.iter().zip(&b).position(|(x, y)| x != y) {
+        panic!("Sitzungen laufen ab Tick {tick} auseinander");
+    }
+    let distinct: std::collections::BTreeSet<u64> = a.iter().copied().collect();
+    assert!(distinct.len() > a.len() / 4, "der Hash folgt dem Spiel");
+}

@@ -2,6 +2,7 @@ pub mod bessi;
 pub mod cross_world;
 pub mod loom;
 pub mod player;
+pub mod replay;
 pub mod states;
 pub mod story;
 pub mod systems;

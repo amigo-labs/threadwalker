@@ -92,8 +92,8 @@ fn tile_or(
 }
 
 /// Eingabe eines Ticks, losgelöst von der Tastatur (testbar).
-#[derive(Debug, Clone, Copy, Default)]
-struct KippfelsInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct KippfelsInput {
     /// −1 links, +1 rechts.
     dir: f32,
     /// Schwerkraft umkehren (in diesem Tick neu gedrückt).
@@ -821,6 +821,27 @@ impl World for KippfelsWorld {
         None
     }
 
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        // Dieselben Felder wie im Rewind-Snapshot: Was der Hash sieht,
+        // stellt `restore` auch wieder her.
+        h.f(self.px)
+            .f(self.py)
+            .f(self.vx)
+            .f(self.vy)
+            .f(self.grav_dir)
+            .f(self.facing)
+            .f(self.spawn_x)
+            .f(self.spawn_y)
+            .dbg(&self.latched)
+            .u(u64::from(self.mementos))
+            .dbg(&self.collected)
+            .b(self.crystal_collected)
+            .u(u64::from(self.deaths))
+            .f(self.flash);
+        Some(h.finish())
+    }
+
     // Rewind (Thread-Sense): Kippfels ist die Präzisions-Welt – hier zählt
     // Zurückspulen am meisten. Snapshot enthält nur die mutierenden Felder;
     // `tiles`/`anchors` ändern sich nur beim Neuladen des Levels.
@@ -1178,11 +1199,20 @@ mod tests {
         assert_eq!((w.px, w.py), (w.spawn_x, w.spawn_y));
     }
 
-    /// AC-05: Referenzspieler – immer nach rechts, viermal umkehren.
-    #[test]
-    fn ac05_reference_player_reaches_the_crystal_without_dying() {
+    impl crate::replay::ReplayWorld for KippfelsWorld {
+        type Input = KippfelsInput;
+
+        fn replay_step(&mut self, input: KippfelsInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    /// AC-05: Referenzspieler – immer nach rechts, viermal umkehren. Seine
+    /// Eingaben laufen über das Band (Spec replays).
+    fn reference_run() -> crate::replay::Recording<KippfelsInput> {
         let mut w = KippfelsWorld::new();
         let mut p = PlayerData::default();
+        let mut tape = crate::replay::Tape::new(&p);
         // (ab dieser x-Position, erwartete Schwerkraft vor dem Umkehren)
         let flips = [(11.5, 1.0), (19.4, -1.0), (27.5, 1.0), (35.4, -1.0)];
         let mut next = 0;
@@ -1196,7 +1226,7 @@ mod tests {
                     next += 1;
                 }
             }
-            result = w.step(input, &mut p);
+            result = tape.step(&mut w, input, &mut p);
             assert_eq!(w.deaths, 0, "Tod bei x = {}", w.px);
             if result != WorldAction::Continue {
                 break;
@@ -1210,6 +1240,47 @@ mod tests {
             w.spawn_x,
             "Wegpunkt genommen"
         );
+        tape.finish()
+    }
+
+    #[test]
+    fn ac05_reference_player_reaches_the_crystal_without_dying() {
+        reference_run();
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_kippfels_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("kippfels", &fresh, KippfelsWorld::new);
+    }
+
+    /// Spec replays AC-05: Eine einzige geänderte Eingabe fällt am Hash auf.
+    #[test]
+    fn replay_ac05_a_changed_input_changes_the_hash() {
+        let rec = reference_run();
+        let mut tampered = rec.clone();
+        // Der erste Umkehr-Druck fehlt: Amigo läuft am Boden weiter.
+        tampered.inputs[1].1.flip = false;
+        let mut w = KippfelsWorld::new();
+        let mut p = PlayerData::default();
+        for input in tampered.per_tick() {
+            w.step(input, &mut p);
+        }
+        assert_ne!(crate::replay::hash_of(&w, &p), rec.final_hash);
+    }
+
+    /// Spec replays AC-04: Zurückspulen und dieselben Eingaben erneut
+    /// spielen führt in denselben Zustand.
+    #[test]
+    fn replay_ac04_rewinding_and_replaying_ends_in_the_same_state() {
+        let rec = reference_run();
+        for (until, back) in [(200, 1), (400, 60), (600, 250), (rec.ticks as usize, 120)] {
+            let (straight, rewound) =
+                crate::replay::rewind_and_replay(&rec, KippfelsWorld::new(), until, back);
+            assert_eq!(straight, rewound, "Tick {until}, {back} zurück");
+        }
     }
 
     /// AC-06: Jeder Anker ist von Boden oder Decke aus erreichbar; Mementos
