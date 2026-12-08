@@ -12,6 +12,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -411,35 +412,34 @@ impl World for GlaszeitWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("glaszeit".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let i = &ctx.input;
         let mut input = GlasInput::default();
-        if i.held(KeyCode::ArrowLeft) || i.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if i.held(KeyCode::ArrowRight) || i.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if i.held(KeyCode::ArrowUp) || i.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if i.held(KeyCode::ArrowDown) || i.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
-        input.era = if i.pressed(KeyCode::Digit1) {
+        input.era = if input::pressed(ctx, act::SLOT_1) {
             Some(Era::Past)
-        } else if i.pressed(KeyCode::Digit2) {
+        } else if input::pressed(ctx, act::SLOT_2) {
             Some(Era::Present)
-        } else if i.pressed(KeyCode::Digit3) {
+        } else if input::pressed(ctx, act::SLOT_3) {
             Some(Era::Future)
         } else {
             None
         };
-        input.cycle = i.pressed(KeyCode::Tab);
-        input.action = i.pressed(KeyCode::Space) || i.pressed(KeyCode::KeyE);
-        if !(i.held(KeyCode::Space) || i.held(KeyCode::KeyE)) {
+        input.cycle = input::pressed(ctx, act::NEXT);
+        input.action = input::pressed(ctx, act::ACTION);
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
         let action = self.step(input, player);

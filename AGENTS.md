@@ -112,6 +112,11 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   Testpositionen brauchen eine Haaresbreite Abstand (Kippfels: 0,1 Pixel).
 - **Ein Spielstand trägt eine CRC32-Prüfsumme in `meta.json`.** Wer `data.json` für eine Prüfung im
   Fenster von Hand ändert, muss `checksum` neu berechnen (`zlib.crc32`), sonst lädt F9 nichts.
+- **Das Spiel fragt Aktionen ab, keine Tasten** (`game/src/input.rs`, Belegung aus `assets/input.ron`).
+  Die Engine füllt `ctx.actions` vor jedem Tick; ein Test, der Tasten in `ctx.input` einspielt, muss
+  danach `ctx.update_actions()` rufen, und ein selbst gebauter `GameContext` braucht
+  `ctx.bindings = input::default_bindings()`, sonst kommt kein Druck an. Eine neue Taste ist eine neue
+  Aktion in `input.ron` und in `act::ALL`.
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 

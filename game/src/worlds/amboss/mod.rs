@@ -14,6 +14,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -391,10 +392,10 @@ impl World for AmbossWorld {
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
         player.worlds_visited.insert("amboss".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let strike = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyK);
+        let strike = input::pressed(ctx, act::ATTACK);
         self.step(strike, player)
     }
 

@@ -16,6 +16,7 @@ use amigo_engine::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 
@@ -400,7 +401,7 @@ impl World for StubWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, _player: &mut PlayerData) -> WorldAction {
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         WorldAction::Continue

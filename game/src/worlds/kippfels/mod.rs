@@ -10,6 +10,7 @@
 use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -599,21 +600,19 @@ impl World for KippfelsWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("kippfels".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = KippfelsInput {
-            reset: ctx.input.pressed(KeyCode::KeyR),
-            grapple: ctx.input.pressed(KeyCode::KeyF),
-            flip: ctx.input.pressed(KeyCode::Space)
-                || ctx.input.pressed(KeyCode::ArrowUp)
-                || ctx.input.pressed(KeyCode::KeyW),
+            reset: input::pressed(ctx, act::RESPAWN),
+            grapple: input::pressed(ctx, act::GRIP),
+            flip: input::pressed(ctx, act::JUMP),
             ..KippfelsInput::default()
         };
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dir -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dir += 1.0;
         }
         self.anim.advance(ctx.assets.animations());

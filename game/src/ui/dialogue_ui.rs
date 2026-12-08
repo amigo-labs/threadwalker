@@ -1,5 +1,6 @@
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
 use crate::systems::localization::GameLocale;
@@ -128,7 +129,7 @@ pub fn draw_dialogue_box(
 
 /// Verarbeitet Input für den Dialog. Gibt true zurück wenn der Dialog weitergeht.
 pub fn handle_dialogue_input(
-    input: &InputState,
+    ctx: &GameContext,
     dialogue: &mut DialogueRunner,
     player: &PlayerData,
 ) -> bool {
@@ -143,7 +144,7 @@ pub fn handle_dialogue_input(
 
     // Text noch nicht komplett → Enter zeigt alles
     if dialogue.visible_chars < node.text.chars().count() {
-        if input.pressed(KeyCode::Enter) || input.pressed(KeyCode::Space) {
+        if input::pressed(ctx, act::CONFIRM) {
             dialogue.reveal_all();
         }
         return true;
@@ -159,7 +160,7 @@ pub fn handle_dialogue_input(
 
     if num_choices == 0 {
         // Linearer Dialog: Enter = advance
-        if input.pressed(KeyCode::Enter) || input.pressed(KeyCode::Space) {
+        if input::pressed(ctx, act::CONFIRM) {
             dialogue.advance();
         }
     } else {
@@ -168,13 +169,13 @@ pub fn handle_dialogue_input(
         dialogue.selected_choice = dialogue.selected_choice.min(num_choices - 1);
 
         // Choices navigieren
-        if input.pressed(KeyCode::ArrowUp) && dialogue.selected_choice > 0 {
+        if input::pressed(ctx, act::UP) && dialogue.selected_choice > 0 {
             dialogue.selected_choice -= 1;
         }
-        if input.pressed(KeyCode::ArrowDown) && dialogue.selected_choice + 1 < num_choices {
+        if input::pressed(ctx, act::DOWN) && dialogue.selected_choice + 1 < num_choices {
             dialogue.selected_choice += 1;
         }
-        if input.pressed(KeyCode::Enter) || input.pressed(KeyCode::Space) {
+        if input::pressed(ctx, act::CONFIRM) {
             if let Some(&(real_index, cost)) = choices_info.get(dialogue.selected_choice) {
                 // Unbezahlbare Choices sind sichtbar, aber nicht wählbar.
                 if player.gold >= cost {

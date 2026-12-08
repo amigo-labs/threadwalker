@@ -14,6 +14,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -660,31 +661,36 @@ impl World for SporenwolkeWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("sporenwolke".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = SporenInput::default();
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
-        for (i, key) in [KeyCode::Digit1, KeyCode::Digit2, KeyCode::Digit3]
+        for (i, slot) in [act::SLOT_1, act::SLOT_2, act::SLOT_3]
             .into_iter()
             .enumerate()
         {
-            if ctx.input.pressed(key) {
+            if input::pressed(ctx, slot) {
                 input.select = Some(i);
             }
         }
-        input.action = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyE);
+        // „Weiter“ schaltet zum nächsten Köder: die Wahl ohne Zifferntasten
+        // (Gamepad).
+        if input.select.is_none() && input::pressed(ctx, act::NEXT) {
+            input.select = Some((self.selected + 1) % SPECIES);
+        }
+        input.action = input::pressed(ctx, act::ACTION);
         self.anim.advance(ctx.assets.animations());
         for a in &mut self.sym_anims {
             a.advance(ctx.assets.animations());

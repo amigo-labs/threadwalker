@@ -118,17 +118,17 @@ zieht hier nach.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | todo   |        |
-| AC-02 |      | todo   |        |
-| AC-03 |      | todo   |        |
-| AC-04 |      | todo   |        |
-| AC-05 |      | todo   |        |
-| AC-06 |      | todo   |        |
-| AC-07 |      | todo   |        |
-| AC-08 |      | todo   |        |
-| AC-09 |      | todo   |        |
-| AC-10 |      | todo   |        |
-| AC-11 |      | todo   |        |
+| AC-01 | `eingabe_ac01_every_action_of_the_code_has_a_key_in_input_ron`, `eingabe_ac01_every_key_and_button_name_is_known_to_the_engine` (game/src/input.rs) | built |        |
+| AC-02 | `eingabe_ac02_no_runtime_path_asks_for_a_key_directly` (game/tests/consistency.rs) | built |        |
+| AC-03 | `eingabe_ac03_an_action_without_a_key_drives_the_game` (game/tests/smoke.rs) | built |        |
+| AC-04 | `eingabe_ac04_settings_open_from_title_and_pause_and_cancel_returns` (game/tests/smoke.rs) | built |        |
+| AC-05 | `eingabe_ac05_language_row_switches_the_language_at_once` (game/tests/smoke.rs) | built |        |
+| AC-06 | `eingabe_ac06_volume_rows_step_by_ten_and_reach_the_engine` (game/tests/smoke.rs) | built |        |
+| AC-07 | `eingabe_ac07_rebinding_moves_the_action_to_the_new_key` (game/tests/smoke.rs), `eingabe_ac07_set_keys_replaces_keys_and_keeps_gamepad_buttons` (game/src/input.rs) | built |        |
+| AC-08 | `eingabe_ac08_reset_restores_the_bindings_of_input_ron` (game/tests/smoke.rs) | built |        |
+| AC-09 | `eingabe_ac09_settings_persist_in_their_own_file` (game/tests/smoke.rs) | built |        |
+| AC-10 | `eingabe_ac10_missing_or_broken_settings_fall_back_to_defaults` (game/tests/smoke.rs) | built |        |
+| AC-11 | `eingabe_ac11_settings_texts_exist_in_both_languages` (game/tests/consistency.rs) | built |        |
 | AC-12 | manuell | todo |        |
 
 ## Decisions
@@ -143,3 +143,10 @@ zieht hier nach.
   sind; die Wahl 1–3 liegt am Gamepad auf `next` (Sporenwolke) bzw. links/rechts (Archiv).
 - 2026-12-08: Der Stick steht nicht in den Aufzeichnungen der Engine (`ctx.actions`), weil die
   Belegung keine Achsen kennt. Das ist eine Lücke der Engine, kein Klebecode kann sie schließen.
+- 2026-12-08: Umbelegen setzt eine Aktion auf genau eine Taste. Die Engine nennt Buchstaben und
+  Ziffern „KeyW“ und „Digit1“; gespeichert und gezeigt wird die Kurzform aus `input.ron` („W“, „1“).
+- 2026-12-08: Die Musik steht im Standard auf 70 %, gesamt und Effekte auf 100 %.
+- 2026-12-08: F10 (Sprache im Titel und in der Pause) bleibt und schreibt die Sprache ebenfalls
+  nach `settings.ron`.
+- 2026-12-08: Im Fenster ist das Menü nicht geprüft worden; die Tests lesen die Texte, die das
+  Spiel an `ctx.ui` gibt. Layout und Lesbarkeit im Fenster sind Teil der manuellen Abnahme (AC-12).

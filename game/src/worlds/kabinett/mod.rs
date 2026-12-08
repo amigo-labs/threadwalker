@@ -13,6 +13,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -522,24 +523,24 @@ impl World for KabinettWorld {
         player.worlds_visited.insert("kabinett".into());
         self.remember_entry_hp(player);
 
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = KabinettInput::default();
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
         // K statt J: J öffnet das Journal-Overlay.
-        input.attack = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyK);
+        input.attack = input::pressed(ctx, act::ATTACK);
         self.anim.advance(ctx.assets.animations());
         self.step(input, player)
     }

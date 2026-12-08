@@ -14,6 +14,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -1220,44 +1221,35 @@ impl World for ArchivWorld {
             self.start_run(1, player);
         }
         player.worlds_visited.insert("archiv".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let i = &ctx.input;
         let mut input = ArchivInput::default();
-        if i.held(KeyCode::ArrowLeft) || i.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if i.held(KeyCode::ArrowRight) || i.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if i.held(KeyCode::ArrowUp) || i.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if i.held(KeyCode::ArrowDown) || i.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
         let sprung = matches!(&self.phase, Phase::Run { room, .. } if room.room == Room::Sprung);
         // Auch ein Tipp, der zwischen zwei Ticks schon wieder losgelassen ist,
         // springt (bei niedriger Bildrate sonst verloren).
-        let jump_key = |k| i.held(k) || i.pressed(k);
-        input.jump = sprung
-            && (jump_key(KeyCode::Space) || jump_key(KeyCode::KeyW) || jump_key(KeyCode::ArrowUp));
-        input.action = i.pressed(KeyCode::Space) || i.pressed(KeyCode::KeyE);
-        input.pick = if i.pressed(KeyCode::Digit1)
-            || i.pressed(KeyCode::KeyA)
-            || i.pressed(KeyCode::ArrowLeft)
-        {
+        input.jump = sprung && (input::held(ctx, act::JUMP) || input::pressed(ctx, act::JUMP));
+        input.action = input::pressed(ctx, act::ACTION);
+        input.pick = if input::pressed(ctx, act::SLOT_1) || input::pressed(ctx, act::LEFT) {
             Some(Ending::A)
-        } else if i.pressed(KeyCode::Digit2)
-            || i.pressed(KeyCode::KeyD)
-            || i.pressed(KeyCode::ArrowRight)
-        {
+        } else if input::pressed(ctx, act::SLOT_2) || input::pressed(ctx, act::RIGHT) {
             Some(Ending::B)
         } else {
             None
         };
-        if !(i.held(KeyCode::Space) || i.held(KeyCode::KeyE)) {
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
         let action = self.step(input, player);
@@ -1856,6 +1848,7 @@ mod tests {
         use winit::keyboard::PhysicalKey;
 
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         let mut p = PlayerData::default();
         let mut w = in_room(Room::Sprung);
         let tick = |w: &mut ArchivWorld, ctx: &mut GameContext, p: &mut PlayerData, tap: bool| {
@@ -1865,6 +1858,7 @@ mod tests {
                         .handle_key_event(PhysicalKey::Code(KeyCode::Space), state);
                 }
             }
+            ctx.update_actions();
             w.update(ctx, p);
             ctx.input.begin_frame();
         };
@@ -1994,6 +1988,7 @@ mod tests {
         w.step(idle(), &mut p);
         assert!(!p.has_flag("archiv_splitter_flucht"), "zu spät");
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         ctx.register_sprite_texture("archiv/splitter".into(), TextureId(995), 32, 32);
         let mut sprites: Vec<SpriteInstance> = Vec::new();
         {
@@ -2421,6 +2416,7 @@ mod tests {
         use winit::keyboard::PhysicalKey;
 
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         let mut w = ArchivWorld::new();
         w.init(&mut ctx);
         let mut seen = Vec::new();
@@ -2459,6 +2455,7 @@ mod tests {
                 ctx.input
                     .handle_key_event(PhysicalKey::Code(k), ElementState::Pressed);
             }
+            ctx.update_actions();
             let action = w.update(&mut ctx, p);
             for &k in pressed.iter().chain(&held) {
                 ctx.input
@@ -2620,6 +2617,7 @@ mod tests {
             sprites
         };
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         for (k, (name, w, h)) in SPRITES.iter().enumerate() {
             ctx.register_sprite_texture(name.to_string(), TextureId(990 + k as u32), *w, *h);
         }

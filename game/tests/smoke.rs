@@ -3,12 +3,16 @@
 //! übergänge und Brüche durch Engine-Upgrades in den Kernpfaden ab.
 
 use amigo_engine::amigo_core::RenderVec2;
+use amigo_engine::amigo_input::action_map::ActionSnapshot;
 use amigo_engine::amigo_render::texture::TextureId;
+use amigo_engine::amigo_ui::UiDrawCommand;
 use amigo_engine::prelude::*;
 use winit::event::ElementState;
 use winit::keyboard::PhysicalKey;
 
 use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
+use threadwalker::input::{self, act};
+use threadwalker::settings::{self, Row, Settings};
 use threadwalker::states::{GameState, Threadwalker};
 use threadwalker::{SCREEN_H, SCREEN_W, VIEW_BOTTOM, VIEW_LEFT, VIEW_RIGHT, VIEW_TOP};
 
@@ -19,10 +23,41 @@ struct Harness {
 
 impl Harness {
     fn new() -> Self {
+        Self::with_game(Threadwalker::new())
+    }
+
+    fn with_game(mut game: Threadwalker) -> Self {
         let mut ctx = GameContext::new(SCREEN_W, SCREEN_H, "assets");
-        let mut game = Threadwalker::new();
         game.init(&mut ctx);
         Self { game, ctx }
+    }
+
+    /// Ein Tick, in dem nur Aktionen ausgelöst sind, keine Taste: so kommt
+    /// ein Gamepad-Knopf beim Spiel an.
+    fn act(&mut self, actions: &[&str]) -> SceneAction {
+        let pressed = actions.iter().map(|a| a.to_string()).collect();
+        self.ctx.actions.restore(&ActionSnapshot {
+            pressed,
+            ..ActionSnapshot::default()
+        });
+        self.ctx.ui.begin();
+        let action = self.game.update(&mut self.ctx);
+        self.draw();
+        self.ctx.actions.restore(&ActionSnapshot::default());
+        action
+    }
+
+    /// Die Texte, die das Spiel in diesem Tick über `ctx.ui` gezeichnet hat.
+    fn ui_texts(&self) -> Vec<String> {
+        self.ctx
+            .ui
+            .draw_commands()
+            .iter()
+            .filter_map(|c| match c {
+                UiDrawCommand::Text { text, .. } => Some(text.clone()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Ein Tick wie im Engine-Loop: Tasten rein, `update`, `draw`, danach die
@@ -33,6 +68,9 @@ impl Harness {
                 .input
                 .handle_key_event(PhysicalKey::Code(k), ElementState::Pressed);
         }
+        self.ctx.update_actions();
+        // Wie die Engine: die Oberfläche des letzten Ticks verwerfen.
+        self.ctx.ui.begin();
         let action = self.game.update(&mut self.ctx);
         self.draw();
         for &k in pressed {
@@ -918,6 +956,7 @@ fn median_update_tick(world: &str) -> std::time::Duration {
                 .input
                 .handle_key_event(PhysicalKey::Code(k), ElementState::Pressed);
         }
+        h.ctx.update_actions();
         let start = std::time::Instant::now();
         h.game.update(&mut h.ctx);
         times.push(start.elapsed());
@@ -1027,4 +1066,281 @@ fn tick_budget_ac03_the_failure_names_world_median_and_budget() {
         .expect_err("über der Grenze");
     assert!(message.contains("rostgarten") && message.contains("7ms") && message.contains("2ms"));
     assert!(budget_verdict("rostgarten", Duration::from_micros(40), TICK_BUDGET).is_ok());
+}
+
+// --- Spec eingabe-einstellungen ------------------------------------------
+
+/// Öffnet im Titel das Einstellungsmenü und wählt die Zeile `row` an.
+fn settings_at(h: &mut Harness, row: &Row) {
+    assert_eq!(h.game.state, GameState::TitleScreen);
+    h.press(KeyCode::KeyO);
+    assert!(h.game.settings_menu.is_open());
+    for _ in 0..h.game.settings_menu.rows().len() {
+        if h.game.settings_menu.selected_row() == row {
+            return;
+        }
+        h.press(KeyCode::ArrowDown);
+    }
+    panic!("Zeile {row:?} fehlt im Einstellungsmenü");
+}
+
+/// Eine Datei im Temp-Ordner, die es noch nicht gibt.
+fn fresh_settings_file(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!(
+        "threadwalker-settings-{}-{name}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir.join("ordner").join(settings::SETTINGS_FILE)
+}
+
+/// AC-03: Eine Aktion ohne Tastendruck (Gamepad-Knopf) steuert das Spiel.
+#[test]
+fn eingabe_ac03_an_action_without_a_key_drives_the_game() {
+    let mut h = Harness::new();
+    h.idle(1);
+    h.act(&[act::CONFIRM]);
+    assert_eq!(h.game.state, GameState::Loom);
+    h.act(&[act::PAUSE]);
+    assert_eq!(h.game.state, GameState::Pause);
+    h.act(&[act::PAUSE]);
+    assert_eq!(h.game.state, GameState::Loom);
+}
+
+/// AC-04: `settings` öffnet das Menü in Titel und Pause, `cancel` schließt
+/// es und führt zurück, ohne das Spiel zu beenden.
+#[test]
+fn eingabe_ac04_settings_open_from_title_and_pause_and_cancel_returns() {
+    let mut h = Harness::new();
+    h.idle(1);
+    h.press(KeyCode::KeyO);
+    assert!(h.game.settings_menu.is_open());
+    h.idle(1);
+    assert!(h.ui_texts().contains(&"EINSTELLUNGEN".to_string()));
+    let action = h.tick(&[KeyCode::Escape], &[]);
+    assert!(
+        matches!(action, SceneAction::Continue),
+        "Escape schließt nur"
+    );
+    assert!(!h.game.settings_menu.is_open());
+    assert_eq!(h.game.state, GameState::TitleScreen);
+    h.idle(1);
+    assert!(
+        h.ui_texts().is_empty(),
+        "das geschlossene Menü zeichnet nichts"
+    );
+
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::KeyP);
+    assert_eq!(h.game.state, GameState::Pause);
+    h.act(&[act::SETTINGS]);
+    assert!(h.game.settings_menu.is_open());
+    h.act(&[act::CANCEL]);
+    assert!(!h.game.settings_menu.is_open());
+    assert_eq!(h.game.state, GameState::Pause, "nicht entpaust");
+
+    // Im Loom und in der Welt öffnet die Aktion nichts.
+    h.press(KeyCode::KeyP);
+    assert_eq!(h.game.state, GameState::Loom);
+    h.act(&[act::SETTINGS]);
+    assert!(!h.game.settings_menu.is_open());
+}
+
+/// AC-05: Die Sprachzeile wechselt die Sprache, das Menü folgt sofort.
+#[test]
+fn eingabe_ac05_language_row_switches_the_language_at_once() {
+    let mut h = Harness::new();
+    h.idle(1);
+    settings_at(&mut h, &Row::Language);
+    h.press(KeyCode::ArrowRight);
+    assert_eq!(h.game.locale.current_locale(), "en");
+    assert_eq!(h.game.settings.language, "en");
+    assert!(h.ui_texts().contains(&"SETTINGS".to_string()));
+    assert!(h.ui_texts().contains(&"Language".to_string()));
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.locale.current_locale(), "de");
+    h.press(KeyCode::ArrowLeft);
+    assert_eq!(h.game.locale.current_locale(), "en");
+}
+
+/// AC-06: Die Regler ändern die Lautstärke in Schritten von 10, begrenzt
+/// auf 0 bis 100, und stellen sie am Ton der Engine ein.
+#[test]
+fn eingabe_ac06_volume_rows_step_by_ten_and_reach_the_engine() {
+    let mut h = Harness::new();
+    h.idle(1);
+    settings_at(&mut h, &Row::Master);
+    assert_eq!(h.game.settings.master, 100);
+    h.press(KeyCode::ArrowRight);
+    assert_eq!(h.game.settings.master, 100, "oben begrenzt");
+    h.press(KeyCode::ArrowLeft);
+    h.press(KeyCode::ArrowLeft);
+    assert_eq!(h.game.settings.master, 80);
+    assert!((h.ctx.audio.master_volume() - 0.8).abs() < 1e-6);
+    for _ in 0..12 {
+        h.press(KeyCode::ArrowLeft);
+    }
+    assert_eq!(h.game.settings.master, 0, "unten begrenzt");
+    assert!(h.ctx.audio.master_volume().abs() < 1e-6);
+
+    h.press(KeyCode::ArrowDown);
+    assert_eq!(h.game.settings_menu.selected_row(), &Row::Music);
+    let music = h.game.settings.music;
+    h.press(KeyCode::ArrowLeft);
+    assert_eq!(h.game.settings.music, music - settings::VOLUME_STEP);
+    assert!((h.ctx.audio.bus_volume(Bus::Music) - 0.6).abs() < 1e-6);
+
+    h.press(KeyCode::ArrowDown);
+    assert_eq!(h.game.settings_menu.selected_row(), &Row::Sfx);
+    h.press(KeyCode::ArrowLeft);
+    assert_eq!(h.game.settings.sfx, 90);
+    assert!((h.ctx.audio.bus_volume(Bus::Sfx) - 0.9).abs() < 1e-6);
+}
+
+/// AC-07: Umbelegen hängt die Aktion an genau die neue Taste; die alte
+/// löst nicht mehr aus, die Gamepad-Knöpfe bleiben, Escape bricht ab.
+#[test]
+fn eingabe_ac07_rebinding_moves_the_action_to_the_new_key() {
+    let mut h = Harness::new();
+    h.idle(1);
+    let pause = Row::Key(act::PAUSE.to_string());
+    settings_at(&mut h, &pause);
+
+    // Abbruch ändert nichts und lässt das Menü offen.
+    h.press(KeyCode::Enter);
+    assert!(h.game.settings_menu.is_capturing());
+    h.idle(1);
+    assert!(h.ui_texts().iter().any(|t| t.contains("[ESC]")));
+    h.press(KeyCode::Escape);
+    assert!(!h.game.settings_menu.is_capturing());
+    assert!(h.game.settings_menu.is_open());
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::PAUSE), vec!["P"]);
+
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::KeyU);
+    assert!(!h.game.settings_menu.is_capturing());
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::PAUSE), vec!["U"]);
+    assert_eq!(
+        h.ctx.bindings.get_bindings(act::PAUSE).len(),
+        2,
+        "der Gamepad-Knopf bleibt"
+    );
+    h.idle(1);
+    assert!(h.ui_texts().contains(&"U".to_string()));
+
+    h.press(KeyCode::Escape);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.state, GameState::Loom);
+    h.press(KeyCode::KeyP);
+    assert_eq!(h.game.state, GameState::Loom, "die alte Taste ist frei");
+    h.press(KeyCode::KeyU);
+    assert_eq!(h.game.state, GameState::Pause, "die neue Taste pausiert");
+}
+
+/// AC-08: „Standard wiederherstellen“ bringt die Belegung aus `input.ron`.
+#[test]
+fn eingabe_ac08_reset_restores_the_bindings_of_input_ron() {
+    let mut h = Harness::new();
+    h.idle(1);
+    settings_at(&mut h, &Row::Key(act::GRIP.to_string()));
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::KeyG);
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::GRIP), vec!["G"]);
+    h.press(KeyCode::Escape);
+    settings_at(&mut h, &Row::Reset);
+    h.press(KeyCode::Enter);
+    assert!(h.game.settings.keys.is_empty());
+    for action in act::ALL {
+        assert_eq!(
+            input::keys_of(&h.ctx.bindings, action),
+            input::keys_of(&input::default_bindings(), action),
+            "{action}"
+        );
+    }
+}
+
+/// AC-09: Jede Änderung steht sofort in `settings.ron`; ein neu
+/// gestartetes Spiel mit derselben Datei hat Sprache, Lautstärken und
+/// Belegung wieder. Der Spielstand weiß davon nichts.
+#[test]
+fn eingabe_ac09_settings_persist_in_their_own_file() {
+    let file = fresh_settings_file("ac09");
+    {
+        let mut h = Harness::with_game(Threadwalker::with_settings_file(&file));
+        h.idle(1);
+        assert!(!file.exists(), "ohne Änderung wird nichts geschrieben");
+        settings_at(&mut h, &Row::Language);
+        h.press(KeyCode::ArrowRight);
+        assert!(file.exists(), "die erste Änderung legt Ordner und Datei an");
+        h.press(KeyCode::ArrowDown);
+        h.press(KeyCode::ArrowLeft);
+        h.press(KeyCode::Escape);
+        settings_at(&mut h, &Row::Key(act::REWIND.to_string()));
+        h.press(KeyCode::Enter);
+        h.press(KeyCode::KeyZ);
+    }
+    let stored = Settings::load(&file);
+    assert_eq!(stored.language, "en");
+    assert_eq!(stored.master, 90);
+    assert_eq!(stored.keys.get(act::REWIND), Some(&vec!["Z".to_string()]));
+
+    let h = Harness::with_game(Threadwalker::with_settings_file(&file));
+    assert_eq!(h.game.locale.current_locale(), "en");
+    assert!((h.ctx.audio.master_volume() - 0.9).abs() < 1e-6);
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::REWIND), vec!["Z"]);
+
+    // F10 außerhalb des Menüs merkt sich die Sprache ebenfalls.
+    let mut h = h;
+    h.idle(1);
+    h.press(KeyCode::F10);
+    assert_eq!(Settings::load(&file).language, "de");
+
+    let save = serde_json::to_string(
+        &threadwalker::systems::persistence::GamePersistence::build_save(
+            &h.game.player,
+            &h.game.bessi,
+            &h.game.rewind,
+            &h.game.performance,
+            &h.game.achievements,
+        ),
+    )
+    .expect("Spielstand serialisierbar");
+    for field in ["language", "master", "sfx", "settings"] {
+        assert!(!save.contains(field), "Spielstand kennt {field}");
+    }
+    let _ = std::fs::remove_dir_all(file.parent().and_then(|p| p.parent()).expect("Temp-Ordner"));
+}
+
+/// AC-10: Fehlende, unlesbare oder halb falsche Dateien ergeben die
+/// Standardwerte für das Unlesbare, und das Spiel startet.
+#[test]
+fn eingabe_ac10_missing_or_broken_settings_fall_back_to_defaults() {
+    let file = fresh_settings_file("ac10");
+    assert_eq!(Settings::load(&file), Settings::default(), "fehlt");
+
+    std::fs::create_dir_all(file.parent().expect("Ordner")).expect("Ordner anlegbar");
+    std::fs::write(&file, "das ist kein RON (").expect("schreibbar");
+    assert_eq!(Settings::load(&file), Settings::default(), "unlesbar");
+
+    std::fs::write(
+        &file,
+        r#"(language: "tlh", master: 250, music: 40,
+            keys: {"grip": ["G", "Quatsch"], "fliegen": ["F"], "jump": ["Quatsch"], "cancel": ["C"]})"#,
+    )
+    .expect("schreibbar");
+    let loaded = Settings::load(&file);
+    assert_eq!(loaded.language, "de", "unbekannte Sprache");
+    assert_eq!(loaded.master, 100, "begrenzt");
+    assert_eq!(loaded.music, 40, "Lesbares bleibt");
+    assert_eq!(loaded.sfx, Settings::default().sfx, "fehlendes Feld");
+    assert_eq!(loaded.keys.len(), 1, "nur grip bleibt: {:?}", loaded.keys);
+    assert_eq!(loaded.keys.get(act::GRIP), Some(&vec!["G".to_string()]));
+
+    let mut h = Harness::with_game(Threadwalker::with_settings_file(&file));
+    h.idle(1);
+    h.press(KeyCode::Enter);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::GRIP), vec!["G"]);
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::CANCEL), vec!["Escape"]);
+    let _ = std::fs::remove_dir_all(file.parent().and_then(|p| p.parent()).expect("Temp-Ordner"));
 }

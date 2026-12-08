@@ -2535,3 +2535,82 @@ fn koeder_and_nests_keep_their_colours() {
         }
     }
 }
+
+/// Alle `.rs`-Dateien unter `dir`, mit Pfad relativ zu `game/src`.
+fn rust_sources(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+    for entry in std::fs::read_dir(dir)
+        .expect("Quellordner lesbar")
+        .flatten()
+    {
+        let path = entry.path();
+        if path.is_dir() {
+            rust_sources(&path, out);
+        } else if path.extension().is_some_and(|e| e == "rs") {
+            let text = std::fs::read_to_string(&path).expect("Quelldatei lesbar");
+            out.push((path.to_string_lossy().replace('\\', "/"), text));
+        }
+    }
+}
+
+/// Spec eingabe-einstellungen AC-02: Außerhalb von `input.rs` und
+/// `settings.rs` fragt kein Laufzeitpfad eine Taste direkt ab. Geprüft wird
+/// der Teil jeder Datei vor ihrem Testmodul.
+#[test]
+fn eingabe_ac02_no_runtime_path_asks_for_a_key_directly() {
+    let mut sources = Vec::new();
+    rust_sources(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut sources,
+    );
+    assert!(sources.len() > 30, "die Quellen wurden gefunden");
+    let needle = ["Key", "Code::"].concat();
+    let mut offenders = Vec::new();
+    for (path, text) in &sources {
+        if path.ends_with("/src/input.rs") || path.ends_with("/src/settings.rs") {
+            continue;
+        }
+        let runtime = text.split("#[cfg(test)]").next().unwrap_or("");
+        for (n, line) in runtime.lines().enumerate() {
+            if line.contains(&needle) || line.contains("ctx.input.") {
+                offenders.push(format!("{path}:{}: {}", n + 1, line.trim()));
+            }
+        }
+    }
+    assert!(
+        offenders.is_empty(),
+        "direkte Tastenabfragen:\n{}",
+        offenders.join("\n")
+    );
+}
+
+/// Spec eingabe-einstellungen AC-11: Die Namen der umbelegbaren Aktionen
+/// entstehen aus `action_<name>` und entgehen dem Locale-Scanner; sie und
+/// die festen Texte des Menüs stehen in beiden Sprachen.
+#[test]
+fn eingabe_ac11_settings_texts_exist_in_both_languages() {
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    let en = parse_locale(include_str!("../../assets/locale/en.ron"));
+    let actions = threadwalker::settings::rebindable_actions();
+    assert!(actions.len() >= 10, "es gibt umbelegbare Aktionen");
+    let mut keys: Vec<String> = actions
+        .iter()
+        .map(|a| threadwalker::settings::action_label_key(a))
+        .collect();
+    for fixed in [
+        "title_settings",
+        "settings_title",
+        "settings_language",
+        "settings_master",
+        "settings_music",
+        "settings_sfx",
+        "settings_reset",
+        "settings_press_key",
+        "settings_hint",
+    ] {
+        keys.push(fixed.to_string());
+    }
+    for key in keys {
+        assert!(de.contains_key(&key), "de.ron fehlt {key}");
+        assert!(en.contains_key(&key), "en.ron fehlt {key}");
+    }
+}

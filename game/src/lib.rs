@@ -1,8 +1,10 @@
 pub mod bessi;
 pub mod cross_world;
+pub mod input;
 pub mod loom;
 pub mod player;
 pub mod replay;
+pub mod settings;
 pub mod states;
 pub mod story;
 pub mod systems;

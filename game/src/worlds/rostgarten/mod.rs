@@ -12,6 +12,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -753,19 +754,18 @@ impl World for RostgartenWorld {
             return action;
         }
 
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let space = ctx.input.pressed(KeyCode::Space);
         let input = RostInput {
-            left: ctx.input.pressed(KeyCode::ArrowLeft),
-            right: ctx.input.pressed(KeyCode::ArrowRight),
-            up: ctx.input.pressed(KeyCode::ArrowUp),
-            down: ctx.input.pressed(KeyCode::ArrowDown),
-            build: space,
-            link: ctx.input.pressed(KeyCode::KeyL),
-            confirm: space || ctx.input.pressed(KeyCode::Enter),
-            retry: ctx.input.pressed(KeyCode::KeyR),
+            left: input::pressed(ctx, act::LEFT),
+            right: input::pressed(ctx, act::RIGHT),
+            up: input::pressed(ctx, act::UP),
+            down: input::pressed(ctx, act::DOWN),
+            build: input::pressed(ctx, act::ACTION),
+            link: input::pressed(ctx, act::LINK),
+            confirm: input::pressed(ctx, act::CONFIRM),
+            retry: input::pressed(ctx, act::RESPAWN),
         };
         self.step(input, player)
     }

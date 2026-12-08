@@ -3,10 +3,12 @@ use amigo_engine::prelude::*;
 use crate::bessi::bessi_behavior::{draw_bessi, update_bessi_form, update_bessi_idle};
 use crate::bessi::BessiState;
 use crate::cross_world::items::ItemCatalog;
+use crate::input::{self, act};
 use crate::loom::transition::WorldTransition;
 use crate::loom::LoomState;
 use crate::player::arm::ArmProgression;
 use crate::player::PlayerData;
+use crate::settings::{Settings, SettingsMenu};
 use crate::story::acts::Act;
 use crate::systems::achievements::GameAchievements;
 use crate::systems::difficulty::PerformanceTracker;
@@ -15,14 +17,6 @@ use crate::systems::persistence::GamePersistence;
 use crate::systems::rewind::{GameRewind, GameSnapshot};
 use crate::ui::{inventory_ui, journal_ui};
 use crate::worlds::{ActiveWorld, WorldAction, WorldRegistry};
-
-/// Taste für das Schnellladen. Mit dem Feature `editor` gehört F9 dem
-/// Level-Editor der Engine, dann lädt F8.
-const QUICKLOAD_KEY: KeyCode = if cfg!(feature = "editor") {
-    KeyCode::F8
-} else {
-    KeyCode::F9
-};
 
 /// Alle Top-Level Zustände des Spiels.
 #[derive(Debug, Clone, PartialEq)]
@@ -57,6 +51,12 @@ pub struct Threadwalker {
     pub locale: GameLocale,
     pub arm_progression: ArmProgression,
     pub item_catalog: ItemCatalog,
+    /// Sprache, Lautstärken, umbelegte Tasten (Spec `eingabe-einstellungen`).
+    pub settings: Settings,
+    pub settings_menu: SettingsMenu,
+    /// Wohin die Einstellungen geschrieben werden; `None` schreibt nichts
+    /// (Tests berühren so nie das Heimverzeichnis).
+    settings_file: Option<std::path::PathBuf>,
 
     // UI-Overlays (Journal/Inventar) + Toast-Hinweise.
     show_journal: bool,
@@ -96,6 +96,9 @@ impl Threadwalker {
             locale: GameLocale::load_embedded(),
             arm_progression: ArmProgression::load_embedded(),
             item_catalog: ItemCatalog::load_embedded(),
+            settings: Settings::default(),
+            settings_menu: SettingsMenu::new(),
+            settings_file: None,
             show_journal: false,
             journal_selected: 0,
             show_inventory: false,
@@ -105,6 +108,33 @@ impl Threadwalker {
             world_entered_at: 0.0,
             finale_worlds: WorldRegistry::load_embedded().non_hub_ids(),
         }
+    }
+
+    /// Das Spiel mit Einstellungen aus `path`; Änderungen gehen dorthin
+    /// zurück. Fehlt die Datei, gelten die Standardwerte.
+    pub fn with_settings_file(path: impl Into<std::path::PathBuf>) -> Self {
+        let path = path.into();
+        let mut game = Self::new();
+        game.settings = Settings::load(&path);
+        game.settings_file = Some(path);
+        game
+    }
+
+    /// Schreibt die Einstellungen in ihre Datei, falls es eine gibt. Ein
+    /// Fehler wird gemeldet; die Einstellung gilt dann nur für die Sitzung.
+    fn store_settings(&self) {
+        if let Some(path) = &self.settings_file {
+            if let Err(e) = self.settings.save(path) {
+                eprintln!("Einstellungen nicht gespeichert: {e}");
+            }
+        }
+    }
+
+    /// F10 im Titel und in der Pause: Sprache wechseln und merken.
+    fn toggle_language(&mut self) {
+        self.locale.toggle_language();
+        self.settings.language = self.locale.current_locale();
+        self.store_settings();
     }
 
     /// Welt betreten.
@@ -218,7 +248,7 @@ impl Threadwalker {
     /// Gibt true zurück, wenn ein Overlay den Input konsumiert hat.
     fn handle_overlay_input(&mut self, ctx: &mut GameContext) -> bool {
         if self.show_journal {
-            if ctx.input.pressed(KeyCode::Escape) {
+            if input::pressed(ctx, act::CANCEL) {
                 self.show_journal = false;
             }
             let count = self
@@ -228,32 +258,30 @@ impl Threadwalker {
                 .iter()
                 .filter(|e| e.discovered)
                 .count();
-            if ctx.input.pressed(KeyCode::ArrowUp) {
+            if input::pressed(ctx, act::UP) {
                 self.journal_selected = self.journal_selected.saturating_sub(1);
             }
-            if ctx.input.pressed(KeyCode::ArrowDown) && self.journal_selected + 1 < count {
+            if input::pressed(ctx, act::DOWN) && self.journal_selected + 1 < count {
                 self.journal_selected += 1;
             }
             return true;
         }
         if self.show_inventory {
-            if ctx.input.pressed(KeyCode::Escape) {
+            if input::pressed(ctx, act::CANCEL) {
                 self.show_inventory = false;
                 return true;
             }
             let items = inventory_ui::sorted_items(&self.player.inventory, &self.item_catalog);
             if !items.is_empty() {
                 self.inventory_selected = self.inventory_selected.min(items.len() - 1);
-                if ctx.input.pressed(KeyCode::ArrowUp) && self.inventory_selected > 0 {
+                if input::pressed(ctx, act::UP) && self.inventory_selected > 0 {
                     self.inventory_selected -= 1;
                 }
-                if ctx.input.pressed(KeyCode::ArrowDown)
-                    && self.inventory_selected + 1 < items.len()
-                {
+                if input::pressed(ctx, act::DOWN) && self.inventory_selected + 1 < items.len() {
                     self.inventory_selected += 1;
                 }
                 // Heiltrank trinken.
-                if ctx.input.pressed(KeyCode::Enter) {
+                if input::pressed(ctx, act::CONFIRM) {
                     let (item_id, _) = &items[self.inventory_selected];
                     if item_id == "health_potion"
                         && self.player.hp < self.player.max_hp
@@ -338,6 +366,9 @@ impl Game for Threadwalker {
         if let Ok(id) = ctx.fonts.load_font(GAME_FONT, GAME_FONT_PX) {
             let _ = ctx.fonts.set_default_font(id);
         }
+        // Aktionen statt Tasten: Standardbelegung aus `assets/input.ron`,
+        // darüber die Einstellungen (Sprache, Lautstärken, umbelegte Tasten).
+        self.settings.apply(ctx, &mut self.locale);
         self.loom = LoomState::from_registry();
         self.player.set_flag("act1_start");
         self.state = GameState::TitleScreen;
@@ -346,6 +377,18 @@ impl Game for Threadwalker {
     fn update(&mut self, ctx: &mut GameContext) -> SceneAction {
         // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
         let dt = crate::TICK_DT;
+
+        // Das offene Einstellungsmenü hält alles andere an und bekommt die
+        // ganze Eingabe.
+        if self.settings_menu.is_open() {
+            if self
+                .settings_menu
+                .update(ctx, &mut self.settings, &mut self.locale)
+            {
+                self.store_settings();
+            }
+            return SceneAction::Continue;
+        }
 
         // Bessi idle-Animation immer updaten
         update_bessi_idle(&mut self.bessi, dt);
@@ -373,14 +416,17 @@ impl Game for Threadwalker {
             }
 
             GameState::TitleScreen => {
-                if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::Space) {
+                if input::pressed(ctx, act::CONFIRM) {
                     self.state = GameState::Loom;
                 }
-                if ctx.input.pressed(KeyCode::Escape) {
+                if input::pressed(ctx, act::CANCEL) {
                     return SceneAction::Quit;
                 }
-                if ctx.input.pressed(KeyCode::F10) {
-                    self.locale.toggle_language();
+                if input::pressed(ctx, act::LANGUAGE) {
+                    self.toggle_language();
+                }
+                if input::pressed(ctx, act::SETTINGS) {
+                    self.settings_menu.open();
                 }
             }
 
@@ -399,7 +445,7 @@ impl Game for Threadwalker {
                         self.transition = Some(WorldTransition::new(world_id, display_name));
                     }
 
-                    if ctx.input.pressed(KeyCode::Escape) {
+                    if input::pressed(ctx, act::CANCEL) {
                         self.state = GameState::TitleScreen;
                     }
                 }
@@ -424,7 +470,7 @@ impl Game for Threadwalker {
                         // buffer_len() > 1: mit nur dem Present-Frame startet
                         // start_rewind nicht – dann normal weiterlaufen statt
                         // die Welt bei gehaltenem Q einzufrieren.
-                        let rewind_held = ctx.input.held(KeyCode::KeyQ);
+                        let rewind_held = input::held(ctx, act::REWIND);
                         if rewind_held
                             && (self.rewind.is_rewinding() || self.rewind.buffer_len() > 1)
                         {
@@ -474,7 +520,7 @@ impl Game for Threadwalker {
             }
 
             GameState::Pause => {
-                if ctx.input.pressed(KeyCode::Escape) || ctx.input.pressed(KeyCode::KeyP) {
+                if input::pressed(ctx, act::CANCEL) || input::pressed(ctx, act::PAUSE) {
                     // Zurück zum vorherigen State – vereinfacht: zurück zur Welt oder Loom
                     if let Some(world) = &self.active_world {
                         self.state = GameState::InWorld(world.world_id.clone());
@@ -482,8 +528,11 @@ impl Game for Threadwalker {
                         self.state = GameState::Loom;
                     }
                 }
-                if ctx.input.pressed(KeyCode::F10) {
-                    self.locale.toggle_language();
+                if input::pressed(ctx, act::LANGUAGE) {
+                    self.toggle_language();
+                }
+                if input::pressed(ctx, act::SETTINGS) {
+                    self.settings_menu.open();
                 }
             }
         }
@@ -492,12 +541,12 @@ impl Game for Threadwalker {
         // Nur hier wird geöffnet/gewechselt, damit derselbe Tastendruck nicht
         // im selben Frame öffnet und wieder schließt.
         if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
-            if ctx.input.pressed(KeyCode::KeyJ) {
+            if input::pressed(ctx, act::JOURNAL) {
                 self.show_journal = !self.show_journal;
                 self.show_inventory = false;
                 self.journal_selected = 0;
             }
-            if ctx.input.pressed(KeyCode::KeyI) {
+            if input::pressed(ctx, act::INVENTORY) {
                 let open = !self.show_inventory;
                 self.show_inventory = open;
                 self.show_journal = false;
@@ -511,14 +560,14 @@ impl Game for Threadwalker {
         // dass der P-Druck, der gerade entpaust hat, sofort wieder pausiert.
         if !was_paused
             && matches!(self.state, GameState::Loom | GameState::InWorld(_))
-            && ctx.input.pressed(KeyCode::KeyP)
+            && input::pressed(ctx, act::PAUSE)
         {
             self.state = GameState::Pause;
         }
 
         // Quicksave (F5) / Quickload (F9, mit Editor F8) – funktioniert in Loom und InWorld.
         if matches!(self.state, GameState::Loom | GameState::InWorld(_)) {
-            if ctx.input.pressed(KeyCode::F5) {
+            if input::pressed(ctx, act::QUICKSAVE) {
                 let save = GamePersistence::build_save(
                     &self.player,
                     &self.bessi,
@@ -537,7 +586,7 @@ impl Game for Threadwalker {
                 };
                 self.push_toast(toast);
             }
-            if ctx.input.pressed(QUICKLOAD_KEY) {
+            if input::pressed(ctx, act::QUICKLOAD) {
                 let loaded = match self.persistence.load(0) {
                     Ok(save) => Some(save),
                     Err(e) => {
@@ -617,6 +666,12 @@ impl Game for Threadwalker {
                     190.0,
                     Color::new(0.4, 0.4, 0.5, 1.0),
                 );
+                ctx.draw_text(
+                    &self.locale.get("title_settings"),
+                    182.0,
+                    205.0,
+                    Color::new(0.4, 0.4, 0.5, 1.0),
+                );
 
                 // Bessi auf dem Titelbildschirm
                 draw_bessi(ctx, &self.bessi, 240.0, 140.0);
@@ -674,6 +729,12 @@ impl Game for Threadwalker {
                     &self.locale.get_fmt("title_language", &[("lang", &lang)]),
                     188.0,
                     155.0,
+                    Color::new(0.5, 0.5, 0.5, 1.0),
+                );
+                ctx.draw_text(
+                    &self.locale.get("title_settings"),
+                    188.0,
+                    170.0,
                     Color::new(0.5, 0.5, 0.5, 1.0),
                 );
             }

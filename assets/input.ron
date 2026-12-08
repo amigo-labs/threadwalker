@@ -1,27 +1,58 @@
-// Referenz der Tastenbelegung. Noch KEIN Runtime-Loader – die Welten fragen
-// aktuell rohe KeyCodes ab. Diese Datei ist mit dem Code abgeglichen
-// (Stand: Vertical Slice M1); ein Rebinding-System ist ein Follow-up.
+// Tastenbelegung des Spiels. Das Spiel liest diese Datei beim Start
+// (eingebettet, `game/src/input.rs`) und bindet jede Aktion an ihre Tasten und
+// Gamepad-Knöpfe; die Welten fragen nur Aktionen ab. Was Spielerinnen und
+// Spieler in den Einstellungen umbelegen, liegt nicht hier, sondern in
+// `settings.ron` neben den Spielständen.
+//
+// Tasten: Namen, die die Engine kennt ("W", "Up", "Space", "Return", "F5" …).
+// Gamepad: South/East/North/West, DPadUp/Down/Left/Right, LeftTrigger,
+// RightTrigger, Start, Select. Der linke Stick wirkt wie die Richtungen.
+// `rebind: true` = erscheint in den Einstellungen.
 (
     actions: [
-        (name: "confirm", keys: ["Return", "Space"], gamepad: ["South"]),
+        // Richtungen: Bewegen, im Menü wählen.
+        (name: "left", keys: ["A", "Left"], gamepad: ["DPadLeft"], rebind: true),
+        (name: "right", keys: ["D", "Right"], gamepad: ["DPadRight"], rebind: true),
+        (name: "up", keys: ["W", "Up"], gamepad: ["DPadUp"], rebind: true),
+        (name: "down", keys: ["S", "Down"], gamepad: ["DPadDown"], rebind: true),
+        // Menü und Dialog.
+        (name: "confirm", keys: ["Return", "Space"], gamepad: ["South"], rebind: true),
         (name: "cancel", keys: ["Escape"], gamepad: ["East"]),
-        (name: "up", keys: ["W", "Up"], gamepad: ["DPadUp"]),
-        (name: "down", keys: ["S", "Down"], gamepad: ["DPadDown"]),
-        (name: "left", keys: ["A", "Left"], gamepad: ["DPadLeft"]),
-        (name: "right", keys: ["D", "Right"], gamepad: ["DPadRight"]),
-        (name: "pause", keys: ["P"], gamepad: ["Start"]),
-        (name: "journal", keys: ["J"], gamepad: ["Select"]),
-        (name: "inventory", keys: ["I"], gamepad: ["West"]),
-        // Arm-Modi (pro Welt eine Ausprägung):
-        // Thread-Sense = Rewind (Halten), Thread-Grip = Grapple (Kippfels)
-        // bzw. Turm-Link (Rostgarten, Taste L), Thread-Cut = Angriff (Kabinett).
-        (name: "arm_sense", keys: ["Q"], gamepad: ["LeftTrigger"]),
-        (name: "arm_grip", keys: ["F"], gamepad: ["RightTrigger"]),
-        (name: "arm_link", keys: ["L"], gamepad: ["RightBumper"]),
-        (name: "arm_cut", keys: ["Space", "K"], gamepad: ["West"]),
-        (name: "respawn", keys: ["R"], gamepad: ["North"]),
-        (name: "interact", keys: ["E", "Return"], gamepad: ["South"]),
+        (name: "next", keys: ["Tab"], gamepad: ["RightTrigger"], rebind: true),
+        // In den Welten.
+        // Ansprechen, Aufheben, Köder, Blick ins Wasser.
+        (name: "action", keys: ["Space", "E"], gamepad: ["South"], rebind: true),
+        // Thread-Cut: Schnitt (Kabinett), Schlag (Amboss), Schuss (Frequenz).
+        (name: "attack", keys: ["Space", "K"], gamepad: ["West"], rebind: true),
+        // Schwerkraft umkehren (Kippfels), Sprung (Archiv).
+        (name: "jump", keys: ["Space", "W", "Up"], gamepad: ["South"], rebind: true),
+        // Thread-Grip: Faden an- und abklinken (Kippfels).
+        (name: "grip", keys: ["F"], gamepad: ["RightTrigger"], rebind: true),
+        // Türme verbinden (Rostgarten).
+        (name: "link", keys: ["L"], gamepad: ["West"], rebind: true),
+        // Barrikade (Knochenhain).
+        (name: "build", keys: ["B"], gamepad: ["West"], rebind: true),
+        // Nacht rufen (Knochenhain).
+        (name: "special", keys: ["N"], gamepad: ["North"], rebind: true),
+        // Zurück zum Wegpunkt (Kippfels), neuer Versuch (Rostgarten).
+        (name: "respawn", keys: ["R"], gamepad: ["North"], rebind: true),
+        // Parlament: Auswahl zurücknehmen, Zug beenden.
+        (name: "back", keys: ["X", "Backspace"], gamepad: ["North"], rebind: true),
+        (name: "end_turn", keys: ["Return"], gamepad: ["West"], rebind: true),
+        // Wahl 1–3: Zeiten (Glaszeit), Köder (Sporenwolke), Enden (Archiv).
+        (name: "slot_1", keys: ["1"], gamepad: []),
+        (name: "slot_2", keys: ["2"], gamepad: []),
+        (name: "slot_3", keys: ["3"], gamepad: []),
+        // Thread-Sense: Zurückspulen (halten).
+        (name: "rewind", keys: ["Q"], gamepad: ["LeftTrigger"], rebind: true),
+        // Spiel.
+        (name: "pause", keys: ["P"], gamepad: ["Start"], rebind: true),
+        (name: "journal", keys: ["J"], gamepad: ["Select"], rebind: true),
+        (name: "inventory", keys: ["I"], gamepad: [], rebind: true),
+        (name: "settings", keys: ["O"], gamepad: ["North"]),
+        (name: "language", keys: ["F10"], gamepad: []),
         (name: "quicksave", keys: ["F5"], gamepad: []),
+        // Mit `--features editor` gehört F9 dem Editor; dann lädt F8.
         (name: "quickload", keys: ["F9"], gamepad: []),
     ],
 )

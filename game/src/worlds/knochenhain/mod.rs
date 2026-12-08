@@ -12,6 +12,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -773,29 +774,29 @@ impl World for KnochenhainWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("knochenhain".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = KnochenInput::default();
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
         // Gedrückt halten zählt nicht: nur der Tick des Drückens.
-        input.action = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyE);
-        if !(ctx.input.held(KeyCode::Space) || ctx.input.held(KeyCode::KeyE)) {
+        input.action = input::pressed(ctx, act::ACTION);
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
-        input.build = ctx.input.pressed(KeyCode::KeyB);
-        input.call_night = ctx.input.pressed(KeyCode::KeyN);
+        input.build = input::pressed(ctx, act::BUILD);
+        input.call_night = input::pressed(ctx, act::SPECIAL);
         let action = self.step(input, player);
         let animations = ctx.assets.animations();
         self.anim.advance(animations);

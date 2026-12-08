@@ -12,8 +12,9 @@ das Crate `game/` und implementiert den `Game`-Trait der Engine.
 
 Alle 13 Welten sind spielbar, die Geschichte hat ihr Ende (Ende A mit Kampf, geheimes Ende B,
 Epilog, Abspann). Die Grafiken sind erzeugte Platzhalter in 640×360 mit 32-Pixel-Feldern und
-64-Pixel-Figuren. Offen sind der M2-Playtest und je Welt eine manuelle Spielgefühl-Abnahme; Ton,
-Einstellungen und Gamepad sind im Aufbau. Was genau gebaut ist und was aussteht, steht in
+64-Pixel-Figuren. Offen sind der M2-Playtest und je Welt eine manuelle Spielgefühl-Abnahme. Tasten
+lassen sich umbelegen, ein Gamepad wird unterstützt (am Gerät noch nicht abgenommen); Ton ist im
+Aufbau. Was genau gebaut ist und was aussteht, steht in
 `AGENTS.md` („Current Phase“) und im Spec-Index `docs/specs/README.md`.
 
 ## Bauen, starten, testen
@@ -52,9 +53,17 @@ CI (`.github/workflows/ci.yml`) führt bei jedem Push und Pull Request dieselben
 | Q (halten) | Thread-Sense: zurückspulen (Kippfels) |
 | F5 / F9 | Schnellspeichern / Schnellladen (mit `--features editor` lädt F8) |
 | F10 | Sprache wechseln (Deutsch / Englisch), im Titel und in der Pause |
+| O | Einstellungen, im Titel und in der Pause |
 
 Jede Welt hat eigene Tasten (Schwerkraft umkehren, Turm bauen, Schnitt, Köder …) und zeigt sie im
-unteren Bildrand. `assets/input.ron` listet die Belegung als Referenz.
+unteren Bildrand. Die Welten fragen Aktionen ab, keine Tasten: `assets/input.ron` ist die
+Standardbelegung für Tastatur und Gamepad (Steuerkreuz oder linker Stick bewegen, Süd bestätigt,
+Ost bricht ab, Start pausiert).
+
+In den Einstellungen lassen sich Sprache, Lautstärke (gesamt, Musik, Effekte) und die Tasten
+ändern. Sie liegen in `settings.ron` neben dem Ordner der Spielstände (unter Linux
+`~/.local/share/threadwalker/settings.ron`), nicht im Spielstand. Die Hinweise am Bildrand nennen
+weiter die Standardtasten.
 
 ## Editor
 
