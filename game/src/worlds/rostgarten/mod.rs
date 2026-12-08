@@ -1574,9 +1574,10 @@ mod tests {
         assert_eq!((w.width, w.height), (GW, GH));
         assert_eq!(route(&w), former);
         assert_eq!(w.core_cell, (4, 14));
-        for i in 0..GW * GH {
+        assert_eq!(w.buildable.len(), GW * GH);
+        for (i, &buildable) in w.buildable.iter().enumerate() {
             let on_path = former.contains(&(i % GW, i / GW));
-            assert_eq!(w.buildable[i], !on_path, "Feld ({},{})", i % GW, i / GW);
+            assert_eq!(buildable, !on_path, "Feld ({},{})", i % GW, i / GW);
         }
         assert_eq!((w.cursor, w.cursor_start), ((5, 5), (5, 5)));
         assert_eq!((w.camera_x, w.camera_y), (5.5 * CELL, 5.5 * CELL));
