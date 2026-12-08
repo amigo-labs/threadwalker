@@ -142,7 +142,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-amigo-engine = { git = "https://github.com/amigo-labs/amigo-engine.git", branch = "main" }
+amigo-engine = { git = "https://github.com/amigo-labs/werft.git", branch = "main" }
 
 # Game-spezifische Dependencies (falls nötig)
 # rand = "0.8"          # falls Engine's RNG nicht reicht
@@ -165,7 +165,7 @@ members = ["game"]
 resolver = "2"
 
 # Nur für lokale Entwicklung, entfernen vor Push:
-# [patch."https://github.com/amigo-labs/amigo-engine.git"]
+# [patch."https://github.com/amigo-labs/werft.git"]
 # amigo-engine = { path = "../amigo-engine" }
 ```
 
