@@ -39,6 +39,7 @@ nicht in dieser Tabelle.
 | 31 | [sprites-meridian](sprites-meridian.md) – Unterscheidbare Figuren, Brunnen und Portal im Meridian | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 | 32 | [sprites-gemini](sprites-gemini.md) – Gemini-Entwürfe als Sprites übernehmen | todo | sprites-meridian, sprites-amboss, sprites-sporenwolke-meer |
 | 33 | [replays](replays.md) – Eingaben der Referenzspieler aufzeichnen, Zustands-Hash, Golden-Tests, Rewind-Prüfung | todo | – |
+| 34 | [tick-budget](tick-budget.md) – Update-Tick jeder Welt unter 2 ms im Headless-Smoke-Test | todo | – |
 
 ## Backlog
 
