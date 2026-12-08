@@ -41,6 +41,7 @@ nicht in dieser Tabelle.
 | 33 | [replays](replays.md) – Eingaben der Referenzspieler aufzeichnen, Zustands-Hash, Golden-Tests, Rewind-Prüfung | todo | – |
 | 34 | [tick-budget](tick-budget.md) – Update-Tick jeder Welt unter 2 ms im Headless-Smoke-Test | todo | – |
 | 35 | [eingabe-einstellungen](eingabe-einstellungen.md) – Aktionen aus `input.ron`, Gamepad, Einstellungsmenü (Sprache, Lautstärke, Tasten) | todo | – |
+| 36 | [ton](ton.md) – Erzeugte Effekte (Oberfläche, Kippfels, Amboss, Kabinett) und die Weberin-Melodie | todo | eingabe-einstellungen |
 
 ## Backlog
 
