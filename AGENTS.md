@@ -136,7 +136,7 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 - **AC subject** — „Das Spiel …“.
 - **Performance AC example** — „Ein Update-Tick der Welt Rostgarten dauert im Headless-Smoke-Test unter 2 ms (Release-Build)“.
 - **Tests** — Logik-Tests als `#[cfg(test)]`-Modul neben dem Code, Daten- und API-Konsistenz in `game/tests/consistency.rs`, Headless-Smoke-Test ohne Fenster (Update und Draw). Roter Lauf: `cargo test -p threadwalker <test_name>`. Manuell nur, was ein Fenster, Grafik- oder Spielgefühl braucht.
-- **CI-only checks** — keine; das Repo hat noch keinen CI-Workflow.
+- **CI-only checks** — keine. Der CI-Workflow (`.github/workflows/ci.yml`) läuft bei jedem Push und Pull Request und führt genau die Gates `full` aus (`node .agents/skills/qa/scripts/gates.mjs full`), dieselben wie lokal; es gibt keinen Job, den nur CI ausführen kann.
 - **Build check** — `cargo check --workspace` (System-Libs zuerst, siehe `.claude/hooks/session-start.sh`).
 - **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; Engine-Arbeit gehört ins Engine-Repo (ADR-003), Klebecode für eine Engine-Lücke nennt die Lücke im Kommentar.
 - **Stopping points** — eine neue Dependency, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.

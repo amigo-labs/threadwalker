@@ -1,0 +1,85 @@
+name: CI
+
+# Das Tor: dieselben Gates wie lokal (`.agents/gates.json`, Liste `full`):
+# rustfmt, clippy mit -D warnings, cargo test, Agent-Skills im Gleichstand.
+# Ein Befehl, damit CI und `node .agents/skills/qa/scripts/gates.mjs full`
+# nie auseinanderlaufen.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# Der Job liest nur: auschecken, bauen, testen. Er schreibt weder Kommentare
+# noch Status, Releases oder Pakete.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  gates:
+    name: gates (full)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # Dieselben Pakete wie .claude/hooks/session-start.sh: ohne sie scheitern
+      # die Build-Skripte von libudev-sys und alsa-sys.
+      - name: System-Bibliotheken für den Engine-Build
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            pkg-config libudev-dev libasound2-dev libxkbcommon-x11-0
+
+      - name: Rust (stable) mit clippy und rustfmt
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup component add clippy rustfmt
+
+      # Die Engine ist eine Git-Dependency auf amigo-labs/werft (game/Cargo.toml).
+      # Ist das Repository öffentlich, braucht dieser Workflow nichts weiter.
+      # Ist es privat, reicht das GITHUB_TOKEN dieses Repositories NICHT (es gilt
+      # nur für threadwalker). Dann:
+      #   1. Ein Fine-grained Personal Access Token (oder ein GitHub-App-Token)
+      #      mit „Contents: Read-only“ auf amigo-labs/werft anlegen.
+      #   2. Es als Repository-Secret ENGINE_REPO_TOKEN hinterlegen
+      #      (Settings → Secrets and variables → Actions; für Dependabot-PRs
+      #      zusätzlich unter „Dependabot secrets“).
+      #   3. Den folgenden Schritt einkommentieren.
+      # - name: Zugriff auf die private Engine
+      #   env:
+      #     ENGINE_REPO_TOKEN: ${{ secrets.ENGINE_REPO_TOKEN }}
+      #   run: |
+      #     git config --global \
+      #       url."https://x-access-token:${ENGINE_REPO_TOKEN}@github.com/amigo-labs/werft".insteadOf \
+      #       "https://github.com/amigo-labs/werft"
+      #     echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Gates (full)
+        run: node .agents/skills/qa/scripts/gates.mjs full
+
+      # Das Skript schreibt je Gate ein vollständiges Protokoll nach
+      # $TMPDIR/agent-gates/logs; bei Rot gehört es zum Lauf.
+      - name: Gate-Protokolle sichern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-logs
+          path: /tmp/agent-gates/logs
+          if-no-files-found: ignore
