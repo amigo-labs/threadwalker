@@ -38,6 +38,7 @@ nicht in dieser Tabelle.
 | 30 | [sprites-amboss](sprites-amboss.md) – Bessere Schmiedehalle für den Amboss | implemented | sprites-kippfels-frequenz |
 | 31 | [sprites-meridian](sprites-meridian.md) – Unterscheidbare Figuren, Brunnen und Portal im Meridian | implemented | sprites-kacheln-rostgarten-kabinett-meridian |
 | 32 | [sprites-gemini](sprites-gemini.md) – Gemini-Entwürfe als Sprites übernehmen | todo | sprites-meridian, sprites-amboss, sprites-sporenwolke-meer |
+| 33 | [replays](replays.md) – Eingaben der Referenzspieler aufzeichnen, Zustands-Hash, Golden-Tests, Rewind-Prüfung | todo | – |
 
 ## Backlog
 
