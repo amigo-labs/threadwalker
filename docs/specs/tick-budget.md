@@ -62,10 +62,16 @@ das Mittel verschieben, den Median nicht.
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | open   |        |
-| AC-02 |      | open   |        |
-| AC-03 |      | open   |        |
+| AC-01 | `tick_budget_ac01_every_world_updates_within_two_milliseconds` (game/tests/smoke.rs) | built |        |
+| AC-02 | `tick_budget_ac02_one_disturbed_run_does_not_fail_the_measurement` (game/tests/smoke.rs) | built |        |
+| AC-03 | `tick_budget_ac03_the_failure_names_world_median_and_budget` (game/tests/smoke.rs) | built |        |
 
 ## Decisions
 
 - 2026-12-08: Auf „mach alles“ der Nutzerin bzw. des Nutzers zum Vergleich der vier Spiel-Repos.
+- 2026-12-08 (Messung, Test-Profil, Cloud-Sitzung): Median je Welt 0,6 bis 0,8 µs, Kippfels 10,6 µs
+  (dort schreibt jeder Tick einen Rewind-Zustand). Die Grenze von 2 ms liegt damit weit über dem
+  Messwert; sie fängt Größenordnungen ab, keine Prozente.
+- 2026-12-08 (roter Lauf): Mit einer Grenze von 300 ns schlägt AC-01 für alle 13 Welten fehl und
+  nennt je Welt Median und Grenze („meridian: Update-Tick im Median 702ns, Grenze 300ns; …“). Das
+  Verhalten „unter 2 ms“ bestand schon; neu ist, dass es geprüft wird.

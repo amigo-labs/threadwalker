@@ -889,3 +889,142 @@ fn replay_ac07_two_identical_sessions_hash_the_same_every_tick() {
     let distinct: std::collections::BTreeSet<u64> = a.iter().copied().collect();
     assert!(distinct.len() > a.len() / 4, "der Hash folgt dem Spiel");
 }
+
+// ---------------------------------------------------------------------------
+// Spec tick-budget
+// ---------------------------------------------------------------------------
+
+/// Grenze für den Median eines Update-Ticks (ein Tick hat 16,7 ms).
+const TICK_BUDGET: std::time::Duration = std::time::Duration::from_millis(2);
+const BUDGET_TICKS: usize = 600;
+const BUDGET_RUNS: usize = 3;
+
+/// Median der Dauer von `Game::update` über `BUDGET_TICKS` Ticks in `world`,
+/// mit Bewegungs- und Aktionstasten. Gezeichnet wird nicht.
+fn median_update_tick(world: &str) -> std::time::Duration {
+    let mut h = loom_with_all_keys();
+    h.enter_world(world);
+    let dirs = [KeyCode::KeyD, KeyCode::KeyW, KeyCode::KeyA, KeyCode::KeyS];
+    let mut times = Vec::with_capacity(BUDGET_TICKS);
+    for i in 0..BUDGET_TICKS {
+        let held = dirs[(i / 40) % 4];
+        let pressed = match i % 30 {
+            0 => Some(KeyCode::Space),
+            15 => Some(KeyCode::KeyE),
+            _ => None,
+        };
+        for k in pressed.into_iter().chain([held]) {
+            h.ctx
+                .input
+                .handle_key_event(PhysicalKey::Code(k), ElementState::Pressed);
+        }
+        let start = std::time::Instant::now();
+        h.game.update(&mut h.ctx);
+        times.push(start.elapsed());
+        for k in pressed.into_iter().chain([held]) {
+            h.ctx
+                .input
+                .handle_key_event(PhysicalKey::Code(k), ElementState::Released);
+        }
+        h.ctx.input.begin_frame();
+    }
+    assert_eq!(
+        h.game.state,
+        GameState::InWorld(world.to_string()),
+        "gemessen wird die Welt, nicht der Loom"
+    );
+    times.sort();
+    times[times.len() / 2]
+}
+
+/// Bester Median aus höchstens `runs` Durchläufen; hört auf, sobald einer
+/// unter `budget` liegt.
+fn best_median(
+    runs: usize,
+    budget: std::time::Duration,
+    mut measure: impl FnMut() -> std::time::Duration,
+) -> std::time::Duration {
+    let mut best = measure();
+    for _ in 1..runs {
+        if best < budget {
+            break;
+        }
+        best = best.min(measure());
+    }
+    best
+}
+
+/// Urteil über eine Messung; die Meldung nennt Welt, Median und Grenze.
+fn budget_verdict(
+    world: &str,
+    median: std::time::Duration,
+    budget: std::time::Duration,
+) -> Result<(), String> {
+    if median < budget {
+        Ok(())
+    } else {
+        Err(format!(
+            "{world}: Update-Tick im Median {median:?}, Grenze {budget:?}"
+        ))
+    }
+}
+
+/// Spec tick-budget AC-01: Jede Welt bleibt im Median unter 2 ms je Tick.
+#[test]
+fn tick_budget_ac01_every_world_updates_within_two_milliseconds() {
+    let mut over = Vec::new();
+    for world in [
+        "meridian",
+        "kippfels",
+        "rostgarten",
+        "kabinett",
+        "meer",
+        "amboss",
+        "sporenwolke",
+        "frequenz",
+        "knochenhain",
+        "parlament",
+        "glaszeit",
+        "inverse_meridian",
+        "archiv",
+    ] {
+        let median = best_median(BUDGET_RUNS, TICK_BUDGET, || median_update_tick(world));
+        println!("tick-budget {world}: {median:?}");
+        if let Err(message) = budget_verdict(world, median, TICK_BUDGET) {
+            over.push(message);
+        }
+    }
+    assert!(over.is_empty(), "{}", over.join("; "));
+}
+
+/// Spec tick-budget AC-02: Ein gestörter Durchlauf kippt die Messung nicht;
+/// gewertet wird der beste aus höchstens drei.
+#[test]
+fn tick_budget_ac02_one_disturbed_run_does_not_fail_the_measurement() {
+    use std::time::Duration;
+    let ms = Duration::from_millis;
+    let mut calls = 0;
+    let mut noisy = [ms(9), ms(1), ms(9)].into_iter();
+    let best = best_median(3, ms(2), || {
+        calls += 1;
+        noisy.next().expect("höchstens drei Durchläufe")
+    });
+    assert_eq!((best, calls), (ms(1), 2), "hört beim ersten guten auf");
+    let mut quiet = [ms(1)].into_iter();
+    assert_eq!(
+        best_median(3, ms(2), || quiet.next().expect("einer")),
+        ms(1)
+    );
+    let mut slow = [ms(9), ms(7), ms(8)].into_iter();
+    assert_eq!(best_median(3, ms(2), || slow.next().expect("drei")), ms(7));
+}
+
+/// Spec tick-budget AC-03: Die Meldung nennt Welt, Median und Grenze.
+#[test]
+fn tick_budget_ac03_the_failure_names_world_median_and_budget() {
+    use std::time::Duration;
+    let message = budget_verdict("rostgarten", Duration::from_millis(7), TICK_BUDGET)
+        .expect_err("über der Grenze");
+    assert!(message.contains("rostgarten") && message.contains("7ms") && message.contains("2ms"));
+    assert!(budget_verdict("rostgarten", Duration::from_micros(40), TICK_BUDGET).is_ok());
+}
