@@ -88,5 +88,8 @@ Engine-Repository.
 
 ## Herkunft der Assets und Lizenz
 
-`CREDITS.md` nennt, woher Sprites, Schrift, Ton-Skizzen und Engine stammen. Eine Lizenz ist noch
-nicht festgelegt.
+Threadwalker steht unter der MIT-Lizenz (`LICENSE`). Sie gilt für den Code und für die Assets, die
+in diesem Repository entstanden sind (erzeugte Sprites, Level, Texte, Ton-Skizzen). Was von Dritten
+stammt, behält seine eigene Lizenz: die Engine und die Grundschrift (MIT oder Apache-2.0).
+`CREDITS.md` nennt die Herkunft im Einzelnen, auch die Stellen, an denen sie im Repository nicht
+belegt ist.

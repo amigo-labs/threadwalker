@@ -28,4 +28,10 @@ die Quelle dort nicht steht, ist das vermerkt.
 
 ## Lizenz dieses Repositories
 
-Noch nicht festgelegt.
+MIT (`LICENSE`), soweit möglich: für den Code und für alles unter „Im Projekt entstanden“. Die
+Einträge unter „Von Dritten“ behalten ihre eigene Lizenz; die Spielschrift ist eine Bearbeitung der
+Engine-Schrift und steht wie diese unter MIT oder Apache-2.0.
+
+Nicht belegt und deshalb vor einer Weitergabe zu klären: die Herkunft des Figurenblatts „AMIGO“ und
+der ersten Stände in `docs/art/generator/basis/`. Für die Entwürfe und Texte von Google Gemini
+gelten zusätzlich dessen Nutzungsbedingungen; dieses Repository kann dazu nichts zusichern.

@@ -2,6 +2,7 @@
 name = "threadwalker"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 amigo_engine = { git = "https://github.com/amigo-labs/werft.git", rev = "b6475e8", features = ["audio"] }
