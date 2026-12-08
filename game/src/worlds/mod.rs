@@ -16,6 +16,7 @@ use amigo_engine::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 
@@ -80,6 +81,13 @@ pub trait World {
 
     /// Stellt einen mit `snapshot` erzeugten Zustand wieder her.
     fn restore(&mut self, _data: &[u8]) {}
+
+    /// Hash über alles, was sich in der Welt im Spielverlauf ändert (Spec
+    /// `replays`): gleiche Eingaben, gleicher Hash. `None` = die Welt bietet
+    /// noch keinen. Darstellung (Animationen) gehört nicht hinein.
+    fn state_hash(&self) -> Option<u64> {
+        None
+    }
 
     /// Die Mark-Salbe füllt Amigos eigenes Leben in dieser Welt auf (Leben,
     /// Resonanz …). `true`, wenn etwas fehlte und aufgefüllt wurde. Welten
@@ -342,6 +350,16 @@ impl ActiveWorld {
         })
     }
 
+    /// Für Tests: eine Welt, die nicht aus der Registry kommt.
+    #[cfg(test)]
+    pub(crate) fn from_world(world_id: &str, genre: Genre, inner: Box<dyn World>) -> Self {
+        Self {
+            world_id: world_id.to_string(),
+            genre,
+            inner,
+        }
+    }
+
     pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
         self.inner.update(ctx, player)
     }
@@ -358,6 +376,11 @@ impl ActiveWorld {
     /// Rewind-Snapshot der aktiven Welt (None = nicht unterstützt).
     pub fn snapshot(&self) -> Option<Vec<u8>> {
         self.inner.snapshot()
+    }
+
+    /// Zustands-Hash der aktiven Welt (None = nicht unterstützt).
+    pub fn state_hash(&self) -> Option<u64> {
+        self.inner.state_hash()
     }
 
     /// Rewind-Restore der aktiven Welt.
@@ -388,7 +411,7 @@ impl World for StubWorld {
     fn init(&mut self, _ctx: &mut GameContext) {}
 
     fn update(&mut self, ctx: &mut GameContext, _player: &mut PlayerData) -> WorldAction {
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         WorldAction::Continue

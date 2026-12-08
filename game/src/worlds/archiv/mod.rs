@@ -14,6 +14,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -211,7 +212,7 @@ pub fn order_for_run(run: u32) -> [Room; 3] {
     ORDERS[(run.saturating_sub(1) % 6) as usize]
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Ending {
     A,
     B,
@@ -290,8 +291,8 @@ enum Phase {
     Credits { ending: Ending },
 }
 
-#[derive(Debug, Clone, Copy, Default)]
-struct ArchivInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct ArchivInput {
     dx: f32,
     dy: f32,
     jump: bool,
@@ -1178,6 +1179,23 @@ impl ArchivWorld {
 }
 
 impl World for ArchivWorld {
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        // Die Phase trägt Lauf, Kampf und Gespräch samt ihren Zufallszahlen.
+        h.u(u64::from(self.run))
+            .u(u64::from(self.lives))
+            .u(u64::from(self.max_lives))
+            .u(u64::from(self.runs_lost))
+            .u(u64::from(self.fight_fails))
+            .dbg(&self.phase)
+            .b(self.facing_left)
+            .dbg(&self.notice)
+            .b(self.action_armed)
+            .b(self.needs_start)
+            .dbg(&self.rng);
+        Some(h.finish())
+    }
+
     fn init(&mut self, ctx: &mut GameContext) {
         ctx.set_editor_level(LEVEL_NAME);
         ctx.set_editor_entity_types(&ENTITIES);
@@ -1203,44 +1221,35 @@ impl World for ArchivWorld {
             self.start_run(1, player);
         }
         player.worlds_visited.insert("archiv".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let i = &ctx.input;
         let mut input = ArchivInput::default();
-        if i.held(KeyCode::ArrowLeft) || i.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if i.held(KeyCode::ArrowRight) || i.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if i.held(KeyCode::ArrowUp) || i.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if i.held(KeyCode::ArrowDown) || i.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
         let sprung = matches!(&self.phase, Phase::Run { room, .. } if room.room == Room::Sprung);
         // Auch ein Tipp, der zwischen zwei Ticks schon wieder losgelassen ist,
         // springt (bei niedriger Bildrate sonst verloren).
-        let jump_key = |k| i.held(k) || i.pressed(k);
-        input.jump = sprung
-            && (jump_key(KeyCode::Space) || jump_key(KeyCode::KeyW) || jump_key(KeyCode::ArrowUp));
-        input.action = i.pressed(KeyCode::Space) || i.pressed(KeyCode::KeyE);
-        input.pick = if i.pressed(KeyCode::Digit1)
-            || i.pressed(KeyCode::KeyA)
-            || i.pressed(KeyCode::ArrowLeft)
-        {
+        input.jump = sprung && (input::held(ctx, act::JUMP) || input::pressed(ctx, act::JUMP));
+        input.action = input::pressed(ctx, act::ACTION);
+        input.pick = if input::pressed(ctx, act::SLOT_1) || input::pressed(ctx, act::LEFT) {
             Some(Ending::A)
-        } else if i.pressed(KeyCode::Digit2)
-            || i.pressed(KeyCode::KeyD)
-            || i.pressed(KeyCode::ArrowRight)
-        {
+        } else if input::pressed(ctx, act::SLOT_2) || input::pressed(ctx, act::RIGHT) {
             Some(Ending::B)
         } else {
             None
         };
-        if !(i.held(KeyCode::Space) || i.held(KeyCode::KeyE)) {
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
         let action = self.step(input, player);
@@ -1839,6 +1848,7 @@ mod tests {
         use winit::keyboard::PhysicalKey;
 
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         let mut p = PlayerData::default();
         let mut w = in_room(Room::Sprung);
         let tick = |w: &mut ArchivWorld, ctx: &mut GameContext, p: &mut PlayerData, tap: bool| {
@@ -1848,6 +1858,7 @@ mod tests {
                         .handle_key_event(PhysicalKey::Code(KeyCode::Space), state);
                 }
             }
+            ctx.update_actions();
             w.update(ctx, p);
             ctx.input.begin_frame();
         };
@@ -1977,6 +1988,7 @@ mod tests {
         w.step(idle(), &mut p);
         assert!(!p.has_flag("archiv_splitter_flucht"), "zu spät");
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         ctx.register_sprite_texture("archiv/splitter".into(), TextureId(995), 32, 32);
         let mut sprites: Vec<SpriteInstance> = Vec::new();
         {
@@ -2331,38 +2343,69 @@ mod tests {
 
     // --- AC-15 -------------------------------------------------------------
 
+    impl crate::replay::ReplayWorld for ArchivWorld {
+        type Input = ArchivInput;
+
+        fn replay_step(&mut self, input: ArchivInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    const REFERENCE_FLAGS: [&[&str]; 3] = [
+        &["orin_not_forgiven"],
+        &["sevra_allied", "orin_forgiven", "glaszeit_saved_child"],
+        &["four_worlds_lost", "glaszeit_saved_klangwesen"],
+    ];
+
+    /// AC-15: Der Bot spielt mit diesen Story-Flags vom Lauf bis zum Ende;
+    /// seine Eingaben laufen über das Band (Spec replays).
+    fn reference_run_with(flags: &[&str]) -> crate::replay::Recording<ArchivInput> {
+        let mut p = PlayerData::default();
+        for f in flags {
+            p.set_flag(f);
+        }
+        let mut tape = crate::replay::Tape::new(&p);
+        let mut w = ArchivWorld::new();
+        let mut result = None;
+        let mut fewest_lives = w.lives;
+        for _ in 0..20_000 {
+            let input = bot(&w);
+            if let Phase::Run { .. } = &w.phase {
+                fewest_lives = fewest_lives.min(w.lives);
+            }
+            if let WorldAction::Complete { stars } = tape.step(&mut w, input, &mut p) {
+                result = Some(stars);
+                break;
+            }
+        }
+        assert_eq!(
+            (w.runs_lost, w.fight_fails, fewest_lives),
+            (0, 0, 3),
+            "ohne Verlust mit {flags:?}"
+        );
+        assert_eq!(result, Some(3), "{flags:?}");
+        assert!(p.has_flag("ending_a_chosen"));
+        tape.finish()
+    }
+
+    /// Die aufgezeichnete Sitzung: mit beiden Helfern im Kampf.
+    fn reference_run() -> crate::replay::Recording<ArchivInput> {
+        reference_run_with(REFERENCE_FLAGS[1])
+    }
+
     #[test]
     fn ac15_a_reference_player_clears_a_run_and_wins_the_fight() {
-        for flags in [
-            &["orin_not_forgiven"][..],
-            &["sevra_allied", "orin_forgiven", "glaszeit_saved_child"],
-            &["four_worlds_lost", "glaszeit_saved_klangwesen"],
-        ] {
-            let mut p = PlayerData::default();
-            for f in flags {
-                p.set_flag(f);
-            }
-            let mut w = ArchivWorld::new();
-            let mut result = None;
-            let mut fewest_lives = w.lives;
-            for _ in 0..20_000 {
-                let input = bot(&w);
-                if let Phase::Run { .. } = &w.phase {
-                    fewest_lives = fewest_lives.min(w.lives);
-                }
-                if let WorldAction::Complete { stars } = w.step(input, &mut p) {
-                    result = Some(stars);
-                    break;
-                }
-            }
-            assert_eq!(
-                (w.runs_lost, w.fight_fails, fewest_lives),
-                (0, 0, 3),
-                "ohne Verlust mit {flags:?}"
-            );
-            assert_eq!(result, Some(3), "{flags:?}");
-            assert!(p.has_flag("ending_a_chosen"));
+        for flags in REFERENCE_FLAGS {
+            reference_run_with(flags);
         }
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_archiv_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("archiv", &fresh, ArchivWorld::new);
     }
 
     /// Spielt das Archiv vom Betreten bis zum Abschluss nur über echte
@@ -2373,6 +2416,7 @@ mod tests {
         use winit::keyboard::PhysicalKey;
 
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         let mut w = ArchivWorld::new();
         w.init(&mut ctx);
         let mut seen = Vec::new();
@@ -2411,6 +2455,7 @@ mod tests {
                 ctx.input
                     .handle_key_event(PhysicalKey::Code(k), ElementState::Pressed);
             }
+            ctx.update_actions();
             let action = w.update(&mut ctx, p);
             for &k in pressed.iter().chain(&held) {
                 ctx.input
@@ -2572,6 +2617,7 @@ mod tests {
             sprites
         };
         let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.bindings = crate::input::default_bindings();
         for (k, (name, w, h)) in SPRITES.iter().enumerate() {
             ctx.register_sprite_texture(name.to_string(), TextureId(990 + k as u32), *w, *h);
         }

@@ -1,5 +1,6 @@
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::story::dialogue::DialogueRunner;
 use crate::systems::localization::GameLocale;
@@ -510,7 +511,7 @@ impl World for MeridianWorld {
         // Dialog-Input hat Priorität
         if self.in_dialogue {
             self.set_anim(ANIM_STAND);
-            dialogue_ui::handle_dialogue_input(&ctx.input, &mut self.dialogue, player);
+            dialogue_ui::handle_dialogue_input(ctx, &mut self.dialogue, player);
 
             // Effekte anwenden. Bezahlbarkeit wird bereits an der Choice
             // geprüft (`cost`-Feld) – ein Erfolgs-Knoten ist also nur
@@ -544,23 +545,23 @@ impl World for MeridianWorld {
         }
 
         // ESC → zurück zum Loom
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
 
         // Bewegung
         let mut dx = 0.0f32;
         let mut dy = 0.0f32;
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             dx -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             dx += 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             dy -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             dy += 1.0;
         }
 
@@ -569,7 +570,7 @@ impl World for MeridianWorld {
         // NPC-Interaktion. Der Interaktionsradius des Loom-Wächters überlappt
         // mit den Portal-Tiles – derselbe Tastendruck darf nicht erst den
         // Dialog starten und dann sofort das Portal auslösen.
-        let interact = ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::KeyE);
+        let interact = input::pressed(ctx, act::ACTION) || input::pressed(ctx, act::CONFIRM);
         if interact {
             if let Some(npc_idx) = self.nearest_npc() {
                 let start = self.npcs[npc_idx].dialogue_start.clone();

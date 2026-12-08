@@ -2,6 +2,7 @@ use amigo_engine::prelude::*;
 
 use crate::cross_world::dependencies::can_unlock_world;
 use crate::cross_world::items::ItemCatalog;
+use crate::input::{self, act};
 use crate::loom::loom_renderer;
 use crate::loom::world_node::WorldNode;
 use crate::player::PlayerData;
@@ -114,7 +115,7 @@ impl LoomState {
             .map(|n| n.connections.clone())
             .unwrap_or_default();
 
-        if ctx.input.pressed(KeyCode::ArrowLeft) || ctx.input.pressed(KeyCode::ArrowUp) {
+        if input::pressed(ctx, act::LEFT) || input::pressed(ctx, act::UP) {
             // Zum vorherigen verbundenen Knoten
             if let Some(&prev) = current_connections
                 .iter()
@@ -127,7 +128,7 @@ impl LoomState {
             }
         }
 
-        if ctx.input.pressed(KeyCode::ArrowRight) || ctx.input.pressed(KeyCode::ArrowDown) {
+        if input::pressed(ctx, act::RIGHT) || input::pressed(ctx, act::DOWN) {
             // Zum nächsten verbundenen Knoten
             if let Some(&next) = current_connections
                 .iter()
@@ -140,7 +141,7 @@ impl LoomState {
         }
 
         // Tab: direkt zum nächsten/vorherigen Knoten
-        if ctx.input.pressed(KeyCode::Tab) {
+        if input::pressed(ctx, act::NEXT) {
             self.selected_node = (self.selected_node + 1) % self.nodes.len().max(1);
         }
 
@@ -152,7 +153,7 @@ impl LoomState {
         }
 
         // Welt betreten mit Enter
-        if ctx.input.pressed(KeyCode::Enter) || ctx.input.pressed(KeyCode::Space) {
+        if input::pressed(ctx, act::CONFIRM) {
             if let Some(node) = self.nodes.get(self.selected_node) {
                 if !node.locked {
                     return Some(node.id.clone());

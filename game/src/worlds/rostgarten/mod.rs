@@ -12,6 +12,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -67,8 +68,8 @@ const CREEP_FRAME_TICKS: u32 = 8;
 
 /// Eingabe eines Ticks, losgelöst von der Tastatur (testbar). Alle Felder
 /// bedeuten „in diesem Tick neu gedrückt“.
-#[derive(Debug, Clone, Copy, Default)]
-struct RostInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct RostInput {
     left: bool,
     right: bool,
     up: bool,
@@ -90,7 +91,7 @@ const KILL_REWARD: u32 = 6;
 const START_ENERGY: u32 = 70;
 const CORE_HP_START: i32 = 10;
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Tower {
     col: usize,
     row: usize,
@@ -101,7 +102,7 @@ struct Tower {
     beam_timer: f32,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Enemy {
     x: f32,
     y: f32,
@@ -698,6 +699,27 @@ impl RostgartenWorld {
 }
 
 impl World for RostgartenWorld {
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        // Alles, was sich im Spielverlauf ändert; Karte und Wellenplan
+        // stehen im Level. `ticks` zählt nur die Bilder der Creeps.
+        h.dbg(&self.towers)
+            .dbg(&self.enemies)
+            .dbg(&self.cursor)
+            .dbg(&self.link_from)
+            .u(u64::from(self.energy))
+            .i(i64::from(self.core_hp))
+            .dbg(&self.phase)
+            .u(self.wave_index as u64)
+            .u(u64::from(self.spawned))
+            .f(self.spawn_timer)
+            .f(self.intro_timer)
+            .b(self.completed)
+            .f(self.camera_x)
+            .f(self.camera_y);
+        Some(h.finish())
+    }
+
     fn init(&mut self, ctx: &mut GameContext) {
         // Dem Editor der Engine sagen, welches Level gespielt wird und welche
         // Entity-Typen diese Welt daraus liest (nur mit `--features editor`
@@ -732,19 +754,18 @@ impl World for RostgartenWorld {
             return action;
         }
 
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let space = ctx.input.pressed(KeyCode::Space);
         let input = RostInput {
-            left: ctx.input.pressed(KeyCode::ArrowLeft),
-            right: ctx.input.pressed(KeyCode::ArrowRight),
-            up: ctx.input.pressed(KeyCode::ArrowUp),
-            down: ctx.input.pressed(KeyCode::ArrowDown),
-            build: space,
-            link: ctx.input.pressed(KeyCode::KeyL),
-            confirm: space || ctx.input.pressed(KeyCode::Enter),
-            retry: ctx.input.pressed(KeyCode::KeyR),
+            left: input::pressed(ctx, act::LEFT),
+            right: input::pressed(ctx, act::RIGHT),
+            up: input::pressed(ctx, act::UP),
+            down: input::pressed(ctx, act::DOWN),
+            build: input::pressed(ctx, act::ACTION),
+            link: input::pressed(ctx, act::LINK),
+            confirm: input::pressed(ctx, act::CONFIRM),
+            retry: input::pressed(ctx, act::RESPAWN),
         };
         self.step(input, player)
     }
@@ -1304,12 +1325,44 @@ mod tests {
         assert_eq!(speeds, [1.625, 1.875, 2.125]);
     }
 
+    impl crate::replay::ReplayWorld for RostgartenWorld {
+        type Input = RostInput;
+
+        fn replay_step(&mut self, input: RostInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    type RostTape = crate::replay::Tape<RostInput>;
+
+    /// Wie `cursor_to`, aber über das Band.
+    fn taped_cursor_to(
+        tape: &mut RostTape,
+        w: &mut RostgartenWorld,
+        p: &mut PlayerData,
+        col: usize,
+        row: usize,
+    ) {
+        while w.cursor != (col, row) {
+            let input = RostInput {
+                left: w.cursor.0 > col,
+                right: w.cursor.0 < col,
+                up: w.cursor.1 > row,
+                down: w.cursor.1 < row,
+                ..idle()
+            };
+            tape.step(w, input, p);
+        }
+    }
+
     /// AC-04: Referenzspieler – baut nach festem Plan, verbindet Nachbarn.
-    #[test]
-    fn ac04_reference_player_survives_all_three_waves() {
+    /// Seine Eingaben laufen über das Band (Spec replays).
+    fn reference_run() -> crate::replay::Recording<RostInput> {
         let mut w = RostgartenWorld::new();
         let mut p = PlayerData::default();
-        w.step(
+        let mut tape = RostTape::new(&p);
+        tape.step(
+            &mut w,
             RostInput {
                 confirm: true,
                 ..idle()
@@ -1332,8 +1385,9 @@ mod tests {
         for _ in 0..60 * 240 {
             if built < plan.len() && w.energy >= TOWER_COST {
                 let (c, r) = plan[built];
-                cursor_to(&mut w, &mut p, c, r);
-                w.step(
+                taped_cursor_to(&mut tape, &mut w, &mut p, c, r);
+                tape.step(
+                    &mut w,
                     RostInput {
                         build: true,
                         ..idle()
@@ -1347,12 +1401,12 @@ mod tests {
                         link: true,
                         ..idle()
                     };
-                    w.step(link, &mut p);
-                    cursor_to(&mut w, &mut p, c - 1, r);
-                    w.step(link, &mut p);
+                    tape.step(&mut w, link, &mut p);
+                    taped_cursor_to(&mut tape, &mut w, &mut p, c - 1, r);
+                    tape.step(&mut w, link, &mut p);
                 }
             } else {
-                w.step(idle(), &mut p);
+                tape.step(&mut w, idle(), &mut p);
             }
             if matches!(w.phase, Phase::Won | Phase::Lost) {
                 break;
@@ -1373,6 +1427,20 @@ mod tests {
             Some(WorldAction::Complete { stars }) => assert!(stars >= 2, "{stars} Sterne"),
             other => panic!("erwartet Complete, bekam {other:?}"),
         }
+        tape.finish()
+    }
+
+    #[test]
+    fn ac04_reference_player_survives_all_three_waves() {
+        reference_run();
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_rostgarten_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("rostgarten", &fresh, RostgartenWorld::new);
     }
 
     #[test]
@@ -1506,9 +1574,10 @@ mod tests {
         assert_eq!((w.width, w.height), (GW, GH));
         assert_eq!(route(&w), former);
         assert_eq!(w.core_cell, (4, 14));
-        for i in 0..GW * GH {
+        assert_eq!(w.buildable.len(), GW * GH);
+        for (i, &buildable) in w.buildable.iter().enumerate() {
             let on_path = former.contains(&(i % GW, i / GW));
-            assert_eq!(w.buildable[i], !on_path, "Feld ({},{})", i % GW, i / GW);
+            assert_eq!(buildable, !on_path, "Feld ({},{})", i % GW, i / GW);
         }
         assert_eq!((w.cursor, w.cursor_start), ((5, 5), (5, 5)));
         assert_eq!((w.camera_x, w.camera_y), (5.5 * CELL, 5.5 * CELL));

@@ -16,6 +16,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -708,23 +709,23 @@ impl World for MeerWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("meer".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = MeerInput::default();
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
-        input.look = ctx.input.held(KeyCode::Space) || ctx.input.held(KeyCode::KeyE);
+        input.look = input::held(ctx, act::ACTION);
         let action = self.step(input, player);
         self.anim.advance(ctx.assets.animations());
         self.guard_anim.advance(ctx.assets.animations());

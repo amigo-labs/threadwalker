@@ -10,7 +10,9 @@
 use amigo_engine::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
+use crate::sound::{self, Cue};
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{
@@ -92,8 +94,8 @@ fn tile_or(
 }
 
 /// Eingabe eines Ticks, losgelöst von der Tastatur (testbar).
-#[derive(Debug, Clone, Copy, Default)]
-struct KippfelsInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct KippfelsInput {
     /// −1 links, +1 rechts.
     dir: f32,
     /// Schwerkraft umkehren (in diesem Tick neu gedrückt).
@@ -599,25 +601,46 @@ impl World for KippfelsWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("kippfels".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = KippfelsInput {
-            reset: ctx.input.pressed(KeyCode::KeyR),
-            grapple: ctx.input.pressed(KeyCode::KeyF),
-            flip: ctx.input.pressed(KeyCode::Space)
-                || ctx.input.pressed(KeyCode::ArrowUp)
-                || ctx.input.pressed(KeyCode::KeyW),
+            reset: input::pressed(ctx, act::RESPAWN),
+            grapple: input::pressed(ctx, act::GRIP),
+            flip: input::pressed(ctx, act::JUMP),
             ..KippfelsInput::default()
         };
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dir -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dir += 1.0;
         }
         self.anim.advance(ctx.assets.animations());
-        self.step(input, player)
+        // Ton (Spec `ton`): aus dem Unterschied vor und nach dem Schritt,
+        // damit `step` (Referenzspieler, Aufzeichnungen) frei davon bleibt.
+        let before = (
+            self.grav_dir,
+            self.latched,
+            self.mementos,
+            self.crystal_collected,
+            self.deaths,
+        );
+        let action = self.step(input, player);
+        if self.deaths != before.4 {
+            sound::cue(ctx, Cue::Fall);
+        } else {
+            if self.grav_dir != before.0 {
+                sound::cue(ctx, Cue::Flip);
+            }
+            if self.latched.is_some() && self.latched != before.1 {
+                sound::cue(ctx, Cue::Latch);
+            }
+            if self.mementos != before.2 || self.crystal_collected != before.3 {
+                sound::cue(ctx, Cue::Pickup);
+            }
+        }
+        action
     }
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
@@ -819,6 +842,27 @@ impl World for KippfelsWorld {
     fn companion_pos(&self, _player: &PlayerData) -> Option<(f32, f32)> {
         // Bessi wird erst im Rostgarten getroffen.
         None
+    }
+
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        // Dieselben Felder wie im Rewind-Snapshot: Was der Hash sieht,
+        // stellt `restore` auch wieder her.
+        h.f(self.px)
+            .f(self.py)
+            .f(self.vx)
+            .f(self.vy)
+            .f(self.grav_dir)
+            .f(self.facing)
+            .f(self.spawn_x)
+            .f(self.spawn_y)
+            .dbg(&self.latched)
+            .u(u64::from(self.mementos))
+            .dbg(&self.collected)
+            .b(self.crystal_collected)
+            .u(u64::from(self.deaths))
+            .f(self.flash);
+        Some(h.finish())
     }
 
     // Rewind (Thread-Sense): Kippfels ist die Präzisions-Welt – hier zählt
@@ -1178,11 +1222,20 @@ mod tests {
         assert_eq!((w.px, w.py), (w.spawn_x, w.spawn_y));
     }
 
-    /// AC-05: Referenzspieler – immer nach rechts, viermal umkehren.
-    #[test]
-    fn ac05_reference_player_reaches_the_crystal_without_dying() {
+    impl crate::replay::ReplayWorld for KippfelsWorld {
+        type Input = KippfelsInput;
+
+        fn replay_step(&mut self, input: KippfelsInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    /// AC-05: Referenzspieler – immer nach rechts, viermal umkehren. Seine
+    /// Eingaben laufen über das Band (Spec replays).
+    fn reference_run() -> crate::replay::Recording<KippfelsInput> {
         let mut w = KippfelsWorld::new();
         let mut p = PlayerData::default();
+        let mut tape = crate::replay::Tape::new(&p);
         // (ab dieser x-Position, erwartete Schwerkraft vor dem Umkehren)
         let flips = [(11.5, 1.0), (19.4, -1.0), (27.5, 1.0), (35.4, -1.0)];
         let mut next = 0;
@@ -1196,7 +1249,7 @@ mod tests {
                     next += 1;
                 }
             }
-            result = w.step(input, &mut p);
+            result = tape.step(&mut w, input, &mut p);
             assert_eq!(w.deaths, 0, "Tod bei x = {}", w.px);
             if result != WorldAction::Continue {
                 break;
@@ -1210,6 +1263,47 @@ mod tests {
             w.spawn_x,
             "Wegpunkt genommen"
         );
+        tape.finish()
+    }
+
+    #[test]
+    fn ac05_reference_player_reaches_the_crystal_without_dying() {
+        reference_run();
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_kippfels_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("kippfels", &fresh, KippfelsWorld::new);
+    }
+
+    /// Spec replays AC-05: Eine einzige geänderte Eingabe fällt am Hash auf.
+    #[test]
+    fn replay_ac05_a_changed_input_changes_the_hash() {
+        let rec = reference_run();
+        let mut tampered = rec.clone();
+        // Der erste Umkehr-Druck fehlt: Amigo läuft am Boden weiter.
+        tampered.inputs[1].1.flip = false;
+        let mut w = KippfelsWorld::new();
+        let mut p = PlayerData::default();
+        for input in tampered.per_tick() {
+            w.step(input, &mut p);
+        }
+        assert_ne!(crate::replay::hash_of(&w, &p), rec.final_hash);
+    }
+
+    /// Spec replays AC-04: Zurückspulen und dieselben Eingaben erneut
+    /// spielen führt in denselben Zustand.
+    #[test]
+    fn replay_ac04_rewinding_and_replaying_ends_in_the_same_state() {
+        let rec = reference_run();
+        for (until, back) in [(200, 1), (400, 60), (600, 250), (rec.ticks as usize, 120)] {
+            let (straight, rewound) =
+                crate::replay::rewind_and_replay(&rec, KippfelsWorld::new(), until, back);
+            assert_eq!(straight, rewound, "Tick {until}, {back} zurück");
+        }
     }
 
     /// AC-06: Jeder Anker ist von Boden oder Decke aus erreichbar; Mementos
@@ -1568,5 +1662,49 @@ mod tests {
         let hidden =
             KippfelsWorld::from_level(&level_with_fence(c, r, false)).expect("gültiges Level");
         assert_eq!(draw_list(&hidden, &ctx).len(), base.len());
+    }
+
+    /// Spec ton AC-05: Anklinken und Einsammeln haben ihren Effekt, das
+    /// Lösen bleibt stumm.
+    #[test]
+    fn ton_ac05_latching_and_collecting_play_their_cues() {
+        use crate::sound::{self, Cue};
+        use amigo_engine::amigo_input::action_map::ActionSnapshot;
+
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.audio = AudioManager::new_silent("assets");
+        sound::load(&mut ctx);
+        let mut p = PlayerData::default();
+        let mut w = KippfelsWorld::new();
+        let grip = |w: &mut KippfelsWorld, ctx: &mut GameContext, p: &mut PlayerData| {
+            ctx.actions.restore(&ActionSnapshot {
+                pressed: vec![act::GRIP.to_string()],
+                ..ActionSnapshot::default()
+            });
+            w.update(ctx, p);
+            ctx.actions.restore(&ActionSnapshot::default());
+        };
+        let heard = |ctx: &GameContext, cue: Cue| ctx.audio.playing_count(cue.name());
+
+        let (ax, ay) = w.anchors[0];
+        w.px = ax;
+        w.py = ay + 20.0;
+        grip(&mut w, &mut ctx, &mut p);
+        assert_eq!(w.latched, Some(0));
+        assert_eq!(heard(&ctx, Cue::Latch), 1, "angeklinkt");
+        for _ in 0..120 {
+            w.update(&mut ctx, &mut p);
+        }
+        assert_eq!(w.mementos, 1, "das Memento am Anker ist eingesammelt");
+        assert_eq!(heard(&ctx, Cue::Pickup), 1);
+        // Am Anker angekommen löst sich der Faden; Amigo fällt wieder.
+        assert_eq!(w.latched, None);
+        grip(&mut w, &mut ctx, &mut p);
+        assert_eq!(w.latched, Some(0));
+        assert_eq!(heard(&ctx, Cue::Latch), 2, "wieder angeklinkt");
+        grip(&mut w, &mut ctx, &mut p);
+        assert_eq!(w.latched, None);
+        assert_eq!(heard(&ctx, Cue::Latch), 2, "das Lösen bleibt stumm");
+        assert_eq!(heard(&ctx, Cue::Pickup), 1, "das Memento zählt einmal");
     }
 }

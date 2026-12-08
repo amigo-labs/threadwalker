@@ -63,6 +63,11 @@ tragen `solid: true` (im Editor das Häkchen „Solid“), die Welten fragen `le
 Ebenen, die eine Welt nicht beim Namen kennt, zeichnet sie unverändert über ihrem Boden
 (`extra_layers` / `draw_extra_layers` in `worlds/mod.rs`, `weitere-ebenen.md`); so erscheint eine im
 Editor angelegte Ebene im Spiel.
+Eingabe läuft über Aktionen aus `assets/input.ron` (Tastatur, Gamepad), mit Einstellungsmenü und
+`settings.ron` (`eingabe-einstellungen.md`); ein erster erzeugter Satz Töne samt Weberin-Melodie
+spielt (`ton.md`). Golden-Replays der Referenzspieler und ein Tick-Budget prüfen die Welten
+(`replays.md`, `tick-budget.md`). Diese vier Specs sind gebaut, ihre Abnahme (`spec-check`) und
+die manuellen Punkte (Gamepad am Gerät, Töne abhören) stehen aus.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -112,6 +117,15 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   Testpositionen brauchen eine Haaresbreite Abstand (Kippfels: 0,1 Pixel).
 - **Ein Spielstand trägt eine CRC32-Prüfsumme in `meta.json`.** Wer `data.json` für eine Prüfung im
   Fenster von Hand ändert, muss `checksum` neu berechnen (`zlib.crc32`), sonst lädt F9 nichts.
+- **Das Spiel fragt Aktionen ab, keine Tasten** (`game/src/input.rs`, Belegung aus `assets/input.ron`).
+  Die Engine füllt `ctx.actions` vor jedem Tick; ein Test, der Tasten in `ctx.input` einspielt, muss
+  danach `ctx.update_actions()` rufen, und ein selbst gebauter `GameContext` braucht
+  `ctx.bindings = input::default_bindings()`, sonst kommt kein Druck an. Eine neue Taste ist eine neue
+  Aktion in `input.ron` und in `act::ALL`.
+- **Ton entsteht im Spiel, nicht aus Dateien** (`game/src/sound.rs`, Spec `ton`). Ein Effekt gehört in
+  `update` einer Welt (Unterschied vor/nach `step`), nie in `step`: Über `step` laufen Referenzspieler
+  und Aufzeichnungen. Tests zählen mit `AudioManager::new_silent` und `playing_count`; ein
+  `GameContext::new` ohne das stumme Backend würde beim ersten geladenen Ton ein Audiogerät öffnen.
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 
@@ -136,7 +150,7 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 - **AC subject** — „Das Spiel …“.
 - **Performance AC example** — „Ein Update-Tick der Welt Rostgarten dauert im Headless-Smoke-Test unter 2 ms (Release-Build)“.
 - **Tests** — Logik-Tests als `#[cfg(test)]`-Modul neben dem Code, Daten- und API-Konsistenz in `game/tests/consistency.rs`, Headless-Smoke-Test ohne Fenster (Update und Draw). Roter Lauf: `cargo test -p threadwalker <test_name>`. Manuell nur, was ein Fenster, Grafik- oder Spielgefühl braucht.
-- **CI-only checks** — keine; das Repo hat noch keinen CI-Workflow.
+- **CI-only checks** — keine. Der CI-Workflow (`.github/workflows/ci.yml`) läuft bei jedem Push und Pull Request und führt genau die Gates `full` aus (`node .agents/skills/qa/scripts/gates.mjs full`), dieselben wie lokal; es gibt keinen Job, den nur CI ausführen kann.
 - **Build check** — `cargo check --workspace` (System-Libs zuerst, siehe `.claude/hooks/session-start.sh`).
 - **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; Engine-Arbeit gehört ins Engine-Repo (ADR-003), Klebecode für eine Engine-Lücke nennt die Lücke im Kommentar.
 - **Stopping points** — eine neue Dependency, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.

@@ -12,6 +12,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -101,8 +102,8 @@ pub enum Phase {
 
 /// Eingabe eines Ticks, losgelöst von der Tastatur (testbar). `action`,
 /// `build` und `call_night` bedeuten „in diesem Tick gedrückt“.
-#[derive(Debug, Clone, Copy, Default)]
-struct KnochenInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct KnochenInput {
     dx: f32,
     dy: f32,
     action: bool,
@@ -728,6 +729,30 @@ impl KnochenhainWorld {
 }
 
 impl World for KnochenhainWorld {
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        h.f(self.px)
+            .f(self.py)
+            .f(self.camera_x)
+            .f(self.camera_y)
+            .b(self.facing_left)
+            .dbg(&self.phase)
+            .u(u64::from(self.night))
+            .u(u64::from(self.phase_ticks))
+            .b(self.gate_open)
+            .u(u64::from(self.wood))
+            .u(u64::from(self.fire_glut))
+            .dbg(&self.barricades)
+            .dbg(&self.roots)
+            .dbg(&self.next_spawn)
+            .u(u64::from(self.chop_cd))
+            .u(u64::from(self.strike_cd))
+            .u(u64::from(self.fires_out))
+            .b(self.action_armed)
+            .dbg(&self.notice);
+        Some(h.finish())
+    }
+
     fn init(&mut self, ctx: &mut GameContext) {
         // Dem Editor sagen, welches Level gespielt wird und welche
         // Entity-Typen diese Welt liest.
@@ -749,29 +774,29 @@ impl World for KnochenhainWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("knochenhain".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
         let mut input = KnochenInput::default();
-        if ctx.input.held(KeyCode::ArrowLeft) || ctx.input.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowRight) || ctx.input.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowUp) || ctx.input.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if ctx.input.held(KeyCode::ArrowDown) || ctx.input.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
         // Gedrückt halten zählt nicht: nur der Tick des Drückens.
-        input.action = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyE);
-        if !(ctx.input.held(KeyCode::Space) || ctx.input.held(KeyCode::KeyE)) {
+        input.action = input::pressed(ctx, act::ACTION);
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
-        input.build = ctx.input.pressed(KeyCode::KeyB);
-        input.call_night = ctx.input.pressed(KeyCode::KeyN);
+        input.build = input::pressed(ctx, act::BUILD);
+        input.call_night = input::pressed(ctx, act::SPECIAL);
         let action = self.step(input, player);
         let animations = ctx.assets.animations();
         self.anim.advance(animations);
@@ -1552,19 +1577,29 @@ mod tests {
         }
     }
 
-    #[test]
-    fn ac14_a_reference_player_holds_three_nights_and_reaches_the_tree() {
+    impl crate::replay::ReplayWorld for KnochenhainWorld {
+        type Input = KnochenInput;
+
+        fn replay_step(&mut self, input: KnochenInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    /// AC-14: Der Referenzspieler; seine Eingaben laufen über das Band
+    /// (Spec replays).
+    fn reference_run() -> crate::replay::Recording<KnochenInput> {
         let mut w = KnochenhainWorld::new();
         let mut p = PlayerData::default();
+        let mut tape = crate::replay::Tape::new(&p);
         let mut min_glut = FIRE_MAX;
         for tick in 0..secs(600.0) {
             let input = reference_input(&w, tick);
-            if let WorldAction::Complete { stars } = w.step(input, &mut p) {
+            if let WorldAction::Complete { stars } = tape.step(&mut w, input, &mut p) {
                 assert_eq!(stars, 3);
                 assert_eq!(w.fires_out, 0);
                 assert!(p.inventory.has("bone_marrow"));
                 assert!(min_glut > 0);
-                return;
+                return tape.finish();
             }
             if w.phase == Phase::Night {
                 min_glut = min_glut.min(w.fire_glut);
@@ -1579,6 +1614,19 @@ mod tests {
             "nicht fertig: Phase {:?}, Nacht {}, Holz {}, offen {}",
             w.phase, w.night, w.wood, w.gate_open
         );
+    }
+
+    #[test]
+    fn ac14_a_reference_player_holds_three_nights_and_reaches_the_tree() {
+        reference_run();
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_knochenhain_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("knochenhain", &fresh, KnochenhainWorld::new);
     }
 
     #[test]

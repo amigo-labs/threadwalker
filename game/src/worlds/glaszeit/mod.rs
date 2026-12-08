@@ -12,6 +12,7 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -55,7 +56,7 @@ const ANIM_STAND: &str = "amigo/stand";
 const ANIM_LAUF: &str = "amigo/lauf";
 
 /// Die drei Zeiten.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Era {
     Past,
     Present,
@@ -76,8 +77,8 @@ pub enum Choice {
     Klangwesen,
 }
 
-#[derive(Debug, Clone, Copy, Default)]
-struct GlasInput {
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct GlasInput {
     dx: f32,
     dy: f32,
     era: Option<Era>,
@@ -376,6 +377,22 @@ impl GlaszeitWorld {
 }
 
 impl World for GlaszeitWorld {
+    fn state_hash(&self) -> Option<u64> {
+        let mut h = crate::replay::StateHash::new();
+        h.f(self.px)
+            .f(self.py)
+            .b(self.facing_left)
+            .dbg(&self.era)
+            .u(u64::from(self.switches))
+            .b(self.carrying)
+            .b(self.seed_taken)
+            .b(self.planted)
+            .dbg(&self.choice)
+            .dbg(&self.notice)
+            .b(self.action_armed);
+        Some(h.finish())
+    }
+
     fn init(&mut self, ctx: &mut GameContext) {
         ctx.set_editor_level(LEVEL_NAME);
         ctx.set_editor_entity_types(&ENTITIES);
@@ -395,35 +412,34 @@ impl World for GlaszeitWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("glaszeit".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let i = &ctx.input;
         let mut input = GlasInput::default();
-        if i.held(KeyCode::ArrowLeft) || i.held(KeyCode::KeyA) {
+        if input::held(ctx, act::LEFT) {
             input.dx -= 1.0;
         }
-        if i.held(KeyCode::ArrowRight) || i.held(KeyCode::KeyD) {
+        if input::held(ctx, act::RIGHT) {
             input.dx += 1.0;
         }
-        if i.held(KeyCode::ArrowUp) || i.held(KeyCode::KeyW) {
+        if input::held(ctx, act::UP) {
             input.dy -= 1.0;
         }
-        if i.held(KeyCode::ArrowDown) || i.held(KeyCode::KeyS) {
+        if input::held(ctx, act::DOWN) {
             input.dy += 1.0;
         }
-        input.era = if i.pressed(KeyCode::Digit1) {
+        input.era = if input::pressed(ctx, act::SLOT_1) {
             Some(Era::Past)
-        } else if i.pressed(KeyCode::Digit2) {
+        } else if input::pressed(ctx, act::SLOT_2) {
             Some(Era::Present)
-        } else if i.pressed(KeyCode::Digit3) {
+        } else if input::pressed(ctx, act::SLOT_3) {
             Some(Era::Future)
         } else {
             None
         };
-        input.cycle = i.pressed(KeyCode::Tab);
-        input.action = i.pressed(KeyCode::Space) || i.pressed(KeyCode::KeyE);
-        if !(i.held(KeyCode::Space) || i.held(KeyCode::KeyE)) {
+        input.cycle = input::pressed(ctx, act::NEXT);
+        input.action = input::pressed(ctx, act::ACTION);
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
         let action = self.step(input, player);
@@ -832,10 +848,20 @@ mod tests {
         Act,
     }
 
-    #[test]
-    fn ac09_a_reference_player_solves_the_room_with_four_shifts() {
+    impl crate::replay::ReplayWorld for GlaszeitWorld {
+        type Input = GlasInput;
+
+        fn replay_step(&mut self, input: GlasInput, player: &mut PlayerData) -> WorldAction {
+            self.step(input, player)
+        }
+    }
+
+    /// AC-09: Der Referenzspieler; seine Eingaben laufen über das Band
+    /// (Spec replays).
+    fn reference_run() -> crate::replay::Recording<GlasInput> {
         let mut w = GlaszeitWorld::new();
         let mut p = PlayerData::default();
+        let mut tape = crate::replay::Tape::new(&p);
         let plan = [
             Goal::Era(Era::Past),
             Goal::Walk(w.seed_cell),
@@ -868,10 +894,10 @@ mod tests {
                 }
                 _ => idle(),
             };
-            if let WorldAction::Complete { stars } = w.step(input, &mut p) {
+            if let WorldAction::Complete { stars } = tape.step(&mut w, input, &mut p) {
                 assert_eq!((stars, w.switches), (3, 4));
                 assert!(p.inventory.has("glass_memory"));
-                return;
+                return tape.finish();
             }
         }
         panic!(
@@ -879,6 +905,19 @@ mod tests {
             w.player_cell(),
             w.era
         );
+    }
+
+    #[test]
+    fn ac09_a_reference_player_solves_the_room_with_four_shifts() {
+        reference_run();
+    }
+
+    /// Spec replays AC-01 bis AC-03: Die Eingaben des Referenzspielers sind
+    /// aufgezeichnet; abgespielt ergeben sie die hinterlegten Hashes.
+    #[test]
+    fn replay_ac01_ac02_ac03_glaszeit_golden() {
+        let fresh = reference_run();
+        crate::replay::check_golden("glaszeit", &fresh, GlaszeitWorld::new);
     }
 
     #[test]

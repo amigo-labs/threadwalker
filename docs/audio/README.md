@@ -1,7 +1,14 @@
 # Audio
 
-Das Spiel hat noch keinen Ton: Kein Code spielt Sound ab, Spatial Audio ist `TODO(M3)`. Dieser
-Ordner bereitet die Assets vor. Sie sollen später unter `assets/audio/` liegen.
+Das Spiel hat einen ersten, im Spiel selbst erzeugten Satz Töne (Spec `ton`, `game/src/sound.rs`):
+Effekte für die Oberfläche, für Kippfels, Amboss und Kabinett, dazu die Weberin-Melodie als
+Schleife in Titel, Loom und Meridian. Das sind Platzhalter wie die erzeugten Sprites; sie entstehen
+beim Start im Speicher, es gibt keine Audiodateien im Repository. Spatial Audio ist `TODO(M3)`.
+
+Dieser Ordner bereitet die gelieferten Assets vor, die den Platzhalter-Satz ablösen sollen. Sie
+sollen später unter `assets/audio/` liegen. Die Tonfolge in der Tabelle unten liest ein Test
+(`ton_ac02_the_melody_is_the_weberin_melody_of_the_readme`) und vergleicht sie mit der Melodie im
+Spiel; wer die Tabelle ändert, ändert `WEBERIN` in `game/src/sound.rs` mit.
 
 | Datei | Inhalt |
 | ----- | ------ |

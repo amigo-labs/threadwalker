@@ -14,7 +14,9 @@
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
+use crate::sound::{self, Cue};
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{sprite_or, Genre, World, WorldAction};
@@ -391,11 +393,17 @@ impl World for AmbossWorld {
 
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
         player.worlds_visited.insert("amboss".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let strike = ctx.input.pressed(KeyCode::Space) || ctx.input.pressed(KeyCode::KeyK);
-        self.step(strike, player)
+        let strike = input::pressed(ctx, act::ATTACK);
+        let action = self.step(strike, player);
+        // Ton (Spec `ton`): nur ein Schlag, der zählt (im Antwort-Fenster),
+        // hebt den Hammer.
+        if strike && self.amigo_swing == SWING_TICKS {
+            sound::cue(ctx, Cue::Strike);
+        }
+        action
     }
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {

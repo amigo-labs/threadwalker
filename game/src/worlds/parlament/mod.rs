@@ -14,6 +14,7 @@ use std::collections::VecDeque;
 
 use amigo_engine::prelude::*;
 
+use crate::input::{self, act};
 use crate::player::PlayerData;
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
@@ -700,29 +701,28 @@ impl World for ParlamentWorld {
             self.reload_from_disk(ctx);
         }
         player.worlds_visited.insert("parlament".into());
-        if ctx.input.pressed(KeyCode::Escape) {
+        if input::pressed(ctx, act::CANCEL) {
             return WorldAction::ExitToLoom;
         }
-        let i = &ctx.input;
         let mut input = ParlamentInput::default();
-        if i.pressed(KeyCode::ArrowLeft) || i.pressed(KeyCode::KeyA) {
+        if input::pressed(ctx, act::LEFT) {
             input.dx -= 1;
         }
-        if i.pressed(KeyCode::ArrowRight) || i.pressed(KeyCode::KeyD) {
+        if input::pressed(ctx, act::RIGHT) {
             input.dx += 1;
         }
-        if i.pressed(KeyCode::ArrowUp) || i.pressed(KeyCode::KeyW) {
+        if input::pressed(ctx, act::UP) {
             input.dy -= 1;
         }
-        if i.pressed(KeyCode::ArrowDown) || i.pressed(KeyCode::KeyS) {
+        if input::pressed(ctx, act::DOWN) {
             input.dy += 1;
         }
-        input.action = i.pressed(KeyCode::Space) || i.pressed(KeyCode::KeyE);
-        if !(i.held(KeyCode::Space) || i.held(KeyCode::KeyE)) {
+        input.action = input::pressed(ctx, act::ACTION);
+        if !(input::held(ctx, act::ACTION)) {
             self.action_armed = true;
         }
-        input.back = i.pressed(KeyCode::KeyX) || i.pressed(KeyCode::Backspace);
-        input.end_turn = i.pressed(KeyCode::Enter);
+        input.back = input::pressed(ctx, act::BACK);
+        input.end_turn = input::pressed(ctx, act::END_TURN);
         self.step(input, player)
     }
 
