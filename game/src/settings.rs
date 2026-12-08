@@ -199,6 +199,10 @@ impl SettingsMenu {
         &self.rows
     }
 
+    pub fn selected_index(&self) -> usize {
+        self.selected
+    }
+
     pub fn selected_row(&self) -> &Row {
         // `selected` bleibt unter `rows.len()`, und `rows` endet immer auf
         // `Reset`; der Rückfall ist nur für den Typ da.

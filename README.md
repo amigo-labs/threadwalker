@@ -13,8 +13,10 @@ das Crate `game/` und implementiert den `Game`-Trait der Engine.
 Alle 13 Welten sind spielbar, die Geschichte hat ihr Ende (Ende A mit Kampf, geheimes Ende B,
 Epilog, Abspann). Die Grafiken sind erzeugte Platzhalter in 640×360 mit 32-Pixel-Feldern und
 64-Pixel-Figuren. Offen sind der M2-Playtest und je Welt eine manuelle Spielgefühl-Abnahme. Tasten
-lassen sich umbelegen, ein Gamepad wird unterstützt (am Gerät noch nicht abgenommen); Ton ist im
-Aufbau. Was genau gebaut ist und was aussteht, steht in
+lassen sich umbelegen, ein Gamepad wird unterstützt (am Gerät noch nicht abgenommen). Ton gibt es
+als ersten, im Spiel erzeugten Satz: Effekte für Oberfläche, Kippfels, Amboss und Kabinett und die
+Weberin-Melodie in Titel, Loom und Meridian (noch nicht abgehört); Musik und Effekte der übrigen
+Welten fehlen. Was genau gebaut ist und was aussteht, steht in
 `AGENTS.md` („Current Phase“) und im Spec-Index `docs/specs/README.md`.
 
 ## Bauen, starten, testen
@@ -76,7 +78,7 @@ lädt es im laufenden Spiel neu. Wand-Ebenen tragen das Häkchen „Solid“.
 | Ort | Inhalt |
 | --- | ------ |
 | `game/src/worlds/` | je Welt ein Modul |
-| `game/src/` | Zustände, Loom, Spieler, Bessi, Journal, Inventar, Rewind, Spielstand, Lokalisierung |
+| `game/src/` | Zustände, Loom, Spieler, Bessi, Journal, Inventar, Rewind, Spielstand, Lokalisierung, Eingabe (`input.rs`), Einstellungen (`settings.rs`), Ton (`sound.rs`) |
 | `game/tests/` | Konsistenz- und Smoke-Tests |
 | `assets/data/` | Spieldaten in RON (Welten, Gegenstände, Arm-Stufen, Erfolge, Story-Flags) |
 | `assets/locale/` | Texte, `de.ron` und `en.ron` |

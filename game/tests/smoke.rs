@@ -13,6 +13,7 @@ use winit::keyboard::PhysicalKey;
 use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
 use threadwalker::input::{self, act};
 use threadwalker::settings::{self, Row, Settings};
+use threadwalker::sound::{self, Cue};
 use threadwalker::states::{GameState, Threadwalker};
 use threadwalker::{SCREEN_H, SCREEN_W, VIEW_BOTTOM, VIEW_LEFT, VIEW_RIGHT, VIEW_TOP};
 
@@ -28,6 +29,9 @@ impl Harness {
 
     fn with_game(mut game: Threadwalker) -> Self {
         let mut ctx = GameContext::new(SCREEN_W, SCREEN_H, "assets");
+        // Wie die Engine ohne Fenster: das stumme Backend. Jeder Ton-Aufruf
+        // wirkt, nichts ist zu hören, und `playing_count` zählt mit.
+        ctx.audio = AudioManager::new_silent("assets");
         game.init(&mut ctx);
         Self { game, ctx }
     }
@@ -45,6 +49,12 @@ impl Harness {
         self.draw();
         self.ctx.actions.restore(&ActionSnapshot::default());
         action
+    }
+
+    /// Wie oft der Effekt bisher gespielt wurde. Das stumme Backend rechnet
+    /// keinen Ton zu Ende, also zählt jeder Start weiter mit.
+    fn heard(&self, cue: Cue) -> usize {
+        self.ctx.audio.playing_count(cue.name())
     }
 
     /// Die Texte, die das Spiel in diesem Tick über `ctx.ui` gezeichnet hat.
@@ -1343,4 +1353,239 @@ fn eingabe_ac10_missing_or_broken_settings_fall_back_to_defaults() {
     assert_eq!(input::keys_of(&h.ctx.bindings, act::GRIP), vec!["G"]);
     assert_eq!(input::keys_of(&h.ctx.bindings, act::CANCEL), vec!["Escape"]);
     let _ = std::fs::remove_dir_all(file.parent().and_then(|p| p.parent()).expect("Temp-Ordner"));
+}
+
+// --- Spec ton --------------------------------------------------------------
+
+/// AC-01: Nach dem Start ist jeder Effekt und die Melodie geladen.
+#[test]
+fn ton_ac01_after_init_every_sound_is_loaded() {
+    let h = Harness::new();
+    for cue in Cue::ALL {
+        assert!(h.ctx.audio.is_loaded(cue.name()), "{}", cue.name());
+    }
+    assert!(h.ctx.audio.is_loaded(sound::MUSIC));
+}
+
+/// AC-03: Wählen, bestätigen, zurück und Pause spielen je genau einen Effekt.
+#[test]
+fn ton_ac03_the_interface_plays_one_cue_per_step() {
+    let mut h = Harness::new();
+    h.idle(3);
+    let all = |h: &Harness| -> usize { Cue::ALL.iter().map(|c| h.heard(*c)).sum() };
+    assert_eq!(all(&h), 0, "ohne Eingabe bleibt es still");
+
+    h.press(KeyCode::Enter);
+    assert_eq!((h.heard(Cue::Confirm), all(&h)), (1, 1), "Titel bestätigt");
+    h.press(KeyCode::Tab);
+    assert_eq!((h.heard(Cue::Move), all(&h)), (1, 2), "Loom: nächste Welt");
+    h.press(KeyCode::KeyP);
+    assert_eq!((h.heard(Cue::Pause), all(&h)), (1, 3));
+    h.press(KeyCode::KeyP);
+    assert_eq!((h.heard(Cue::Back), all(&h)), (1, 4), "entpaust");
+    h.press(KeyCode::KeyJ);
+    assert_eq!((h.heard(Cue::Confirm), all(&h)), (2, 5), "Journal auf");
+    h.press(KeyCode::KeyI);
+    assert_eq!(
+        (h.heard(Cue::Confirm), all(&h)),
+        (3, 6),
+        "Inventar statt Journal"
+    );
+    h.press(KeyCode::KeyI);
+    assert_eq!((h.heard(Cue::Back), all(&h)), (2, 7), "Inventar zu");
+    h.press(KeyCode::Escape);
+    assert_eq!(h.game.state, GameState::TitleScreen);
+    assert_eq!((h.heard(Cue::Back), all(&h)), (3, 8), "zurück zum Titel");
+
+    h.press(KeyCode::KeyO);
+    assert_eq!(
+        (h.heard(Cue::Confirm), all(&h)),
+        (4, 9),
+        "Einstellungen auf"
+    );
+    h.press(KeyCode::ArrowDown);
+    assert_eq!((h.heard(Cue::Move), all(&h)), (2, 10), "Zeile gewählt");
+    h.press(KeyCode::ArrowLeft);
+    assert_eq!((h.heard(Cue::Move), all(&h)), (3, 11), "Regler bewegt");
+    h.press(KeyCode::ArrowRight);
+    h.press(KeyCode::ArrowRight);
+    assert_eq!(
+        (h.heard(Cue::Move), all(&h)),
+        (4, 12),
+        "der Regler am Anschlag bleibt stumm"
+    );
+    h.press(KeyCode::Escape);
+    assert_eq!((h.heard(Cue::Back), all(&h)), (4, 13), "Einstellungen zu");
+    h.idle(30);
+    assert_eq!(all(&h), 13, "nichts klingt nach");
+}
+
+/// AC-04: Ein Hinweis und der Beginn des Zurückspulens haben ihren Effekt.
+#[test]
+fn ton_ac04_notice_and_rewind_have_their_cue() {
+    let mut h = loom_with_all_keys();
+    h.game.player.record_world_completion("knochenhain", 3);
+    h.idle(5);
+    h.game.player.hp = 40;
+    h.press(KeyCode::KeyI);
+    let items = threadwalker::ui::inventory_ui::sorted_items(
+        &h.game.player.inventory,
+        &h.game.item_catalog,
+    );
+    let at = items
+        .iter()
+        .position(|(id, _)| id == "marrow_salve")
+        .expect("Salbe in der Liste");
+    for _ in 0..at {
+        h.press(KeyCode::ArrowDown);
+    }
+    let notices = h.heard(Cue::Notice);
+    h.press(KeyCode::Enter);
+    let used = h.game.locale.get("salve_used");
+    assert!(h.game.toast_texts().contains(&used));
+    assert_eq!(h.heard(Cue::Notice), notices + 1, "der Hinweis klingt");
+    h.press(KeyCode::KeyI);
+
+    h.enter_world("kippfels");
+    h.hold(&[KeyCode::KeyD], 60);
+    assert_eq!(h.heard(Cue::Rewind), 0);
+    h.hold(&[KeyCode::KeyQ], 30);
+    assert_eq!(h.heard(Cue::Rewind), 1, "einmal beim Beginn, nicht je Tick");
+    h.idle(10);
+    h.hold(&[KeyCode::KeyQ], 5);
+    assert_eq!(h.heard(Cue::Rewind), 2);
+}
+
+/// AC-05: Die Aktionen der Welten haben ihren Effekt; eine Taste ohne
+/// Wirkung bleibt stumm.
+#[test]
+fn ton_ac05_world_actions_play_their_cue_and_idle_keys_stay_silent() {
+    let mut h = loom_with_all_keys();
+
+    h.enter_world("kippfels");
+    h.idle(30);
+    assert_eq!(h.heard(Cue::Flip), 0);
+    h.press(KeyCode::Space);
+    assert_eq!(h.heard(Cue::Flip), 1, "Schwerkraft umgekehrt");
+    h.idle(20);
+    assert_eq!(h.heard(Cue::Flip), 1, "einmal je Umkehr, nicht je Tick");
+    h.press(KeyCode::KeyR);
+    assert_eq!(h.heard(Cue::Fall), 1, "zurück zum Wegpunkt");
+    h.press(KeyCode::Escape);
+    h.idle(2);
+
+    h.enter_world("kabinett");
+    h.idle(10);
+    h.press(KeyCode::KeyK);
+    assert_eq!(h.heard(Cue::Cut), 1, "Schnitt");
+    h.press(KeyCode::KeyK);
+    assert_eq!(h.heard(Cue::Cut), 1, "in der Abklingzeit stumm");
+    h.idle(40);
+    h.press(KeyCode::KeyK);
+    assert_eq!(h.heard(Cue::Cut), 2);
+    h.press(KeyCode::Escape);
+    h.idle(2);
+
+    // Amboss: Jeder Druck auf K über viele Takte; es klingt genau so oft,
+    // wie Amigo den Hammer hebt, und nicht bei jedem Druck.
+    h.enter_world("amboss");
+    let mut presses = 0;
+    for i in 0..1500 {
+        if i % 7 == 0 {
+            h.press(KeyCode::KeyK);
+            presses += 1;
+        } else {
+            h.idle(1);
+        }
+        if h.game.state != GameState::InWorld("amboss".into()) {
+            break;
+        }
+    }
+    let strikes = h.heard(Cue::Strike);
+    assert!(strikes > 0, "ein Schlag im Fenster klingt");
+    assert!(strikes < presses, "{strikes} Schläge bei {presses} Drücken");
+}
+
+/// AC-06: Die Melodie läuft im Titel, im Loom und in Meridian als Schleife
+/// auf dem Musik-Kanal; in anderen Welten ist sie aus.
+#[test]
+fn ton_ac06_the_melody_plays_in_title_loom_and_meridian_only() {
+    let mut h = Harness::new();
+    h.idle(2);
+    assert_eq!(h.game.state, GameState::TitleScreen);
+    assert!(h.ctx.audio.current_music().is_some(), "Titel");
+    assert_eq!(h.ctx.audio.playing_count(sound::MUSIC), 1);
+    h.press(KeyCode::KeyO);
+    h.press(KeyCode::Escape);
+    h.press(KeyCode::Enter);
+    h.press(KeyCode::KeyP);
+    assert!(h.ctx.audio.current_music().is_some(), "Pause im Loom");
+    h.press(KeyCode::KeyP);
+    assert_eq!(
+        h.ctx.audio.playing_count(sound::MUSIC),
+        1,
+        "dieselbe Wiedergabe, nicht neu gestartet"
+    );
+
+    h.enter_world("meridian");
+    h.idle(5);
+    assert!(h.ctx.audio.current_music().is_some(), "Meridian");
+    h.press(KeyCode::Escape);
+    h.idle(2);
+    assert_eq!(h.game.state, GameState::Loom);
+
+    for item in ["gravitit_crystal", "living_seed", "shadow_key"] {
+        h.game.player.inventory.add(item, 1);
+    }
+    h.enter_world("kippfels");
+    assert!(h.ctx.audio.current_music().is_none(), "Kippfels: aus");
+    h.press(KeyCode::KeyP);
+    assert!(h.ctx.audio.current_music().is_none(), "Pause in der Welt");
+    h.press(KeyCode::KeyP);
+    h.press(KeyCode::Escape);
+    h.idle(2);
+    assert_eq!(h.game.state, GameState::Loom);
+    assert!(h.ctx.audio.current_music().is_some(), "zurück im Loom");
+}
+
+/// AC-07: Mit und ohne geladene Töne hat das Spiel nach jedem Tick
+/// denselben Zustands-Hash.
+#[test]
+fn ton_ac07_sound_does_not_change_the_state_hash() {
+    fn session(with_sound: bool) -> Vec<u64> {
+        let mut h = loom_with_all_keys();
+        if !with_sound {
+            // Ein frischer Ton-Verwalter kennt keinen Ton: Jeder Effekt
+            // verpufft.
+            h.ctx.audio = AudioManager::new_silent("assets");
+        }
+        let mut hashes = Vec::new();
+        for world in ["kippfels", "kabinett", "amboss"] {
+            h.enter_world(world);
+            for i in 0..240 {
+                let pressed: &[KeyCode] = match i % 20 {
+                    0 => &[KeyCode::Space],
+                    7 => &[KeyCode::KeyK],
+                    13 => &[KeyCode::KeyF],
+                    _ => &[],
+                };
+                h.tick(pressed, &[KeyCode::KeyD]);
+                hashes.push(h.game.state_hash(&h.ctx).expect("das Spiel hasht"));
+            }
+            h.hold(&[], 1);
+            h.press(KeyCode::Escape);
+            h.idle(2);
+            if h.game.state != GameState::Loom {
+                h.press(KeyCode::Escape);
+                h.idle(2);
+            }
+            assert_eq!(h.game.state, GameState::Loom);
+        }
+        if with_sound {
+            let heard: usize = Cue::ALL.iter().map(|c| h.heard(*c)).sum();
+            assert!(heard > 5, "in dieser Sitzung klingt etwas");
+        }
+        hashes
+    }
+    assert_eq!(session(true), session(false));
 }

@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::input::{self, act};
 use crate::player::PlayerData;
+use crate::sound::{self, Cue};
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{
@@ -616,7 +617,30 @@ impl World for KippfelsWorld {
             input.dir += 1.0;
         }
         self.anim.advance(ctx.assets.animations());
-        self.step(input, player)
+        // Ton (Spec `ton`): aus dem Unterschied vor und nach dem Schritt,
+        // damit `step` (Referenzspieler, Aufzeichnungen) frei davon bleibt.
+        let before = (
+            self.grav_dir,
+            self.latched,
+            self.mementos,
+            self.crystal_collected,
+            self.deaths,
+        );
+        let action = self.step(input, player);
+        if self.deaths != before.4 {
+            sound::cue(ctx, Cue::Fall);
+        } else {
+            if self.grav_dir != before.0 {
+                sound::cue(ctx, Cue::Flip);
+            }
+            if self.latched.is_some() && self.latched != before.1 {
+                sound::cue(ctx, Cue::Latch);
+            }
+            if self.mementos != before.2 || self.crystal_collected != before.3 {
+                sound::cue(ctx, Cue::Pickup);
+            }
+        }
+        action
     }
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
@@ -1638,5 +1662,49 @@ mod tests {
         let hidden =
             KippfelsWorld::from_level(&level_with_fence(c, r, false)).expect("gültiges Level");
         assert_eq!(draw_list(&hidden, &ctx).len(), base.len());
+    }
+
+    /// Spec ton AC-05: Anklinken und Einsammeln haben ihren Effekt, das
+    /// Lösen bleibt stumm.
+    #[test]
+    fn ton_ac05_latching_and_collecting_play_their_cues() {
+        use crate::sound::{self, Cue};
+        use amigo_engine::amigo_input::action_map::ActionSnapshot;
+
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.audio = AudioManager::new_silent("assets");
+        sound::load(&mut ctx);
+        let mut p = PlayerData::default();
+        let mut w = KippfelsWorld::new();
+        let grip = |w: &mut KippfelsWorld, ctx: &mut GameContext, p: &mut PlayerData| {
+            ctx.actions.restore(&ActionSnapshot {
+                pressed: vec![act::GRIP.to_string()],
+                ..ActionSnapshot::default()
+            });
+            w.update(ctx, p);
+            ctx.actions.restore(&ActionSnapshot::default());
+        };
+        let heard = |ctx: &GameContext, cue: Cue| ctx.audio.playing_count(cue.name());
+
+        let (ax, ay) = w.anchors[0];
+        w.px = ax;
+        w.py = ay + 20.0;
+        grip(&mut w, &mut ctx, &mut p);
+        assert_eq!(w.latched, Some(0));
+        assert_eq!(heard(&ctx, Cue::Latch), 1, "angeklinkt");
+        for _ in 0..120 {
+            w.update(&mut ctx, &mut p);
+        }
+        assert_eq!(w.mementos, 1, "das Memento am Anker ist eingesammelt");
+        assert_eq!(heard(&ctx, Cue::Pickup), 1);
+        // Am Anker angekommen löst sich der Faden; Amigo fällt wieder.
+        assert_eq!(w.latched, None);
+        grip(&mut w, &mut ctx, &mut p);
+        assert_eq!(w.latched, Some(0));
+        assert_eq!(heard(&ctx, Cue::Latch), 2, "wieder angeklinkt");
+        grip(&mut w, &mut ctx, &mut p);
+        assert_eq!(w.latched, None);
+        assert_eq!(heard(&ctx, Cue::Latch), 2, "das Lösen bleibt stumm");
+        assert_eq!(heard(&ctx, Cue::Pickup), 1, "das Memento zählt einmal");
     }
 }

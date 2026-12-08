@@ -5,6 +5,7 @@ pub mod loom;
 pub mod player;
 pub mod replay;
 pub mod settings;
+pub mod sound;
 pub mod states;
 pub mod story;
 pub mod systems;

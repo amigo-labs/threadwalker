@@ -350,6 +350,16 @@ impl ActiveWorld {
         })
     }
 
+    /// Für Tests: eine Welt, die nicht aus der Registry kommt.
+    #[cfg(test)]
+    pub(crate) fn from_world(world_id: &str, genre: Genre, inner: Box<dyn World>) -> Self {
+        Self {
+            world_id: world_id.to_string(),
+            genre,
+            inner,
+        }
+    }
+
     pub fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction {
         self.inner.update(ctx, player)
     }

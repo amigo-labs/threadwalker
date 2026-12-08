@@ -107,14 +107,14 @@ in den Welten, dazu das Leitmotiv, die Weberin-Melodie (`drehbuch-umsetzung.md` 
 
 | AC    | Test | Status | Commit |
 | ----- | ---- | ------ | ------ |
-| AC-01 |      | todo   |        |
-| AC-02 |      | todo   |        |
-| AC-03 |      | todo   |        |
-| AC-04 |      | todo   |        |
-| AC-05 |      | todo   |        |
-| AC-06 |      | todo   |        |
-| AC-07 |      | todo   |        |
-| AC-08 |      | todo   |        |
+| AC-01 | `ton_ac01_every_sound_is_a_clean_mono_wav`, `ton_ac01_the_engine_accepts_every_generated_sound` (game/src/sound.rs), `ton_ac01_after_init_every_sound_is_loaded` (game/tests/smoke.rs) | built |        |
+| AC-02 | `ton_ac02_the_melody_is_the_weberin_melody_of_the_readme`, `ton_ac02_the_melody_lasts_32_beats_sounds_its_notes_and_loops` (game/src/sound.rs) | built |        |
+| AC-03 | `ton_ac03_the_interface_plays_one_cue_per_step` (game/tests/smoke.rs) | built |        |
+| AC-04 | `ton_ac04_notice_and_rewind_have_their_cue` (game/tests/smoke.rs), `ton_ac04_a_completed_world_plays_its_cue_instead_of_notice_and_back` (game/src/states.rs) | built |        |
+| AC-05 | `ton_ac05_world_actions_play_their_cue_and_idle_keys_stay_silent` (game/tests/smoke.rs), `ton_ac05_latching_and_collecting_play_their_cues` (game/src/worlds/kippfels/mod.rs) | built |        |
+| AC-06 | `ton_ac06_the_melody_plays_in_title_loom_and_meridian_only` (game/tests/smoke.rs) | built |        |
+| AC-07 | `ton_ac07_sound_does_not_change_the_state_hash` (game/tests/smoke.rs), die Golden-Tests der Spec `replays` unverändert | built |        |
+| AC-08 | `ton_ac08_a_cue_without_loaded_sounds_does_nothing` (game/src/sound.rs) | built |        |
 | AC-09 | manuell | todo |        |
 
 ## Decisions
@@ -125,3 +125,10 @@ in den Welten, dazu das Leitmotiv, die Weberin-Melodie (`drehbuch-umsetzung.md` 
   Vorlage für gelieferte Musik.
 - 2026-12-08: Die Melodie läuft in Titel, Loom und Meridian (dort summt sie die Weberin), die
   anderen Welten bleiben ohne Musik, bis ihre Stücke geliefert sind.
+- 2026-12-08: Ein Effekt entsteht aus dem Unterschied des Zustands vor und nach dem Tick, nicht
+  aus dem Tastendruck. Im Kippfels kehrt die Leertaste auch in der Luft um; jede Umkehr klingt.
+  Ein Faden, der im selben Tick anklinkt und ankommt, bleibt stumm.
+- 2026-12-08: Abtastrate 44,1 kHz für alles, auch die Melodie (1,2 Millionen Werte, einmal je
+  Prozess gerechnet). Die Spitze liegt bei höchstens 0,85 (−1,4 dBFS), Oberflächen-Töne darunter.
+- 2026-12-08: Niemand hat die Töne gehört: Die Cloud-Sitzung hat kein Audiogerät. Geprüft sind
+  Format, Pegel, Einsatz, Tonhöhen der Melodie und wann was spielt; ob es gut klingt, ist AC-09.

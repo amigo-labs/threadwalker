@@ -9,6 +9,7 @@ use crate::loom::LoomState;
 use crate::player::arm::ArmProgression;
 use crate::player::PlayerData;
 use crate::settings::{Settings, SettingsMenu};
+use crate::sound::{self, Cue};
 use crate::story::acts::Act;
 use crate::systems::achievements::GameAchievements;
 use crate::systems::difficulty::PerformanceTracker;
@@ -57,6 +58,12 @@ pub struct Threadwalker {
     /// Wohin die Einstellungen geschrieben werden; `None` schreibt nichts
     /// (Tests berühren so nie das Heimverzeichnis).
     settings_file: Option<std::path::PathBuf>,
+    /// Ton (Spec `ton`): Zähler, aus denen `sound_after_tick` Effekte
+    /// ableitet, und ob die Melodie läuft. Kein Spielzustand.
+    toasts_pushed: u64,
+    completions: u64,
+    settings_changed: bool,
+    music_on: Option<bool>,
 
     // UI-Overlays (Journal/Inventar) + Toast-Hinweise.
     show_journal: bool,
@@ -99,6 +106,10 @@ impl Threadwalker {
             settings: Settings::default(),
             settings_menu: SettingsMenu::new(),
             settings_file: None,
+            toasts_pushed: 0,
+            completions: 0,
+            settings_changed: false,
+            music_on: None,
             show_journal: false,
             journal_selected: 0,
             show_inventory: false,
@@ -160,6 +171,7 @@ impl Threadwalker {
 
     fn push_toast(&mut self, text: String) {
         self.toasts.push((text, TOAST_DURATION));
+        self.toasts_pushed += 1;
     }
 
     /// Lässt nur die sichtbaren Toasts ablaufen. Vorher tickten alle
@@ -340,41 +352,9 @@ impl Threadwalker {
             ctx.draw_rect(crate::view_rect(), Color::new(0.4, 0.2, 0.6, 0.08));
         }
     }
-}
 
-/// Die Spielschrift: AmigoPixel der Engine, erweitert um Umlaute, ß und
-/// Gedankenstriche (`assets/fonts/erweitern.py`).
-/// Zeichenebene der Overlays: die der Engine-Schrift (`draw_text`).
-const OVERLAY_Z: i32 = 100;
-
-const GAME_FONT: &[u8] = include_bytes!("../../assets/fonts/threadwalker_pixel.ttf");
-/// Native Größe der 5×7-Schrift, wie die eingebaute Schrift der Engine.
-const GAME_FONT_PX: f32 = 7.0;
-
-impl Game for Threadwalker {
-    fn init(&mut self, ctx: &mut GameContext) {
-        // Die Engine-Kamera ist mittig verankert und startet bei (0, 0).
-        // Alle Layouts zeichnen in den Entwurfsbereich (0,0)–(480,270):
-        // Die Kamera schaut auf dessen Mitte, er sitzt damit mittig im Bild.
-        let centre = RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY);
-        ctx.camera.position = centre;
-        ctx.camera.target = centre;
-
-        // Eigene Pixelschrift: die Engine-Schrift kennt nur ASCII, deutsche
-        // Texte brauchen Umlaute. Schlägt das Laden fehl, bleibt die
-        // eingebaute Schrift der Engine aktiv.
-        if let Ok(id) = ctx.fonts.load_font(GAME_FONT, GAME_FONT_PX) {
-            let _ = ctx.fonts.set_default_font(id);
-        }
-        // Aktionen statt Tasten: Standardbelegung aus `assets/input.ron`,
-        // darüber die Einstellungen (Sprache, Lautstärken, umbelegte Tasten).
-        self.settings.apply(ctx, &mut self.locale);
-        self.loom = LoomState::from_registry();
-        self.player.set_flag("act1_start");
-        self.state = GameState::TitleScreen;
-    }
-
-    fn update(&mut self, ctx: &mut GameContext) -> SceneAction {
+    /// Ein Tick des Spiels ohne Ton; `update` legt den Ton darüber.
+    fn tick(&mut self, ctx: &mut GameContext) -> SceneAction {
         // Feste Tick-Dauer statt ctx.time.dt (siehe crate::TICK_DT).
         let dt = crate::TICK_DT;
 
@@ -385,6 +365,7 @@ impl Game for Threadwalker {
                 .settings_menu
                 .update(ctx, &mut self.settings, &mut self.locale)
             {
+                self.settings_changed = true;
                 self.store_settings();
             }
             return SceneAction::Continue;
@@ -504,6 +485,7 @@ impl Game for Threadwalker {
                                     self.return_to_loom();
                                 }
                                 WorldAction::Complete { stars } => {
+                                    self.completions += 1;
                                     let wid = world.world_id.clone();
                                     // Story-Flag und Abschlusszeit nur beim Erstabschluss;
                                     // Sterne als Bestwert pro Welt (PlayerData).
@@ -612,6 +594,156 @@ impl Game for Threadwalker {
         }
 
         SceneAction::Continue
+    }
+
+    /// Was an diesem Zustand hörbar werden kann (Spec `ton`).
+    fn audible(&self) -> Audible {
+        Audible {
+            state: match self.state {
+                GameState::Loading => 0,
+                GameState::TitleScreen => 1,
+                GameState::Loom => 2,
+                GameState::WorldTransition(_) => 3,
+                GameState::InWorld(_) => 4,
+                GameState::Pause => 5,
+            },
+            loom_node: self.loom.selected_node,
+            journal: self.show_journal,
+            inventory: self.show_inventory,
+            overlay_row: self.journal_selected + self.inventory_selected,
+            settings: self.settings_menu.is_open(),
+            settings_row: self.settings_menu.selected_index(),
+            settings_capturing: self.settings_menu.is_capturing(),
+            toasts: self.toasts_pushed,
+            completions: self.completions,
+            rewinding: self.rewind.is_rewinding(),
+        }
+    }
+
+    /// Spielt die Effekte, die sich aus dem Unterschied zum Zustand vor dem
+    /// Tick ergeben, und schaltet die Melodie. So bleibt die Logik in `tick`
+    /// frei von Ton-Aufrufen.
+    fn sound_after_tick(&mut self, ctx: &mut GameContext, before: &Audible) {
+        const TITLE: u8 = 1;
+        const LOOM: u8 = 2;
+        const TRANSITION: u8 = 3;
+        const IN_WORLD: u8 = 4;
+        const PAUSE: u8 = 5;
+        let now = self.audible();
+
+        let completed = now.completions != before.completions;
+        if completed {
+            sound::cue(ctx, Cue::Complete);
+        } else if now.toasts != before.toasts {
+            sound::cue(ctx, Cue::Notice);
+        }
+        if now.rewinding && !before.rewinding {
+            sound::cue(ctx, Cue::Rewind);
+        }
+
+        let opened = (now.journal && !before.journal)
+            || (now.inventory && !before.inventory)
+            || (now.settings && !before.settings)
+            || (now.settings_capturing && !before.settings_capturing);
+        let closed = (before.journal && !now.journal && !now.inventory)
+            || (before.inventory && !now.inventory && !now.journal)
+            || (before.settings && !now.settings);
+        let state_cue = match (before.state, now.state) {
+            (a, b) if a == b => None,
+            (_, PAUSE) => Some(Cue::Pause),
+            (PAUSE, _) => Some(Cue::Back),
+            (TITLE, LOOM) | (LOOM, TRANSITION) => Some(Cue::Confirm),
+            (LOOM, TITLE) => Some(Cue::Back),
+            (IN_WORLD, LOOM) if !completed => Some(Cue::Back),
+            _ => None,
+        };
+        if let Some(cue) = state_cue {
+            sound::cue(ctx, cue);
+        } else if opened {
+            sound::cue(ctx, Cue::Confirm);
+        } else if closed {
+            sound::cue(ctx, Cue::Back);
+        } else if now.loom_node != before.loom_node
+            || now.overlay_row != before.overlay_row
+            || now.settings_row != before.settings_row
+            || self.settings_changed
+            || (before.settings_capturing && !now.settings_capturing)
+        {
+            sound::cue(ctx, Cue::Move);
+        }
+        self.settings_changed = false;
+
+        // Die Melodie läuft im Titel, im Loom und in Meridian. Übergang und
+        // Pause lassen sie, wie sie ist.
+        let wanted = match &self.state {
+            GameState::InWorld(id) => Some(id == "meridian"),
+            GameState::TitleScreen | GameState::Loom => Some(true),
+            GameState::Loading | GameState::WorldTransition(_) | GameState::Pause => None,
+        };
+        if let Some(on) = wanted {
+            if self.music_on != Some(on) {
+                sound::set_music(ctx, on);
+                self.music_on = Some(on);
+            }
+        }
+    }
+}
+
+/// Der hörbare Teil des Zustands, vor und nach einem Tick verglichen.
+#[derive(Debug, Clone, PartialEq)]
+struct Audible {
+    state: u8,
+    loom_node: usize,
+    journal: bool,
+    inventory: bool,
+    overlay_row: usize,
+    settings: bool,
+    settings_row: usize,
+    settings_capturing: bool,
+    toasts: u64,
+    completions: u64,
+    rewinding: bool,
+}
+
+/// Die Spielschrift: AmigoPixel der Engine, erweitert um Umlaute, ß und
+/// Gedankenstriche (`assets/fonts/erweitern.py`).
+/// Zeichenebene der Overlays: die der Engine-Schrift (`draw_text`).
+const OVERLAY_Z: i32 = 100;
+
+const GAME_FONT: &[u8] = include_bytes!("../../assets/fonts/threadwalker_pixel.ttf");
+/// Native Größe der 5×7-Schrift, wie die eingebaute Schrift der Engine.
+const GAME_FONT_PX: f32 = 7.0;
+
+impl Game for Threadwalker {
+    fn init(&mut self, ctx: &mut GameContext) {
+        // Die Engine-Kamera ist mittig verankert und startet bei (0, 0).
+        // Alle Layouts zeichnen in den Entwurfsbereich (0,0)–(480,270):
+        // Die Kamera schaut auf dessen Mitte, er sitzt damit mittig im Bild.
+        let centre = RenderVec2::new(crate::DESIGN_CX, crate::DESIGN_CY);
+        ctx.camera.position = centre;
+        ctx.camera.target = centre;
+
+        // Eigene Pixelschrift: die Engine-Schrift kennt nur ASCII, deutsche
+        // Texte brauchen Umlaute. Schlägt das Laden fehl, bleibt die
+        // eingebaute Schrift der Engine aktiv.
+        if let Ok(id) = ctx.fonts.load_font(GAME_FONT, GAME_FONT_PX) {
+            let _ = ctx.fonts.set_default_font(id);
+        }
+        // Aktionen statt Tasten: Standardbelegung aus `assets/input.ron`,
+        // darüber die Einstellungen (Sprache, Lautstärken, umbelegte Tasten).
+        self.settings.apply(ctx, &mut self.locale);
+        // Ton: Effekte und Melodie erzeugen und der Engine übergeben.
+        sound::load(ctx);
+        self.loom = LoomState::from_registry();
+        self.player.set_flag("act1_start");
+        self.state = GameState::TitleScreen;
+    }
+
+    fn update(&mut self, ctx: &mut GameContext) -> SceneAction {
+        let before = self.audible();
+        let action = self.tick(ctx);
+        self.sound_after_tick(ctx, &before);
+        action
     }
 
     /// Zustands-Hash für die Replays der Engine (`amigo run --record` /
@@ -776,6 +908,55 @@ impl Game for Threadwalker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Eine Welt, die im ersten Tick fertig ist.
+    struct DoneWorld;
+
+    impl crate::worlds::World for DoneWorld {
+        fn init(&mut self, _ctx: &mut GameContext) {}
+        fn update(&mut self, _ctx: &mut GameContext, _player: &mut PlayerData) -> WorldAction {
+            WorldAction::Complete { stars: 2 }
+        }
+        fn draw(&self, _ctx: &mut DrawContext, _player: &PlayerData, _locale: &GameLocale) {}
+    }
+
+    /// Spec ton AC-04: „Welt geschafft“ hat seinen Effekt und ersetzt den
+    /// Hinweis-Ton und den Zurück-Ton desselben Ticks.
+    #[test]
+    fn ton_ac04_a_completed_world_plays_its_cue_instead_of_notice_and_back() {
+        let mut ctx = GameContext::new(crate::SCREEN_W, crate::SCREEN_H, "assets");
+        ctx.audio = AudioManager::new_silent("assets");
+        let mut game = Threadwalker::new();
+        game.init(&mut ctx);
+        let genre = WorldRegistry::load_embedded()
+            .get("kippfels")
+            .map(|def| def.genre.clone())
+            .expect("Kippfels in der Registry");
+        game.active_world = Some(ActiveWorld::from_world(
+            "kippfels",
+            genre,
+            Box::new(DoneWorld),
+        ));
+        game.state = GameState::InWorld("kippfels".into());
+        // Ein Hinweis im selben Tick wie der Abschluss.
+        let before = game.audible();
+        game.push_toast("Hinweis".into());
+        let _ = game.tick(&mut ctx);
+        game.sound_after_tick(&mut ctx, &before);
+
+        assert_eq!(game.state, GameState::Loom);
+        assert!(game.player.worlds_completed.contains("kippfels"));
+        let heard = |ctx: &GameContext, cue: Cue| ctx.audio.playing_count(cue.name());
+        assert_eq!(heard(&ctx, Cue::Complete), 1);
+        assert_eq!(heard(&ctx, Cue::Notice), 0, "der Hinweis-Ton entfällt");
+        assert_eq!(heard(&ctx, Cue::Back), 0, "kein Zurück-Ton");
+
+        // Ein Hinweis allein klingt als Hinweis.
+        let before = game.audible();
+        game.push_toast("Hinweis".into());
+        game.sound_after_tick(&mut ctx, &before);
+        assert_eq!(heard(&ctx, Cue::Notice), 1);
+    }
 
     #[test]
     fn toast_queue_only_expires_visible_toasts() {

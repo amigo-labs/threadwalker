@@ -63,6 +63,11 @@ tragen `solid: true` (im Editor das Häkchen „Solid“), die Welten fragen `le
 Ebenen, die eine Welt nicht beim Namen kennt, zeichnet sie unverändert über ihrem Boden
 (`extra_layers` / `draw_extra_layers` in `worlds/mod.rs`, `weitere-ebenen.md`); so erscheint eine im
 Editor angelegte Ebene im Spiel.
+Eingabe läuft über Aktionen aus `assets/input.ron` (Tastatur, Gamepad), mit Einstellungsmenü und
+`settings.ron` (`eingabe-einstellungen.md`); ein erster erzeugter Satz Töne samt Weberin-Melodie
+spielt (`ton.md`). Golden-Replays der Referenzspieler und ein Tick-Budget prüfen die Welten
+(`replays.md`, `tick-budget.md`). Diese vier Specs sind gebaut, ihre Abnahme (`spec-check`) und
+die manuellen Punkte (Gamepad am Gerät, Töne abhören) stehen aus.
 Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
 
 ## Gotchas
@@ -117,6 +122,10 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   danach `ctx.update_actions()` rufen, und ein selbst gebauter `GameContext` braucht
   `ctx.bindings = input::default_bindings()`, sonst kommt kein Druck an. Eine neue Taste ist eine neue
   Aktion in `input.ron` und in `act::ALL`.
+- **Ton entsteht im Spiel, nicht aus Dateien** (`game/src/sound.rs`, Spec `ton`). Ein Effekt gehört in
+  `update` einer Welt (Unterschied vor/nach `step`), nie in `step`: Über `step` laufen Referenzspieler
+  und Aufzeichnungen. Tests zählen mit `AudioManager::new_silent` und `playing_count`; ein
+  `GameContext::new` ohne das stumme Backend würde beim ersten geladenen Ton ein Audiogerät öffnen.
 - **Welt-HUD und Hinweise gehören in den Rand**, nicht auf die Karte: `HUD_ROW1`/`HUD_ROW2` oben,
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 

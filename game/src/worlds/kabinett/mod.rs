@@ -15,6 +15,7 @@ use amigo_engine::prelude::*;
 
 use crate::input::{self, act};
 use crate::player::PlayerData;
+use crate::sound::{self, Cue};
 use crate::systems::localization::GameLocale;
 use crate::ui::hud::draw_hud;
 use crate::worlds::{
@@ -542,7 +543,14 @@ impl World for KabinettWorld {
         // K statt J: J öffnet das Journal-Overlay.
         input.attack = input::pressed(ctx, act::ATTACK);
         self.anim.advance(ctx.assets.animations());
-        self.step(input, player)
+        // Ton (Spec `ton`): ein Schnitt, der ausgelöst wurde, nicht jeder
+        // Tastendruck in der Abklingzeit.
+        let swing_before = self.attack_active;
+        let action = self.step(input, player);
+        if self.attack_active > swing_before {
+            sound::cue(ctx, Cue::Cut);
+        }
+        action
     }
 
     fn draw(&self, ctx: &mut DrawContext, player: &PlayerData, locale: &GameLocale) {
