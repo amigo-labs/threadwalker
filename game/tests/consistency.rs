@@ -129,6 +129,46 @@ fn code_set_flags_are_registered() {
     }
 }
 
+/// Jedes Flag, das der Code mit einem String-Literal setzt, steht in
+/// `story_flags.ron` – auch in neuen Welten, ohne die Liste oben zu pflegen.
+/// Flags aus einer Funktion (Fraktionen des Parlaments) sieht der Scanner
+/// nicht; sie stehen unten von Hand.
+#[test]
+fn every_flag_literal_set_in_code_is_registered() {
+    let flags = FlagRegistry::load_embedded();
+    let mut sources = Vec::new();
+    rust_sources(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut sources,
+    );
+    let mut found = 0;
+    for (path, text) in &sources {
+        for (at, _) in text.match_indices("set_flag(") {
+            let rest = text[at + "set_flag(".len()..].trim_start();
+            let Some(literal) = rest.strip_prefix('"') else {
+                continue;
+            };
+            let Some(end) = literal.find('"') else {
+                continue;
+            };
+            let flag = &literal[..end];
+            found += 1;
+            assert!(
+                flags.is_known(flag),
+                "{path}: Flag '{flag}' ist nicht in story_flags.ron registriert"
+            );
+        }
+    }
+    assert!(found > 10, "der Scanner findet die set_flag-Aufrufe nicht");
+
+    for flag in ["parlament_raben", "parlament_dohlen", "parlament_elstern"] {
+        assert!(
+            flags.is_known(flag),
+            "Fraktions-Flag '{flag}' ist nicht in story_flags.ron registriert"
+        );
+    }
+}
+
 #[test]
 fn achievement_flag_conditions_are_registered_flags() {
     let achievements = GameAchievements::load_embedded();

@@ -53,7 +53,10 @@
         (id: "orin_not_forgiven", description: "Amigo geht zur Tür — keine Vergebung (Welt 12)"),
         (id: "glaszeit_saved_child", description: "Zeitkristall rettet Fischerdorf-Kind statt Klangwesen (Welt 11)"),
         (id: "glaszeit_saved_klangwesen", description: "Zeitkristall rettet Lyras Klangwesen statt Fischerdorf (Welt 11)"),
-        (id: "sevra_allied", description: "Sevra kehrt als Verbündete zurück (Welt 10)"),
+        (id: "parlament_raben", description: "Amigo zieht mit den Raben in die Schlacht (Welt 10)"),
+        (id: "parlament_dohlen", description: "Amigo zieht mit den Dohlen in die Schlacht (Welt 10)"),
+        (id: "parlament_elstern", description: "Amigo zieht mit den Elstern in die Schlacht (Welt 10)"),
+        (id: "sevra_allied",description: "Sevra kehrt als Verbündete zurück (Welt 10)"),
         (id: "grist_allied", description: "Grist als Verbündeten gewonnen"),
         (id: "four_worlds_lost", description: "Vier Welten gleichzeitig verloren durch Amigos Sturheit (Akt II)"),
 
