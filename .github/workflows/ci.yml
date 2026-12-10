@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Dieselben Pakete wie .claude/hooks/session-start.sh: ohne sie scheitern
       # die Build-Skripte von libudev-sys und alsa-sys.
