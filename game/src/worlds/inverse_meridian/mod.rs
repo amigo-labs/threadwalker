@@ -375,10 +375,14 @@ impl InverseMeridianWorld {
             );
             (self.px, self.py) = (moved.x, moved.y);
             // Wer weitergeht, lässt das Gespräch hinter sich.
-            if let Some(Speech::Townsperson(i)) = self.speech {
-                if !self.near((self.folk[i].x, self.folk[i].y)) {
-                    self.speech = None;
-                }
+            let left_behind = match self.speech {
+                Some(Speech::Townsperson(i)) => !self.near((self.folk[i].x, self.folk[i].y)),
+                Some(Speech::OrinWait) => !self.near(self.orin),
+                // Die Wahrheit trägt den Hinweis auf Bank und Tür.
+                Some(Speech::OrinTruth) | None => false,
+            };
+            if left_behind {
+                self.speech = None;
             }
         }
 
@@ -864,6 +868,25 @@ mod tests {
         w.step(act(), &mut p);
         assert!(w.has_key);
         assert_eq!(w.mistakes, 1);
+    }
+
+    /// Orins „komm mit dem Schlüssel wieder“ blieb stehen, bis ein anderer
+    /// Bewohner sprach, auch wenn Amigo längst durch die Stadt lief.
+    #[test]
+    fn orins_wait_line_ends_when_amigo_walks_away() {
+        let mut w = InverseMeridianWorld::new();
+        let mut p = PlayerData::default();
+        w.step(idle(), &mut p);
+        let orin = w.orin;
+        place_at(&mut w, orin);
+        w.step(act(), &mut p);
+        assert_eq!(w.speech, Some(Speech::OrinWait));
+
+        // Weit weg von Orin, einen Schritt gehen.
+        (w.px, w.py) = (orin.0 + REACH * 4.0, orin.1 + REACH * 4.0);
+        assert!(!w.near(orin));
+        w.step(InverseInput { dx: 1.0, ..idle() }, &mut p);
+        assert_eq!(w.speech, None);
     }
 
     #[test]
