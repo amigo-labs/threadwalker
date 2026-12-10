@@ -489,6 +489,12 @@ impl RostgartenWorld {
         self.camera_y += (ty - self.camera_y) * lerp;
 
         // --- Bessi-Erstkontakt ---
+        // Das Intro gehört zum allerersten Besuch. Eine frisch aufgebaute
+        // Welt kennt den Spieler noch nicht und startet deshalb im Intro;
+        // ist Bessi schon gefunden, geht es direkt in die erste Welle.
+        if matches!(self.phase, Phase::Intro) && player.has_flag("bessi_found") {
+            self.phase = Phase::Spawning;
+        }
         // Flag erst setzen, wenn die Intro-Einblendung bestätigt/vorbei ist,
         // damit Bessi nicht schon im ersten Frame neben Amigo schwebt.
         if !matches!(self.phase, Phase::Intro) && !player.has_flag("bessi_found") {
@@ -1108,6 +1114,28 @@ mod tests {
         w.reset(true);
         assert_eq!(w.phase, Phase::Spawning, "Retry: direkt in die Welle");
         assert!(w.companion_pos(&player).is_some());
+    }
+
+    /// Auch ein erneuter Besuch (frisch aufgebaute Welt) wiederholt den
+    /// Erstkontakt nicht: Vorher startete jede neue Welt im Intro, zeigte
+    /// „Bessi gesellt sich zu dir“ erneut und blendete Bessi dafür aus.
+    #[test]
+    fn revisit_skips_intro_once_bessi_is_found() {
+        let mut w = RostgartenWorld::new();
+        let mut player = PlayerData::default();
+        player.set_flag("bessi_found");
+
+        w.step(RostInput::default(), &mut player);
+
+        assert_ne!(w.phase, Phase::Intro, "Wiederbesuch: kein Intro");
+        assert!(w.companion_pos(&player).is_some(), "Bessi ist sofort da");
+
+        // Der Erstbesuch behält sein Intro.
+        let mut first = RostgartenWorld::new();
+        let mut newcomer = PlayerData::default();
+        first.step(RostInput::default(), &mut newcomer);
+        assert_eq!(first.phase, Phase::Intro);
+        assert!(!newcomer.has_flag("bessi_found"));
     }
 
     // --- ADR-002 Schritt 3 (docs/specs/rostgarten-sprites.md) ---
