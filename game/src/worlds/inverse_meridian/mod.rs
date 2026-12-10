@@ -733,7 +733,7 @@ impl World for InverseMeridianWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Inverser Meridian", &Genre::StoryRPG, locale);
+        draw_hud(ctx, player, "inverse_meridian", &Genre::StoryRPG, locale);
         let text = Color::new(0.9, 0.86, 0.95, 0.95);
         let [key, mistakes] = self.hud_lines(locale);
         ctx.draw_text(&key, 140.0, crate::HUD_ROW1, text);

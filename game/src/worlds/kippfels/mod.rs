@@ -821,7 +821,7 @@ impl World for KippfelsWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Kippfels", &Genre::Platformer, locale);
+        draw_hud(ctx, player, "kippfels", &Genre::Platformer, locale);
         ctx.draw_text(
             &locale.get_fmt(
                 "kippfels_mementos",

@@ -982,7 +982,7 @@ impl World for RostgartenWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Rostgarten", &Genre::TowerDefense, locale);
+        draw_hud(ctx, player, "rostgarten", &Genre::TowerDefense, locale);
         ctx.draw_text(
             &locale.get_fmt("rostgarten_energy", &[("count", &self.energy.to_string())]),
             100.0,

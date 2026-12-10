@@ -984,7 +984,7 @@ impl World for KnochenhainWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Knochenhain", &Genre::Survival, locale);
+        draw_hud(ctx, player, "knochenhain", &Genre::Survival, locale);
         let n = self.night.to_string();
         let s = self.seconds_left().to_string();
         let phase = if self.gate_open {

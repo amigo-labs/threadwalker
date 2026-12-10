@@ -1405,7 +1405,7 @@ impl World for ArchivWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Archiv", &Genre::Roguelike, locale);
+        draw_hud(ctx, player, "archiv", &Genre::Roguelike, locale);
         let splitters = Self::splitters(player).to_string();
         let controls = match &self.phase {
             Phase::Run { room, .. } => {

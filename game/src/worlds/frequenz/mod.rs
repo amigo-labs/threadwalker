@@ -624,7 +624,7 @@ impl World for FrequenzWorld {
         }
 
         // --- HUD ---
-        draw_hud(ctx, player, "Frequenz", &Genre::RhythmShmup, locale);
+        draw_hud(ctx, player, "frequenz", &Genre::RhythmShmup, locale);
         ctx.draw_text(
             &locale.get("frequenz_resonance"),
             150.0,

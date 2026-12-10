@@ -593,7 +593,7 @@ impl World for AmbossWorld {
             }
         }
 
-        draw_hud(ctx, player, "Amboss", &Genre::FarmingCrafting, locale);
+        draw_hud(ctx, player, "amboss", &Genre::FarmingCrafting, locale);
 
         match self.phase {
             Phase::Intro(line) => {

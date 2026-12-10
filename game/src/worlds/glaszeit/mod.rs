@@ -556,7 +556,7 @@ impl World for GlaszeitWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Glaszeit", &Genre::PuzzleAdventure, locale);
+        draw_hud(ctx, player, "glaszeit", &Genre::PuzzleAdventure, locale);
         let text = Color::new(0.9, 0.92, 0.98, 0.95);
         let era = match self.era {
             Era::Past => locale.get("glaszeit_era_past"),

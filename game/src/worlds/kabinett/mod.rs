@@ -721,7 +721,7 @@ impl World for KabinettWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler, locale);
+        draw_hud(ctx, player, "kabinett", &Genre::DungeonCrawler, locale);
         let remaining = self.enemies.iter().filter(|e| e.alive).count();
         if remaining > 0 {
             ctx.draw_text(
