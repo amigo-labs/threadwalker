@@ -53,6 +53,14 @@ impl PlayerData {
         self.story_flags.insert(flag.to_string());
     }
 
+    /// Hält eine Entscheidung zwischen zwei Flags fest. Die erste Wahl
+    /// bleibt: Ist `rival` schon gesetzt, ändert ein späterer Besuch nichts.
+    pub fn set_choice(&mut self, flag: &str, rival: &str) {
+        if !self.has_flag(rival) {
+            self.set_flag(flag);
+        }
+    }
+
     pub fn has_flag(&self, flag: &str) -> bool {
         self.story_flags.contains(flag)
     }

@@ -12,7 +12,12 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &G
     );
 
     // Welt-Name und Genre
-    ctx.draw_text(&node.name, 10.0, 224.0, Color::WHITE);
+    ctx.draw_text(
+        &crate::worlds::world_name(locale, &node.id),
+        10.0,
+        224.0,
+        Color::WHITE,
+    );
     ctx.draw_text(
         &locale.get_fmt(
             "loom_genre",
@@ -25,7 +30,7 @@ pub fn draw_world_info_panel(ctx: &mut DrawContext, node: &WorldNode, locale: &G
 
     // Subtitle
     ctx.draw_text(
-        &format!("\"{}\"", node.subtitle),
+        &format!("\"{}\"", crate::worlds::world_subtitle(locale, &node.id)),
         10.0,
         236.0,
         Color::new(0.7, 0.7, 0.7, 1.0),

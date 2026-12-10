@@ -427,7 +427,9 @@ impl KabinettWorld {
             let dx = ppx - e.x;
             let dy = ppy - e.y;
             let dist = (dx * dx + dy * dy).sqrt();
-            if dist > 0.5 {
+            // Auf Berührung bleibt sie stehen: Näher heran läge sie hinter
+            // dem Trefferkreis, der vor Amigo sitzt.
+            if dist > PLAYER_HALF + ENEMY_HALF {
                 let step = ENEMY_SPEED * dt;
                 let nx = e.x + dx / dist * step;
                 let ny = e.y + dy / dist * step;
@@ -719,7 +721,7 @@ impl World for KabinettWorld {
         );
 
         // HUD
-        draw_hud(ctx, player, "Kabinett", &Genre::DungeonCrawler, locale);
+        draw_hud(ctx, player, "kabinett", &Genre::DungeonCrawler, locale);
         let remaining = self.enemies.iter().filter(|e| e.alive).count();
         if remaining > 0 {
             ctx.draw_text(
@@ -784,6 +786,45 @@ mod tests {
         assert_eq!(player.hp, 40, "Tod setzt auf die HP beim Betreten zurück");
         assert_ne!(player.hp, player.max_hp, "keine Gratis-Vollheilung");
         assert_eq!((w.px, w.py), (w.start_x, w.start_y));
+    }
+
+    /// Eine Erinnerung bleibt auf Berührung stehen. Vorher lief sie bis auf
+    /// Amigos Mitte und war dort in keiner Blickrichtung zu treffen (der
+    /// Trefferkreis liegt 32 Pixel vor ihm), machte aber weiter Schaden.
+    #[test]
+    fn a_memory_stops_at_touch_distance_and_can_be_hit() {
+        let mut w = KabinettWorld::new();
+        let mut player = PlayerData::default();
+        w.enemies = vec![Enemy {
+            x: w.px + 60.0,
+            y: w.py,
+            hp: 1.0,
+            alive: true,
+        }];
+        let idle = || KabinettInput {
+            dx: 0.0,
+            dy: 0.0,
+            attack: false,
+        };
+        for _ in 0..600 {
+            w.step(idle(), &mut player);
+        }
+        let dist = (w.enemies[0].x - w.px).hypot(w.enemies[0].y - w.py);
+        let touch = PLAYER_HALF + ENEMY_HALF;
+        assert!(dist <= touch, "sie berührt Amigo ({dist})");
+        assert!(dist > touch - 2.0, "und bleibt dort stehen ({dist})");
+
+        // Amigo dreht sich zu ihr und trifft.
+        (w.face_x, w.face_y) = (1.0, 0.0);
+        w.attack_cd = 0.0;
+        w.step(
+            KabinettInput {
+                attack: true,
+                ..idle()
+            },
+            &mut player,
+        );
+        assert!(!w.enemies[0].alive);
     }
 
     // --- ADR-002 Schritt 3 (docs/specs/kabinett-sprites.md) ---

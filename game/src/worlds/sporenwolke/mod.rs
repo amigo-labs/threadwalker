@@ -951,7 +951,7 @@ impl World for SporenwolkeWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Sporenwolke", &Genre::Collection, locale);
+        draw_hud(ctx, player, "sporenwolke", &Genre::Collection, locale);
         let (cr, cg, cb) = BAIT_COLORS[self.selected];
         ctx.draw_rect(
             Rect::new(150.0, crate::HUD_ROW1 + 1.0, 6.0, 6.0),

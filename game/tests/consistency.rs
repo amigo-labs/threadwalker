@@ -129,6 +129,46 @@ fn code_set_flags_are_registered() {
     }
 }
 
+/// Jedes Flag, das der Code mit einem String-Literal setzt, steht in
+/// `story_flags.ron` – auch in neuen Welten, ohne die Liste oben zu pflegen.
+/// Flags aus einer Funktion (Fraktionen des Parlaments) sieht der Scanner
+/// nicht; sie stehen unten von Hand.
+#[test]
+fn every_flag_literal_set_in_code_is_registered() {
+    let flags = FlagRegistry::load_embedded();
+    let mut sources = Vec::new();
+    rust_sources(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut sources,
+    );
+    let mut found = 0;
+    for (path, text) in &sources {
+        for (at, _) in text.match_indices("set_flag(") {
+            let rest = text[at + "set_flag(".len()..].trim_start();
+            let Some(literal) = rest.strip_prefix('"') else {
+                continue;
+            };
+            let Some(end) = literal.find('"') else {
+                continue;
+            };
+            let flag = &literal[..end];
+            found += 1;
+            assert!(
+                flags.is_known(flag),
+                "{path}: Flag '{flag}' ist nicht in story_flags.ron registriert"
+            );
+        }
+    }
+    assert!(found > 10, "der Scanner findet die set_flag-Aufrufe nicht");
+
+    for flag in ["parlament_raben", "parlament_dohlen", "parlament_elstern"] {
+        assert!(
+            flags.is_known(flag),
+            "Fraktions-Flag '{flag}' ist nicht in story_flags.ron registriert"
+        );
+    }
+}
+
 #[test]
 fn achievement_flag_conditions_are_registered_flags() {
     let achievements = GameAchievements::load_embedded();
@@ -204,6 +244,76 @@ fn locale_item_keys_match_item_catalog() {
         stale,
         missing
     );
+}
+
+/// Weltnamen und Untertitel kommen aus der Locale (HUD, Loom, Übergang).
+/// Die Keys entstehen aus der Welt-ID, der Literal-Scanner sieht sie nicht.
+/// `worlds.ron` bleibt die deutsche Quelle und deckt sich mit de.ron.
+#[test]
+fn every_world_has_a_name_and_subtitle_in_both_languages() {
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    let en = parse_locale(include_str!("../../assets/locale/en.ron"));
+    let simple = |table: &FxHashMap<String, StringEntry>, key: &str| match table.get(key) {
+        Some(StringEntry::Simple(text)) => text.clone(),
+        _ => panic!("Locale-Key '{key}' fehlt"),
+    };
+    let registry = WorldRegistry::load_embedded();
+    for id in registry.ordered_ids() {
+        let def = registry.get(id).expect("Welt in der Registry");
+        let (name, subtitle) = (format!("world_{id}_name"), format!("world_{id}_subtitle"));
+        assert_eq!(simple(&de, &name), def.name, "{name}");
+        assert_eq!(simple(&de, &subtitle), def.subtitle, "{subtitle}");
+        assert!(!simple(&en, &name).is_empty());
+        assert_ne!(simple(&en, &subtitle), def.subtitle, "{subtitle} übersetzt");
+    }
+
+    let mut locale = GameLocale::load_embedded();
+    assert_eq!(threadwalker::worlds::world_name(&locale, "meer"), "Meer");
+    locale.set_locale("en");
+    assert_eq!(threadwalker::worlds::world_name(&locale, "meer"), "Sea");
+    assert_eq!(
+        threadwalker::worlds::world_subtitle(&locale, "meer"),
+        "The still water lies"
+    );
+}
+
+/// Die Meridian-Dialoge sind übersetzt: Jeder Knoten hat `dlg_<id>`, jede
+/// Auswahl `dlg_<id>_choice_<n>`, jeder Sprecher ist ein Locale-Key. Der
+/// deutsche Text in den Dialogdaten (er bestimmt das Tempo der Schrift)
+/// deckt sich mit de.ron.
+#[test]
+fn meridian_dialogues_are_translated() {
+    use threadwalker::ui::dialogue_ui::{choice_text, node_text, DIALOG_LINE_CHARS};
+    let de = parse_locale(include_str!("../../assets/locale/de.ron"));
+    let en = parse_locale(include_str!("../../assets/locale/en.ron"));
+    let mut runner = DialogueRunner::new();
+    runner.load_from_str(MERIDIAN_DIALOGUES);
+    let german = GameLocale::load_embedded();
+    let mut english = GameLocale::load_embedded();
+    english.set_locale("en");
+
+    for node in runner.nodes.values() {
+        assert!(
+            de.contains_key(&node.speaker) && en.contains_key(&node.speaker),
+            "Sprecher '{}' von '{}' ist kein Locale-Key",
+            node.speaker,
+            node.id
+        );
+        assert_eq!(node_text(node, &german), node.text, "{}", node.id);
+        let translated = node_text(node, &english);
+        assert_ne!(translated, node.text, "{} ist nicht übersetzt", node.id);
+        let lines = threadwalker::ui::dialogue_ui::wrap_text(&translated, DIALOG_LINE_CHARS);
+        assert!(
+            lines.len() <= 2,
+            "{} braucht {} Zeilen",
+            node.id,
+            lines.len()
+        );
+        for (i, choice) in node.choices.iter().enumerate() {
+            assert_eq!(choice_text(node, i, &german), choice.text, "{}", node.id);
+            assert_ne!(choice_text(node, i, &english), choice.text, "{}", node.id);
+        }
+    }
 }
 
 #[test]
