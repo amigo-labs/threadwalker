@@ -415,13 +415,7 @@ impl Threadwalker {
                 if !self.handle_overlay_input(ctx) {
                     // Loom-Navigation
                     if let Some(world_id) = self.loom.update(ctx, &mut self.player) {
-                        let display_name = self
-                            .loom
-                            .nodes
-                            .iter()
-                            .find(|n| n.id == world_id)
-                            .map(|n| n.name.clone())
-                            .unwrap_or_else(|| world_id.clone());
+                        let display_name = crate::worlds::world_name(&self.locale, &world_id);
                         self.state = GameState::WorldTransition(world_id.clone());
                         self.transition = Some(WorldTransition::new(world_id, display_name));
                     }

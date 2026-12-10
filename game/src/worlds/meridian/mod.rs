@@ -41,7 +41,8 @@ const ENTITY_PORTAL: &str = "portal";
 struct NpcKind {
     /// Entity-Typ im Level.
     entity: &'static str,
-    name: &'static str,
+    /// Locale-Key des Namens.
+    name_key: &'static str,
     sprite: &'static str,
     /// Farbe des Rückfall-Rechtecks.
     color: (f32, f32, f32),
@@ -52,21 +53,21 @@ struct NpcKind {
 const NPC_KINDS: [NpcKind; 3] = [
     NpcKind {
         entity: "orin",
-        name: "Orin",
+        name_key: "npc_orin",
         sprite: "meridian/orin",
         color: (0.3, 0.6, 0.9),
         dialogue: "orin_intro",
     },
     NpcKind {
         entity: "haendlerin",
-        name: "Händlerin",
+        name_key: "npc_haendlerin",
         sprite: "meridian/haendlerin",
         color: (0.9, 0.7, 0.3),
         dialogue: "shop_intro",
     },
     NpcKind {
         entity: "waechter",
-        name: "Loom-Wächter",
+        name_key: "npc_waechter",
         sprite: "meridian/waechter",
         color: (0.7, 0.5, 0.9),
         dialogue: "loom_guard",
@@ -128,7 +129,8 @@ const ANIM_LAUF: &str = "amigo/lauf";
 
 /// Ein NPC in Meridian.
 struct Npc {
-    name: String,
+    /// Locale-Key des Namens über dem Kopf.
+    name_key: &'static str,
     /// Sprite-Name unter `assets/sprites/`.
     sprite: &'static str,
     x: f32,
@@ -322,7 +324,7 @@ impl MeridianWorld {
             .iter()
             .zip(npc_points)
             .map(|(kind, (x, y))| Npc {
-                name: kind.name.into(),
+                name_key: kind.name_key,
                 sprite: kind.sprite,
                 x,
                 y,
@@ -716,9 +718,9 @@ impl World for MeridianWorld {
             // (nicht, wenn er in die HUD-Zeilen am oberen Rand ragen würde)
             let label_y = sy + FEET - FIGURE - 10.0;
             if let Some(i) = figure.filter(|_| label_y >= crate::VIEW_TOP + 32.0) {
-                let label = &self.npcs[i].name;
+                let label = locale.get(self.npcs[i].name_key);
                 ctx.draw_text(
-                    label,
+                    &label,
                     sx - label.chars().count() as f32 * 3.0,
                     label_y,
                     Color::new(0.85, 0.85, 0.85, 0.9),
@@ -761,7 +763,7 @@ impl World for MeridianWorld {
         }
 
         // HUD
-        draw_hud(ctx, player, "Meridian", &Genre::Hub, locale);
+        draw_hud(ctx, player, "meridian", &Genre::Hub, locale);
 
         // Dialogue-Box (über allem)
         if self.in_dialogue {
@@ -795,14 +797,14 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
     dialogues: [
         (
             id: "orin_intro",
-            speaker: "Orin",
+            speaker: "npc_orin",
             text: "Amigo! Gut, dass du da bist. Die Fäden... sie werden dünner.",
             choices: [],
             next: Some("orin_explain"),
         ),
         (
             id: "orin_explain",
-            speaker: "Orin",
+            speaker: "npc_orin",
             text: "Das Loom zeigt dir die Welten. Jede hat ihren eigenen Rhythmus, ihre eigene Gefahr.",
             choices: [
                 (
@@ -817,7 +819,7 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
         ),
         (
             id: "orin_arm",
-            speaker: "Orin",
+            speaker: "npc_orin",
             text: "Dein Arm... er wächst. Mit jeder Welt die du durchquerst. Sei vorsichtig – der Faden gibt, aber er nimmt auch.",
             choices: [],
             next: Some("orin_farewell"),
@@ -825,20 +827,20 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
         ),
         (
             id: "orin_advice",
-            speaker: "Orin",
+            speaker: "npc_orin",
             text: "Kippfels ist nah und die Schwerkraft dort... flexibel. Oder Rostgarten – aber du brauchst einen Gravitit-Kristall dafür.",
             choices: [],
             next: Some("orin_farewell"),
         ),
         (
             id: "orin_farewell",
-            speaker: "Orin",
+            speaker: "npc_orin",
             text: "Geh. Und komm zurück, wenn du Antworten brauchst.",
             choices: [],
         ),
         (
             id: "shop_intro",
-            speaker: "Händlerin",
+            speaker: "npc_haendlerin",
             text: "Willkommen! Ich habe Waren aus allen Welten. Was brauchst du?",
             choices: [
                 (
@@ -853,7 +855,7 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
         ),
         (
             id: "shop_browse",
-            speaker: "Händlerin",
+            speaker: "npc_haendlerin",
             text: "Heiltränke für 10 Gold, oder seltene Karten der Welten. Komm wieder wenn du mehr Gold hast!",
             choices: [
                 (
@@ -869,7 +871,7 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
         ),
         (
             id: "shop_buy_potion",
-            speaker: "Händlerin",
+            speaker: "npc_haendlerin",
             text: "Hier, ein frischer Heiltrank! Pass auf dich auf da draußen.",
             choices: [],
             gives_item: Some("health_potion"),
@@ -877,7 +879,7 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
         ),
         (
             id: "loom_guard",
-            speaker: "Loom-Wächter",
+            speaker: "npc_waechter",
             text: "Das Loom-Portal. Es bringt dich zur Weltkarte zurück. Bist du bereit zu gehen?",
             choices: [
                 (
@@ -893,7 +895,7 @@ pub const MERIDIAN_DIALOGUES: &str = r#"(
         ),
         (
             id: "loom_guard_exit",
-            speaker: "Loom-Wächter",
+            speaker: "npc_waechter",
             text: "Mögen die Fäden dich sicher führen.",
             choices: [],
         ),
@@ -1202,8 +1204,8 @@ mod tests {
                 assert_eq!(w.is_solid(centre.0, centre.1), want, "Feld ({x},{y})");
             }
         }
-        let names: Vec<&str> = w.npcs.iter().map(|n| n.name.as_str()).collect();
-        assert_eq!(names, ["Orin", "Händlerin", "Loom-Wächter"]);
+        let names: Vec<&str> = w.npcs.iter().map(|n| n.name_key).collect();
+        assert_eq!(names, ["npc_orin", "npc_haendlerin", "npc_waechter"]);
         let starts: Vec<&str> = w.npcs.iter().map(|n| n.dialogue_start.as_str()).collect();
         assert_eq!(starts, ["orin_intro", "shop_intro", "loom_guard"]);
         // Das Portal löst an derselben Stelle aus wie zuvor: rechts von

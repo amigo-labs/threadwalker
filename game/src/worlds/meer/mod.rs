@@ -979,7 +979,7 @@ impl World for MeerWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Meer", &Genre::Stealth, locale);
+        draw_hud(ctx, player, "meer", &Genre::Stealth, locale);
         let frac = (self.memory / MEMORY_MAX).clamp(0.0, 1.0);
         ctx.draw_text(
             &locale.get("meer_memory"),

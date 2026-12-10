@@ -271,6 +271,14 @@ impl AmbossWorld {
             return WorldAction::Continue;
         }
 
+        // Alle Muster geschafft: Die Welt bleibt beim Abschluss, auch wenn
+        // sie jemand weiter tickt.
+        if self.pattern >= PATTERNS.len() {
+            return WorldAction::Complete {
+                stars: self.stars(),
+            };
+        }
+
         self.judge = self.judge.and_then(|(j, n)| (n > 1).then_some((j, n - 1)));
         self.grist_swing = self.grist_swing.saturating_sub(1);
         self.amigo_swing = self.amigo_swing.saturating_sub(1);
@@ -585,7 +593,7 @@ impl World for AmbossWorld {
             }
         }
 
-        draw_hud(ctx, player, "Amboss", &Genre::FarmingCrafting, locale);
+        draw_hud(ctx, player, "amboss", &Genre::FarmingCrafting, locale);
 
         match self.phase {
             Phase::Intro(line) => {
@@ -903,6 +911,26 @@ mod tests {
             }
         }
         None
+    }
+
+    /// Wer die fertige Welt weiter tickt (Aufzeichnung, Test), bekommt wieder
+    /// den Abschluss. Vorher stand `pattern` hinter dem letzten Muster, und
+    /// ein Schlag griff hinter das Ende von `PATTERNS`.
+    #[test]
+    fn a_finished_world_keeps_answering_complete() {
+        let mut p = PlayerData::default();
+        let mut w = forging();
+        let mut done = None;
+        for _ in 0..3 {
+            let start = w.attempt_start;
+            let strikes = perfect_strikes(w.pattern, start);
+            done = run_until(&mut w, &mut p, start + 3 * BAR_TICKS, &strikes);
+        }
+        let done = done.expect("drei Muster geschafft");
+        for strike in [true, false, true] {
+            assert_eq!(w.step(strike, &mut p), done);
+        }
+        assert_eq!(p.inventory.count("iron_bloom"), 1);
     }
 
     #[test]

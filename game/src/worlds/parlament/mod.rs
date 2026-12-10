@@ -730,7 +730,7 @@ impl World for ParlamentWorld {
         ctx.draw_rect(crate::view_rect(), Color::new(0.08, 0.07, 0.09, 1.0));
         let text = Color::new(0.92, 0.88, 0.8, 0.95);
         if self.stage == Stage::Choose {
-            draw_hud(ctx, player, "Parlament", &Genre::TacticsRPG, locale);
+            draw_hud(ctx, player, "parlament", &Genre::TacticsRPG, locale);
             ctx.draw_text(&locale.get("parlament_choose"), 120.0, 40.0, text);
             let names = [
                 locale.get("parlament_raben"),
@@ -868,7 +868,7 @@ impl World for ParlamentWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Parlament", &Genre::TacticsRPG, locale);
+        draw_hud(ctx, player, "parlament", &Genre::TacticsRPG, locale);
         let turn = match self.stage {
             Stage::Won(_) => locale.get("parlament_won"),
             Stage::Lost(_) => locale.get("parlament_lost"),
