@@ -359,10 +359,11 @@ impl GlaszeitWorld {
                 } else {
                     Choice::Klangwesen
                 };
-                player.set_flag(match choice {
-                    Choice::Child => "glaszeit_saved_child",
-                    Choice::Klangwesen => "glaszeit_saved_klangwesen",
-                });
+                let (flag, rival) = match choice {
+                    Choice::Child => ("glaszeit_saved_child", "glaszeit_saved_klangwesen"),
+                    Choice::Klangwesen => ("glaszeit_saved_klangwesen", "glaszeit_saved_child"),
+                };
+                player.set_choice(flag, rival);
                 player.set_flag("vela_experiment_witnessed");
                 player.set_flag("vela_question_4");
                 self.choice = Some((choice, 0));
@@ -750,6 +751,23 @@ mod tests {
             w.blocked_in(Era::Past, w.bridge),
             "früher wächst dort die Hecke"
         );
+    }
+
+    /// Nur die erste Wahl zählt, auch über Besuche hinweg: Wer beim zweiten
+    /// Mal den anderen Sockel nimmt, hatte vorher beide Flags, und das
+    /// Archiv wertete dann immer das Kind.
+    #[test]
+    fn a_second_visit_does_not_overturn_the_first_choice() {
+        let mut p = PlayerData::default();
+        for first in [true, false] {
+            let mut w = GlaszeitWorld::new();
+            w.step(idle(), &mut p);
+            let target = if first { w.klang_cell } else { w.kind_cell };
+            place(&mut w, target);
+            w.step(act(), &mut p);
+        }
+        assert!(p.has_flag("glaszeit_saved_klangwesen"));
+        assert!(!p.has_flag("glaszeit_saved_child"));
     }
 
     #[test]

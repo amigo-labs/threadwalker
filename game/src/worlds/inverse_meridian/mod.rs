@@ -389,14 +389,14 @@ impl InverseMeridianWorld {
         // --- Tür: Amigo geht (AC-07) ---
         let here = cell_of(self.px, self.py);
         if self.truth_heard && here == self.door {
-            player.set_flag("orin_not_forgiven");
+            player.set_choice("orin_not_forgiven", "orin_forgiven");
             self.decision = Some((Decision::Leave, 0));
             return WorldAction::Continue;
         }
 
         if input.action && self.action_armed {
             if self.truth_heard && here == self.bench {
-                player.set_flag("orin_forgiven");
+                player.set_choice("orin_forgiven", "orin_not_forgiven");
                 self.decision = Some((Decision::Forgive, 0));
                 return WorldAction::Continue;
             }
@@ -887,6 +887,26 @@ mod tests {
         assert!(!w.near(orin));
         w.step(InverseInput { dx: 1.0, ..idle() }, &mut p);
         assert_eq!(w.speech, None);
+    }
+
+    /// Die erste Entscheidung über Orin bleibt, auch wenn Amigo die Welt
+    /// noch einmal spielt und anders wählt.
+    #[test]
+    fn a_second_visit_does_not_overturn_the_decision_about_orin() {
+        let mut p = PlayerData::default();
+        p.set_flag("orin_not_forgiven");
+        let mut w = InverseMeridianWorld::new();
+        w.step(idle(), &mut p);
+        w.truth_heard = true;
+        (w.px, w.py) = (
+            (w.bench.0 as f32 + 0.5) * TILE,
+            (w.bench.1 as f32 + 0.5) * TILE,
+        );
+        w.step(idle(), &mut p);
+        w.step(act(), &mut p);
+        assert_eq!(w.decision.map(|d| d.0), Some(Decision::Forgive));
+        assert!(p.has_flag("orin_not_forgiven"));
+        assert!(!p.has_flag("orin_forgiven"));
     }
 
     #[test]
