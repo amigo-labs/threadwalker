@@ -86,6 +86,7 @@ von Meridian wieder (Kern „Iso-Tilemap + Dialog“).
 | Zweimal dieselbe falsche Truhe | jedes Mal ein Fehler |
 | Echte Truhe ein zweites Mal | geschieht nichts |
 | Tür vor Orins Wahrheit | geschieht nichts |
+| Zweiter Besuch mit der anderen Entscheidung | die erste bleibt (`a_second_visit_does_not_overturn_the_decision_about_orin`) |
 
 ## Assumptions
 

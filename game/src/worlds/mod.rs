@@ -59,6 +59,18 @@ pub fn draw_extra_layers(
     }
 }
 
+/// Anzeigename einer Welt in der gewählten Sprache (HUD, Loom, Übergang).
+/// Der Key entsteht aus der ID; `every_world_has_a_name_and_subtitle_in_both_languages`
+/// (tests/consistency.rs) prüft, dass es ihn für jede Welt gibt.
+pub fn world_name(locale: &GameLocale, world_id: &str) -> String {
+    locale.get(&format!("world_{world_id}_name"))
+}
+
+/// Untertitel einer Welt in der gewählten Sprache (Loom).
+pub fn world_subtitle(locale: &GameLocale, world_id: &str) -> String {
+    locale.get(&format!("world_{world_id}_subtitle"))
+}
+
 pub trait World {
     fn init(&mut self, ctx: &mut GameContext);
     fn update(&mut self, ctx: &mut GameContext, player: &mut PlayerData) -> WorldAction;

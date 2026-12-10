@@ -821,7 +821,7 @@ impl World for KippfelsWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Kippfels", &Genre::Platformer, locale);
+        draw_hud(ctx, player, "kippfels", &Genre::Platformer, locale);
         ctx.draw_text(
             &locale.get_fmt(
                 "kippfels_mementos",
@@ -898,10 +898,12 @@ impl World for KippfelsWorld {
             self.facing = s.facing;
             self.spawn_x = s.spawn_x;
             self.spawn_y = s.spawn_y;
-            self.latched = s.latched;
-            self.mementos = s.mementos;
+            // Nach einem neu geladenen Level (Editor) kann der Schnappschuss
+            // Anker kennen, die es nicht mehr gibt.
+            self.latched = s.latched.filter(|&i| i < self.anchors.len());
             if s.collected.len() == self.collected.len() {
                 self.collected = s.collected;
+                self.mementos = s.mementos;
             }
             self.crystal_collected = s.crystal_collected;
             self.deaths = s.deaths;
@@ -932,6 +934,23 @@ struct KippfelsSnapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ein Rewind nach einem neu geladenen Level (Editor) darf keinen Anker
+    /// festhalten, den es nicht mehr gibt: `grapple_step` und `draw` griffen
+    /// sonst hinter das Ende der Anker-Liste.
+    #[test]
+    fn restore_drops_a_latch_the_level_no_longer_has() {
+        let mut w = KippfelsWorld::new();
+        assert!(!w.anchors.is_empty());
+        w.latched = Some(w.anchors.len() - 1);
+        let data = w.snapshot().expect("Kippfels unterstützt Rewind");
+
+        w.anchors.pop();
+        w.restore(&data);
+
+        assert_eq!(w.latched, None);
+        w.grapple_step(crate::TICK_DT);
+    }
     use amigo_engine::amigo_assets::atlas_manifest::SpriteFrame;
     use amigo_engine::amigo_render::sprite_batcher::SpriteInstance;
     use amigo_engine::amigo_render::texture::TextureId;

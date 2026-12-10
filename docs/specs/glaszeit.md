@@ -94,6 +94,7 @@ Mechanik: Zeitebenen wechseln, um einen Raum zu durchqueren.
 | Wechsel, während Amigo halb auf einem Hindernis der Zielzeit stünde | wird verweigert |
 | Aktion am Beet ohne Samen oder nicht in der Vergangenheit | geschieht nichts |
 | Beide Sockel nacheinander | nur die erste Wahl zählt |
+| Zweiter Besuch mit dem anderen Sockel | die erste Wahl bleibt (`a_second_visit_does_not_overturn_the_first_choice`) |
 
 ## Assumptions
 

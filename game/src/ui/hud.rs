@@ -8,7 +8,7 @@ use crate::worlds::Genre;
 pub fn draw_hud(
     ctx: &mut DrawContext,
     player: &PlayerData,
-    world_name: &str,
+    world_id: &str,
     genre: &Genre,
     locale: &GameLocale,
 ) {
@@ -50,7 +50,12 @@ pub fn draw_hud(
     );
 
     // --- Welt-Name oben rechts ---
-    ctx.draw_text(world_name, right, top, Color::new(0.7, 0.7, 0.7, 0.8));
+    ctx.draw_text(
+        &crate::worlds::world_name(locale, world_id),
+        right,
+        top,
+        Color::new(0.7, 0.7, 0.7, 0.8),
+    );
 
     // --- Genre-Label ---
     ctx.draw_text(

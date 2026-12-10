@@ -375,24 +375,28 @@ impl InverseMeridianWorld {
             );
             (self.px, self.py) = (moved.x, moved.y);
             // Wer weitergeht, lässt das Gespräch hinter sich.
-            if let Some(Speech::Townsperson(i)) = self.speech {
-                if !self.near((self.folk[i].x, self.folk[i].y)) {
-                    self.speech = None;
-                }
+            let left_behind = match self.speech {
+                Some(Speech::Townsperson(i)) => !self.near((self.folk[i].x, self.folk[i].y)),
+                Some(Speech::OrinWait) => !self.near(self.orin),
+                // Die Wahrheit trägt den Hinweis auf Bank und Tür.
+                Some(Speech::OrinTruth) | None => false,
+            };
+            if left_behind {
+                self.speech = None;
             }
         }
 
         // --- Tür: Amigo geht (AC-07) ---
         let here = cell_of(self.px, self.py);
         if self.truth_heard && here == self.door {
-            player.set_flag("orin_not_forgiven");
+            player.set_choice("orin_not_forgiven", "orin_forgiven");
             self.decision = Some((Decision::Leave, 0));
             return WorldAction::Continue;
         }
 
         if input.action && self.action_armed {
             if self.truth_heard && here == self.bench {
-                player.set_flag("orin_forgiven");
+                player.set_choice("orin_forgiven", "orin_not_forgiven");
                 self.decision = Some((Decision::Forgive, 0));
                 return WorldAction::Continue;
             }
@@ -729,7 +733,7 @@ impl World for InverseMeridianWorld {
             ),
             strip,
         );
-        draw_hud(ctx, player, "Inverser Meridian", &Genre::StoryRPG, locale);
+        draw_hud(ctx, player, "inverse_meridian", &Genre::StoryRPG, locale);
         let text = Color::new(0.9, 0.86, 0.95, 0.95);
         let [key, mistakes] = self.hud_lines(locale);
         ctx.draw_text(&key, 140.0, crate::HUD_ROW1, text);
@@ -864,6 +868,45 @@ mod tests {
         w.step(act(), &mut p);
         assert!(w.has_key);
         assert_eq!(w.mistakes, 1);
+    }
+
+    /// Orins „komm mit dem Schlüssel wieder“ blieb stehen, bis ein anderer
+    /// Bewohner sprach, auch wenn Amigo längst durch die Stadt lief.
+    #[test]
+    fn orins_wait_line_ends_when_amigo_walks_away() {
+        let mut w = InverseMeridianWorld::new();
+        let mut p = PlayerData::default();
+        w.step(idle(), &mut p);
+        let orin = w.orin;
+        place_at(&mut w, orin);
+        w.step(act(), &mut p);
+        assert_eq!(w.speech, Some(Speech::OrinWait));
+
+        // Weit weg von Orin, einen Schritt gehen.
+        (w.px, w.py) = (orin.0 + REACH * 4.0, orin.1 + REACH * 4.0);
+        assert!(!w.near(orin));
+        w.step(InverseInput { dx: 1.0, ..idle() }, &mut p);
+        assert_eq!(w.speech, None);
+    }
+
+    /// Die erste Entscheidung über Orin bleibt, auch wenn Amigo die Welt
+    /// noch einmal spielt und anders wählt.
+    #[test]
+    fn a_second_visit_does_not_overturn_the_decision_about_orin() {
+        let mut p = PlayerData::default();
+        p.set_flag("orin_not_forgiven");
+        let mut w = InverseMeridianWorld::new();
+        w.step(idle(), &mut p);
+        w.truth_heard = true;
+        (w.px, w.py) = (
+            (w.bench.0 as f32 + 0.5) * TILE,
+            (w.bench.1 as f32 + 0.5) * TILE,
+        );
+        w.step(idle(), &mut p);
+        w.step(act(), &mut p);
+        assert_eq!(w.decision.map(|d| d.0), Some(Decision::Forgive));
+        assert!(p.has_flag("orin_not_forgiven"));
+        assert!(!p.has_flag("orin_forgiven"));
     }
 
     #[test]

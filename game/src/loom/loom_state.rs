@@ -250,7 +250,12 @@ impl LoomState {
 
             // Welt-Name bei Hover (nur ausgewählte)
             if is_selected {
-                ctx.draw_text(&node.name, nx - 20.0, ny + size / 2.0 + 2.0, Color::WHITE);
+                ctx.draw_text(
+                    &crate::worlds::world_name(locale, &node.id),
+                    nx - 20.0,
+                    ny + size / 2.0 + 2.0,
+                    Color::WHITE,
+                );
             }
         }
 
