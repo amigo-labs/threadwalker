@@ -613,11 +613,18 @@ impl ArchivWorld {
         }
     }
 
+    /// Blickrichtung und Lauf-Animation. Amigo geht nur im Lauf und im
+    /// Kampf; im Sprung-Raum ist „hoch“ der Sprung, kein Schritt.
     fn walk(&mut self, input: &ArchivInput) {
-        if input.dx != 0.0 {
-            self.facing_left = input.dx < 0.0;
+        let (dx, dy) = match &self.phase {
+            Phase::Run { room, .. } if room.room == Room::Sprung => (input.dx, 0.0),
+            Phase::Run { .. } | Phase::Fight(_) => (input.dx, input.dy),
+            _ => (0.0, 0.0),
+        };
+        if dx != 0.0 {
+            self.facing_left = dx < 0.0;
         }
-        let moving = input.dx != 0.0 || input.dy != 0.0;
+        let moving = dx != 0.0 || dy != 0.0;
         let want = if moving { ANIM_LAUF } else { ANIM_STAND };
         if self.anim.current_animation != want {
             self.anim.play(want, PlayMode::Loop);
@@ -2083,6 +2090,27 @@ mod tests {
                 secret: false
             }
         ));
+    }
+
+    /// Im Gespräch und bei der Wahl steht Amigo: Die Richtungstasten wählen
+    /// das Ende und drehen ihn nicht, die Lauf-Animation bleibt aus.
+    #[test]
+    fn amigo_stands_still_outside_run_and_fight() {
+        let mut w = ArchivWorld::new();
+        let mut p = PlayerData::default();
+        w.phase = Phase::Choice {
+            selected: Ending::A,
+            secret: false,
+        };
+        w.facing_left = false;
+        w.step(ArchivInput { dx: -1.0, ..idle() }, &mut p);
+        assert!(!w.facing_left, "die Wahl dreht Amigo nicht");
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
+
+        // Im Sprung-Raum ist „hoch“ der Sprung, kein Laufen.
+        let mut w = in_room(Room::Sprung);
+        w.step(ArchivInput { dy: -1.0, ..idle() }, &mut p);
+        assert_eq!(w.anim.current_animation, ANIM_STAND);
     }
 
     #[test]
