@@ -17,7 +17,7 @@ lassen sich umbelegen, ein Gamepad wird unterstützt (am Gerät noch nicht abgen
 als ersten, im Spiel erzeugten Satz: Effekte für Oberfläche, Kippfels, Amboss und Kabinett und die
 Weberin-Melodie in Titel, Loom und Meridian (noch nicht abgehört); Musik und Effekte der übrigen
 Welten fehlen. Was genau gebaut ist und was aussteht, steht in
-`AGENTS.md` („Current Phase“) und im Spec-Index `docs/specs/README.md`.
+`AGENTS.md` („Stand“) und im Spec-Index `docs/specs/README.md`.
 
 ## Bauen, starten, testen
 
