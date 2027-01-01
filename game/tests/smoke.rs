@@ -1269,6 +1269,74 @@ fn eingabe_ac08_reset_restores_the_bindings_of_input_ron() {
     }
 }
 
+/// „Standard wiederherstellen“ bleibt erreichbar, egal worauf jemand die
+/// Menütasten legt: auf die Taste, die das Menü schließt (O), oder auf eine
+/// Pfeiltaste.
+#[test]
+fn eingabe_ac08_reset_stays_reachable_after_an_unlucky_rebinding() {
+    for (actions, key) in [
+        (vec![act::CONFIRM], KeyCode::KeyO),
+        (vec![act::CONFIRM], KeyCode::ArrowUp),
+        (vec![act::CONFIRM], KeyCode::ArrowDown),
+        (vec![act::UP, act::DOWN], KeyCode::KeyO),
+        (vec![act::CONFIRM, act::UP, act::DOWN], KeyCode::KeyO),
+    ] {
+        let mut h = Harness::new();
+        h.idle(1);
+        let name = input::keys_of(&input::default_bindings(), act::SETTINGS)[0].clone();
+        let name = match key {
+            KeyCode::ArrowUp => "Up".to_string(),
+            KeyCode::ArrowDown => "Down".to_string(),
+            _ => name,
+        };
+        for action in &actions {
+            h.game
+                .settings
+                .keys
+                .insert(action.to_string(), vec![name.clone()]);
+        }
+        h.game.settings.apply(&mut h.ctx, &mut h.game.locale);
+
+        h.press(KeyCode::KeyO);
+        assert!(h.game.settings_menu.is_open());
+        // Zur letzten Zeile: mit der Taste, die `up` jetzt trägt.
+        let up = if actions.contains(&act::UP) {
+            key
+        } else {
+            KeyCode::ArrowUp
+        };
+        h.press(up);
+        assert_eq!(h.game.settings_menu.selected_row(), &Row::Reset, "{name}");
+        let confirm = if actions.contains(&act::CONFIRM) {
+            key
+        } else {
+            KeyCode::Enter
+        };
+        h.press(confirm);
+        assert!(
+            h.game.settings.keys.is_empty(),
+            "{actions:?} auf {name}: nicht zurückgesetzt"
+        );
+        h.press(KeyCode::Escape);
+        assert!(!h.game.settings_menu.is_open());
+    }
+}
+
+/// AC-07: Wer die Tastenabfrage mit dem Gamepad geöffnet hat, bricht sie mit
+/// der Aktion `cancel` auch ohne Tastatur wieder ab.
+#[test]
+fn eingabe_ac07_cancel_without_a_key_leaves_the_key_prompt() {
+    let mut h = Harness::new();
+    h.idle(1);
+    settings_at(&mut h, &Row::Key(act::PAUSE.to_string()));
+    h.act(&[act::CONFIRM]);
+    assert!(h.game.settings_menu.is_capturing());
+    h.act(&[act::CANCEL]);
+    assert!(!h.game.settings_menu.is_capturing());
+    assert!(h.game.settings_menu.is_open());
+    assert_eq!(input::keys_of(&h.ctx.bindings, act::PAUSE), vec!["P"]);
+}
+
 /// AC-09: Jede Änderung steht sofort in `settings.ron`; ein neu
 /// gestartetes Spiel mit derselben Datei hat Sprache, Lautstärken und
 /// Belegung wieder. Der Spielstand weiß davon nichts.

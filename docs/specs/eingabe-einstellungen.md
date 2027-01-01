@@ -124,8 +124,8 @@ zieht hier nach.
 | AC-04 | `eingabe_ac04_settings_open_from_title_and_pause_and_cancel_returns` (game/tests/smoke.rs) | built |        |
 | AC-05 | `eingabe_ac05_language_row_switches_the_language_at_once` (game/tests/smoke.rs) | built |        |
 | AC-06 | `eingabe_ac06_volume_rows_step_by_ten_and_reach_the_engine` (game/tests/smoke.rs) | built |        |
-| AC-07 | `eingabe_ac07_rebinding_moves_the_action_to_the_new_key` (game/tests/smoke.rs), `eingabe_ac07_set_keys_replaces_keys_and_keeps_gamepad_buttons` (game/src/input.rs) | built |        |
-| AC-08 | `eingabe_ac08_reset_restores_the_bindings_of_input_ron` (game/tests/smoke.rs) | built |        |
+| AC-07 | `eingabe_ac07_rebinding_moves_the_action_to_the_new_key`, `eingabe_ac07_cancel_without_a_key_leaves_the_key_prompt` (game/tests/smoke.rs), `eingabe_ac07_set_keys_replaces_keys_and_keeps_gamepad_buttons` (game/src/input.rs) | built |        |
+| AC-08 | `eingabe_ac08_reset_restores_the_bindings_of_input_ron`, `eingabe_ac08_reset_stays_reachable_after_an_unlucky_rebinding` (game/tests/smoke.rs) | built |        |
 | AC-09 | `eingabe_ac09_settings_persist_in_their_own_file` (game/tests/smoke.rs) | built |        |
 | AC-10 | `eingabe_ac10_missing_or_broken_settings_fall_back_to_defaults` (game/tests/smoke.rs) | built |        |
 | AC-11 | `eingabe_ac11_settings_texts_exist_in_both_languages` (game/tests/consistency.rs) | built |        |
