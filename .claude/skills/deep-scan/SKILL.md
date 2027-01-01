@@ -50,8 +50,8 @@ Was hier schon rot ist, wird zuerst gefixt und als eigener Commit `chore:` abgel
 ## 2. Bug-Scan
 
 Gehe die Codebasis systematisch durch, Datei für Datei, mit Priorität auf
-`states.rs`, `systems/persistence.rs`, `systems/rewind.rs`, `loom/`, den vier implementierten
-Welten (`meridian`, `kippfels`, `rostgarten`, `kabinett`) und `worlds/mod.rs`.
+`states.rs`, `systems/persistence.rs`, `systems/rewind.rs`, `loom/`, `worlds/mod.rs` und den
+Welten unter `game/src/worlds/`.
 
 Prüfe gezielt diese Fehlerklassen (alle sind in diesem Repo schon einmal aufgetreten):
 
@@ -85,7 +85,7 @@ Für jeden gefundenen Bug: Repro beschreiben (Schritte oder Test), Schweregrad
 - `Game::update` in `states.rs` ist ~200 Zeilen. Prüfe, ob sich klare Blöcke
   (Overlay-Input, Toasts, Rewind, Progression-Sync) ohne Verhaltensänderung extrahieren lassen.
   Nur tun, wenn die Tests es absichern.
-- Duplikate zwischen den vier Welten (HUD-Zeichnen, Belohnungs-Guard, Exit-Logik,
+- Duplikate zwischen den Welten (HUD-Zeichnen, Belohnungs-Guard, Exit-Logik,
   Snapshot/Restore) in `worlds/mod.rs` oder einen Helfer ziehen. `World`-Trait-Defaults nutzen.
 - Toter Code: unbenutzte Funktionen, `#[allow(dead_code)]` ohne TODO-Begründung,
   Felder, die nie gelesen werden.

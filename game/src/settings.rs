@@ -241,7 +241,8 @@ impl SettingsMenu {
     /// Nimmt die nächste gedrückte Taste für die gewählte Aktion. Hier wird
     /// die Taste selbst gelesen, nicht eine Aktion: Gesucht ist ja die Taste.
     fn capture(&mut self, ctx: &GameContext, settings: &mut Settings) -> bool {
-        if ctx.input.pressed(KeyCode::Escape) {
+        // `cancel` ist nicht umbelegbar: Escape oder Ost am Gamepad.
+        if input::pressed(ctx, act::CANCEL) {
             self.capturing = false;
             return false;
         }
@@ -260,9 +261,18 @@ impl SettingsMenu {
     }
 
     fn navigate(&mut self, ctx: &GameContext, settings: &mut Settings) -> bool {
-        if input::pressed(ctx, act::CANCEL) || input::pressed(ctx, act::SETTINGS) {
+        if input::pressed(ctx, act::CANCEL) {
             self.open = false;
             return false;
+        }
+        let left = input::pressed(ctx, act::LEFT);
+        let right = input::pressed(ctx, act::RIGHT);
+        let confirm = input::pressed(ctx, act::CONFIRM);
+        // Vor allem anderen: Liegt `confirm` auf einer Pfeiltaste oder auf der
+        // Taste, die das Menü schließt, käme sonst niemand mehr zurück.
+        if confirm && *self.selected_row() == Row::Reset && !settings.keys.is_empty() {
+            settings.keys.clear();
+            return true;
         }
         let count = self.rows.len();
         if input::pressed(ctx, act::UP) {
@@ -273,9 +283,10 @@ impl SettingsMenu {
             self.selected = (self.selected + 1) % count;
             return false;
         }
-        let left = input::pressed(ctx, act::LEFT);
-        let right = input::pressed(ctx, act::RIGHT);
-        let confirm = input::pressed(ctx, act::CONFIRM);
+        if input::pressed(ctx, act::SETTINGS) && !(left || right || confirm) {
+            self.open = false;
+            return false;
+        }
         match self.selected_row().clone() {
             Row::Language if left || right || confirm => {
                 let at = LANGUAGES
@@ -291,10 +302,6 @@ impl SettingsMenu {
             Row::Key(_) if confirm => {
                 self.capturing = true;
                 false
-            }
-            Row::Reset if confirm && !settings.keys.is_empty() => {
-                settings.keys.clear();
-                true
             }
             _ => false,
         }

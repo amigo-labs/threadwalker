@@ -2,73 +2,63 @@
 
 Anleitung für jeden Coding-Agent in diesem Repo (Claude Code liest sie über `CLAUDE.md`, das nur diese Datei importiert).
 
-## Project
-Multi-genre pixel art adventure game built on Amigo Engine.
-13 worlds, each a different genre (TD, Platformer, RPG, Shmup, etc.).
+## Projekt
 
-## Architecture
-- Engine: amigo-engine (git dependency) – provides Game trait, ECS, rendering, input, audio, UI
-- Game: `game/` crate, implements engine's `Game` trait
-- Each world is a module under `game/src/worlds/`
-- Player (Amigo), companion (Bessi), inventory persist across worlds
-- Cross-world items create dependencies between worlds
+Pixel-Art-Abenteuer in 13 Welten, jede in einem anderen Genre, gebaut auf der Amigo Engine
+([amigo-labs/werft](https://github.com/amigo-labs/werft), Crate `amigo_engine`, Git-Dependency mit
+festem `rev` in `game/Cargo.toml`). Das Spiel ist das Crate `game/` und implementiert den
+`Game`-Trait der Engine; je Welt gibt es ein Modul unter `game/src/worlds/`. Amigo (der Spieler),
+seine Begleiterin Bessi und das Inventar bleiben über die Welten hinweg erhalten, Gegenstände aus
+einer Welt öffnen die nächste.
 
-## Engine API (amigo-engine)
-- `Game` trait: `init(&mut self, ctx: &mut GameContext)`, `update(&mut self, ctx: &mut GameContext) -> SceneAction`, `draw(&self, ctx: &mut DrawContext)`
-- `Engine::build()` → `EngineBuilder` → `.title()`, `.virtual_resolution()`, `.window_size()`, `.build().run(game)`
-- `GameContext`: ECS world, input, time, camera, audio, resources, save manager
-- `DrawContext`: `draw_sprite()`, `draw_rect()`, `draw_text()`, `draw_tilemap_colored()`
-- `UiContext`: immediate-mode pixel UI (buttons, panels, text, sliders)
-- Fixed 60 tick/sec update loop, variable frame rate rendering
+Die Simulation läuft mit festen 60 Ticks je Sekunde und rechnet nur mit `TICK_DT`, nie mit der
+Zeit zwischen zwei Bildern.
 
-## Specs (read these first!)
-- `docs/specs/scope-vertical-slice-plan.md` – Verbindlicher Scope, Meilensteine M0–M4
-- `docs/specs/threadwalker-spec.md` – Story, worlds, characters (GDD)
+## Specs
+
+Vor einer Verhaltensänderung die Spec der Welt und den Scope-Plan lesen.
+
+- `docs/specs/scope-vertical-slice-plan.md` – verbindlicher Scope, Meilensteine M0–M4
+- `docs/specs/threadwalker-spec.md` – Story, Welten, Figuren (GDD)
 - `docs/specs/drehbuch-umsetzung.md` – Umsetzung des Drehbuchs (Flags, Arm, Vela)
 - `docs/specs/amigo-engine-access-spec.md` – Engine-Zugriff
-- `docs/adrs/001-rewind-system.md` – Rewind (Engine-Feature geplant, Game-Layer-Übergang implementiert)
-- `docs/adrs/002-aufloesung-und-sprites.md` – 640×360, 32-Pixel-Tiles, 64-Pixel-Figuren, Sprites als `.aseprite`
-- `docs/adrs/003-spiellogik-aus-der-engine.md` – Level als `.amigo`-Daten, Logik zieht in die Engine; `docs/engine-bestandsaufnahme.md` sagt, was die Engine heute trägt
-- TD-, Artgen- und Audiogen-Specs liegen im amigo-engine-Repo, nicht hier.
+- `docs/adrs/001-rewind-system.md` – Rewind (Engine-Feature geplant, Übergang im Spiel gebaut)
+- `docs/adrs/002-aufloesung-und-sprites.md` – 640×360, 32-Pixel-Felder, 64-Pixel-Figuren, Sprites als `.aseprite`
+- `docs/adrs/003-spiellogik-aus-der-engine.md` – Level als `.amigo`-Daten, Logik zieht in die Engine
+- `docs/engine-bestandsaufnahme.md` – was die Engine schon trägt
+- TD-, Artgen- und Audiogen-Specs liegen im Engine-Repo, nicht hier.
 
-## Current Phase
-M1 (Vertical Slice: Meridian, Kippfels, Rostgarten, Kabinett) ist implementiert.
-Der M2-Playtest steht noch aus; auf Wunsch wurde trotzdem mit M3 begonnen: Meer (Welt 5),
-Amboss (Welt 6), Sporenwolke (Welt 7) und Frequenz (Welt 8) sind gebaut (Feature-Specs
-`docs/specs/meer.md`, `amboss.md`, `sporenwolke.md`, `frequenz.md`, je eine manuelle
-Spielgefühl-Abnahme offen). Auf „mach das Spiel fertig“ folgten Welt 9–13: Knochenhain
-(`knochenhain.md`), Parlament (`parlament.md`), Glaszeit (`glaszeit.md`), Inverser Meridian
-(`inverser-meridian.md`) und das Archiv (`archiv.md`: Roguelike-Lauf durch drei Fragment-Räume,
-Gespräch mit Vela, Ende A mit Kampf oder geheimes Ende B, Epilog, Abspann). Alle 13 Welten sind
-damit spielbar, die Geschichte hat ihr Ende.
-ADR-002 Schritt 3 ist durch: Das Spiel rendert in 640×360, alle acht gebauten Welten zeichnen mit
-geladenen Sprites auf 32-Pixel-Feldern mit 64-Pixel-Figuren (Ausnahme: Amigo ist in der Frequenz
-ein Lichtpunkt). Der Kippfels hat dafür ein flacheres Level bekommen (Boden und Decke müssen
-gleichzeitig im Bild sein), der Rostgarten eine große Karte, über die die Kamera dem Cursor folgt
-(`kippfels-sprites.md`, `rostgarten-sprites.md`). Die Grafiken sind erzeugte Platzhalter. Vorbild
-für weitere Welten: `sprite_or` in `worlds/mod.rs` und die Sprite-Tests in `worlds/kabinett`.
-Seit ADR-003 ziehen die Level in `.amigo`-Dateien und die Logik schrittweise in die Engine.
-Alle sechs Welten mit Karte sind umgezogen: Kabinett (Pilot), Sporenwolke, Meer, Meridian,
-Kippfels und Rostgarten (`<welt>-level-daten.md`): Karte in `assets/levels/<welt>.amigo`, Kachelblatt `<welt>/tiles`,
-im Editor bearbeitbar (`cargo run -p threadwalker --features editor`, F9). Jede Welt meldet dem
-Editor in `init` ihr Level und ihre Entity-Typen (`ctx.set_editor_level`,
-`ctx.set_editor_entity_types`), dann öffnet F9 das Level der gespielten Welt. Amboss und Frequenz
-haben keine Karte. Vorbild für neue Welten:
-`SporenwolkeWorld::from_level` (mehrere Ebenen, Entities je Art) und `MeerWorld::from_level`
-(Routen als Pfade), `MeridianWorld::from_level` (Figuren und Gebäude als Entities), `RostgartenWorld::from_level` (Weg aus Eckpunkten). Erste
-Logik aus der Engine: die Kachel-Kollision (`move_box`, `box_overlaps_solid` aus dem Prelude) in
-Kabinett, Meer, Sporenwolke, Meridian und Kippfels. Was fest ist, steht im Level: Die Wand-Ebenen
-tragen `solid: true` (im Editor das Häkchen „Solid“), die Welten fragen `level.is_solid` bzw.
-`solid_grid` (`feste-ebenen.md`). Eine neue Welt liest Wände nie über einen Ebenen-Namen.
-Ebenen, die eine Welt nicht beim Namen kennt, zeichnet sie unverändert über ihrem Boden
-(`extra_layers` / `draw_extra_layers` in `worlds/mod.rs`, `weitere-ebenen.md`); so erscheint eine im
-Editor angelegte Ebene im Spiel.
-Eingabe läuft über Aktionen aus `assets/input.ron` (Tastatur, Gamepad), mit Einstellungsmenü und
-`settings.ron` (`eingabe-einstellungen.md`); ein erster erzeugter Satz Töne samt Weberin-Melodie
-spielt (`ton.md`). Golden-Replays der Referenzspieler und ein Tick-Budget prüfen die Welten
-(`replays.md`, `tick-budget.md`). Diese vier Specs sind gebaut, ihre Abnahme (`spec-check`) und
-die manuellen Punkte (Gamepad am Gerät, Töne abhören) stehen aus.
-Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
+## Stand
+
+Alle 13 Welten sind spielbar, die Geschichte hat ihr Ende. Die Grafiken sind erzeugte Platzhalter,
+die Töne ein erster erzeugter Satz. Offen sind der M2-Playtest und die Abnahmen, die einen Menschen
+brauchen: Spielgefühl je Welt, Gamepad am Gerät, Töne abhören. Welche Spec gebaut, aber noch nicht
+abgenommen ist, steht in `docs/specs/README.md` (`status: todo` heißt dort meist: gebaut,
+`spec-check` steht aus).
+
+**Bewusst nicht verdrahtet** (`TODO(M3)` / `TODO(M4)` im Code): Licht, Post-Processing, Spatial
+Audio, NPC-KI, Fog of War, Cutscenes und Splines unter `game/src/systems/`, Grists Rezepte in
+`game/src/cross_world/crafting.rs`, Teile von Schwierigkeit, Achievements und Rewind. Weder
+nebenbei einbauen noch löschen.
+
+## Muster für eine neue Welt
+
+- **Karte:** `assets/levels/<welt>.amigo`, geladen mit `<Welt>::from_level`, Kachelblatt
+  `<welt>/tiles`. Vorbilder: `SporenwolkeWorld` (mehrere Ebenen, Entities je Art), `MeerWorld`
+  (Routen als Pfade), `MeridianWorld` (Figuren und Gebäude als Entities), `RostgartenWorld` (Weg aus
+  Eckpunkten, Karte größer als das Bild). Amboss und Frequenz haben keine Karte.
+- **Editor:** In `init` meldet die Welt ihr Level und ihre Entity-Typen (`ctx.set_editor_level`,
+  `ctx.set_editor_entity_types`); dann öffnet F9 mit `--features editor` das Level der gespielten Welt.
+- **Wände** stehen im Level: Die Wand-Ebenen tragen `solid: true`, die Welt fragt `level.is_solid`
+  oder `solid_grid` (`feste-ebenen.md`), nie einen Ebenen-Namen. Bewegt wird mit `move_box` und
+  `box_overlaps_solid` aus dem Engine-Prelude.
+- **Unbekannte Ebenen** zeichnet die Welt unverändert über ihrem Boden (`extra_layers` /
+  `draw_extra_layers` in `worlds/mod.rs`), damit eine im Editor angelegte Ebene im Spiel erscheint.
+- **Sprites:** `sprite_or` in `worlds/mod.rs` zeichnet einen Rückfall, wenn ein Sprite fehlt; dazu
+  die Sprite-Tests in `worlds/kabinett`.
+- **Prüfung:** ein Referenzspieler, der die Welt löst, `state_hash` für Golden-Replays
+  (`game/tests/replays/`, `replays.md`) und das Tick-Budget (`tick-budget.md`). Ein Replay wird nur
+  für eine gewollte Änderung der Spiellogik neu aufgezeichnet, mit Grund im Commit.
 
 ## Gotchas
 
@@ -130,23 +120,25 @@ Systeme mit `TODO(M3)`/`TODO(M4)` sind bewusst noch nicht verdrahtet.
   `HINT_X`/`HINT_Y` unten (`game/src/lib.rs`).
 
 ## Conventions
-- All game data in RON (assets/data/)
-- Hot-reloadable assets in dev mode
-- Pixel art at 640×360 virtual resolution (ADR-002), 32-Pixel-Tiles, 64-Pixel-Figuren. Welten zeichnen in Entwurfskoordinaten: (0,0)–(480,270) sitzt mittig im Bild, das Bild reicht von `VIEW_LEFT`/`VIEW_TOP` bis `VIEW_RIGHT`/`VIEW_BOTTOM`; Konstanten `SCREEN_*`, `DESIGN_*`, `VIEW_*` und `view_rect()` in `game/src/lib.rs`.
-- All game state serializable (save/load)
-- Game uses `amigo_engine::scene::SceneAction` for state transitions
-- Skill `deep-scan [fokus]` startet eine Bugfix-/Review-/Optimierungs-Runde (`.agents/skills/deep-scan/SKILL.md`)
-- Neue Features und Verhaltensänderungen laufen über den gemeinsamen Spec-Workflow (`spec` → `spec-build` → `spec-check`, Bugs mit `spec-fix`, Gates mit `qa`) aus [amigo-labs/skills](https://github.com/amigo-labs/skills); Regeln im verwalteten Block "Spec-driven workflow" unten, Projektdaten im "Spec workflow profile". Skills liegen in `.agents/skills/` (jeder Agent) und werden nach `.claude/skills/` gespiegelt; `node .agents/sync.mjs` aktualisiert sie.
+
+- Spieldaten in RON unter `assets/data/`, Texte in `assets/locale/de.ron` **und** `en.ron`.
+- Bild: 640×360 (ADR-002). Welten zeichnen in Entwurfskoordinaten: (0,0)–(480,270) sitzt mittig im
+  Bild, das Bild reicht von `VIEW_LEFT`/`VIEW_TOP` bis `VIEW_RIGHT`/`VIEW_BOTTOM`; Konstanten und
+  `view_rect()` in `game/src/lib.rs`.
+- Jeder Spielzustand ist serialisierbar (Speichern und Laden). `draw()` ändert keinen Zustand.
+- Zustandswechsel laufen über `amigo_engine::scene::SceneAction`.
+- Skill `deep-scan [fokus]` startet eine Bugfix- und Review-Runde. Er gehört diesem Repo: in
+  `.agents/skills/deep-scan/SKILL.md` ändern, dann `node .agents/sync.mjs --mirror`.
 
 ## Spec workflow profile
 
 Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check`, `spec-extract`, `spec-fix`, `qa`) über diese Schlüssel nachschlagen.
 
 - **Design spec** — `docs/specs/threadwalker-spec.md` (GDD: Story, Welten, Figuren), `docs/specs/scope-vertical-slice-plan.md` (verbindlicher Scope, Meilensteine M0–M4), `docs/specs/drehbuch-umsetzung.md`, `docs/specs/amigo-engine-access-spec.md`.
-- **Spec index** — `docs/specs/README.md` (anlegen, sobald die erste Feature-Spec entsteht).
+- **Spec index** — `docs/specs/README.md`, mit dem Backlog der Lücken ohne Spec.
 - **Decisions** — ein ADR `docs/adrs/NNN-<slug>.md` mit der nächsten freien Nummer (Vorbild `001-rewind-system.md`).
-- **Code map** — `game/` (implementiert den `Game`-Trait der Engine), je Welt ein Modul unter `game/src/worlds/`, Spieler / Bessi / Inventar weltübergreifend; Spieldaten in RON unter `assets/data/`, Texte unter `assets/locale/`; Level als `.amigo`-Dateien unter `assets/levels/` (ADR-003); die Engine ist eine Git-Dependency (`amigo_engine`). Engine-Code wird nicht hier geändert, sondern im Repo amigo-engine mit eigener Spec und eigenem PR; das Spiel zieht nur Versionen.
-- **Spec questions** — Welche Welt(en), oder weltübergreifend (Spieler, Bessi, Inventar, Querverweise zwischen Welten)? Liegt es im Scope des aktuellen Meilensteins (Scope-Plan)? Ändert sich der Spielstand (`ThreadwalkerSave`, Save-Version, Migration)? Neue Texte für alle Locales? Front matter: `worlds: [meridian | kippfels | rostgarten | kabinett | …]`.
+- **Code map** — `game/` (implementiert den `Game`-Trait der Engine), je Welt ein Modul unter `game/src/worlds/`, Spieler / Bessi / Inventar weltübergreifend; Spieldaten in RON unter `assets/data/`, Texte unter `assets/locale/`; Level als `.amigo`-Dateien unter `assets/levels/` (ADR-003); die Engine ist eine Git-Dependency (`amigo_engine`). Engine-Code wird nicht hier geändert, sondern in amigo-labs/werft mit eigener Spec und eigenem PR; das Spiel zieht nur Versionen.
+- **Spec questions** — Welche Welt(en), oder weltübergreifend (Spieler, Bessi, Inventar, Querverweise zwischen Welten)? Liegt es im Scope des aktuellen Meilensteins (Scope-Plan)? Ändert sich der Spielstand (`ThreadwalkerSave`, Save-Version, Migration)? Neue Texte für alle Locales? Front matter: `worlds: [meridian | kippfels | …]`.
 - **AC subject** — „Das Spiel …“.
 - **Performance AC example** — „Ein Update-Tick der Welt Rostgarten dauert im Headless-Smoke-Test unter 2 ms (Release-Build)“.
 - **Tests** — Logik-Tests als `#[cfg(test)]`-Modul neben dem Code, Daten- und API-Konsistenz in `game/tests/consistency.rs`, Headless-Smoke-Test ohne Fenster (Update und Draw). Roter Lauf: `cargo test -p threadwalker <test_name>`. Manuell nur, was ein Fenster, Grafik- oder Spielgefühl braucht.
@@ -154,7 +146,7 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 - **Build check** — `cargo check --workspace` (System-Libs zuerst, siehe `.claude/hooks/session-start.sh`).
 - **Conventions** — „Conventions“ oben (Daten in RON, alles serialisierbar, 640×360 mit mittigem Entwurfsbereich, `SceneAction`); keine neuen `unwrap` / `expect` / `panic!` in Laufzeitpfaden; Save-Änderungen erhöhen die Save-Version mit Migration; `TODO(M3)` / `TODO(M4)` bleiben unverdrahtet; Engine-Arbeit gehört ins Engine-Repo (ADR-003), Klebecode für eine Engine-Lücke nennt die Lücke im Kommentar.
 - **Stopping points** — eine neue Dependency, eine Änderung am Spielstandformat, etwas außerhalb des aktuellen Meilensteins, ein Test, der deaktiviert werden müsste, eine Entscheidung, die ein ADR braucht, ein AC, das sich als falsch erweist.
-- **Sizing** — eine Session baut etwa eine M-Aufgabe (~400 geänderte Zeilen); Größeres wird in mehrere Specs geteilt.
+- **Sizing** — eine Spec und ihr Pull Request bleiben prüfbar: etwa 400 geänderte Zeilen; Größeres wird in mehrere Specs geteilt.
 - **Commits** — Conventional Commits, Beschreibung auf Deutsch, Scope nach Welt oder System (`kippfels`, `kabinett`, `bessi`, `journal`, `rewind`, `ui`, `i18n`, `engine`, …). Beispiel: `feat(kippfels): Dornen fallen nach dem zweiten Treffer (AC-02, AC-03)`.
 - **Language** — Specs, Commit-Beschreibungen und Doku auf Deutsch; Code und Code-Kommentare wie im Bestand.
 - **Branches** — Änderungen kommen über PRs nach `main`; Feature-Branch `feat/<spec-name>`.
@@ -164,63 +156,44 @@ Projektdaten, die die gemeinsamen Spec-Skills (`spec`, `spec-build`, `spec-check
 
 ## Spec-driven workflow
 
-Features are built spec-driven: first a feature spec `docs/specs/<name>.md` with testable acceptance criteria, then the implementation with tests, then an independent acceptance check. The project specifics (design spec, where decisions go, code map, tests, commits) are in the **spec workflow profile** of this file; the skills read it.
+A feature starts as a feature spec `docs/specs/<name>.md` with testable acceptance criteria, is implemented with tests, and is then accepted independently. The skills for this read the **spec workflow profile** of this file for everything specific to this repository.
 
-The skills live in `.agents/skills/` (read by Codex, Gemini CLI, Copilot, Cursor, OpenCode and others) and are mirrored to `.claude/skills/` for Claude Code. They are vendored from [amigo-labs/skills](https://github.com/amigo-labs/skills): change them there and run `node .agents/sync.mjs`, never edit the copies here. Skills only this repository has live in `.agents/skills/` too and are mirrored the same way.
+The skills are in `.agents/skills/`, mirrored to `.claude/skills/` for Claude Code. The shared ones and this section are vendored from [amigo-labs/skills](https://github.com/amigo-labs/skills): change them there and run `node .agents/sync.mjs`, not here. An agent that cannot invoke skills by name reads `.agents/skills/<name>/SKILL.md`; one without a session-start hook lists the open specs with `node .agents/skills/qa/scripts/open-specs.mjs`.
 
-| Skill | Purpose |
-| ----- | ------- |
-| `spec <name>` | Write or revise a feature spec with acceptance criteria and a clarification pass |
-| `spec-build <name>` | Implement a feature spec test-first, one commit series per AC block, independent verifier loop |
-| `spec-check <name>` | Independent acceptance against a full gate run; only it sets `status: implemented` |
-| `spec-extract` | Spec from existing code, or current-state analysis of an open spec |
-| `spec-fix <bug>` | Bug fix: root cause, regression test that is red first, minimal fix |
-| `qa` | Full gate run (`.agents/gates.json`, mirrors CI) |
-
-An agent that cannot invoke skills by name reads `.agents/skills/<name>/SKILL.md` and follows it. At the start of a task, an agent without a session-start hook runs `node .agents/skills/qa/scripts/open-specs.mjs` to see the open feature specs.
-
-Two kinds of spec live in `docs/specs/`:
-
-| Kind | Status | Owns |
+| Kind of spec | Status | Owns |
 | ---- | ------ | ---- |
 | Design spec (named in the profile) | `status: draft`, no acceptance criteria | Architecture, data model, the decisions |
 | Feature spec `docs/specs/<name>.md` | `status: todo` / `implemented`, `## Acceptance criteria` | One feature: what it does, how we prove it |
 
-A feature spec references the design-spec sections it builds on and never contradicts them. A feature that needs an architectural decision (cross-crate or cross-package boundary, file format, new dependency, public API shape) gets a decision where the profile says, in the same commit as the spec. The spec index (profile **Spec index**, default `docs/specs/README.md`) lists the feature specs: order, dependencies, done, and the backlog of gaps not yet written as specs.
+A feature spec builds on the design spec and never contradicts it. An architectural decision it needs (crate or package boundary, file format, new dependency, public API shape) is recorded where the profile's **Decisions** says, in the same commit as the spec. The spec index (**Spec index**, default `docs/specs/README.md`) holds order, dependencies, done and the backlog.
 
 ### Triage
 
-Classify every new input before touching code:
-
 | Input | Approach |
 | ----- | -------- |
-| New feature or changed behavior ("I want …", "it should …") | Start `spec`, no code before the spec. If the user says "just do it", implement directly. |
-| Request touches an existing feature spec | Revise that spec in `spec`'s revision mode, never create a second one |
-| Unclear whether small change or feature | Exactly one question: "Capture as spec" / "Implement directly" |
-| Bug fix | `spec-fix`: directly, always with a regression test that is red before the fix. If the fix changes specified behavior, revise the spec too. |
+| New feature or changed behavior | `spec` before any code. If the user says "just do it", implement directly. |
+| Request touches an existing feature spec | `spec` in revision mode, never a second spec |
+| Unclear whether small change or feature | One question: "Capture as spec" / "Implement directly" |
+| Bug fix | `spec-fix`: regression test that is red before the fix; revise the spec if specified behavior changes |
 | Refactoring, tooling, docs, questions | Directly, no spec |
 | "Carry on", "build X", "implement the spec" | `spec-build <name>` |
-| "Is X done?", acceptance after manual implementation | `spec-check <name>` |
+| "Is X done?", acceptance after manual implementation | `spec-check <name>`; only it sets `status: implemented` |
 | Document existing behavior | `spec-extract <area>` |
-
-Only `spec-check` sets a spec to `status: implemented` — never by hand.
 
 ### Keeping knowledge
 
-Project knowledge belongs in the repository, not on one machine:
+Project knowledge goes into the repository, not into an agent's private memory, which stays on one machine:
 
-- **Pitfalls and non-obvious knowledge** → `## Gotchas` in this file. Only what cannot be read from code or git history; no noise.
-- **Architecture decisions** → where the profile's **Decisions** entry says.
-- **Feature-local decisions** → `## Decisions` of the feature spec, with the reason.
-- **Progress of a feature** → `## Evidence` of the feature spec (there is no separate status file).
-- **Never** into an agent's private memory (e.g. Claude Code auto memory): it stays on one machine.
+- **Pitfalls** that neither code nor git history shows → `## Gotchas` in this file, or in an `AGENTS.md` in the folder they are about (with a `CLAUDE.md` containing `@AGENTS.md` next to it), which agents load only when they work there.
+- **Architecture decisions** → where the profile's **Decisions** says; feature-local ones with their reason → `## Decisions` of the feature spec.
+- **Progress of a feature** → `## Evidence` of the feature spec; there is no separate status file.
 
 ### Quality gates
 
-- **Run the `qa` skill before finishing any coding task** and report the result. The gate commands are in `.agents/gates.json`: `stop` (seconds: formatting, clippy on the changed crates — the Claude Code Stop hook runs it after every turn that changed code), `fast` (before every commit — the Claude Code commit gate refuses a commit while one is red; other agents run `node .agents/skills/qa/scripts/gates.mjs fast` before committing) and `full` (mirrors CI, `node .agents/skills/qa/scripts/gates.mjs full`).
-- **Fix the cause, never lower the gates.** No suppressions (the list is `suppressions` in `.agents/gates.json`), no weakened, skipped or ignored tests. The Claude Code guard hook refuses new suppressions; a justified one is added by the user.
-- **Don't loosen the gate configuration**: `.agents/gates.json`, `.agents/skills/qa/scripts/`, `.claude/settings.json` and `.claude/hooks/` change only on the user's explicit request.
-- Where a gate names a `fix` command (formatting, lint autofix), that fix is allowed; everything else is fixed in the code. Where a gate has a `note`, follow it.
-- `STOP_GATE=off` / `COMMIT_GATE=off` in the environment switch the Claude Code Stop hook / commit gate off, e.g. for a bulk migration — only on the user's request.
+`.agents/gates.json` lists the commands: `stop` (seconds, after a turn that changed code), `fast` (before every commit) and `full` (mirrors CI). Claude Code hooks run the first two; other agents run `node .agents/skills/qa/scripts/gates.mjs fast` before committing.
+
+- Finish a coding task with the `qa` skill (`full`) and report its result.
+- Fix the cause of a red gate. No new suppressions (`suppressions` in `.agents/gates.json`) and no weakened, skipped or ignored tests, because either hides the defect from every later run; a justified suppression is added by the user.
+- `.agents/gates.json`, `.agents/skills/qa/scripts/`, `.claude/settings.json` and `.claude/hooks/` change only on the user's explicit request; so do `STOP_GATE=off` and `COMMIT_GATE=off`, which switch the hooks off.
 
 <!-- amigo-skills:end spec-workflow -->
